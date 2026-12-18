@@ -33,8 +33,8 @@ Labels as in `MASTER-PROJECT-HANDOVER.md`.
 | Repo | Relevant state |
 |---|---|
 | `WB-DevWorld/ContentDomains` (Matlao) | Calls this Medusa as connected store `cetech` (PR 182). Store fees, commission, clicks, tracked sales (PR 183, migrations 0069 and 0070). Still contains a copy of the Medusa code in `services/commerce` until the Matlao team removes it after the switch. |
-| `WB-DevWorld/cetech_commerce_bridge` | v0.14.1 (16 Dec). WooCommerce adapter only. Medusa adapter draft PR 22 **closed without merging 17 Dec**. Products, prices, stock and orders do **not** flow between ERPNext and this Medusa yet. |
-| `WB-DevWorld/CETECH-ERPNext` | Frappe 16 suite; PIM and Bridge not on production per its MIGRATION.md (16 Dec). |
+| `WB-DevWorld/cetech_commerce_bridge` | v0.14.2 (17 Dec). WooCommerce adapter, and a **Medusa adapter merged 17 Dec** (PR 32, replacing closed draft PR 22; `docs/MEDUSA.md` there): sets `stocked_quantity` on existing stock levels and makes draft Sales Orders from paid Medusa orders. Off until the owner switches a connection on. It **never creates products, variants, prices or stock levels**, so nothing yet puts real products into this Medusa. Not installed on production ERPNext. (VERIFIED in their repo, 18 Dec) |
+| `WB-DevWorld/CETECH-ERPNext` | Frappe 16 suite; PIM and Bridge not on production per its MIGRATION.md (production: "no CETECH apps"). ADR-0009 (Medusa as a Bridge store kind) and ADR-0010 (draft Payment Entries) accepted 17 Dec. |
 
 ## Tested vs not tested
 

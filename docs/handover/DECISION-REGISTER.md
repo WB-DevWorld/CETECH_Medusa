@@ -17,7 +17,9 @@ M-numbers are from the Matlao project's decision log (ContentDomains `docs/hando
 | M-117 | 14 Dec | Delivery GHS 30 flat and free pickup, priced before payment (Act 772). | Thread default (placeholder) | Built |
 | M-117 | 14 Dec | Staging: separate compose project, own Postgres/Redis, internal only. | Agreed with Matlao staging thread | Superseded by CM-002 |
 | — | 14 Dec 19:08 | Reuse native UI (Medusa admin, Paystack hosted pages, vendor panels) where brand and UX aren't harmed. | Owner | Standing |
-| — | 20 Nov | No Payment Entry in ERPNext for online payments; reference only. | Owner (ERPNext side) | Standing unless changed |
+| — | 20 Nov | No Payment Entry in ERPNext for online payments; reference only. | Owner (ERPNext side) | Superseded 17 Dec |
+| ADR-0009 | 17 Dec | Medusa is a store kind of the Bridge. Paid Medusa orders → draft Sales Orders per company. Stock to Medusa = Bridge figure with Medusa's own open orders added back, less 2 per item. | Owner, CETECH-ERPNext ADR-0009 | Decided, built in Bridge 0.14.2 (off) |
+| ADR-0010 | 17 Dec | Draft Payment Entry in ERPNext for each paid online order, submitted by a person. | Owner, CETECH-ERPNext ADR-0010 | Decided, built in Bridge (off) |
 | CM-001 | 18 Dec | The Medusa work moves to `WB-DevWorld/CETECH_Medusa` with its own team. That team owns the Medusa backend and the API Matlao uses; it does not build ERPNext, PIM or the Bridge. | Owner | Decided |
 | CM-002 | 18 Dec | Staging and production run as Dokploy project "CETECH_Medusa" on CETECH's staging and production servers. | Owner | Decided, not deployed |
 | CM-003 | 18 Dec | The Matlao project keeps the Matlao app and storefront and reads products from this Medusa. | Owner | Decided |
@@ -25,7 +27,6 @@ M-numbers are from the Matlao project's decision log (ContentDomains `docs/hando
 
 ## Proposed, not decided (RECOMMENDED)
 
-- Online stock allocation formula with Medusa's own orders left out (see ERPNEXT-PIM-COMMERCE-BRIDGE-INTEGRATION.md); buffer 2.
 - One Paystack charge split to company subaccounts for mixed baskets.
 - Fulfilment from ERPNext Delivery Notes back to Medusa through the Bridge.
 - Marketplace as a separate Medusa (Mercur or own build); sellers' stock and money outside ERPNext.

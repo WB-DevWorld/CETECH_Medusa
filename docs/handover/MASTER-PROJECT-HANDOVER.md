@@ -28,7 +28,7 @@ flowchart LR
   subgraph ERPSITE["CETECH Frappe site (other team)"]
     PIM["PIM: product text, media, identity"]
     ERP["ERPNext: items, prices, stock on hand,\nwarehouses, cost centres, POS, accounts"]
-    BR["Commerce Bridge\nwoocommerce/ (live)\nmedusa/ adapter (not built yet)"]
+    BR["Commerce Bridge\nwoocommerce/ (live)\nmedusa/ adapter (merged 17 Dec, off):\nstock + paid orders only"]
   end
   subgraph MED["CETECH Medusa (this repo, your team)"]
     M["Medusa v2\nchannels: Matlao shop, CETECH Next.js shop\none stock location per company\nPaystack provider, tracking subscriber"]
@@ -47,10 +47,10 @@ flowchart LR
   M <-->|"hosted page, verify, webhook"| PS
 ```
 
-1. **Products** are set up in the PIM (content, media, identity) and ERPNext (item, price, stock). The Bridge publishes them into Medusa, tagging each with `metadata.company`, and puts each product in the sales channels whose company list includes that company. (HISTORICAL design; the Bridge's Medusa adapter is **not built**, see section 6.)
+1. **Products** are set up in the PIM (content, media, identity) and ERPNext (item, price, stock). The Bridge publishes them into Medusa, tagging each with `metadata.company`, and puts each product in the sales channels whose company list includes that company. (HISTORICAL design. **Not built by anyone yet:** the Bridge's Medusa adapter, merged 17 Dec, sends stock and reads orders but does not create products, variants or prices, and never creates anything at Medusa. See section 6.)
 2. **Matlao** reads Medusa's Store API with the "Matlao API" publishable key, so it sees exactly the products of the companies the Matlao channel sells. It merges them with its other connected stores into one catalogue. (VERIFIED in ContentDomains `apps/api/src/shop/medusa.ts`)
 3. **Checkout:** Matlao creates a Medusa cart (one seller = one company per checkout), lists shipping options, adds the chosen one, starts a Paystack session and sends the member to Paystack's hosted page. Medusa prices goods and delivery **before** payment (Ghana Act 772). On return, Matlao completes the cart; Medusa verifies with Paystack (amount and currency must match) before an order is made, and reserves stock. (VERIFIED)
-4. **Orders back to ERPNext:** the Bridge reads paid Medusa orders and creates a **draft** Sales Order per company with the warehouse and cost centre from the stock location's metadata. (HISTORICAL design, closed Bridge draft PR 22; not built)
+4. **Orders back to ERPNext:** the Bridge reads paid Medusa orders and creates a **draft** Sales Order per company with the warehouse and cost centre from the stock location's metadata. (VERIFIED in Bridge `main`, 0.14.2, Bridge PR 32 merged 17 Dec; switched off until the owner turns a connection on)
 5. **Fulfilment back to Medusa:** not built. Matlao's dispatch step does not mark the Medusa order fulfilled. (VERIFIED gap, 15 Dec)
 
 ## 4. History (all dates 2026)
@@ -67,7 +67,8 @@ flowchart LR
 | 14 Dec 20:51–21:00 | Owner: every connected store pays Matlao a monthly fee plus commission; send-out stores pay per click, by tracked sales, or both; percent or fixed. | HISTORICAL |
 | 14 Dec | PR 181 Medusa core; PR 182 connected stores (Matlao side); PR 183 fees and tracking (Matlao side + Medusa subscriber); PR 185 staging image and compose; PR 187 doc fixes. All merged to ContentDomains `main`. | VERIFIED |
 | 15 Dec ~09:10 UTC | Staging test: Matlao order DACB33D9 became Medusa order #2 on the Matlao shop channel, company `consolidated`, 1 unit reserved, simulated payment. | HISTORICAL (thread report) |
-| 15–16 Dec | Bridge draft PR 22 (`feat/medusa-adapter`) written for the Bridge team; **closed without merging on 17 Dec**. | HISTORICAL |
+| 15–16 Dec | Bridge draft PR 22 (`feat/medusa-adapter`) written for the Bridge team; closed without merging on 17 Dec. | HISTORICAL |
+| 17 Dec | Owner answered the ERPNext team: paid Medusa orders become draft Sales Orders; stock sent to Medusa = Bridge figure with Medusa's own open orders added back, less 2 per item (CETECH-ERPNext ADR-0009). Draft Payment Entries for paid online orders replace "references only" (ADR-0010). Bridge **PR 32 replaced PR 22 and merged**; released in Bridge 0.14.2 (PR 33). | VERIFIED (their repos) |
 | 17 Dec | Handover of ERPNext, PIM and Bridge to their own team, which knows about Medusa but does not build it. | HISTORICAL |
 | 18 Dec | **This move**: Medusa code and its history moved to `WB-DevWorld/CETECH_Medusa`; ownership handed to the CETECH Medusa team; Matlao project keeps the Matlao app and storefront. | VERIFIED |
 
@@ -81,7 +82,7 @@ Full detail: `ERPNEXT-PIM-COMMERCE-BRIDGE-INTEGRATION.md`. In short:
 
 - **ERPNext** (`WB-DevWorld/CETECH-ERPNext`): Frappe 16 on Dokploy, production on four servers. Owns items, prices, stock on hand, warehouses, cost centres, POS, invoices, accounts, fulfilment. Its docs say the CETECH apps (PIM, Bridge) were **not** yet on production on 16 Dec. (DOCUMENTED)
 - **PIM** (`WB-DevWorld/cetech_pim`, Frappe app): product content, media, identity (CT codes into ERPNext Item). Never names a store. (DOCUMENTED)
-- **Commerce Bridge** (`WB-DevWorld/cetech_commerce_bridge`, Frappe app, v0.14.1): moves data between ERPNext/PIM and stores through a send list with retries. Today it only has a WooCommerce adapter. **A Medusa adapter is planned and is theirs to build**; their draft (PR 22) was closed on 17 Dec. You owe them a stable admin API, metadata conventions, a scoped admin key and, ideally, signed webhooks. (DOCUMENTED / HISTORICAL)
+- **Commerce Bridge** (`WB-DevWorld/cetech_commerce_bridge`, Frappe app, v0.14.2): moves data between ERPNext/PIM and stores through a send list with retries. It has a WooCommerce adapter and, since 17 Dec, a **Medusa adapter** (`medusa/`, PR 32, off by default) that sets stock levels and turns paid Medusa orders into draft Sales Orders. It does **not** create products or set prices at Medusa; that part is still unplanned on their side. You owe them a stable admin API, metadata conventions, a scoped admin key and, ideally, signed webhooks. (DOCUMENTED / HISTORICAL)
 
 ## 7. Decisions you must keep
 

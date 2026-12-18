@@ -7,8 +7,8 @@
 3. **Real warehouse, cost centre and store address** for each company. Default: placeholders stay, marked `placeholder: true`.
 4. **Real delivery zones and prices.** Default: GHS 30 flat.
 5. **Mixed-basket payment:** one charge split to subaccounts (rec) or one checkout per company (today's default).
-6. **Stock held twice:** confirm the allocation rule (Medusa's own orders left out) and the buffer (rec 2). Needs the ERPNext/Bridge team too.
-7. **Draft or submitted Sales Orders** for paid Medusa orders. Bridge rule today: draft. Matters for stock. ERPNext team's call with the owner.
+6. ~~Stock held twice~~ **Decided 17 Dec** (CETECH-ERPNext ADR-0009): Medusa's own open orders added back, buffer 2 per item. Built in Bridge 0.14.2.
+7. ~~Draft or submitted Sales Orders~~ **Decided 17 Dec:** draft (ADR-0009). Built in Bridge 0.14.2.
 8. **Who builds the CETECH Next.js storefront** (the second channel)? Rec: this team, later, as a separate repo or folder. Default: nobody yet.
 9. **Marketplace Medusa:** this team, later? Rec: yes, after the shop is live. Default: not started.
 10. **Tax:** confirm the 20% combined line with an accountant. Default: unchanged.
@@ -16,7 +16,8 @@
 
 ## Blockers
 
-- **No product flow from ERPNext yet.** The Bridge's Medusa adapter isn't built (other team). Until then staging can only use sample products. You can't fix this here; you can make it easy (admin key, webhooks, conventions).
+- **No product flow from ERPNext yet.** The Bridge's Medusa adapter (merged 17 Dec) sends stock and reads orders but never creates products, variants, prices or stock levels, and nobody has planned that part. Until then staging can only use sample products, and the Bridge's stock figures need products whose variant SKU is the ERPNext Item code. Raise it with the ERPNext team; make it easy from here (admin key, webhooks, conventions).
+- **Tax and delivery accounts for Bridge orders.** The Bridge holds an order for a person unless each stock location (`erpnext_tax_account`, `erpnext_delivery_account` in metadata) or its connection names those accounts. The seed doesn't set them yet.
 - **No server deployment** on the new Dokploy projects yet.
 
 ## Known gaps and technical debt

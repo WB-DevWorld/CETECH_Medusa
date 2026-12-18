@@ -2,6 +2,10 @@
 
 Update this file at the end of every session.
 
+## 18 Dec 2026, location names for the Bridge
+
+`src/scripts/set-location-erpnext.ts` sets a company location's ERPNext names from the environment (MEDUSA-FOR-THE-BRIDGE.md, section 4). On staging, the CETECH location gets the ERPNext staging names the ERPNext team gave (company "CETECH Ghana"); the Consolidated location stays as it is and the Bridge sets it aside on staging. Signed order webhooks checked against Bridge PR 37's receiver: same headers, signature, topics and body. Open question for the owner (from the ERPNext team): which cost centre the Medusa shop books to on production.
+
 ## 18 Dec 2026, Bridge key page
 
 The owner made the Bridge's key on staging with the terminal command (18 Dec). Medusa Admin now has **Settings, Commerce Bridge**: make a new Bridge key (shown once, made for the Bridge's user, never switches off the current key), see the live keys, revoke one. People only; API keys are refused. Tested in CI (`scripts/smoke-bridge.mjs`, section 6). Next: the owner types the key into the Bridge's Store Connection (Medusa Secret API Key, Read and Write) and presses Test the connection.

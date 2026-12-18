@@ -2,6 +2,10 @@
 
 Update this file at the end of every session.
 
+## 18 Dec 2026, staging deployed
+
+Staging is deployed and tested (CURRENT-STATE-AUDIT.md). Waiting on the owner: (1) their own admin user (`medusa user -e <email> --invite`, or with a password they type, in the `medusa` container terminal); (2) run `medusa exec ./src/scripts/bridge-access.js` there and type the key into the Bridge; (3) pass the staging https address and the "Matlao API" key to the Matlao team, who switch `MATLAO_SHOP_STORES` and place a simulated order; (4) Paystack test key and `PAYSTACK_CALLBACK_URL`; (5) an S3 bucket's keys for the off-site volume backup. Known: the first dump of a fresh deploy is taken before migrations and is empty; `medusa exec` prints a harmless "Cannot find module 'ts-node'".
+
 ## 18 Dec 2026, Bridge readiness
 
 Step 9 is built and merged: the Bridge's own admin user and key script, a route allow-list that holds its key to exactly what Bridge PRs 32/34/36 call, signed order webhooks (off until configured), and fulfilment intake checked end to end in CI. Page for both teams: `MEDUSA-FOR-THE-BRIDGE.md`. Next, once staging is deployed (another thread): the owner runs `medusa exec ./src/scripts/bridge-access.js` in the staging container and types the printed key into the Bridge's staging Store Connection; give the ERPNext team the staging https address and `MEDUSA-FOR-THE-BRIDGE.md`; ask them for a Medusa webhook receiver (section 2 of that page), then set `BRIDGE_WEBHOOK_URL` and `BRIDGE_WEBHOOK_SECRET` on staging. Not tested against the real Bridge yet.

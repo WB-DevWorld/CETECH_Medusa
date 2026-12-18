@@ -2,6 +2,10 @@
 
 Update this file at the end of every session.
 
+## 18 Dec 2026, afternoon
+
+The owner answered the open questions (DECISION-REGISTER.md CM-005 to CM-013) and chose the staging subdomain. `ops/compose.dokploy.yml` is built and checked in CI; set-up steps are in DEPLOYMENT-AND-INFRASTRUCTURE.md, "Dokploy". Next: the owner adds the DNS record and either gives an agent Dokploy access or follows those steps; then seed, admin user, sample products, smoke checkout on staging; then backups; then the Bridge's admin user, its route allow-list and key.
+
 ## 18 Dec 2026, verification done
 
 Steps 1 to 4 below are done: the handover was checked against the code, CI, Matlao's side and the other team's repos. Differences were corrected in this folder (the Bridge's Medusa adapter is merged; the stock rule and draft Sales Orders are decided). The servers were not reachable from the agent's container, so their state is UNKNOWN. Next: step 5, after the owner answers the open questions. Update 18 Dec: the ERPNext team built product publishing (Bridge PR 36) and waits for our staging https address and a limited admin key, so the staging domain is now the first blocker.

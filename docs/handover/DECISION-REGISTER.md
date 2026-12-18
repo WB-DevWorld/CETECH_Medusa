@@ -24,10 +24,19 @@ M-numbers are from the Matlao project's decision log (ContentDomains `docs/hando
 | CM-002 | 18 Dec | Staging and production run as Dokploy project "CETECH_Medusa" on CETECH's staging and production servers. | Owner | Decided, not deployed |
 | CM-003 | 18 Dec | The Matlao project keeps the Matlao app and storefront and reads products from this Medusa. | Owner | Decided |
 | CM-004 | 18 Dec | Code moved with history (commits replayed), Medusa project at the repo root; old staging compose kept as `ops/compose.matlao-staging.yml` until retired. | This thread | Done |
+| CM-005 | 18 Dec | Staging Store API and admin on one https staging subdomain under CETECH's domain (the name is in the owner's project notes, not in this public repo). | Owner | Decided |
+| CM-006 | 18 Dec | Each company's warehouse, cost centre and address stay placeholders (`placeholder: true`) until the owner gives real ones. | Owner (default) | Decided |
+| CM-007 | 18 Dec | Delivery stays a flat GHS 30; free pickup. | Owner | Decided |
+| CM-008 | 18 Dec | Mixed basket: one Paystack charge split between the companies (Paystack split to company subaccounts). Until built, one checkout per company. | Owner | Decided, not built |
+| CM-009 | 18 Dec | This team builds the CETECH Next.js storefront, later. | Owner | Decided, not started |
+| CM-010 | 18 Dec | This team builds the marketplace Medusa, after the shop is live. | Owner | Decided, not started |
+| CM-011 | 18 Dec | The final price the customer pays comes from ERPNext (price list, tax included). Medusa never adds tax on top; its tax line only shows the tax inside that price. | Owner | Decided (matches the seed) |
+| CM-012 | 18 Dec | Stop the old staging copy on Matlao's server once the new staging works (Matlao team stops it, without deleting volumes). | Owner | Decided, waits for new staging |
+| CM-013 | 18 Dec | Paystack test key not given yet: staging uses the manual (simulated) provider until the owner types one. | Owner (default) | Standing |
+| CM-014 | 18 Dec | Dokploy shape: one Compose service from `ops/compose.dokploy.yml` (Medusa, its own Postgres 17 and Redis 7), migrations on every start, domain only on `medusa`, Isolated Deployments on. | This team | Built |
 
 ## Proposed, not decided (RECOMMENDED)
 
-- One Paystack charge split to company subaccounts for mixed baskets.
 - Fulfilment from ERPNext Delivery Notes back to Medusa through the Bridge.
 - Marketplace as a separate Medusa (Mercur or own build); sellers' stock and money outside ERPNext.
 - Plans, wallet and Promote as custom Medusa modules (from the 14 Dec design).

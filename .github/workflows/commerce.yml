@@ -78,5 +78,10 @@ jobs:
           docker network create matlao_internal
           sudo mkdir -p /etc/matlao && sudo touch /etc/matlao/commerce.env
           COMMERCE_IMAGE=matlao-commerce:ci docker compose -p matlao-commerce -f ops/compose.matlao-staging.yml config -q
+      - name: Check the Dokploy compose file
+        run: |
+          printf '%s\n' POSTGRES_PASSWORD=ci JWT_SECRET=ci COOKIE_SECRET=ci STORE_CORS=https://example.test \
+            ADMIN_CORS=https://example.test AUTH_CORS=https://example.test MEDUSA_BACKEND_URL=https://example.test > /tmp/dokploy.env
+          docker compose --env-file /tmp/dokploy.env -f ops/compose.dokploy.yml config -q
       - name: Build the staging image
         run: docker build -t cetech-medusa:ci .

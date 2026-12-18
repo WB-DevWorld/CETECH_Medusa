@@ -2,6 +2,8 @@
 
 ## Questions for the owner (group them when you ask; each has a recommendation and default)
 
+**Answered 18 Dec** (see DECISION-REGISTER.md CM-005 to CM-013): 1, 3, 4, 5, 8, 9, 10, 11. Still open: 2 (Paystack test key; staging stays simulated until then). New: the Bridge's limited admin key (see Blockers).
+
 1. **Domains** for staging and production Medusa (Store API and admin). Rec: a staging subdomain under a CETECH domain, admin restricted. Default: one staging domain, admin on the same host behind strong passwords.
 2. **Paystack test secret key** for staging. Default: Paystack not offered; staging uses the manual provider.
 3. **Real warehouse, cost centre and store address** for each company. Default: placeholders stay, marked `placeholder: true`.

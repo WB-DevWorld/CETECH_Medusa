@@ -20,7 +20,22 @@ This repository is public: **server addresses, dashboard links, hostnames with k
 - **Backups:** daily Postgres dumps off the server, and a restore proven on staging before production holds real orders (RECOMMENDED; the ERPNext suite uses Backblaze for its offsite backups).
 - **Disk:** image ~1.3 GB, Postgres and Redis ~0.6 GB at start. Check free space before pulling.
 
-## Suggested Dokploy shape (RECOMMENDED, not built)
+## Dokploy (built 18 Dec: `ops/compose.dokploy.yml`; not deployed)
+
+Set-up on the CETECH_Medusa project's staging environment (production the same, later, with the owner's go):
+
+1. **DNS (owner):** an A record for the staging subdomain pointing at the staging server.
+2. **Create a Compose service** (Provider: GitHub, this repo, branch `main`, Compose path `./ops/compose.dokploy.yml`). Turn on **Isolated Deployments**.
+3. **Environment tab:** `POSTGRES_PASSWORD`, `JWT_SECRET`, `COOKIE_SECRET` (each `openssl rand -hex 32`, typed by the owner), `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS`, `MEDUSA_BACKEND_URL` (all the staging https address), and later `PAYSTACK_SECRET_KEY` (test) and `PAYSTACK_CALLBACK_URL` (Matlao staging's shop return page).
+4. **Domains tab:** service `medusa`, the staging subdomain, port 9000, HTTPS on, Let's Encrypt.
+5. **Deploy.** The server migrates on start. Check `https://<staging>/health` answers OK.
+6. **One-offs** in the `medusa` container's terminal (`cd /srv/.medusa/server`):
+   - seed (safe again; prints the publishable keys): `NODE_ENV=staging MEDUSA_ALLOW_MANUAL_PAYMENT=true /srv/node_modules/.bin/medusa exec ./src/scripts/seed.js`
+   - admin user: `/srv/node_modules/.bin/medusa user -e <email> -p <password>`
+   - sample products (staging only): `MEDUSA_ALLOW_SAMPLES=true node /srv/scripts/add-sample-products.mjs`
+   - smoke checkout: `MEDUSA_PUBLISHABLE_KEY=pk_... MEDUSA_ADMIN_EMAIL=<email> MEDUSA_ADMIN_PASSWORD=<password> node /srv/scripts/smoke-checkout.mjs` (it makes a test product and order, cancels the order and deletes the product)
+
+### Original suggestion (for reference)
 
 A Dokploy "Compose" service built from this repo with three services (`medusa`, `postgres`, `redis`) on a private network, named volumes for Postgres and Redis, only `medusa` given a domain, and migrate/seed run as one-off commands. Write it as `ops/compose.dokploy.yml`, derived from `ops/compose.matlao-staging.yml` minus the `matlao_internal` external network and the `/etc/matlao/commerce.env` file (Dokploy injects the environment). Keep memory limits.
 

@@ -7,7 +7,7 @@ This repository is public: **server addresses, dashboard links, hostnames with k
 | Environment | Where | State |
 |---|---|---|
 | Staging | Dokploy project "CETECH_Medusa" on CETECH's staging Dokploy server | Project exists, empty |
-| Production | Dokploy project "CETECH_Medusa" on CETECH's production Dokploy server | Project exists, empty. **Nothing goes here without the owner's typed approval.** |
+| Production | Dokploy project "CETECH_Medusa" on CETECH's production Dokploy server | Project exists, empty; compose file and runbook built 18 Dec. **Nothing goes here without the owner's typed approval.** |
 
 ## What one environment needs
 
@@ -56,5 +56,7 @@ A Dokploy "Compose" service built from this repo with three services (`medusa`, 
 4. Once the owner agrees, the Matlao team stops the old `matlao-commerce` compose project (without `-v` unless the owner says) and removes `services/commerce`, `ops/Dockerfile.commerce`, `ops/compose.commerce.yml` and the commerce workflow from ContentDomains, pointing to this repo.
 
 ## Production
+
+Built 18 Dec, not deployed: `ops/compose.production.yml` and the step-by-step [PRODUCTION-LAUNCH-RUNBOOK.md](PRODUCTION-LAUNCH-RUNBOOK.md), with [GO-NO-GO-AND-ROLLBACK.md](GO-NO-GO-AND-ROLLBACK.md), [MONITORING.md](MONITORING.md) and [LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md). `ops/backup.sh` also takes `BACKUP_EVERY_HOURS` (production: 6).
 
 Only after: staging passes a Paystack **test** charge end to end from Matlao; backups and a restore are proven; the Bridge publishes real products to staging; the owner gives live keys and says go.

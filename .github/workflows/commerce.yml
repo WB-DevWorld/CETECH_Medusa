@@ -81,6 +81,22 @@ jobs:
           export BRIDGE_SECRET_KEY=$(sed -n 's/^BRIDGE_SECRET_KEY=//p' /tmp/bridge-access.log)
           pnpm exec medusa exec ./src/scripts/bridge-access.ts | grep -q "No new key made"
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-bridge.mjs
+          # Errors still get Medusa's own answers with the alerting error handler in front.
+          code=$(curl -s -o /tmp/notfound.json -w '%{http_code}' -H "x-publishable-api-key: $MEDUSA_PUBLISHABLE_KEY" http://localhost:9000/store/products/prod_does_not_exist)
+          test "$code" = 404 && grep -q '"type":"not_found"' /tmp/notfound.json
+      - name: The production readiness check runs (and says NOT READY on a CI database)
+        run: |
+          pnpm exec medusa exec ./src/scripts/launch-readiness.ts > /tmp/readiness.log 2>&1 || true
+          cat /tmp/readiness.log
+          grep -q "NOT READY" /tmp/readiness.log
+          grep -q "PROBLEM  MEDUSA_ENV is not production" /tmp/readiness.log
+          grep -q "ok       Ghana region in cedis" /tmp/readiness.log
+      - name: The sample and smoke scripts refuse production
+        run: |
+          out=$(MEDUSA_ENV=production node scripts/add-sample-products.mjs 2>&1 || true)
+          echo "$out" | grep -q "Refusing to run on production"
+          out=$(MEDUSA_ENV=production MEDUSA_PUBLISHABLE_KEY=pk_x node scripts/smoke-checkout.mjs 2>&1 || true)
+          echo "$out" | grep -q "Refusing to run on production"
       - if: failure()
         run: tail -n 200 /tmp/medusa.log || true
   image:
@@ -99,5 +115,9 @@ jobs:
           printf '%s\n' POSTGRES_PASSWORD=ci JWT_SECRET=ci COOKIE_SECRET=ci STORE_CORS=https://example.test \
             ADMIN_CORS=https://example.test AUTH_CORS=https://example.test MEDUSA_BACKEND_URL=https://example.test > /tmp/dokploy.env
           docker compose --env-file /tmp/dokploy.env -f ops/compose.dokploy.yml config -q
+      - name: Check the production compose file
+        run: |
+          docker compose --env-file /tmp/dokploy.env -f ops/compose.production.yml config -q
+          docker compose --env-file /tmp/dokploy.env -f ops/compose.production.yml config | grep -q "MEDUSA_ENV: production"
       - name: Build the staging image
         run: docker build -t cetech-medusa:ci .

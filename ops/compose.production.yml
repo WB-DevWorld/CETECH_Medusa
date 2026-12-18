@@ -1,0 +1,150 @@
+# CETECH Medusa PRODUCTION on Dokploy: one "Compose" service in the production server's
+# CETECH_Medusa project, built from this repository. Staging keeps ops/compose.dokploy.yml.
+# Launch steps: docs/handover/PRODUCTION-LAUNCH-RUNBOOK.md. Go/no-go and rollback:
+# docs/handover/GO-NO-GO-AND-ROLLBACK.md. Monitoring: docs/handover/MONITORING.md.
+#
+# Differences from staging's file:
+# - MEDUSA_ENV=production is fixed here, so the server refuses unsafe settings at boot
+#   (src/lib/launch-checks.ts): a test Paystack key (unless PAYSTACK_ALLOW_TEST_KEY=true for the
+#   rehearsal), http, localhost or staging addresses, short secrets, the simulated payment
+#   provider, sample products. The sample and smoke-test scripts refuse to run.
+# - PAYSTACK_SECRET_KEY and PAYSTACK_CALLBACK_URL are required.
+# - Database dumps every 6 hours (not daily), 30 days kept.
+# - medusa-monitor watches health, the Store API, backups and disk, and alerts ALERT_WEBHOOK_URL.
+# - Medusa posts server errors (5xx) to ALERT_WEBHOOK_URL too (src/api/middlewares.ts).
+# - Container logs are capped (json-file, 5 x 20 MB each) so they cannot fill the disk.
+#
+# - Settings come from the service's Environment tab (written to .env next to this file); never git.
+# - Domain in Dokploy's Domains tab on `medusa`, port 9000, HTTPS on, Let's Encrypt. Isolated
+#   Deployments ON. Autodeploy OFF: production deploys only when someone presses Deploy.
+# - Only `medusa` gets a domain. Postgres and Redis publish no port.
+# - Never delete the volumes (no `down -v`) without the owner's word.
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "20m", max-file: "5"}
+
+services:
+  medusa:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    logging: *logging
+    init: true
+    security_opt: [no-new-privileges:true]
+    # Migrations are safe to run on every start and take seconds when there is nothing to do.
+    command: ["sh", "-c", "/srv/node_modules/.bin/medusa db:migrate && exec /srv/node_modules/.bin/medusa start"]
+    environment:
+      NODE_ENV: production
+      MEDUSA_ENV: production
+      # Postgres is on the project's private network: no TLS there, and Medusa assumes TLS for
+      # any host but localhost unless told. POSTGRES_PASSWORD must be URL-safe (openssl rand -hex 32).
+      DATABASE_URL: postgres://medusa:${POSTGRES_PASSWORD}@medusa-postgres:5432/cetech_medusa?sslmode=disable
+      REDIS_URL: redis://medusa-redis:6379
+      JWT_SECRET: ${JWT_SECRET}
+      COOKIE_SECRET: ${COOKIE_SECRET}
+      STORE_CORS: ${STORE_CORS}
+      ADMIN_CORS: ${ADMIN_CORS}
+      AUTH_CORS: ${AUTH_CORS}
+      MEDUSA_BACKEND_URL: ${MEDUSA_BACKEND_URL}
+      MEDUSA_DISABLE_TELEMETRY: "true"
+      # The LIVE secret key (sk_live_...). A test key is refused unless PAYSTACK_ALLOW_TEST_KEY=true,
+      # which is for the launch rehearsal only and is removed before launch.
+      PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-}
+      PAYSTACK_ALLOW_TEST_KEY: ${PAYSTACK_ALLOW_TEST_KEY:-}
+      PAYSTACK_CALLBACK_URL: ${PAYSTACK_CALLBACK_URL:-}
+      # Server errors (5xx) are posted here (Slack, Discord, Google Chat or ntfy). Empty: log only.
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      MATLAO_TRACKING_URL: ${MATLAO_TRACKING_URL:-}
+      MATLAO_TRACKING_STORE_KEY: ${MATLAO_TRACKING_STORE_KEY:-}
+      MATLAO_TRACKING_TOKEN: ${MATLAO_TRACKING_TOKEN:-}
+      # Signed order messages to the Commerce Bridge (docs/handover/MEDUSA-FOR-THE-BRIDGE.md).
+      # Left empty, none are sent and the Bridge reads orders hourly as before.
+      BRIDGE_WEBHOOK_URL: ${BRIDGE_WEBHOOK_URL:-}
+      BRIDGE_WEBHOOK_SECRET: ${BRIDGE_WEBHOOK_SECRET:-}
+    expose: ["9000"]
+    mem_limit: 1g
+    depends_on:
+      medusa-postgres: {condition: service_healthy}
+      medusa-redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      start_period: 120s
+      timeout: 6s
+      retries: 5
+
+  medusa-postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: medusa
+      POSTGRES_DB: cetech_medusa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [medusa_postgres:/var/lib/postgresql/data]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medusa -d cetech_medusa"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  medusa-redis:
+    image: redis:7-bookworm
+    restart: unless-stopped
+    logging: *logging
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "200mb", "--maxmemory-policy", "noeviction"]
+    volumes: [medusa_redis:/data]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # pg_dump into the medusa_backups volume every 6 hours, 30 days kept (ops/backup.sh).
+  # Off-site copy: a Dokploy volume backup of medusa_backups to an S3 bucket (runbook step 9).
+  medusa-backup:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    logging: *logging
+    entrypoint: ["sh", "/ops/backup.sh"]
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_EVERY_HOURS: ${BACKUP_EVERY_HOURS:-6}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+    volumes:
+      - ./backup.sh:/ops/backup.sh:ro
+      - medusa_backups:/backups
+    mem_limit: 256m
+    depends_on:
+      medusa-postgres: {condition: service_healthy}
+
+  # Health, Store API, backup age and disk, every 5 minutes (ops/monitor.mjs).
+  medusa-monitor:
+    image: node:24-bookworm-slim
+    restart: unless-stopped
+    logging: *logging
+    init: true
+    user: node
+    security_opt: [no-new-privileges:true]
+    command: ["node", "/ops/monitor.mjs"]
+    environment:
+      MONITOR_NAME: CETECH Medusa production
+      MEDUSA_INTERNAL_URL: http://medusa:9000
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      # The "Matlao API" publishable key (optional): adds the Store API, Paystack and products checks.
+      MONITOR_PUBLISHABLE_KEY: ${MONITOR_PUBLISHABLE_KEY:-}
+      BACKUP_MAX_AGE_HOURS: ${BACKUP_MAX_AGE_HOURS:-8}
+      DISK_MIN_FREE_PERCENT: ${DISK_MIN_FREE_PERCENT:-15}
+      CHECK_EVERY_SECONDS: ${CHECK_EVERY_SECONDS:-300}
+    volumes:
+      - ./monitor.mjs:/ops/monitor.mjs:ro
+      - medusa_backups:/backups:ro
+    mem_limit: 128m
+
+volumes:
+  medusa_postgres:
+  medusa_redis:
+  medusa_backups:

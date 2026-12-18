@@ -1,7 +1,8 @@
-import { defineMiddlewares } from "@medusajs/framework/http"
+import { defineMiddlewares, errorHandler } from "@medusajs/framework/http"
 import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { bridgeMayCall, isBridgeKey, isBridgeUser } from "../lib/bridge-access"
+import { AlertLimiter, errorText, routeShape, sendAlert } from "../lib/alerts"
 
 // Holds the Commerce Bridge's admin access to its allow-list (see ../lib/bridge-access.ts).
 // Medusa's own authentication runs first for /admin routes, so `auth_context` is set here.
@@ -60,6 +61,28 @@ export async function bridgeGuard(req: MedusaRequest, res: MedusaResponse, next:
   res.status(403).json({ type: "not_allowed", message: verdict.reason })
 }
 
+// Medusa's own error handler answers as before; afterwards a server error (5xx) is reported to
+// ALERT_WEBHOOK_URL when it is set (../lib/alerts.ts, docs/handover/MONITORING.md).
+const medusaErrorHandler = errorHandler()
+const limiter = new AlertLimiter()
+
+export function alertingErrorHandler(error: unknown, req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction): void | Promise<void> {
+  const answered = medusaErrorHandler(error as never, req, res, next) as void | Promise<void>
+  try {
+    const url = process.env.ALERT_WEBHOOK_URL
+    if (url && res.statusCode >= 500) {
+      const route = routeShape(req.originalUrl ?? req.url ?? "")
+      const what = errorText(error)
+      if (limiter.allow(`${req.method} ${route} ${what}`)) {
+        const where = process.env.MEDUSA_ENV || "medusa"
+        void sendAlert(url, `[CETECH Medusa ${where}] ${res.statusCode} on ${req.method} ${route}\n${what}\nSee the medusa service's log for the full error.`)
+      }
+    }
+  } catch { /* an alert must never change the answer */ }
+  return answered
+}
+
 export default defineMiddlewares({
   routes: [{ matcher: "/admin*", middlewares: [bridgeGuard] }],
+  errorHandler: alertingErrorHandler,
 })

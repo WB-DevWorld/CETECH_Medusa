@@ -18,6 +18,8 @@
 
 ## Blockers
 
+- **Production launch (19 Dec evening)** waits on the owner's items in LAUNCH-OWNER-TODO.md. The largest: the Bridge (and PIM) on **production** ERPNext, without which production Medusa has nothing to sell; Paystack live activation; the off-site bucket.
+
 - **Products from ERPNext wait on us.** The ERPNext team built products and prices to Medusa (Bridge PR 36, 18 Dec, not merged, off). It needs from this team: the **staging https address** and a **limited admin key**. Medusa open source has no per-key permissions (a secret key acts as the admin user who made it), so "limited" means a dedicated Bridge admin user plus a route allow-list in this repo for that user. **The user, the allow-list and the key script are built and merged (18 Dec, MEDUSA-FOR-THE-BRIDGE.md); what is left is the staging address, then the owner runs the script on staging and types the key into the Bridge.** Their sender also needs each company's stock location `company` metadata and `store.metadata.channel_companies`, which the seed sets.
 - **Tax and delivery accounts for Bridge orders.** The Bridge holds an order for a person unless each stock location (`erpnext_tax_account`, `erpnext_delivery_account` in metadata) or its connection names those accounts. The seed doesn't set them yet.
 - **No server deployment** on the new Dokploy projects yet.

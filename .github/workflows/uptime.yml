@@ -1,0 +1,72 @@
+name: Production uptime
+# The external check of production CETECH Medusa (docs/handover/MONITORING.md): from GitHub, every
+# 15 minutes, it checks that /health answers over https, that the certificate has more than 14 days
+# left and, when the publishable key is given, that the Store API offers Paystack in Ghana.
+# The address and keys are repository SECRETS (Settings, Secrets and variables, Actions), never in
+# this public file:
+#   PROD_MEDUSA_URL          the production https address, no path (required; without it this skips)
+#   PROD_PUBLISHABLE_KEY     the "Matlao API" publishable key (optional: adds the Store API check)
+#   ALERT_WEBHOOK_URL        the alert channel (optional: GitHub also emails on a failed run)
+# GitHub runs scheduled jobs late at busy times, and stops them after 60 days without a commit to
+# the repository: an uptime service is the stronger check (MONITORING.md).
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      URL: ${{ secrets.PROD_MEDUSA_URL }}
+      PK: ${{ secrets.PROD_PUBLISHABLE_KEY }}
+      ALERT: ${{ secrets.ALERT_WEBHOOK_URL }}
+    steps:
+      - name: Check production
+        id: check
+        run: |
+          if [ -z "$URL" ]; then echo "PROD_MEDUSA_URL is not set yet; nothing to check."; exit 0; fi
+          fail=""
+          ok=""
+          for i in 1 2 3; do
+            if curl -sf --max-time 15 "$URL/health" > /dev/null; then ok=yes; break; fi
+            sleep 20
+          done
+          [ -n "$ok" ] || fail="$fail /health does not answer (3 tries);"
+          host=$(echo "$URL" | sed -E 's#^https?://([^/:]+).*#\1#')
+          end=$(echo | openssl s_client -servername "$host" -connect "$host:443" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
+          if [ -z "$end" ]; then fail="$fail no TLS certificate read;"
+          else
+            days=$(( ( $(date -d "$end" +%s) - $(date +%s) ) / 86400 ))
+            echo "Certificate: $days days left"
+            [ "$days" -gt 14 ] || fail="$fail the TLS certificate ends in $days days;"
+          fi
+          if [ -n "$PK" ] && [ -n "$ok" ]; then
+            region=$(curl -sf --max-time 15 -H "x-publishable-api-key: $PK" "$URL/store/regions" | jq -r '.regions[] | select(.currency_code=="ghs") | .id' | head -1)
+            if [ -z "$region" ]; then fail="$fail the Store API has no Ghana region;"
+            elif ! curl -sf --max-time 15 -H "x-publishable-api-key: $PK" "$URL/store/payment-providers?region_id=$region" | jq -e '.payment_providers[] | select(.id=="pp_matlao-paystack_paystack")' > /dev/null; then
+              fail="$fail Paystack is not offered in Ghana;"
+            fi
+          fi
+          if [ -n "$fail" ]; then
+            echo "FAILED:$fail"
+            echo "detail=$fail" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          echo "Production answers."
+      - name: Alert
+        if: failure() && env.ALERT != ''
+        env:
+          DETAIL: ${{ steps.check.outputs.detail }}
+        run: |
+          text="[CETECH Medusa production, external check] FAILING:${DETAIL:- the check did not finish}"
+          case "$ALERT" in
+            *ntfy*) curl -s --max-time 10 -H "content-type: text/plain" --data-binary "$text" "$ALERT" ;;
+            *discord*) jq -n --arg t "$text" '{content:$t}' | curl -s --max-time 10 -H "content-type: application/json" --data-binary @- "$ALERT" ;;
+            *) jq -n --arg t "$text" '{text:$t}' | curl -s --max-time 10 -H "content-type: application/json" --data-binary @- "$ALERT" ;;
+          esac

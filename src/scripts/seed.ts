@@ -71,7 +71,8 @@ export default async function seedMatlaoShop({ container }: ExecArgs) {
   // non-production servers that ask for it (staging without a Paystack test key).
   const providers: string[] = []
   if (process.env.PAYSTACK_SECRET_KEY) providers.push(SHOP.paystackProviderId)
-  if (process.env.NODE_ENV !== "production" && process.env.MEDUSA_ALLOW_MANUAL_PAYMENT === "true") providers.push("pp_system_default")
+  // Never on production (MEDUSA_ENV=production), even if someone types NODE_ENV=staging for the seed.
+  if (process.env.MEDUSA_ENV !== "production" && process.env.NODE_ENV !== "production" && process.env.MEDUSA_ALLOW_MANUAL_PAYMENT === "true") providers.push("pp_system_default")
   let [region] = await regions.listRegions({ name: GHANA.regionName })
   if (!region) {
     const { result } = await createRegionsWorkflow(container).run({

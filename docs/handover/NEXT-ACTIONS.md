@@ -2,6 +2,10 @@
 
 Update this file at the end of every session.
 
+## 18 Dec 2026, production launch prepared (not deployed)
+
+Built and merged for the launch on 19 Dec evening; production not touched. `ops/compose.production.yml` (MEDUSA_ENV=production, dumps every 6 hours kept 30 days, `medusa-monitor`, capped logs, autodeploy off); the server refuses unsafe settings at boot (`src/lib/launch-checks.ts`: live key only on production, test key on production only with `PAYSTACK_ALLOW_TEST_KEY=true`, https and no staging addresses, no manual payment or samples); read-only readiness check `src/scripts/launch-readiness.ts`; 5xx alerts to `ALERT_WEBHOOK_URL`; external uptime workflow (`.github/workflows/uptime.yml`, idle until the `PROD_MEDUSA_URL` secret is set). Docs: PRODUCTION-LAUNCH-RUNBOOK.md, GO-NO-GO-AND-ROLLBACK.md, MONITORING.md, LAUNCH-OWNER-TODO.md. Next: the owner's items in LAUNCH-OWNER-TODO.md (biggest: the Bridge on production ERPNext, Paystack live activation, the bucket, the alert channel); then the runbook from step 1 with the owner's typed approvals.
+
 ## 18 Dec 2026, staging sign-off list
 
 Plan (the owner, 18 Dec): finish staging on the morning of 19 Dec, launch to production that evening. Production is prepared in a separate thread.

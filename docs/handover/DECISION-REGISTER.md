@@ -38,6 +38,9 @@ M-numbers are from the Matlao project's decision log (ContentDomains `docs/hando
 | CM-016 | 18 Dec | Signed order webhooks to the Bridge: thin messages (ids and states, no customer details), HMAC-SHA256 over `timestamp.body`, base64, 5-minute window, 3 tries; off until `BRIDGE_WEBHOOK_URL` and `BRIDGE_WEBHOOK_SECRET` are set. The Bridge's hourly read stays the safety net. | This team | Built, merged; Bridge receiver not built (their side) |
 | CM-017 | 18 Dec | Fulfilment intake uses Medusa's own `POST /admin/orders/:id/fulfillments` as Bridge PR 34/36 calls it; nothing custom. | This team | Tested in CI |
 | CM-018 | 18 Dec | The Bridge's key can also be made, replaced and revoked in Medusa Admin (Settings, Commerce Bridge), by a signed-in person only, always for the Bridge's own user. A new key never revokes the current one; revoking is a separate press. | Owner asked for a screen; this team | Built |
+| CM-019 | 18 Dec | Production has its own compose file (`ops/compose.production.yml`, `MEDUSA_ENV=production`), autodeploy off; staging's file is unchanged. The server refuses unsafe settings at boot, and a live Paystack key anywhere but production (`src/lib/launch-checks.ts`). | This team | Built |
+| CM-020 | 18 Dec | Launch path: rehearse on production with a Paystack test key (`PAYSTACK_ALLOW_TEST_KEY=true`, Bridge order sync off, rehearsal order cancelled), then switch to the live key on the owner's GO. | This team (RECOMMENDED to the owner) | Built, awaits the owner |
+| CM-021 | 18 Dec | Monitoring: 5xx alerts from Medusa and an in-server monitor to one webhook (`ALERT_WEBHOOK_URL`), plus an external check (GitHub Actions, secrets only). Production dumps every 6 hours, 30 days, plus the off-site volume backup. | This team | Built |
 
 ## Proposed, not decided (RECOMMENDED)
 

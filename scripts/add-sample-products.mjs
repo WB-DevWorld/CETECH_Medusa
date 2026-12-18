@@ -3,6 +3,7 @@
 // sends real ones. Safe to run again: a product whose handle exists is left alone. Usage:
 //   MEDUSA_URL=http://localhost:9000 MEDUSA_ADMIN_EMAIL=... MEDUSA_ADMIN_PASSWORD=... node scripts/add-sample-products.mjs
 const base = process.env.MEDUSA_URL ?? "http://localhost:9000"
+if (process.env.MEDUSA_ENV === "production") throw new Error("Refusing to run on production (MEDUSA_ENV=production): it makes test products")
 if (process.env.NODE_ENV === "production" && process.env.MEDUSA_ALLOW_SAMPLES !== "true") throw new Error("Refusing to add sample products with NODE_ENV=production; set MEDUSA_ALLOW_SAMPLES=true on staging only")
 if (/matlao\.com/.test(base) && !/staging/.test(base)) throw new Error("Refusing to run against production")
 

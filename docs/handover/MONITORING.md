@@ -1,0 +1,52 @@
+# Monitoring
+
+What watches production CETECH Medusa, and who is told. Built 18 Dec 2026, **not deployed**. Three layers, so that one failure cannot silence all of them.
+
+| Layer | What | Where it runs | Sees |
+|---|---|---|---|
+| 1. Error alerts | Every API request that ends in a server error (5xx) is posted to `ALERT_WEBHOOK_URL` | Inside Medusa (`src/api/middlewares.ts`, `src/lib/alerts.ts`) | Crashes in checkout, payments, the Bridge's calls |
+| 2. In-server monitor | `medusa-monitor` every 5 minutes: `/health`; with `MONITOR_PUBLISHABLE_KEY`, the Store API gives the Ghana region, Paystack is offered, products are listed; the newest dump is under 8 hours old; disk has 15% free | The production Compose project (`ops/monitor.mjs`) | Medusa down or unhealthy, payments switched off, empty shop, backups stopped, disk filling |
+| 3. External uptime | `/health` from outside, TLS certificate more than 14 days left, Paystack offered | GitHub Actions every 15 minutes (`.github/workflows/uptime.yml`), and an uptime service if the owner adds one | The whole server or its network down, DNS or certificate broken |
+
+Plus **Dokploy's own notifications** (Settings, Notifications): turn on "App deploy" and "App build error", and "Server threshold" (CPU and memory) where offered, to the same channel or email.
+
+## The alert channel (owner chooses)
+
+`ALERT_WEBHOOK_URL` takes any of these (the message format is chosen from the address):
+
+- **ntfy** (`https://ntfy.sh/<long random topic>`): push notifications on a phone through the free ntfy app, no account. The topic name is the only secret, so make it long and random. RECOMMENDED for launch night: fastest to set up.
+- **Discord** channel webhook, **Slack** incoming webhook, or **Google Chat** space webhook, if the team already uses one.
+
+Set the same URL in Dokploy (Environment tab) and as the GitHub secret `ALERT_WEBHOOK_URL`. Test it before launch: the monitor posts `monitor started` on every start, so a deploy is a test.
+
+## What an alert looks like and what to do
+
+| Alert | Meaning | First step |
+|---|---|---|
+| `[CETECH Medusa production] 500 on POST /store/carts/:id/complete` + error line | A request failed inside Medusa. The same error is sent at most every 15 minutes, 20 alerts an hour in all | Open the `medusa` log in Dokploy at that time. Checkout errors: consider rollback R0 (GO-NO-GO-AND-ROLLBACK.md) |
+| `FAILING: Medusa health` | Medusa does not answer inside the server | Dokploy: is `medusa` running, restarting, out of memory? Log. R1 if a deploy caused it |
+| `FAILING: Paystack offered` | The Ghana region no longer offers Paystack | The key was removed or the region changed in the admin. Check `PAYSTACK_SECRET_KEY`, run the seed (it adds the provider back, never removes one) |
+| `FAILING: Products for sale` | The Store API lists nothing | Bridge problem or products unpublished. Ask the Bridge team; check Medusa Admin |
+| `FAILING: Database backup` | No new dump for 8 hours | `medusa-backup` log; disk space |
+| `FAILING: Disk space` | Under 15% free | Dokploy, Docker cleanup; old images; never delete volumes |
+| `[… external check] FAILING` | Not reachable from the internet, or certificate ending | DNS, server, Traefik/Dokploy domain, Let's Encrypt |
+
+Each `FAILING` is repeated every 6 hours while it lasts, and a `FIXED` line follows when it passes again.
+
+## Setting up the external check (owner, GitHub)
+
+Repository **Settings, Secrets and variables, Actions, New repository secret**:
+
+- `PROD_MEDUSA_URL` = `https://<production domain>` (no slash at the end)
+- `PROD_PUBLISHABLE_KEY` = the "Matlao API" key (optional; adds the Paystack check)
+- `ALERT_WEBHOOK_URL` = the alert channel (optional; GitHub also emails on a failed run to whoever last changed the workflow's schedule)
+
+Until `PROD_MEDUSA_URL` is set, the workflow does nothing and stays green. Run it once by hand: **Actions, Production uptime, Run workflow**. Secrets are masked in the public logs.
+
+Limits: GitHub may run scheduled jobs late, and pauses them after 60 days without a commit. For a stronger check, add `/health` to an uptime service (UptimeRobot, Better Stack and similar have free plans checking every few minutes) with the owner's email or phone. RECOMMENDED within the first week.
+
+## Not covered yet (RECOMMENDED next)
+
+- **Error tracking with full stack traces** (Sentry or similar; Medusa documents it through the same error handler). Needs an account and a DSN from the owner.
+- **Business checks:** paid Paystack transactions without a Medusa order, orders held by the Bridge. Today: the Paystack dashboard and the Bridge's own screens.
+- **Staging** has none of this by default. Set `ALERT_WEBHOOK_URL` on staging too (a different channel or topic) if wanted; the 5xx alerts then work there as well.

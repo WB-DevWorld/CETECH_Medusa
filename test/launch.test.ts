@@ -1,0 +1,159 @@
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { assertLaunchSettings, launchCheck } from "../src/lib/launch-checks.ts"
+import { judgeReadiness, type Facts } from "../src/lib/launch-readiness.ts"
+import { AlertLimiter, alertBody, errorText, routeShape, sendAlert } from "../src/lib/alerts.ts"
+// @ts-ignore: plain JavaScript run by Node in the monitor container
+import { alertBody as monitorAlertBody, decide, newestAgeHours } from "../ops/monitor.mjs"
+
+const S = "a".repeat(64)
+const prod = {
+  MEDUSA_ENV: "production",
+  PAYSTACK_SECRET_KEY: "sk_live_abc",
+  PAYSTACK_CALLBACK_URL: "https://shop.example.com/shop/return/",
+  MEDUSA_BACKEND_URL: "https://medusa.example.com",
+  STORE_CORS: "https://shop.example.com",
+  ADMIN_CORS: "https://medusa.example.com",
+  AUTH_CORS: "https://medusa.example.com,https://shop.example.com",
+  JWT_SECRET: S,
+  COOKIE_SECRET: "b".repeat(64),
+  DATABASE_URL: "postgres://x",
+  REDIS_URL: "redis://x",
+  ALERT_WEBHOOK_URL: "https://ntfy.sh/topic",
+}
+
+test("good production settings pass with no warnings", () => {
+  assert.deepEqual(launchCheck(prod), { production: true, problems: [], warnings: [] })
+  assert.doesNotThrow(() => assertLaunchSettings(prod, () => {}))
+})
+
+test("a live Paystack key is refused anywhere but production", () => {
+  assert.match(launchCheck({ PAYSTACK_SECRET_KEY: "sk_live_x" }).problems[0], /LIVE key/)
+  assert.match(launchCheck({ MEDUSA_ENV: "staging", PAYSTACK_SECRET_KEY: "sk_live_x" }).problems[0], /LIVE key/)
+  assert.deepEqual(launchCheck({ PAYSTACK_SECRET_KEY: "sk_test_x" }).problems, [])
+  assert.deepEqual(launchCheck({}).problems, [])
+})
+
+test("a public key or junk is not taken as the secret key", () => {
+  assert.match(launchCheck({ PAYSTACK_SECRET_KEY: "pk_test_x" }).problems[0], /not a Paystack secret key/)
+})
+
+test("staging and CI settings are untouched by the production rules", () => {
+  const ci = { PAYSTACK_SECRET_KEY: "sk_test_ci_never_charges", STORE_CORS: "http://localhost:3000", MEDUSA_ALLOW_MANUAL_PAYMENT: "true", JWT_SECRET: "short" }
+  assert.deepEqual(launchCheck(ci), { production: false, problems: [], warnings: [] })
+})
+
+test("production refuses a test key unless the rehearsal flag is set, then warns", () => {
+  assert.match(launchCheck({ ...prod, PAYSTACK_SECRET_KEY: "sk_test_x" }).problems.join(), /test key on production/)
+  const rehearsal = launchCheck({ ...prod, PAYSTACK_SECRET_KEY: "sk_test_x", PAYSTACK_ALLOW_TEST_KEY: "true" })
+  assert.deepEqual(rehearsal.problems, [])
+  assert.match(rehearsal.warnings[0], /TEST mode/)
+  assert.match(launchCheck({ ...prod, PAYSTACK_SECRET_KEY: "" }).problems.join(), /must be set/)
+})
+
+test("production refuses http, localhost and staging addresses", () => {
+  const r = launchCheck({ ...prod, STORE_CORS: "https://shop.example.com,http://localhost:3000", PAYSTACK_CALLBACK_URL: "https://staging.example.com/shop/return/", MEDUSA_BACKEND_URL: "http://medusa.example.com" })
+  assert.equal(r.problems.length, 3)
+  assert.match(r.problems.join("\n"), /localhost/)
+  assert.match(r.problems.join("\n"), /staging/)
+  assert.match(r.problems.join("\n"), /https/)
+  assert.match(launchCheck({ ...prod, ADMIN_CORS: "https://api-staging.example.com" }).problems[0], /staging/)
+})
+
+test("production refuses weak or equal secrets, manual payment and samples", () => {
+  const r = launchCheck({ ...prod, JWT_SECRET: "x", COOKIE_SECRET: "x", MEDUSA_ALLOW_MANUAL_PAYMENT: "true", MEDUSA_ALLOW_SAMPLES: "true", REDIS_URL: "" })
+  assert.equal(r.problems.length, 6)
+  assert.throws(() => assertLaunchSettings({ ...prod, MEDUSA_ALLOW_MANUAL_PAYMENT: "true" }, () => {}), /will not start/)
+})
+
+test("an unknown MEDUSA_ENV is refused", () => {
+  assert.match(launchCheck({ MEDUSA_ENV: "prod" }).problems[0], /MEDUSA_ENV/)
+})
+
+const facts = (over: Partial<Facts> = {}): Facts => ({
+  settings: launchCheck(prod),
+  region: { name: "Ghana", currency: "ghs", providers: ["pp_matlao-paystack_paystack"] },
+  locations: [
+    { name: "CETECH store", metadata: { company: "cetech", erpnext_company: "C", erpnext_warehouse: "W", erpnext_cost_center: "CC", erpnext_tax_account: "T", erpnext_delivery_account: "D", placeholder: false } },
+    { name: "Consolidated Businesses store", metadata: { company: "consolidated", erpnext_company: "CB", erpnext_warehouse: "W", erpnext_cost_center: "CC", placeholder: true } },
+  ],
+  products: [{ handle: "drill", status: "published", metadata: { company: "cetech" } }],
+  matlaoKey: true,
+  bridgeUser: true,
+  bridgeKeys: 1,
+  adminEmails: ["owner@example.com"],
+  channelCompanies: true,
+  ...over,
+})
+
+test("readiness: a ready production passes; a company that sells nothing may stay placeholder", () => {
+  const r = judgeReadiness(facts())
+  assert.equal(r.ready, true, r.problems.join("; "))
+  assert.ok(r.warnings.some((w) => /Consolidated.*placeholders/.test(w)))
+})
+
+test("readiness: manual payment, samples, no products, no Bridge key, placeholder seller all block", () => {
+  const r = judgeReadiness(facts({
+    region: { name: "Ghana", currency: "ghs", providers: ["pp_system_default"] },
+    products: [{ handle: "sample-cordless-drill-18v", status: "published", metadata: { company: "consolidated" } }],
+    bridgeKeys: 0,
+  }))
+  assert.equal(r.ready, false)
+  const all = r.problems.join("\n")
+  for (const want of [/Paystack is not offered/, /manual/, /Sample or smoke/, /No published products/, /Bridge has no live key/]) assert.match(all, want)
+  const r2 = judgeReadiness(facts({ products: [{ handle: "paint", status: "published", metadata: { company: "consolidated" } }] }))
+  assert.match(r2.problems.join(), /Consolidated.*placeholders/)
+  assert.match(judgeReadiness(facts({ settings: launchCheck({ ...prod, MEDUSA_ENV: "" }) })).problems.join(), /not production/)
+})
+
+test("alerts: the body fits the webhook kind", () => {
+  assert.deepEqual(alertBody("https://ntfy.sh/x", "hi"), { contentType: "text/plain; charset=utf-8", body: "hi" })
+  assert.equal(JSON.parse(alertBody("https://discord.com/api/webhooks/1/2", "hi").body).content, "hi")
+  assert.equal(JSON.parse(alertBody("https://hooks.slack.com/services/x", "hi").body).text, "hi")
+  for (const url of ["https://ntfy.sh/x", "https://discord.com/api/webhooks/1", "https://hooks.slack.com/x", "nonsense"]) {
+    assert.deepEqual(monitorAlertBody(url, "same"), alertBody(url, "same"))
+  }
+})
+
+test("alerts: the same error at most every 15 minutes, 20 an hour in all", () => {
+  const l = new AlertLimiter()
+  assert.equal(l.allow("a", 0), true)
+  assert.equal(l.allow("a", 60_000), false)
+  assert.equal(l.allow("a", 15 * 60_000), true)
+  const m = new AlertLimiter()
+  let sent = 0
+  for (let i = 0; i < 50; i++) if (m.allow(`e${i}`, i * 1000)) sent++
+  assert.equal(sent, 20)
+  assert.equal(m.allow("late", 61 * 60_000), true)
+})
+
+test("alerts: ids are taken out of routes; errors are one line; sending never throws", async () => {
+  assert.equal(routeShape("/admin/orders/order_01JABCDEFGHJKMNPQRSTVWXYZ0/fulfillments?x=1"), "/admin/orders/:id/fulfillments")
+  assert.equal(routeShape("/store/carts/cart_01JABCDEFGHJKMNPQRSTVWXYZ0/complete"), "/store/carts/:id/complete")
+  assert.equal(errorText({ type: "unexpected_state", message: "boom\nstack" }), "unexpected_state: boom")
+  assert.equal(await sendAlert(undefined, "x"), false)
+  assert.equal(await sendAlert("https://x.example", "x", async () => { throw new Error("down") }), false)
+  let got: any
+  assert.equal(await sendAlert("https://hooks.slack.com/x", "x", async (_u, init) => { got = init }), true)
+  assert.equal(got.method, "POST")
+})
+
+test("monitor: tells once when a check fails, repeats after 6 hours, says when fixed", () => {
+  let state = { failing: new Map() }
+  let r = decide({ "Medusa health": "no answer" }, state, 0)
+  assert.deepEqual(r.messages, ["FAILING: Medusa health: no answer"])
+  r = decide({ "Medusa health": "no answer" }, r.state, 60_000)
+  assert.deepEqual(r.messages, [])
+  r = decide({ "Medusa health": "no answer" }, r.state, 6 * 3_600_000)
+  assert.match(r.messages[0], /STILL FAILING/)
+  r = decide({}, r.state, 7 * 3_600_000)
+  assert.deepEqual(r.messages, ["FIXED: Medusa health"])
+  assert.equal(r.state.failing.size, 0)
+})
+
+test("monitor: backup age is the newest dump's", () => {
+  const now = 10 * 3_600_000
+  assert.equal(newestAgeHours([], now), Infinity)
+  assert.equal(newestAgeHours([{ name: "other.txt", mtimeMs: now }], now), Infinity)
+  assert.equal(newestAgeHours([{ name: "cetech_medusa-1.dump", mtimeMs: 0 }, { name: "cetech_medusa-2.dump", mtimeMs: 8 * 3_600_000 }], now), 2)
+})

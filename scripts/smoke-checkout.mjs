@@ -6,6 +6,7 @@
 const base = process.env.MEDUSA_URL ?? "http://localhost:9000"
 const pk = process.env.MEDUSA_PUBLISHABLE_KEY
 if (!pk) throw new Error("MEDUSA_PUBLISHABLE_KEY is needed")
+if (process.env.MEDUSA_ENV === "production") throw new Error("Refusing to run on production (MEDUSA_ENV=production): it makes test products")
 if (/matlao\.com/.test(base) && !/staging/.test(base)) throw new Error("Refusing to run against production")
 
 async function call(path, { method = "GET", body, token, store = false } = {}) {

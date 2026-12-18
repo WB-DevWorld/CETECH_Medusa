@@ -1,6 +1,12 @@
 import { defineConfig, loadEnv } from "@medusajs/framework/utils"
+import { assertLaunchSettings } from "./src/lib/launch-checks"
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd())
+
+// Refuses to start with unsafe settings: a live Paystack key outside production, or on
+// production (MEDUSA_ENV=production) a test key, staging or http addresses, the simulated
+// payment provider or sample products. See src/lib/launch-checks.ts.
+assertLaunchSettings(process.env)
 
 // CETECH's own shop for Matlao (M-117). Medusa owns carts, checkout, holds and online
 // orders; ERPNext owns stock on hand and the books, joined by the Commerce Bridge.

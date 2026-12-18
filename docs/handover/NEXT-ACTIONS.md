@@ -2,6 +2,10 @@
 
 Update this file at the end of every session.
 
+## 18 Dec 2026, Bridge key page
+
+The owner made the Bridge's key on staging with the terminal command (18 Dec). Medusa Admin now has **Settings, Commerce Bridge**: make a new Bridge key (shown once, made for the Bridge's user, never switches off the current key), see the live keys, revoke one. People only; API keys are refused. Tested in CI (`scripts/smoke-bridge.mjs`, section 6). Next: the owner types the key into the Bridge's Store Connection (Medusa Secret API Key, Read and Write) and presses Test the connection.
+
 ## 18 Dec 2026, staging deployed
 
 Staging is deployed and tested (CURRENT-STATE-AUDIT.md). Waiting on the owner: (1) their own admin user (`medusa user -e <email> --invite`, or with a password they type, in the `medusa` container terminal); (2) run `medusa exec ./src/scripts/bridge-access.js` there and type the key into the Bridge; (3) pass the staging https address and the "Matlao API" key to the Matlao team, who switch `MATLAO_SHOP_STORES` and place a simulated order; (4) Paystack test key and `PAYSTACK_CALLBACK_URL`; (5) an S3 bucket's keys for the off-site volume backup. Known: the first dump of a fresh deploy is taken before migrations and is empty; `medusa exec` prints a harmless "Cannot find module 'ts-node'".

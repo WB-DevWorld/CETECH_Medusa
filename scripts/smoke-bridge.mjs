@@ -133,7 +133,26 @@ const { token } = await call("/auth/user/emailpass", { method: "POST", body: { e
 const users = await raw("/admin/users", { token })
 check(users.status === 200, "an admin person still reads users")
 
-// 6. Signed messages for that order.
+// 6. Settings, Commerce Bridge: a person makes and revokes the Bridge's key from the dashboard.
+const page = await call("/admin/bridge-access", { token })
+check(page.user?.email === "commerce-bridge@bridge.invalid" && page.keys.length >= 1, `the page shows the Bridge's user and ${page.keys.length} live key(s)`)
+const made = await call("/admin/bridge-access/keys", { method: "POST", token, body: {} })
+check(made.token?.startsWith("sk_") && made.key?.redacted, `a person makes a new Bridge key (${made.key.redacted})`)
+const newAuth = `Basic ${Buffer.from(`${made.token}:`).toString("base64")}`
+const withNew = (path) => fetch(base + path, { headers: { authorization: newAuth } }).then((r) => r.status)
+check((await withNew("/admin/regions")) === 200 && (await withNew("/admin/users")) === 403, "the new key works and is held to the Bridge's list")
+check((await raw("/admin/regions", { bridge: true })).status === 200, "making a new key leaves the existing key working")
+check((await raw("/admin/bridge-access/keys", { method: "POST", body: {}, bridge: true })).status === 403, "the Bridge's key cannot make keys")
+const { api_key: other } = await call("/admin/api-keys", { method: "POST", token, body: { title: "Reports", type: "secret" } })
+const otherAuth = `Basic ${Buffer.from(`${other.token}:`).toString("base64")}`
+const otherTry = await fetch(base + "/admin/bridge-access/keys", { method: "POST", headers: { authorization: otherAuth, "content-type": "application/json" }, body: "{}" })
+check(otherTry.status === 403, "another admin's API key cannot make the Bridge's key")
+await call(`/admin/api-keys/${other.id}/revoke`, { method: "POST", token, body: {} })
+check((await raw(`/admin/bridge-access/keys/${other.id}/revoke`, { method: "POST", body: {}, token })).status === 404, "the page cannot revoke a key that is not the Bridge's")
+await call(`/admin/bridge-access/keys/${made.key.id}/revoke`, { method: "POST", token, body: {} })
+check((await withNew("/admin/regions")) === 401, "a revoked Bridge key is refused")
+
+// 7. Signed messages for that order.
 if (server) {
   for (let i = 0; i < 30 && !["order.placed", "order.fulfillment_created"].every((t) => received.some((r) => r.topic === t && r.event.order.id === orderId)); i++) {
     await new Promise((r) => setTimeout(r, 1000))

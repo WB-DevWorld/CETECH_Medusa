@@ -37,6 +37,7 @@ M-numbers are from the Matlao project's decision log (ContentDomains `docs/hando
 | CM-015 | 18 Dec | The Bridge's access: its own password-less admin user and a secret key made by `src/scripts/bridge-access.ts`, held by a route allow-list to exactly the reads and writes of Bridge PRs 32/34/36 (no deletes, batches, cancels, payments, users or keys; a product change may not carry `variants` or `status`). | This team (Medusa OSS has no scoped keys) | Built, merged |
 | CM-016 | 18 Dec | Signed order webhooks to the Bridge: thin messages (ids and states, no customer details), HMAC-SHA256 over `timestamp.body`, base64, 5-minute window, 3 tries; off until `BRIDGE_WEBHOOK_URL` and `BRIDGE_WEBHOOK_SECRET` are set. The Bridge's hourly read stays the safety net. | This team | Built, merged; Bridge receiver not built (their side) |
 | CM-017 | 18 Dec | Fulfilment intake uses Medusa's own `POST /admin/orders/:id/fulfillments` as Bridge PR 34/36 calls it; nothing custom. | This team | Tested in CI |
+| CM-018 | 18 Dec | The Bridge's key can also be made, replaced and revoked in Medusa Admin (Settings, Commerce Bridge), by a signed-in person only, always for the Bridge's own user. A new key never revokes the current one; revoking is a separate press. | Owner asked for a screen; this team | Built |
 
 ## Proposed, not decided (RECOMMENDED)
 

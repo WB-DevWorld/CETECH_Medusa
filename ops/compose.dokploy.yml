@@ -43,6 +43,9 @@ services:
       # Left empty, none are sent and the Bridge reads orders hourly as before.
       BRIDGE_WEBHOOK_URL: ${BRIDGE_WEBHOOK_URL:-}
       BRIDGE_WEBHOOK_SECRET: ${BRIDGE_WEBHOOK_SECRET:-}
+      # Server errors (5xx) are posted here (an ntfy topic, Slack, Discord or Google Chat webhook).
+      # Empty: log only. docs/handover/MONITORING.md.
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
     expose: ["9000"]
     mem_limit: 1g
     depends_on:

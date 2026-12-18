@@ -49,4 +49,4 @@ Limits: GitHub may run scheduled jobs late, and pauses them after 60 days withou
 
 - **Error tracking with full stack traces** (Sentry or similar; Medusa documents it through the same error handler). Needs an account and a DSN from the owner.
 - **Business checks:** paid Paystack transactions without a Medusa order, orders held by the Bridge. Today: the Paystack dashboard and the Bridge's own screens.
-- **Staging** has none of this by default. Set `ALERT_WEBHOOK_URL` on staging too (a different channel or topic) if wanted; the 5xx alerts then work there as well.
+- **Staging** has only the 5xx alerts, and only when `ALERT_WEBHOOK_URL` is set in its Environment tab (use a different ntfy topic from production's). No monitor service, no external check.

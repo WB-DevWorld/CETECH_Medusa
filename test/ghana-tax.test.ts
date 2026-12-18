@@ -108,3 +108,15 @@ test("a company rate's rules follow its products and delivery options", () => {
   assert.equal(companyOf({ company: " CB " }), "cb")
   assert.equal(companyOf({}), null)
 })
+
+test("with lines, each item and delivery line gets its own rounded split that adds up to its total", () => {
+  const item = { id: "cali_1", total: 215, ...line(215) }
+  const ship = { id: "casm_1", total: 30, ...line(30) }
+  const s = taxSplit({ total: 245, items: [item], shipping_methods: [ship] }, true)
+  assert.deepEqual(s.items, [{ id: "cali_1", total: 215, net: 179.16, tax_total: 35.84, taxes: [
+    { code: "VAT", name: "VAT", rate: 15, amount: 26.88 }, { code: "NHIL", name: "NHIL", rate: 2.5, amount: 4.48 }, { code: "GETFUND", name: "GETFund", rate: 2.5, amount: 4.48 },
+  ] }])
+  assert.deepEqual(s.shipping_methods?.[0].taxes.map((t) => t.amount), [3.75, 0.63, 0.63])
+  assert.equal(s.shipping_methods?.[0].net, 24.99)
+  assert.equal(taxSplit({ total: 245, items: [item] }).items, undefined, "without lines, no per-line figures")
+})

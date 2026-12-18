@@ -48,7 +48,7 @@ export function splitRate(r: RateIn): RateOut[] {
 const cents = (n: number) => Math.round((n + Number.EPSILON) * 100)
 
 type TaxLineIn = { code?: string | null; rate?: number | null; total?: unknown; description?: string | null }
-type LineIn = { tax_lines?: TaxLineIn[] | null }
+type LineIn = { id?: string; total?: unknown; tax_lines?: TaxLineIn[] | null }
 
 export type TaxSplit = {
   currency_code: string
@@ -58,7 +58,12 @@ export type TaxSplit = {
   net: number
   taxes: { code: string; name: string; rate: number; amount: number }[]
   tax_total: number
+  /** The same split for each item and each delivery line, each rounded on its own (see below). */
+  items?: LineSplit[]
+  shipping_methods?: LineSplit[]
 }
+
+export type LineSplit = { id: string; total: number; net: number; taxes: TaxSplit["taxes"]; tax_total: number }
 
 const num = (v: unknown): number => {
   if (v && typeof v === "object" && "numeric" in (v as any)) return Number((v as any).numeric)
@@ -71,9 +76,21 @@ const num = (v: unknown): number => {
  * The net is the total minus those rounded parts, so net + VAT + NHIL + GETFund = total exactly.
  * Example: 215.00 = 179.16 + 26.88 + 4.48 + 4.48 (see docs/handover/GHANA-TAX.md on the cent).
  */
-export function taxSplit(input: { currency_code?: string; total: unknown; items?: LineIn[] | null; shipping_methods?: LineIn[] | null }): TaxSplit {
+export function taxSplit(input: { currency_code?: string; total: unknown; items?: LineIn[] | null; shipping_methods?: LineIn[] | null }, perLine = false): TaxSplit {
+  const whole = splitOf(input.total, [...(input.items ?? []), ...(input.shipping_methods ?? [])])
+  const out: TaxSplit = { currency_code: String(input.currency_code ?? "ghs"), ...whole }
+  if (perLine) {
+    // Each line rounded on its own, for a per-line display. Lines can differ from the
+    // order's figures by a pesewa; the order's figures are the ones that count.
+    out.items = (input.items ?? []).map((l) => ({ id: String(l.id ?? ""), ...splitOf(l.total, [l]) }))
+    out.shipping_methods = (input.shipping_methods ?? []).map((l) => ({ id: String(l.id ?? ""), ...splitOf(l.total, [l]) }))
+  }
+  return out
+}
+
+function splitOf(total: unknown, lines: LineIn[]): Omit<TaxSplit, "currency_code" | "items" | "shipping_methods"> {
   const sums = new Map<string, { name: string; rate: number; amount: number }>()
-  for (const line of [...(input.items ?? []), ...(input.shipping_methods ?? [])]) {
+  for (const line of lines) {
     for (const t of line.tax_lines ?? []) {
       const code = t.code ?? "tax"
       const known = GHANA_TAX.parts.find((p) => p.code === code)
@@ -88,10 +105,9 @@ export function taxSplit(input: { currency_code?: string; total: unknown; items?
   const taxes = [...sums.entries()]
     .sort(([a, x], [b, y]) => rank(a) - rank(b) || y.rate - x.rate || a.localeCompare(b))
     .map(([code, e]) => ({ code, name: e.name, rate: e.rate, amount: cents(e.amount) / 100 }))
-  const totalCents = cents(num(input.total))
+  const totalCents = cents(num(total))
   const taxCents = taxes.reduce((s, t) => s + cents(t.amount), 0)
   return {
-    currency_code: String(input.currency_code ?? "ghs"),
     total: totalCents / 100,
     net: (totalCents - taxCents) / 100,
     taxes,

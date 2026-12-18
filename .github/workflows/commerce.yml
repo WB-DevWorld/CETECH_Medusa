@@ -44,6 +44,9 @@ jobs:
       PAYSTACK_SECRET_KEY: sk_test_ci_never_charges
       PAYSTACK_CALLBACK_URL: http://localhost:3000/shop/return/
       NODE_ENV: development
+      # The smoke test listens here for the server's signed order messages to the Bridge.
+      BRIDGE_WEBHOOK_URL: http://localhost:9911/hook
+      BRIDGE_WEBHOOK_SECRET: test-only-bridge-webhook-secret-0000000001
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -65,6 +68,11 @@ jobs:
           for i in $(seq 1 90); do curl -sf http://localhost:9000/health && break; sleep 2; done
           export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-checkout.mjs
+          # The Commerce Bridge's own user and key (a disposable CI key), then what the Bridge does with it.
+          pnpm exec medusa exec ./src/scripts/bridge-access.ts | tee /tmp/bridge-access.log
+          export BRIDGE_SECRET_KEY=$(sed -n 's/^BRIDGE_SECRET_KEY=//p' /tmp/bridge-access.log)
+          pnpm exec medusa exec ./src/scripts/bridge-access.ts | grep -q "No new key made"
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-bridge.mjs
       - if: failure()
         run: tail -n 200 /tmp/medusa.log || true
   image:

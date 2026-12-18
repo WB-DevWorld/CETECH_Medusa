@@ -18,13 +18,14 @@
 
 ## Blockers
 
-- **Products from ERPNext wait on us.** The ERPNext team built products and prices to Medusa (Bridge PR 36, 18 Dec, not merged, off). It needs from this team: the **staging https address** and a **limited admin key**. Medusa open source has no per-key permissions (a secret key acts as the admin user who made it), so "limited" means a dedicated Bridge admin user plus a route allow-list in this repo for that user. Their sender also needs each company's stock location `company` metadata and `store.metadata.channel_companies`, which the seed sets.
+- **Products from ERPNext wait on us.** The ERPNext team built products and prices to Medusa (Bridge PR 36, 18 Dec, not merged, off). It needs from this team: the **staging https address** and a **limited admin key**. Medusa open source has no per-key permissions (a secret key acts as the admin user who made it), so "limited" means a dedicated Bridge admin user plus a route allow-list in this repo for that user. **The user, the allow-list and the key script are built and merged (18 Dec, MEDUSA-FOR-THE-BRIDGE.md); what is left is the staging address, then the owner runs the script on staging and types the key into the Bridge.** Their sender also needs each company's stock location `company` metadata and `store.metadata.channel_companies`, which the seed sets.
 - **Tax and delivery accounts for Bridge orders.** The Bridge holds an order for a person unless each stock location (`erpnext_tax_account`, `erpnext_delivery_account` in metadata) or its connection names those accounts. The seed doesn't set them yet.
 - **No server deployment** on the new Dokploy projects yet.
 
 ## Known gaps and technical debt
 
-- Fulfilment isn't sent to or from Medusa; Matlao's dispatch doesn't mark the Medusa order fulfilled.
+- Fulfilment from ERPNext reaches Medusa only once Bridge PR 34/36 is merged and switched on (Medusa's side is ready and tested in CI); Matlao's dispatch doesn't mark the Medusa order fulfilled.
+- Signed order webhooks are built here but the Bridge has no Medusa receiver yet (its team's work); leave `BRIDGE_WEBHOOK_URL` empty until it has one.
 - The GHS 30 delivery line on the 15 Dec staging order wasn't checked.
 - No file module (local disk). Fine while images are PIM URLs; needs object storage if anyone uploads in the admin. (DonLoft, the planned storage control plane, is an empty repo today.)
 - No returns or refunds flow.

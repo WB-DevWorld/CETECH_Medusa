@@ -1,0 +1,102 @@
+# Medusa for the Commerce Bridge
+
+What CETECH Medusa gives the Commerce Bridge's Medusa adapter (`cetech_commerce_bridge/medusa/`, Bridge PRs 32, 34 and 36), and how to switch it on. Written for both teams. Built 18 Dec 2026; **merged, not deployed** until staging is up.
+
+## 1. The Bridge's own admin user and key
+
+Free Medusa has no scoped API keys: a secret key can do everything the admin user who made it can do. So the Bridge gets:
+
+- **Its own admin user**, `commerce-bridge@bridge.invalid`, marked `metadata.commerce_bridge = true`. It has **no password**: nobody can sign in to the dashboard as it.
+- **A secret API key made for that user**, by a script. Medusa keeps only a hash of it.
+- **An allow-list** (`src/lib/bridge-access.ts`, applied to every `/admin` request by `src/api/middlewares.ts`). A request made with the Bridge's key, or with any secret key titled "Commerce Bridge…", may use only the addresses below. Anything else answers **403** `{"type":"not_allowed"}`. People in the dashboard and other keys are not affected.
+
+### Making the key (staging first; the owner runs it)
+
+On the server, in the Medusa container (Dokploy, service `medusa`, Open Terminal):
+
+```sh
+/srv/node_modules/.bin/medusa exec ./src/scripts/bridge-access.js
+```
+
+It prints the key **once**, on a line starting `BRIDGE_SECRET_KEY=sk_…`. The owner types it into the Bridge's Store Connection (**Medusa Secret API Key**, What the Key May Do: Read and Write). Running the script again makes nothing new. To replace a lost key: `BRIDGE_NEW_KEY=yes` in front of the same command, then revoke the old key in the dashboard (Settings, Secret API Keys) once the Bridge works with the new one.
+
+Never make the Bridge's key in the dashboard as yourself: it would carry your full rights. (If one is made there anyway and titled "Commerce Bridge", the allow-list still holds it.)
+
+### What the key may do
+
+The key is sent as HTTP Basic, the key as the user name and an empty password (as the Bridge does).
+
+| Method | Address under `/admin/` | Used by the Bridge for |
+|---|---|---|
+| GET | `regions` | connection test: the store's currency |
+| GET | `stores` | `metadata.channel_companies` |
+| GET | `stock-locations` | company, warehouse, cost centre of each location |
+| GET | `sales-channels`, `shipping-profiles` | new products |
+| GET | `shipping-options/so_…` | which location an order's delivery sends from |
+| GET | `inventory-items`, `inventory-items/iitem_…` | stock levels |
+| GET | `reservations` | where each order line is held |
+| GET | `orders`, `orders/order_…` | paid orders; one order with its fulfilments |
+| GET | `products`, `products/prod_…` | products by `external_id` or SKU |
+| POST | `inventory-items/iitem_…/location-levels/sloc_…` | set `stocked_quantity` |
+| POST | `inventory-items/iitem_…/location-levels` | a nought stock level for a variant it made |
+| POST | `orders/order_…/fulfillments` | what ERPNext delivered (see 3) |
+| POST | `products` | make a product (draft or published) |
+| POST | `products/prod_…` | change words, pictures, channels, metadata. **Never `variants` or `status`** (403) |
+| POST | `products/prod_…/variants`, `…/variants/variant_…` | make or change a variant and its price |
+| POST | `products/prod_…/options/opt_…` | add a value to a product's choice |
+
+Refused, for example: any DELETE, `products/batch`, order cancel or archive, payments (capture, refund), customers, users, API keys, stores, stock locations, price lists. If the Bridge needs another address, ask this team: it is added to `BRIDGE_RULES` with a test.
+
+## 2. Signed order messages (webhooks)
+
+Medusa tells the Bridge at once when an order changes, so it need not wait for its hourly read. Off until both are set in Medusa's environment (Dokploy):
+
+- `BRIDGE_WEBHOOK_URL`: the Bridge's receiving address, https. With the Bridge's door that is `https://<ERPNext site>/api/method/cetech_commerce_bridge.receiving.door.receive?store=<External Instance>`.
+- `BRIDGE_WEBHOOK_SECRET`: 32 characters or more (`openssl rand -hex 32`). The owner types the same secret on the Bridge's side.
+
+**Topics** (Medusa's own event names): `order.placed`, `order.canceled`, `order.completed`, `order.archived`, `order.fulfillment_created`, `order.fulfillment_canceled`, `payment.captured`, `payment.refunded`.
+
+**Request:** `POST`, `content-type: application/json`, headers:
+
+| Header | Value |
+|---|---|
+| `X-Medusa-Topic` | the topic |
+| `X-Medusa-Event-Id` | a UUID; the same on every retry of one message |
+| `X-Medusa-Timestamp` | seconds since 1970, UTC |
+| `X-Medusa-Signature` | base64 of HMAC-SHA256(secret, `<timestamp>.<raw body>`) |
+
+**Body** (no names, emails, phones or addresses; the Bridge reads the order with its key):
+
+```json
+{
+  "id": "6f1c…", "topic": "payment.captured", "occurred_at": "2026-12-18T10:06:00.000Z",
+  "order": { "id": "order_…", "display_id": 12, "status": "pending", "payment_status": "captured",
+             "fulfillment_status": "not_fulfilled", "sales_channel_id": "sc_…", "currency_code": "GHS",
+             "created_at": "…", "updated_at": "…", "canceled_at": null },
+  "payment_id": "pay_…"
+}
+```
+
+`payment_id` comes with `payment.*` topics, `fulfillment_id` with `order.fulfillment_*`.
+
+**The receiver should:** recompute the signature over the raw body and compare in constant time; refuse a timestamp more than 5 minutes from now; keep one message per event id; answer 2xx quickly. Medusa tries a message up to 3 times (about 2 s and 4 s apart) on a network error, 429 or 5xx; any other answer (401, 404, a redirect) is final and logged. A lost message is put right by the Bridge's hourly read. Test vector: secret `secret`, timestamp `1700000000`, body `{"a":1}` → `SfJOU3QHdD+koCQrtjuUuaR+6Zy74HHM2KIlUK5BFoY=`.
+
+**For the Bridge team (their work, not ours):** the Bridge has a receiver only for WooCommerce today (`commerce_bridge_receivers` in `hooks.py`). Taking these messages needs a `medusa` receiver that checks the headers above, and a secret field on the Medusa connection. Until then, leave `BRIDGE_WEBHOOK_URL` empty; nothing is lost.
+
+## 3. Fulfilment intake
+
+Nothing extra was needed. Bridge PR 34/36 calls Medusa's own `POST /admin/orders/:id/fulfillments` with the order lines, the stock location and `metadata.erpnext_delivery_note`. CI checks this end to end with the Bridge's key (`scripts/smoke-bridge.mjs`): a shop order of 3, fulfilled at the CETECH store, leaves the level at stocked 7, reserved 0, and the Delivery Note is on the fulfilment. Medusa then sends `order.fulfillment_created` (2).
+
+Notes: tracking numbers and "shipped"/"delivered" marks are not sent by the Bridge today (Medusa's `…/fulfillments/:id/shipments` and `…/mark-as-delivered` would be added to the allow-list when they ask).
+
+## 4. Conventions the Bridge relies on
+
+Unchanged; see `MULTI-COMPANY-AND-SALES-CHANNELS.md` and `ERPNEXT-PIM-COMMERCE-BRIDGE-INTEGRATION.md`: location metadata (`company`, `erpnext_company`, `erpnext_warehouse`, `erpnext_cost_center`, optional `erpnext_tax_account`, `erpnext_delivery_account`), product `metadata.company`/`company_name`, `external_id` = PIM code, variant SKU = ERPNext Item code, `store.metadata.channel_companies`.
+
+## 5. How it is checked
+
+- `test/bridge-access.test.ts`: every address the Bridge's client uses is allowed; deletes, batches, cancels, refunds, users, keys and odd paths are refused.
+- `test/bridge-webhook.test.ts`: signing, the test vector, retries, no customer details.
+- CI (`.github/workflows/commerce.yml`): makes the Bridge's user and key on a fresh database, then `scripts/smoke-bridge.mjs` does what the Bridge does with it, checks the refusals, and receives and checks the signed messages.
+
+Tested in CI against a local Medusa only. **Not tested** against the real Bridge or staging.

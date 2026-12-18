@@ -18,7 +18,7 @@ Labels as in `MASTER-PROJECT-HANDOVER.md`.
 | Docker image | `Dockerfile` (was `ops/Dockerfile.commerce`) | Built on 14 Dec in ContentDomains; paths updated for root layout | Image build here not run locally (no Docker daemon); CI builds it |
 | Old staging compose | `ops/compose.matlao-staging.yml` | Historical: for Matlao's old staging server only | DOCUMENTED |
 | File storage | none | **No file module**: uploads would go to local disk. Product images are expected as https URLs from the PIM. | VERIFIED (no file module configured) |
-| Admin users, API keys for the Bridge, webhooks | none | Not built | VERIFIED |
+| Bridge admin user + key script, route allow-list, signed order webhooks | `src/lib/bridge-access.ts`, `src/api/middlewares.ts`, `src/scripts/bridge-access.ts`, `src/lib/bridge-webhook.ts`, `src/subscribers/bridge-order-webhooks.ts` | Merged 18 Dec; tested in CI against a local Medusa (`scripts/smoke-bridge.mjs`); not deployed. See MEDUSA-FOR-THE-BRIDGE.md | VERIFIED |
 
 ## Where it runs
 

@@ -51,6 +51,9 @@ export const BRIDGE_RULES: readonly Rule[] = [
   rule("POST", `products/${id("prod")}/variants`, "make a variant"),
   rule("POST", `products/${id("prod")}/variants/${id("variant")}`, "change a variant and its price"),
   rule("POST", `products/${id("prod")}/options/${id("opt")}`, "add a value to a product's choice"),
+  // Tax (ERPNext is the only source): one company's VAT, NHIL and GETFund lines and its on/off state.
+  rule("GET", "bridge/tax-lines", "read back the tax lines Medusa holds for each company"),
+  rule("POST", "bridge/tax-lines", "set one company's tax lines from ERPNext"),
 ]
 
 const PRODUCT_UPDATE = new RegExp(`^/admin/products/${id("prod")}$`)

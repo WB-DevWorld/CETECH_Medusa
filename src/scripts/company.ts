@@ -6,7 +6,7 @@ import {
   linkSalesChannelsToStockLocationWorkflow,
 } from "@medusajs/medusa/core-flows"
 import { GHANA, SHOP } from "./ghana"
-import { type ChannelCompanies, channelIdsFor } from "./channels"
+import { type ChannelCompanies, channelIdsFor, renamedCompany } from "./channels"
 export type { ChannelCompanies }
 
 /** A company of ERPNext whose products this Medusa sells. Any number may be added. */
@@ -78,5 +78,33 @@ export async function ensureCompany(
       } as never],
     })
     logger.info(`Made ${kind.type} option "${label}" at GHS ${kind.price}${kind.placeholder ? " (placeholder)" : ""}`)
+  }
+}
+
+/**
+ * Renames a company's short word (store channel_companies, its stock location and delivery
+ * options). Used once for Consolidated Businesses, `consolidated` -> `cb` (19 Dec 2026), the word
+ * ERPNext and the Bridge use. Running it again changes nothing. Products carry the word the Bridge
+ * gives them; the Bridge sends `cb`.
+ */
+export async function renameCompany(container: MedusaContainer, from: string, to: string) {
+  const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
+  const stores = container.resolve(Modules.STORE)
+  const locations = container.resolve(Modules.STOCK_LOCATION)
+  const fulfillment = container.resolve(Modules.FULFILLMENT)
+  const [store] = await stores.listStores()
+  const setting = (store.metadata?.channel_companies as ChannelCompanies | undefined) ?? {}
+  if (Object.values(setting).flat().includes(from)) {
+    await stores.updateStores(store.id, { metadata: { ...(store.metadata ?? {}), channel_companies: renamedCompany(setting, from, to) } })
+    logger.info(`Company short word ${from} is now ${to} in the channels setting`)
+  }
+  for (const loc of await locations.listStockLocations({}, { take: 500 })) {
+    if ((loc.metadata as any)?.company === from) {
+      await locations.updateStockLocations(loc.id, { metadata: { ...(loc.metadata ?? {}), company: to } })
+      logger.info(`${loc.name}: company ${from} -> ${to}`)
+    }
+  }
+  for (const o of await fulfillment.listShippingOptions({}, { select: ["id", "metadata"], take: 1000 })) {
+    if ((o.metadata as any)?.company === from) await fulfillment.updateShippingOptions(o.id, { metadata: { ...(o.metadata ?? {}), company: to } } as never)
   }
 }

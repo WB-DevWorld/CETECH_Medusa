@@ -18,3 +18,8 @@ export function withCompany(setting: ChannelCompanies, code: string, channelIds:
   return next
 }
 
+
+/** Renames a company's short word in the channels setting; unchanged when absent (pure; tested). */
+export function renamedCompany(setting: ChannelCompanies, from: string, to: string): ChannelCompanies {
+  return Object.fromEntries(Object.entries(setting).map(([id, codes]) => [id, [...new Set(codes.map((c) => (c === from ? to : c)))]]))
+}

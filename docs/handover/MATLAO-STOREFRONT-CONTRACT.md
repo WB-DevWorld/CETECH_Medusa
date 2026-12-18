@@ -35,6 +35,7 @@ What you must provide:
 | 4 | `GET /store/shipping-options?cart_id=…` | Delivery and pickup choices, priced before payment | `id`, `name`, `amount` (or `calculated_price.calculated_amount`), `type.code` = `delivery` or `pickup`. Options of every location in the channel are listed; Matlao shows only the basket's company. |
 | 5 | `POST /store/carts/:id/shipping-methods` `{option_id}` | Add the chosen option | Updated `total` and `shipping_total`. |
 | 6 | `POST /store/payment-collections` `{cart_id}` then `POST /store/payment-collections/:id/payment-sessions` `{provider_id, data:{email}}` | Start Paystack | The session's `data.paystackTxAuthorizationUrl` (https) is the hosted page Matlao sends the member to. Manual provider: no URL. |
+| 8 | `GET /store/carts/:id/tax-split` (basket, checkout) and `GET /store/orders/:id/tax-split` (order page, receipt). **Added 19 Dec 2026, additive.** | Show the Ghana tax split GRA expects | `tax_split: {currency_code, total, net, tax_total, taxes:[{code, name, rate, amount}]}`, in cedis rounded to the pesewa. `taxes` is VAT 15%, NHIL 2.5%, GETFund 2.5% in that order (as ERPNext sets them for the company), or empty when ERPNext has the company's tax off. `net + taxes = total` exactly; `total` is Medusa's own total. Show these lines on the basket, checkout, order page and receipt. The same lines, unrounded, are in `items[].tax_lines` and `shipping_methods[].tax_lines` (`code` `VAT`, `NHIL`, `GETFUND`). See GHANA-TAX.md. |
 | 7 | `POST /store/carts/:id/complete` | Finish after payment (member returns, or Matlao's worker polls) | `{type:"order", order:{id, display_id, total, currency_code}}` once Paystack confirms; `{type:"cart", error}` while not paid. Medusa must verify with Paystack before making the order. Matlao cancels unpaid checkouts after 24 hours and flags a paid total that differs from what the member saw. |
 
 Matlao does **not** call Medusa for: customers or accounts (members sign in with AccessLobby; the cart carries only email), order history, returns, or fulfilment. Those gaps are listed in section 5.
@@ -46,9 +47,9 @@ Matlao does **not** call Medusa for: customers or accounts (members sign in with
 | `id`, `variants[].id` | Matlao's ids are `med-<store>-variant_…`, `med-<store>-prod_…`, `med-<store>-prod_…-variant_…`. **Ids must be stable**: bags, saved items and orders hold them. | Medusa |
 | `title`, `subtitle`, `description`, `handle`, `thumbnail`, `images[].url` (https only), `categories[].name` | Product card and page | Bridge (from the PIM) |
 | `options`, `variants[].options` | Variation pickers (up to 8 attributes, 40 values each) | Bridge |
-| `variants[].calculated_price.calculated_amount` | Price in cedis, tax included. Variants without a price are hidden. | Bridge (ERPNext price list) |
+| `variants[].calculated_price.calculated_amount` | Price in cedis, tax included (VAT, NHIL and GETFund are inside it, never added on top). Variants without a price are hidden. | Bridge (ERPNext price list) |
 | `variants[].inventory_quantity`, `manage_inventory`, `allow_backorder` | Stock shown. Not managed or backorder allowed = shown as 99. | Bridge (online allocation) |
-| `metadata.company` (lowercase code, e.g. `cetech`, `consolidated`) | Which company sells it; one checkout per company. **Required.** | Bridge |
+| `metadata.company` (lowercase code, e.g. `cetech`, `cb`; Consolidated Businesses was `consolidated` until 19 Dec 2026) | Which company sells it; one checkout per company. **Required.** | Bridge |
 | `metadata.company_name` | "From Consolidated Businesses" on the product | Bridge |
 | `metadata.no_pickup: true` | Hides pickup for that product | Bridge (optional) |
 

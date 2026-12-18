@@ -1,4 +1,5 @@
 import type { ExecArgs } from "@medusajs/framework/types"
+import { companyRates } from "../lib/company-tax"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { BRIDGE_USER_EMAIL } from "../lib/bridge-access"
 import { findBridgeUser, liveBridgeKeys } from "../lib/bridge-keys"
@@ -31,7 +32,11 @@ export default async function launchReadiness({ container }: ExecArgs) {
   const users = await container.resolve(Modules.USER).listUsers({}, { take: 500 })
   const [store] = await container.resolve(Modules.STORE).listStores()
 
+  const taxRegion = (await container.resolve(Modules.TAX).listTaxRegions({ country_code: "gh" })).find((r) => !r.province_code)
+  const held = taxRegion ? await companyRates(container) : null
+
   const result = judgeReadiness({
+    tax: { provider: taxRegion?.provider_id ?? null, offCompanies: held ? [...held.byCompany.entries()].filter(([, r]) => r.metadata?.enabled !== true).map(([c]) => c) : [] },
     settings: launchCheck(process.env),
     region: region ? { name: region.name, currency: region.currency_code, providers } : null,
     locations: locations.map((l: any) => ({ name: l.name, metadata: l.metadata ?? null })),

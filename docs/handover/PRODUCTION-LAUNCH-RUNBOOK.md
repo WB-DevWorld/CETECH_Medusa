@@ -92,7 +92,7 @@ cd /srv/.medusa/server
 /srv/node_modules/.bin/medusa exec ./src/scripts/seed.js
 ```
 
-No `NODE_ENV=staging`, no `MEDUSA_ALLOW_MANUAL_PAYMENT`. The seed makes the Ghana region with **Paystack only**, the two companies' stock locations, delivery GHS 30 and free pickup (CM-007), the two sales channels and their publishable keys, and **no products**. It prints `Made publishable key "Matlao API" … pk_…`: the owner copies that key (it is shown in Medusa Admin too, Settings, Publishable API Keys). Run the seed a second time: it must make nothing new.
+No `NODE_ENV=staging`, no `MEDUSA_ALLOW_MANUAL_PAYMENT`. The seed makes the Ghana region with **Paystack only**, the two companies' stock locations, delivery GHS 30 and free pickup (CM-007), the two sales channels and their publishable keys, and **no products**. It prints `Made publishable key "Matlao API" … pk_…`: the owner copies that key (it is shown in Medusa Admin too, Settings, Publishable API Keys). Run the seed a second time: it must make nothing new. The Ghana tax region must use `tp_ghana_ghana` (three tax lines; the readiness check says "Ghana tax shows VAT, NHIL and GETFund"). Each company's tax lines come from ERPNext through the Bridge (`POST /admin/bridge/tax-lines`, GHANA-TAX.md); until it sends them, the default VAT, NHIL and GETFund apply.
 
 Admin user (the owner, with their own password typed in the terminal, or an invite):
 

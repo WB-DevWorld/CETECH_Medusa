@@ -6,6 +6,10 @@ Update this file at the end of every session.
 
 Step 9 is built and merged: the Bridge's own admin user and key script, a route allow-list that holds its key to exactly what Bridge PRs 32/34/36 call, signed order webhooks (off until configured), and fulfilment intake checked end to end in CI. Page for both teams: `MEDUSA-FOR-THE-BRIDGE.md`. Next, once staging is deployed (another thread): the owner runs `medusa exec ./src/scripts/bridge-access.js` in the staging container and types the printed key into the Bridge's staging Store Connection; give the ERPNext team the staging https address and `MEDUSA-FOR-THE-BRIDGE.md`; ask them for a Medusa webhook receiver (section 2 of that page), then set `BRIDGE_WEBHOOK_URL` and `BRIDGE_WEBHOOK_SECRET` on staging. Not tested against the real Bridge yet.
 
+## 18 Dec 2026, later
+
+PR 2 merged. Daily database dumps built into the compose file (`medusa-backup`, 14 days kept); off-site copy and a restore test wait for staging to be deployed and for the owner's storage keys. The Bridge work is in the section above.
+
 ## 18 Dec 2026, afternoon
 
 The owner answered the open questions (DECISION-REGISTER.md CM-005 to CM-013) and chose the staging subdomain. `ops/compose.dokploy.yml` is built and checked in CI; set-up steps are in DEPLOYMENT-AND-INFRASTRUCTURE.md, "Dokploy". Next: the owner adds the DNS record and either gives an agent Dokploy access or follows those steps; then seed, admin user, sample products, smoke checkout on staging; then backups; then the Bridge's admin user, its route allow-list and key.

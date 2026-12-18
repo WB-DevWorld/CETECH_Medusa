@@ -35,6 +35,15 @@ Set-up on the CETECH_Medusa project's staging environment (production the same, 
    - sample products (staging only): `MEDUSA_ALLOW_SAMPLES=true node /srv/scripts/add-sample-products.mjs`
    - smoke checkout: `MEDUSA_PUBLISHABLE_KEY=pk_... MEDUSA_ADMIN_EMAIL=<email> MEDUSA_ADMIN_PASSWORD=<password> node /srv/scripts/smoke-checkout.mjs` (it makes a test product and order, cancels the order and deletes the product)
 
+### Backups and restore
+
+- `medusa-backup` dumps the database at start and daily at 02:00 UTC into the `medusa_backups` volume (`cetech_medusa-<time>.dump`), keeping 14 days. Its log says each file written or a failure.
+- **Off-site (owner):** add an S3 destination in Dokploy (for example a Backblaze B2 bucket; the owner types its keys), then a volume backup of `medusa_backups` to it, daily.
+- **Restore** (staging first; never over production without the owner's word), in the `medusa-backup` container's terminal:
+  1. `ls -lt /backups` and pick a file.
+  2. Restore into a scratch database to prove it: `createdb -h medusa-postgres -U medusa restore_check && pg_restore -h medusa-postgres -U medusa -d restore_check --no-owner /backups/<file>`, then `psql -h medusa-postgres -U medusa -d restore_check -c "select count(*) from \"order\""` and compare with the live count. Drop it after: `dropdb -h medusa-postgres -U medusa restore_check`.
+  3. A real restore: stop `medusa`, then `pg_restore -h medusa-postgres -U medusa -d cetech_medusa --clean --if-exists --no-owner /backups/<file>`, then start `medusa`.
+
 ### Original suggestion (for reference)
 
 A Dokploy "Compose" service built from this repo with three services (`medusa`, `postgres`, `redis`) on a private network, named volumes for Postgres and Redis, only `medusa` given a domain, and migrate/seed run as one-off commands. Write it as `ops/compose.dokploy.yml`, derived from `ops/compose.matlao-staging.yml` minus the `matlao_internal` external network and the `/etc/matlao/commerce.env` file (Dokploy injects the environment). Keep memory limits.

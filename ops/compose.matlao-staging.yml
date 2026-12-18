@@ -1,5 +1,9 @@
+# HISTORICAL LAYOUT. This is how the shop ran on Matlao's old staging server from 15 Dec 2026,
+# next to the `matlao` compose project. The new home is the CETECH_Medusa Dokploy project on its
+# own staging and production servers (docs/handover/DEPLOYMENT-AND-INFRASTRUCTURE.md). Keep this
+# file until that set-up replaces it and the old staging copy is retired.
 # CETECH's Medusa shop (M-117) on staging: a compose project of its own, next to `matlao`.
-# Run: docker compose -p matlao-commerce --env-file /etc/matlao/commerce.env -f ops/compose.commerce.yml up -d
+# Run: docker compose -p matlao-commerce --env-file /etc/matlao/commerce.env -f ops/compose.matlao-staging.yml up -d
 # /etc/matlao/commerce.env (root-only) holds COMMERCE_IMAGE and the secrets, by these names:
 # POSTGRES_PASSWORD, DATABASE_URL (postgres://medusa:<same password>@commerce-postgres:5432/
 # matlao_commerce?sslmode=disable; no TLS on the project's own network, and Medusa assumes TLS
@@ -10,7 +14,7 @@
 # Never point this at the `matlao` project's database or volumes.
 name: matlao-commerce
 x-medusa: &medusa
-  image: ${COMMERCE_IMAGE:?Set the commerce image, built from ops/Dockerfile.commerce}
+  image: ${COMMERCE_IMAGE:?Set the commerce image, built from the Dockerfile}
   init: true
   security_opt: [no-new-privileges:true]
   # Secrets stay in the root-only file, never in this file or in git.

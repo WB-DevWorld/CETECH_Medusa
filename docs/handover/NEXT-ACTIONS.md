@@ -1,0 +1,15 @@
+# Next actions
+
+Update this file at the end of every session.
+
+## As of 18 Dec 2026 (handover)
+
+1. Read `AGENTS.md` and every file in `docs/handover/`. Verify the claims against the code, the CI run and (when you have access) the servers. Note any difference.
+2. Read the Matlao side of the contract in `WB-DevWorld/ContentDomains` (public): `apps/api/src/shop/medusa.ts`, `stores.ts`, the Medusa parts of `shop.service.ts`, and `docs/API-CONTRACT.md` ("Connected stores", "What connected stores pay"). Don't change that repo.
+3. Skim the other team's repos for context only: `CETECH-ERPNext` (`AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/CONNECTIONS.md`), `cetech_commerce_bridge` (`docs/JOBS.md`, `STOCK.md`, `ORDERS.md`), and closed PR 22. Don't change them.
+4. Send the owner one short report: what you took over, what you verified, and the numbered questions in `OPEN-ISSUES-AND-BLOCKERS.md`.
+5. Write `ops/compose.dokploy.yml` (see `DEPLOYMENT-AND-INFRASTRUCTURE.md`), check it with `docker compose config`, and add it to CI's image job.
+6. With the owner's domain: deploy to the new staging project; migrate, seed, admin user, sample products, smoke checkout on the server. Set up daily Postgres backups and test one restore.
+7. Hand the owner the staging URL and "Matlao API" key for the Matlao team. Ask the Matlao project to switch `MATLAO_SHOP_STORES` and place a simulated order. Check the order's company, reservation and delivery line.
+8. With a Paystack test key: run a real test charge end to end; register the webhook.
+9. Prepare for the Bridge team: a scoped admin key on staging, signed order webhooks, fulfilment intake, and a short "Medusa for the Bridge" page (conventions, endpoints, examples).

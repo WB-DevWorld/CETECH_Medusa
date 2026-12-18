@@ -1,0 +1,49 @@
+# ERPNext, PIM and Commerce Bridge: what they are, and what they need from Medusa
+
+**You don't build any of these.** Another team owns ERPNext (`WB-DevWorld/CETECH-ERPNext`), the PIM (`WB-DevWorld/cetech_pim`) and the Commerce Bridge (`WB-DevWorld/cetech_commerce_bridge`). That team received a handover on 17 Dec 2026 telling it that Medusa exists, that the Bridge will connect to it, and that it does not build Medusa. This page is the mirror of that: what you need to know about them and what you owe them.
+
+## What each one is (DOCUMENTED in their repos, 16–17 Dec)
+
+- **ERPNext** on Frappe 16, deployed by Dokploy; production on four servers. Two companies: CETECH and Consolidated Businesses, each with its own warehouses and cost centres. ERPNext POS runs the physical shop. Payment outcomes are kept only as references, **no Payment Entry** (owner, 20 Nov), unless the owner changes that.
+- **PIM** (`cetech_pim`): Frappe app in the same site. Product families, attributes, products, CT codes / ERPNext Item identity, media, text and translations, approval, a sealed publication snapshot. Public surface `cetech_pim/api.py`. Never names a store.
+- **Commerce Bridge** (`cetech_commerce_bridge`): Frappe app in the same site. Store connections and keys, store ids, a send list with retries (1, 5, 15, 60, 240 minutes, then a person), take-in of incoming messages, stock, prices, orders (into **draft** Sales Orders), customers, delivery notes, Google feed, markets. Only a `woocommerce/` adapter is built. Rules: nothing is sent to a store unless it is Live, has a key the owner typed, and the owner switched it on; a connection needs a row in `CETECH-ERPNext/docs/CONNECTIONS.md`.
+
+## Who owns what data
+
+| Data | Source of truth | Reaches Medusa how | Medusa's role |
+|---|---|---|---|
+| Product content, images, attributes | PIM | Bridge creates/updates Medusa products and variants (admin API) | Read-only copy for selling |
+| Item identity, SKU | PIM → ERPNext Item | Bridge, as variant `sku` | Keep SKUs unique; never invent SKUs |
+| Prices (base, trade) | ERPNext price lists | Bridge sets variant prices in the GHS region | Read-only copy. Online coupons/promotions live in Medusa only |
+| Stock | ERPNext (stock on hand) | Bridge sets `stocked_quantity` per location to an **online allocation** | Owns online holds and reservations |
+| Company, warehouse, cost centre | ERPNext | Stock location metadata (`company`, `erpnext_company`, `erpnext_warehouse`, `erpnext_cost_center`, `placeholder`), product `metadata.company` | Keep them on locations; never change them by hand |
+| Carts, checkout, holds | Medusa | — | Owns |
+| Orders as placed | Medusa | Bridge reads paid orders → one **draft** Sales Order per company | Owns; exposes them |
+| Payment outcome | Paystack | Reference on the Sales Order | Owns the Paystack session and verification |
+| Fulfilment, delivery notes, invoices | ERPNext | Bridge should send fulfilment back to Medusa (not built) | Accept fulfilments |
+| Returns | Start in Medusa (RECOMMENDED) | ERPNext records return, credit note, restock | Initiate, refund through Paystack |
+| Customers | Matlao (members) / the shop | Matched in ERPNext by email or phone | Carts carry email only today |
+
+## The stock rule (RECOMMENDED, not yet confirmed by the owner)
+
+```
+online allocation = actual − non-Medusa reservations − POS open reserve − buffer
+```
+
+Medusa's own paid orders, once they are mirrored into ERPNext as Sales Orders, must be **left out** of that formula, otherwise the same unit is held twice (once by Medusa's reservation, once by the ERPNext order). Bridge 0.14.1 subtracts "open web orders" from stock; for Medusa, its own orders must be added back. This "stock held twice" item waits for the owner. Buffer RECOMMENDED: 2 per item.
+
+## What you owe the Bridge team
+
+1. **A scoped admin API key** for the Bridge (owner types it into the Bridge), on staging first.
+2. **Stable conventions**, documented here and in `MULTI-COMPANY-AND-SALES-CHANNELS.md`: `metadata.company`, `metadata.company_name`, location metadata keys, channel names, and `store.metadata.channel_companies`.
+3. **Signed webhooks** for `order.placed`, `order.canceled`, refunds (RECOMMENDED, so the Bridge doesn't poll only), plus a "changed since" read they can rely on. Agree the format with them; build it here.
+4. **Fulfilment intake:** accept a fulfilment (with tracking) for a Medusa order when ERPNext delivers.
+5. A staging Medusa they can test against, reachable from their staging site.
+
+## What the closed Bridge draft PR 22 did (for reference)
+
+`feat/medusa-adapter` (closed 17 Dec, not merged): `medusa/client.py` (Medusa v2 admin API, secret key as Basic auth; read products and variants by SKU, locations, inventory levels and orders; its only write set `stocked_quantity`), stock through the send list (off by default), paid Medusa orders → draft SOs per company with warehouse and cost centre from the location metadata, idempotent by Medusa order id. It's theirs to restart or not. Don't reopen it.
+
+## How to raise a request with them
+
+Write the request (what, why, the contract change) and ask the owner to pass it to the ERPNext/PIM/Bridge team, or open an issue `[change] …` in `WB-DevWorld/CETECH-ERPNext` if the owner allows it. Don't push to their repositories.

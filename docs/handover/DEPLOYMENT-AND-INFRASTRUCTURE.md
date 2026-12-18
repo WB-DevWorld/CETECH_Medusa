@@ -1,0 +1,36 @@
+# Deployment and infrastructure
+
+This repository is public: **server addresses, dashboard links, hostnames with keys, and secrets are not written here.** The owner gave them in the handover prompt; ask the owner if you don't have them.
+
+## Targets (owner, 18 Dec 2026)
+
+| Environment | Where | State |
+|---|---|---|
+| Staging | Dokploy project "CETECH_Medusa" on CETECH's staging Dokploy server | Project exists, empty |
+| Production | Dokploy project "CETECH_Medusa" on CETECH's production Dokploy server | Project exists, empty. **Nothing goes here without the owner's typed approval.** |
+
+## What one environment needs
+
+- **Medusa server** from this repo's `Dockerfile` (Node 24, `medusa start`, port 9000, `/health`). Measured idle: ~270 MB; limit 1 GB used before.
+- **Postgres 17** (its own, never shared with another app) and **Redis 7** (`--appendonly yes`, `noeviction`). Measured idle: Postgres ~60 MB, Redis ~6 MB.
+- **One-off jobs:** `medusa db:migrate` and the seed (`medusa exec ./src/scripts/seed.js` in the built image). The seed is safe to run again and prints the publishable keys. On staging run the seed with `NODE_ENV=staging` and `MEDUSA_ALLOW_MANUAL_PAYMENT=true`; the server itself always runs with `NODE_ENV=production` so it refuses weak secrets.
+- **Environment** (Dokploy env settings, never git): `DATABASE_URL` (add `?sslmode=disable` when Postgres is on the project's private network: Medusa turns on TLS for any host but localhost and migrations time out otherwise), `REDIS_URL`, `JWT_SECRET`, `COOKIE_SECRET` (each `openssl rand -hex 32`), `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS`, `MEDUSA_BACKEND_URL`, `MEDUSA_DISABLE_TELEMETRY=true`, `PAYSTACK_SECRET_KEY` (test, staging only), `PAYSTACK_CALLBACK_URL`, optional `MATLAO_TRACKING_*`.
+- **A public https domain** for the Store API, because Matlao's API now runs on a different server (see `MATLAO-STOREFRONT-CONTRACT.md` section 1). Matlao refuses plain http except for internal names.
+- **The admin UI** (`/app`) becomes reachable on that domain too. Protect it: strong admin passwords, few admin users, and consider restricting `/app` and `/admin` by IP or a separate internal domain (RECOMMENDED).
+- **Backups:** daily Postgres dumps off the server, and a restore proven on staging before production holds real orders (RECOMMENDED; the ERPNext suite uses Backblaze for its offsite backups).
+- **Disk:** image ~1.3 GB, Postgres and Redis ~0.6 GB at start. Check free space before pulling.
+
+## Suggested Dokploy shape (RECOMMENDED, not built)
+
+A Dokploy "Compose" service built from this repo with three services (`medusa`, `postgres`, `redis`) on a private network, named volumes for Postgres and Redis, only `medusa` given a domain, and migrate/seed run as one-off commands. Write it as `ops/compose.dokploy.yml`, derived from `ops/compose.matlao-staging.yml` minus the `matlao_internal` external network and the `/etc/matlao/commerce.env` file (Dokploy injects the environment). Keep memory limits.
+
+## Moving off Matlao's old staging server
+
+1. Deploy on the new staging project; migrate, seed, create an admin, add sample products, run `scripts/smoke-checkout.mjs`.
+2. Give the owner the new "Matlao API" publishable key and the https URL. The **Matlao team** changes `MATLAO_SHOP_STORES` on Matlao staging and checks a simulated order end to end.
+3. The data on the old server is test data; it does not carry over (new product ids). Old Matlao staging orders that point at the old Medusa become read-only history.
+4. Once the owner agrees, the Matlao team stops the old `matlao-commerce` compose project (without `-v` unless the owner says) and removes `services/commerce`, `ops/Dockerfile.commerce`, `ops/compose.commerce.yml` and the commerce workflow from ContentDomains, pointing to this repo.
+
+## Production
+
+Only after: staging passes a Paystack **test** charge end to end from Matlao; backups and a restore are proven; the Bridge publishes real products to staging; the owner gives live keys and says go.

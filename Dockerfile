@@ -1,5 +1,5 @@
-# CETECH's Medusa shop (M-117), services/commerce, as one image for staging.
-# Build: docker build -f ops/Dockerfile.commerce -t matlao-commerce:<sha> .
+# CETECH Medusa (Matlao shop backend, M-117) as one image.
+# Build: docker build -t cetech-medusa:<sha> .
 FROM node:24-bookworm-slim AS build
 WORKDIR /srv
 RUN corepack enable
@@ -7,9 +7,11 @@ RUN corepack enable
 # holds hoisting rules, written here so the admin build finds its packages.
 RUN printf '%s\n' 'public-hoist-pattern[]=*@medusajs/*' 'public-hoist-pattern[]=@tanstack/react-query' \
       'public-hoist-pattern[]=react-i18next' 'public-hoist-pattern[]=react-router-dom' > .npmrc
-COPY services/commerce/package.json services/commerce/pnpm-lock.yaml services/commerce/pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
-COPY services/commerce/ ./
+COPY medusa-config.ts tsconfig.json ./
+COPY src ./src
+COPY scripts ./scripts
 RUN pnpm build && pnpm prune --prod --config.ignore-scripts=true
 
 FROM node:24-bookworm-slim AS runtime

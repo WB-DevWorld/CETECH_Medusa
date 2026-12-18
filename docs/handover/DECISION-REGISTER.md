@@ -1,0 +1,32 @@
+# Decision register
+
+M-numbers are from the Matlao project's decision log (ContentDomains `docs/handoff/DECISIONS_LOG.md`). New decisions made in this repo start at **CM-001**.
+
+| Id | Date (2026) | Decision | Source | Status |
+|---|---|---|---|---|
+| M-113 | 14 Dec ~19:04 | Medusa v2 is the online commerce core (Option B): catalogue for sale, prices and promotions, carts, holds, orders, returns, regions, B2B; Matlao is the UI. Medusa maintained by Medusa's team (no forks). | Owner, Matlao project | Decided |
+| M-113 | 14 Dec 19:49 | ERPNext and PIM set up master data; Medusa sells; Bridge moves data. Medusa is never a second place where products, prices or stock are entered. | Owner | Decided |
+| M-117 | 14 Dec 20:21 | Build: shop first, marketplace Medusa later (maybe from a copy). | Owner | Decided |
+| M-117 | 14 Dec 20:31–20:36 | Two ERPNext companies (CETECH, Consolidated Businesses), more later; both go to the **same** Medusa; own warehouses and cost centres per company. | Owner | Decided |
+| M-117 | 14 Dec | Channels: "CETECH Next.js shop" = CETECH only; "Matlao shop" = companies by setting (default both). | Owner | Decided, built |
+| M-117 | 14 Dec | Mixed basket = one order per company. | Thread design, follows owner's per-company rule | Built |
+| M-117 | 14 Dec 20:43 | Matlao sells from many Woo and Medusa stores at once, each sell-here or send-out. | Owner | Built (Matlao side) |
+| M-117 | 14 Dec 20:51–21:00 | Connected stores pay a monthly fee + commission; send-out pays per click, tracked sales, or both; percent or fixed. | Owner | Built (Matlao side; tracking subscriber here) |
+| M-117 | 14 Dec | Paystack via the reviewed community plugin plus Matlao checks; MoMo and card; test keys only. | Thread default | Built |
+| M-117 | 14 Dec | Ghana region in cedis, tax-inclusive, one 20% tax line until an accountant says otherwise. | Thread default | Built |
+| M-117 | 14 Dec | Delivery GHS 30 flat and free pickup, priced before payment (Act 772). | Thread default (placeholder) | Built |
+| M-117 | 14 Dec | Staging: separate compose project, own Postgres/Redis, internal only. | Agreed with Matlao staging thread | Superseded by CM-002 |
+| — | 14 Dec 19:08 | Reuse native UI (Medusa admin, Paystack hosted pages, vendor panels) where brand and UX aren't harmed. | Owner | Standing |
+| — | 20 Nov | No Payment Entry in ERPNext for online payments; reference only. | Owner (ERPNext side) | Standing unless changed |
+| CM-001 | 18 Dec | The Medusa work moves to `WB-DevWorld/CETECH_Medusa` with its own team. That team owns the Medusa backend and the API Matlao uses; it does not build ERPNext, PIM or the Bridge. | Owner | Decided |
+| CM-002 | 18 Dec | Staging and production run as Dokploy project "CETECH_Medusa" on CETECH's staging and production servers. | Owner | Decided, not deployed |
+| CM-003 | 18 Dec | The Matlao project keeps the Matlao app and storefront and reads products from this Medusa. | Owner | Decided |
+| CM-004 | 18 Dec | Code moved with history (commits replayed), Medusa project at the repo root; old staging compose kept as `ops/compose.matlao-staging.yml` until retired. | This thread | Done |
+
+## Proposed, not decided (RECOMMENDED)
+
+- Online stock allocation formula with Medusa's own orders left out (see ERPNEXT-PIM-COMMERCE-BRIDGE-INTEGRATION.md); buffer 2.
+- One Paystack charge split to company subaccounts for mixed baskets.
+- Fulfilment from ERPNext Delivery Notes back to Medusa through the Bridge.
+- Marketplace as a separate Medusa (Mercur or own build); sellers' stock and money outside ERPNext.
+- Plans, wallet and Promote as custom Medusa modules (from the 14 Dec design).

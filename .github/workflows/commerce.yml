@@ -1,12 +1,9 @@
 name: Commerce (Medusa)
-# CETECH's Medusa shop backend (M-117). It is its own pnpm project in services/commerce,
-# so its dependencies never touch Matlao's lockfile, and this job runs only when it changes.
+# CETECH Medusa, the Matlao shop's commerce backend (M-117). Moved from ContentDomains on 18 Dec 2026.
 on:
   pull_request:
-    paths: ["services/commerce/**", ".github/workflows/commerce.yml", "ops/Dockerfile.commerce", "ops/compose.commerce.yml"]
   push:
     branches: [main]
-    paths: ["services/commerce/**", ".github/workflows/commerce.yml", "ops/Dockerfile.commerce", "ops/compose.commerce.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,9 +14,6 @@ jobs:
   commerce:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    defaults:
-      run:
-        working-directory: services/commerce
     services:
       postgres:
         image: postgres:17-bookworm
@@ -74,7 +68,7 @@ jobs:
       - if: failure()
         run: tail -n 200 /tmp/medusa.log || true
   image:
-    # The staging image (ops/Dockerfile.commerce) must build, and its compose file must read.
+    # The image (Dockerfile) must build, and its compose file must read.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -83,6 +77,6 @@ jobs:
         run: |
           docker network create matlao_internal
           sudo mkdir -p /etc/matlao && sudo touch /etc/matlao/commerce.env
-          COMMERCE_IMAGE=matlao-commerce:ci docker compose -p matlao-commerce -f ops/compose.commerce.yml config -q
+          COMMERCE_IMAGE=matlao-commerce:ci docker compose -p matlao-commerce -f ops/compose.matlao-staging.yml config -q
       - name: Build the staging image
-        run: docker build -f ops/Dockerfile.commerce -t matlao-commerce:ci .
+        run: docker build -t cetech-medusa:ci .

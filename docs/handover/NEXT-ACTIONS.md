@@ -2,6 +2,19 @@
 
 Update this file at the end of every session.
 
+## 18 Dec 2026, staging sign-off list
+
+Plan (the owner, 18 Dec): finish staging on the morning of 19 Dec, launch to production that evening. Production is prepared in a separate thread.
+
+Done on staging: deploy from main with autodeploy; health over https; seed (runs again without changes); sample products; smoke checkout with reservation and release; daily dumps and one restore test; the owner's admin user; the Bridge key made; the Bridge key page (PR 7) and the CETECH location's ERPNext staging names (PR 8) deployed; Paystack test key and callback set, a Paystack session opened; the Paystack test webhook registered by the owner. The webhook route answers 200 over https, and an unsigned call is ignored (the provider checks Paystack's signature).
+
+Still needs the owner for sign-off:
+1. Type the Bridge key into the Bridge's staging Store Connection and press Test the connection.
+2. Give the Matlao team the staging https address and the "Matlao API" key, so they switch `MATLAO_SHOP_STORES` and place one order paid on Paystack's hosted page with a Paystack test card. Then an agent checks the order's company, reservation, delivery line and payment capture.
+3. Off-site backup: an S3-compatible bucket's keys typed into Dokploy, or a decision that staging keeps local dumps only.
+4. When the ERPNext team's webhook receiver (Bridge PR 37) is live on staging: type `BRIDGE_WEBHOOK_URL` and `BRIDGE_WEBHOOK_SECRET` into Dokploy's Environment.
+5. For production (asked by the ERPNext team): which cost centre the Medusa shop books to.
+
 ## 18 Dec 2026, location names for the Bridge
 
 `src/scripts/set-location-erpnext.ts` sets a company location's ERPNext names from the environment (MEDUSA-FOR-THE-BRIDGE.md, section 4). On staging, the CETECH location gets the ERPNext staging names the ERPNext team gave (company "CETECH Ghana"); the Consolidated location stays as it is and the Bridge sets it aside on staging. Signed order webhooks checked against Bridge PR 37's receiver: same headers, signature, topics and body. Open question for the owner (from the ERPNext team): which cost centre the Medusa shop books to on production.

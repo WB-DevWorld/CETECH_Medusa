@@ -2,13 +2,15 @@
 
 ## Questions for the owner (group them when you ask; each has a recommendation and default)
 
+**Answered 18 Dec** (see DECISION-REGISTER.md CM-005 to CM-013): 1, 3, 4, 5, 8, 9, 10, 11. Still open: 2 (Paystack test key; staging stays simulated until then). New: the Bridge's limited admin key (see Blockers).
+
 1. **Domains** for staging and production Medusa (Store API and admin). Rec: a staging subdomain under a CETECH domain, admin restricted. Default: one staging domain, admin on the same host behind strong passwords.
 2. **Paystack test secret key** for staging. Default: Paystack not offered; staging uses the manual provider.
 3. **Real warehouse, cost centre and store address** for each company. Default: placeholders stay, marked `placeholder: true`.
 4. **Real delivery zones and prices.** Default: GHS 30 flat.
 5. **Mixed-basket payment:** one charge split to subaccounts (rec) or one checkout per company (today's default).
-6. **Stock held twice:** confirm the allocation rule (Medusa's own orders left out) and the buffer (rec 2). Needs the ERPNext/Bridge team too.
-7. **Draft or submitted Sales Orders** for paid Medusa orders. Bridge rule today: draft. Matters for stock. ERPNext team's call with the owner.
+6. ~~Stock held twice~~ **Decided 17 Dec** (CETECH-ERPNext ADR-0009): Medusa's own open orders added back, buffer 2 per item. Built in Bridge 0.14.2.
+7. ~~Draft or submitted Sales Orders~~ **Decided 17 Dec:** draft (ADR-0009). Built in Bridge 0.14.2.
 8. **Who builds the CETECH Next.js storefront** (the second channel)? Rec: this team, later, as a separate repo or folder. Default: nobody yet.
 9. **Marketplace Medusa:** this team, later? Rec: yes, after the shop is live. Default: not started.
 10. **Tax:** confirm the 20% combined line with an accountant. Default: unchanged.
@@ -16,7 +18,8 @@
 
 ## Blockers
 
-- **No product flow from ERPNext yet.** The Bridge's Medusa adapter isn't built (other team). Until then staging can only use sample products. You can't fix this here; you can make it easy (admin key, webhooks, conventions).
+- **Products from ERPNext wait on us.** The ERPNext team built products and prices to Medusa (Bridge PR 36, 18 Dec, not merged, off). It needs from this team: the **staging https address** and a **limited admin key**. Medusa open source has no per-key permissions (a secret key acts as the admin user who made it), so "limited" means a dedicated Bridge admin user plus a route allow-list in this repo for that user. Their sender also needs each company's stock location `company` metadata and `store.metadata.channel_companies`, which the seed sets.
+- **Tax and delivery accounts for Bridge orders.** The Bridge holds an order for a person unless each stock location (`erpnext_tax_account`, `erpnext_delivery_account` in metadata) or its connection names those accounts. The seed doesn't set them yet.
 - **No server deployment** on the new Dokploy projects yet.
 
 ## Known gaps and technical debt

@@ -1,0 +1,83 @@
+# CETECH Medusa on Dokploy: one "Compose" service in the CETECH_Medusa project, built from this
+# repository. The same file serves staging and production; only the environment differs.
+# How to set it up and run it: docs/handover/DEPLOYMENT-AND-INFRASTRUCTURE.md, "Dokploy".
+#
+# - Dokploy clones the repo and builds the image from ./Dockerfile.
+# - Settings come from the service's Environment tab, which Dokploy writes to .env next to this
+#   file. They are never in git. Each variable is named below; nothing else is passed in.
+# - The domain is added in Dokploy's Domains tab on the `medusa` service, port 9000, HTTPS on,
+#   Let's Encrypt. Dokploy adds the Traefik labels and network. Turn on Isolated Deployments so
+#   these service names can't meet another app's on the shared network.
+# - Only `medusa` gets a domain. Postgres and Redis publish no port.
+# - Never delete the volumes (no `down -v`) without the owner's word.
+services:
+  medusa:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    security_opt: [no-new-privileges:true]
+    # Migrations are safe to run on every start and take seconds when there is nothing to do.
+    command: ["sh", "-c", "/srv/node_modules/.bin/medusa db:migrate && exec /srv/node_modules/.bin/medusa start"]
+    environment:
+      NODE_ENV: production
+      # Postgres is on the project's private network: no TLS there, and Medusa assumes TLS for
+      # any host but localhost unless told. POSTGRES_PASSWORD must be URL-safe (openssl rand -hex 32).
+      DATABASE_URL: postgres://medusa:${POSTGRES_PASSWORD}@medusa-postgres:5432/cetech_medusa?sslmode=disable
+      REDIS_URL: redis://medusa-redis:6379
+      JWT_SECRET: ${JWT_SECRET}
+      COOKIE_SECRET: ${COOKIE_SECRET}
+      STORE_CORS: ${STORE_CORS}
+      ADMIN_CORS: ${ADMIN_CORS}
+      AUTH_CORS: ${AUTH_CORS}
+      MEDUSA_BACKEND_URL: ${MEDUSA_BACKEND_URL}
+      MEDUSA_DISABLE_TELEMETRY: "true"
+      # Test key only on staging. Left empty, Paystack is not offered.
+      PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-}
+      PAYSTACK_CALLBACK_URL: ${PAYSTACK_CALLBACK_URL:-}
+      MATLAO_TRACKING_URL: ${MATLAO_TRACKING_URL:-}
+      MATLAO_TRACKING_STORE_KEY: ${MATLAO_TRACKING_STORE_KEY:-}
+      MATLAO_TRACKING_TOKEN: ${MATLAO_TRACKING_TOKEN:-}
+    expose: ["9000"]
+    mem_limit: 1g
+    depends_on:
+      medusa-postgres: {condition: service_healthy}
+      medusa-redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      start_period: 120s
+      timeout: 6s
+      retries: 5
+
+  medusa-postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: medusa
+      POSTGRES_DB: cetech_medusa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [medusa_postgres:/var/lib/postgresql/data]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medusa -d cetech_medusa"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  medusa-redis:
+    image: redis:7-bookworm
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "200mb", "--maxmemory-policy", "noeviction"]
+    volumes: [medusa_redis:/data]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  medusa_postgres:
+  medusa_redis:

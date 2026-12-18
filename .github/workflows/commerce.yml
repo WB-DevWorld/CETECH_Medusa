@@ -58,9 +58,17 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm migrate
-      - run: pnpm seed
-      - name: Seed again; it must make nothing twice
+      - name: Seed without Paystack (as on a server before its test key is typed)
         run: pnpm seed
+        env:
+          PAYSTACK_SECRET_KEY: ""
+      - name: Seed again with Paystack; it must add the provider and make nothing twice
+        run: |
+          pnpm seed
+          PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc \
+            "select payment_provider_id from region_payment_provider where deleted_at is null order by 1" | tee /tmp/providers
+          grep -qx 'pp_matlao-paystack_paystack' /tmp/providers
+          grep -qx 'pp_system_default' /tmp/providers
       - run: pnpm exec medusa user -e ci@example.test -p ci-only-password-0001
       - name: Start the server and run the checkout smoke test
         run: |

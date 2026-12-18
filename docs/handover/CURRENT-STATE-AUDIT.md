@@ -25,7 +25,7 @@ Labels as in `MASTER-PROJECT-HANDOVER.md`.
 | Place | State |
 |---|---|
 | Matlao's old staging server (compose project `matlao-commerce`, internal only, alias `commerce`) | **Deployed 15 Dec** and took Matlao order DACB33D9 → Medusa order #2 (company `consolidated`, 1 reserved, simulated payment). HISTORICAL. Whether it is still running today: UNKNOWN; check with the Matlao project before switching anything. |
-| CETECH_Medusa staging Dokploy project (new staging server) | Project exists per the owner; **nothing deployed**. |
+| CETECH_Medusa staging Dokploy project (new staging server) | **Deployed and tested 18 Dec** from `main` with `ops/compose.dokploy.yml` (Compose service `medusa`, https domain via Let's Encrypt behind Cloudflare). `/health` OK over https; seed run twice (nothing made twice); checkout smoke test passed on the server (order made, 3 reserved, released on cancel; manual provider, no real payment); 2 sample products; Store API answers with the "Matlao API" key; a fresh backup was restored into a scratch database with matching counts. Two throwaway admin users (`smoke-test@cetech.test`, `sample-loader@cetech.test`) have random passwords nobody holds. Not yet: the owner's own admin user, Paystack test key, off-site backup copy, the Bridge key, Matlao switched over. |
 | CETECH_Medusa production Dokploy project (new production server) | Project exists per the owner; **nothing deployed**. Needs the owner's go. |
 
 ## In other repositories (not yours, but you depend on them)

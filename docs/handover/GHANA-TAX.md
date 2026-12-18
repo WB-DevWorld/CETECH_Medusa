@@ -86,7 +86,9 @@ For people, the split (`/store/carts/:id/tax-split`, with `?lines=true` also per
 | GETFund 2.5% | 4.48 | 4.48 |
 | Adds up to | 215.01 | **215.00** = total paid |
 
-The taxes match ERPNext's to the pesewa; the net can be a pesewa below a net rounded on its own. Over a basket of several items, rounding each tax once on the basket can differ from adding up per-item rounded taxes by a pesewa or two. RECOMMENDED for the Bridge: book each tax line from the order's `tax_lines` totals rounded the same way, and the net as total minus tax; never change the total.
+**How ERPNext books it (ERPNext team, 18 Dec 2026):** each tax from the order's `tax_lines` by `code`, summed over items and delivery, rounded once per order to 2 places half up, to the VAT, NHIL and GETFund accounts; these match the customer's figures and the total never changes. ERPNext rounds each line's net on its own, so its income can differ from Medusa's net (total minus tax) by a pesewa; that goes to the company's Round Off account, never a tax account. Over 5 pesewas stops the order for a person. For 215.00: VAT 26.88, NHIL 4.48, GETFund 4.48, income 179.17, round off −0.01; Medusa's 179.16 is income plus round off.
+
+**The codes `VAT`, `NHIL` and `GETFUND` are fixed:** the Bridge books by them. Medusa keeps the codes the Bridge sends (upper case) and its default uses these three; a test guards both (`test/ghana-tax.test.ts`). Changing them needs the ERPNext team first.
 
 ## Set-up and upgrade
 

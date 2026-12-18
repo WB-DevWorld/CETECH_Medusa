@@ -30,7 +30,7 @@ Products, companies and orders
 - [ ] ⛔ Each company that sells has its real **production** ERPNext names on its stock location (warehouse, cost centre, company); `placeholder` false.
 - [ ] ⚠ Each selling company has its tax and delivery accounts (else the Bridge holds its orders for a person).
 - [ ] ⛔ The Bridge's production connection passes Test the connection with its own key (Settings, Commerce Bridge), and the Bridge team is ready to switch on order sync at launch.
-- [ ] ⚠ Delivery GHS 30 flat and free pickup are right for launch (CM-007). Tax shown as 20% inside the price (CM-011).
+- [ ] ⚠ Delivery GHS 30 flat and free pickup are right for launch (CM-007). Tax shown inside the price as VAT 15, NHIL 2.5 and GETFund 2.5 (CM-011, GHANA-TAX.md); the readiness check confirms `tp_ghana_ghana` and warns if any company's tax is off.
 
 Backups and monitoring
 - [ ] ⛔ `medusa-backup` wrote a dump after the seed; the off-site volume backup ran once and the file is in the bucket.

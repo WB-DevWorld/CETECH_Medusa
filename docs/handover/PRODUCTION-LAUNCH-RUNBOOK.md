@@ -114,7 +114,7 @@ Then set `MONITOR_PUBLISHABLE_KEY` to the "Matlao API" key in the Environment ta
    /srv/node_modules/.bin/medusa exec ./src/scripts/set-location-erpnext.js
    ```
 
-   A company that sells nothing at launch may stay a placeholder; the readiness check then only warns.
+   `LOCATION_COMPANY` is the company's short word: `cetech` or `cb` (Consolidated Businesses). A company that sells nothing at launch may stay a placeholder; the readiness check then only warns.
 2. **The Bridge's key:** Medusa Admin on `https://<production domain>/app`, **Settings, Commerce Bridge, Make the Bridge's key**. The owner copies it (shown once) into the **production** Bridge's Store Connection: Medusa address `https://<production domain>`, Medusa Secret API Key, Read and Write. Press the Bridge's **Test the connection**.
 3. **Products:** the Bridge team switches on product publishing for the production connection. Products arrive as **drafts** (Bridge PR 36); they are published by the Bridge or by the owner in Medusa Admin when they look right. Check: prices in GHS, stock at the right company location, images load.
 4. **Orders to ERPNext:** keep the Bridge's order sync for production **off during the rehearsal** (step 8), so the rehearsal order does not become a Sales Order in production ERPNext. The Bridge team switches it on at launch (step 11).

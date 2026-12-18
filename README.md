@@ -1,0 +1,31 @@
+# CETECH Medusa
+
+The Medusa v2 commerce backend behind the **Matlao shop**: CETECH's sellable catalogue, prices, carts, stock holds, orders, returns and Paystack payments, for the companies CETECH runs (CETECH and Consolidated Businesses).
+
+Products come from **ERPNext and the PIM through the Commerce Bridge**. Matlao (the hair and beauty app, repo `WB-DevWorld/ContentDomains`) reads them through Medusa's Store API and checks out against it. Paid orders go back to ERPNext through the Bridge.
+
+```
+PIM + ERPNext  --(Commerce Bridge)-->  CETECH Medusa  --(Store API)-->  Matlao storefront
+      ^                                     |
+      +------(orders, via the Bridge)-------+
+```
+
+- Agents: start with [`AGENTS.md`](AGENTS.md), then [`docs/handover/`](docs/handover/).
+- How it is built and run: [`docs/MEDUSA.md`](docs/MEDUSA.md).
+- The API Matlao relies on: [`docs/handover/MATLAO-STOREFRONT-CONTRACT.md`](docs/handover/MATLAO-STOREFRONT-CONTRACT.md).
+
+## Quick start (local)
+
+```
+cp .env.template .env            # fill DATABASE_URL, REDIS_URL, secrets
+pnpm install
+pnpm migrate && pnpm seed        # seed prints the publishable keys
+pnpm exec medusa user -e you@example.test -p <password>
+pnpm dev                         # http://localhost:9000/app is the admin
+```
+
+Checks: `pnpm typecheck`, `pnpm test`, `pnpm build`; `node scripts/smoke-checkout.mjs` runs a real checkout against a running server (it refuses production).
+
+## History
+
+Built in `WB-DevWorld/ContentDomains` (`services/commerce`) from 14 Dec 2026 and moved here on 18 Dec 2026. The first commits on `main` are those commits replayed with their authors, dates and messages; PR numbers in them refer to ContentDomains.

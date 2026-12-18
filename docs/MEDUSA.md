@@ -1,5 +1,7 @@
 # CETECH's Medusa shop backend (M-117)
 
+> Moved here from `WB-DevWorld/ContentDomains` (`services/commerce`) on 18 Dec 2026. Paths below are this repository's: the Medusa project is at the root, `Dockerfile` was `ops/Dockerfile.commerce`, and `ops/compose.matlao-staging.yml` was `ops/compose.commerce.yml`. "Matlao" files such as `docs/API-CONTRACT.md` are still in ContentDomains. Start with `AGENTS.md` and `docs/handover/`.
+
 Medusa v2 is the commerce core behind the Matlao shop for CETECH's own goods
 (M-113, revised 14 December 2026). Matlao keeps the screens and the member's account;
 Medusa keeps the catalogue for sale, prices, carts, stock holds, orders and returns;
@@ -35,9 +37,8 @@ companies in the basket.
 
 ## Where it lives
 
-`services/commerce` is its own pnpm project, outside the `apps/*` workspace, so Medusa's
-dependencies never change Matlao's lockfile or `pnpm verify`. CI: `.github/workflows/commerce.yml`
-runs only when this folder changes (typecheck, unit tests, build, migrate, seed twice,
+This repository is one pnpm project. CI: `.github/workflows/commerce.yml`
+runs on every pull request and push to main (typecheck, unit tests, build, migrate, seed twice,
 then a real checkout against the running server).
 
 | Piece | File |
@@ -71,7 +72,6 @@ then a real checkout against the running server).
 ## Run it locally
 
 ```
-cd services/commerce
 cp .env.template .env            # fill DATABASE_URL, REDIS_URL, secrets
 pnpm install
 pnpm migrate && pnpm seed        # seed prints the publishable key for Matlao
@@ -101,11 +101,13 @@ When a Medusa store is connected to Matlao in `redirect` mode and pays commissio
 
 Network errors and 5xx are tried three times; other refusals are logged as a warning. Tested on 14 Dec 2026 with a local Medusa and Matlao API: an order after a Matlao click was reported (GHS 900 tax-inclusive, GHS 750 goods, fixed GHS 15 commission charged from the owner wallet), and cancelling it credited the commission back. The same run placed a Matlao sell-here checkout as a real Medusa order (simulate mode, manual provider) and charged the 10% sale commission.
 
-## On staging
+## On Matlao's old staging server (historical, 15 Dec 2026)
+
+The section below describes how the shop ran next to Matlao on Matlao's staging server. The new home is the CETECH_Medusa Dokploy project; see `docs/handover/DEPLOYMENT-AND-INFRASTRUCTURE.md`.
 
 Agreed with the staging-server thread on 14 Dec 2026. Staging only and simulate mode only; nothing here touches production.
 
-- **Own project.** `ops/compose.commerce.yml` is compose project `matlao-commerce`. It has its own Postgres and Redis, with their own volumes (`commerce_postgres`, `commerce_redis`). It never uses the `matlao` project's database or volumes.
+- **Own project.** `ops/compose.matlao-staging.yml` (was `ops/compose.commerce.yml`) is compose project `matlao-commerce`. It has its own Postgres and Redis, with their own volumes (`commerce_postgres`, `commerce_redis`). It never uses the `matlao` project's database or volumes.
 - **Memory limits.** Medusa 1 GB, Postgres 512 MB, Redis 256 MB (Redis capped at 200 MB inside). Measured locally after start: Medusa about 270 MB, Postgres about 60 MB, Redis about 6 MB.
 - **Not reachable from outside.** No published port and no tunnel route. Medusa joins `matlao_internal` (the `matlao` project's network) as `commerce`, so the API reaches it at `http://commerce:9000`. The admin UI stays internal; reach it through an SSH tunnel only if needed.
 - **Secrets** live only in `/etc/matlao/commerce.env` (root-only, `chmod 600`), never in git.
@@ -119,9 +121,9 @@ install -m 600 /dev/null /etc/matlao/commerce.env
 # Fill it in: COMMERCE_IMAGE, POSTGRES_PASSWORD, JWT_SECRET, COOKIE_SECRET (each secret from
 # openssl rand -hex 32) and DATABASE_URL=postgres://medusa:<POSTGRES_PASSWORD>@commerce-postgres:5432/matlao_commerce?sslmode=disable
 # Optional: COMMERCE_TRACKING_*.
-docker build -f ops/Dockerfile.commerce -t matlao-commerce:$(git rev-parse --short HEAD) .
+docker build -t matlao-commerce:$(git rev-parse --short HEAD) .
 #   and put that tag in COMMERCE_IMAGE
-C="docker compose -p matlao-commerce --env-file /etc/matlao/commerce.env -f ops/compose.commerce.yml"
+C="docker compose -p matlao-commerce --env-file /etc/matlao/commerce.env -f ops/compose.matlao-staging.yml"
 $C up -d commerce-postgres commerce-redis
 $C run --rm commerce-migrate
 $C run --rm commerce-seed                 # prints the "Matlao API" pk_ key; safe to run again

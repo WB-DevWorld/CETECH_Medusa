@@ -1,8 +1,8 @@
 {
-  "name": "@matlao/commerce",
+  "name": "cetech-medusa",
   "version": "0.1.0",
   "private": true,
-  "description": "CETECH's own shop for Matlao: Medusa v2 commerce backend (M-117). Not part of the apps/* workspace.",
+  "description": "CETECH Medusa: the Medusa v2 commerce backend behind the Matlao shop (M-117). Moved from WB-DevWorld/ContentDomains services/commerce on 18 Dec 2026.",
   "engines": {
     "node": ">=22.22.0"
   },

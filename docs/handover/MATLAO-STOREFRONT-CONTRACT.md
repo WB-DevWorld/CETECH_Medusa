@@ -1,0 +1,71 @@
+# Contract: what the Matlao storefront needs from CETECH Medusa
+
+**Owners.** The CETECH Medusa team (this repo) owns everything on the Medusa side of this contract and keeps it working. The Matlao team (`WB-DevWorld/ContentDomains`) owns the Matlao API and storefront that call it. Either side changing anything below updates this file in the same pull request and tells the other team before merging. (Ownership split: owner, 18 Dec 2026.)
+
+Matlao never calls Medusa from the browser. The **Matlao API** calls Medusa server to server (`apps/api/src/shop/medusa.ts`, `stores.ts`, `shop.service.ts` in ContentDomains). It uses **only the Store API with a publishable key**; it holds no Medusa admin key. Matlao's tests use a fake Medusa that follows this contract (`apps/api/test/shop-stores.test.ts`).
+
+Verified against ContentDomains `main` at `e5b49e3` (18 Dec 2026) and this repo's seed.
+
+---
+
+## 1. Connection
+
+Matlao lists Medusa as a connected store in its environment variable `MATLAO_SHOP_STORES` (JSON list):
+
+```json
+[{"key":"cetech","kind":"medusa","mode":"sell","label":"CETECH",
+  "url":"https://<medusa staging host>","publishableKey":"pk_<Matlao API key>"}]
+```
+
+Optional fields: `paymentProvider` (default the Paystack provider id), `manualPayment` (true only on staging, for simulated checkouts with the manual provider), `productUrl` (redirect stores only).
+
+What you must provide:
+- **A base URL Matlao's API can reach.** On the old staging server this was `http://commerce:9000` on a shared Docker network. On the new CETECH_Medusa servers it will be a different machine, so it must be **https** with a valid certificate: Matlao accepts plain `http` only for the internal names `commerce`, `medusa`, `localhost` and `127.0.0.1`.
+- **The "Matlao API" publishable key**, linked to the "Matlao shop" sales channel. The seed creates it and prints it. The owner hands it to the Matlao team; it never goes in git.
+- **Medusa's `/health`** answering 200.
+- Timeouts: Matlao gives every call 15 seconds. When Medusa can't be reached at checkout, Matlao answers "Nothing was charged…" (503).
+
+## 2. Calls Matlao makes (all with header `x-publishable-api-key`)
+
+| # | Call | Used for | What Matlao relies on |
+|---|---|---|---|
+| 1 | `GET /store/regions?limit=20` | Find the Ghana region | A region with `currency_code: "ghs"`. If none, the shop shows Medusa as down. |
+| 2 | `GET /store/products?region_id=…&limit=100&offset=…&fields=*variants.calculated_price,+variants.inventory_quantity,*variants.options,*options,*options.values,*images,*categories,+metadata` | The catalogue, paged up to 1,000 products | See section 3. |
+| 3 | `POST /store/carts` `{region_id, email, metadata, items:[{variant_id, quantity}], shipping_address:{first_name, address_1, city, country_code:"gh"}}` | Start checkout for one seller (one company) | `cart.id`, `total`, `currency_code`. Cart metadata: `matlao_order` (Matlao's order id), `matlao_environment`, `company`. |
+| 4 | `GET /store/shipping-options?cart_id=…` | Delivery and pickup choices, priced before payment | `id`, `name`, `amount` (or `calculated_price.calculated_amount`), `type.code` = `delivery` or `pickup`. Options of every location in the channel are listed; Matlao shows only the basket's company. |
+| 5 | `POST /store/carts/:id/shipping-methods` `{option_id}` | Add the chosen option | Updated `total` and `shipping_total`. |
+| 6 | `POST /store/payment-collections` `{cart_id}` then `POST /store/payment-collections/:id/payment-sessions` `{provider_id, data:{email}}` | Start Paystack | The session's `data.paystackTxAuthorizationUrl` (https) is the hosted page Matlao sends the member to. Manual provider: no URL. |
+| 7 | `POST /store/carts/:id/complete` | Finish after payment (member returns, or Matlao's worker polls) | `{type:"order", order:{id, display_id, total, currency_code}}` once Paystack confirms; `{type:"cart", error}` while not paid. Medusa must verify with Paystack before making the order. Matlao cancels unpaid checkouts after 24 hours and flags a paid total that differs from what the member saw. |
+
+Matlao does **not** call Medusa for: customers or accounts (members sign in with AccessLobby; the cart carries only email), order history, returns, or fulfilment. Those gaps are listed in section 5.
+
+## 3. Product data Matlao reads
+
+| Medusa field | How Matlao uses it | Who sets it |
+|---|---|---|
+| `id`, `variants[].id` | Matlao's ids are `med-<store>-variant_…`, `med-<store>-prod_…`, `med-<store>-prod_…-variant_…`. **Ids must be stable**: bags, saved items and orders hold them. | Medusa |
+| `title`, `subtitle`, `description`, `handle`, `thumbnail`, `images[].url` (https only), `categories[].name` | Product card and page | Bridge (from the PIM) |
+| `options`, `variants[].options` | Variation pickers (up to 8 attributes, 40 values each) | Bridge |
+| `variants[].calculated_price.calculated_amount` | Price in cedis, tax included. Variants without a price are hidden. | Bridge (ERPNext price list) |
+| `variants[].inventory_quantity`, `manage_inventory`, `allow_backorder` | Stock shown. Not managed or backorder allowed = shown as 99. | Bridge (online allocation) |
+| `metadata.company` (lowercase code, e.g. `cetech`, `consolidated`) | Which company sells it; one checkout per company. **Required.** | Bridge |
+| `metadata.company_name` | "From Consolidated Businesses" on the product | Bridge |
+| `metadata.no_pickup: true` | Hides pickup for that product | Bridge (optional) |
+
+## 4. Sales tracking back to Matlao (send-out stores)
+
+`src/subscribers/matlao-tracking.ts` reports orders whose cart carries `metadata.matlao_click` to `POST <MATLAO_TRACKING_URL>/api/shop/stores/:key/conversions` with `Authorization: Bearer mts_…`. It applies only when this Medusa is connected to Matlao in redirect mode and pays commission on tracked sales; for the "sell here" store `cetech` it stays off. Settings: `MATLAO_TRACKING_URL`, `MATLAO_TRACKING_STORE_KEY`, `MATLAO_TRACKING_TOKEN`. The body and answers are defined in ContentDomains `docs/API-CONTRACT.md`, "What connected stores pay".
+
+## 5. Gaps both teams know about
+
+1. **Fulfilment:** Matlao's admin "dispatch" and "collected" steps change only Matlao's order. The Medusa order stays unfulfilled. Decide with the Bridge team whether ERPNext's Delivery Note drives Medusa fulfilment (RECOMMENDED: yes, through the Bridge), and whether Matlao should read the status back.
+2. **Delivery price check:** on the 15 Dec staging order, the GHS 30 delivery line on the Medusa order was not checked.
+3. **Mixed baskets:** today one checkout covers one company; the bag keeps the rest. A single payment split across companies is an owner decision (see PAYMENTS-AND-PAYSTACK.md).
+4. **Returns and refunds** start nowhere yet.
+5. **A real storefront that keeps `matlao_click`** in cart metadata is only described, not built (applies to redirect stores).
+
+## 6. Change rules
+
+- Additive changes (new metadata, new options) are safe; tell the Matlao team.
+- Renaming or removing anything in sections 2–3, changing id formats, the region currency, the channel or the key: **breaking**. Agree it with the Matlao team first and give a switch-over date.
+- When moving Medusa to a new server, products and orders don't carry over unless you migrate the database. New ids break Matlao bags and saved items; on staging that is acceptable, in production it isn't.

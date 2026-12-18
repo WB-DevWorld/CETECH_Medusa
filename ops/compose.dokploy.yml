@@ -78,6 +78,23 @@ services:
       timeout: 5s
       retries: 10
 
+  # Daily pg_dump into the medusa_backups volume, 14 days kept (ops/backup.sh).
+  medusa-backup:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    entrypoint: ["sh", "/ops/backup.sh"]
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_HOUR: ${BACKUP_HOUR:-2}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./backup.sh:/ops/backup.sh:ro
+      - medusa_backups:/backups
+    mem_limit: 256m
+    depends_on:
+      medusa-postgres: {condition: service_healthy}
+
 volumes:
   medusa_postgres:
   medusa_redis:
+  medusa_backups:

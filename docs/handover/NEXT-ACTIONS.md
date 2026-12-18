@@ -2,6 +2,10 @@
 
 Update this file at the end of every session.
 
+## 18 Dec 2026, later
+
+PR 2 merged. Daily database dumps built into the compose file (`medusa-backup`, 14 days kept); off-site copy and a restore test wait for staging to be deployed and for the owner's storage keys. The Bridge admin user, its route allow-list, signed order webhooks and fulfilment intake are being built in a separate thread.
+
 ## 18 Dec 2026, afternoon
 
 The owner answered the open questions (DECISION-REGISTER.md CM-005 to CM-013) and chose the staging subdomain. `ops/compose.dokploy.yml` is built and checked in CI; set-up steps are in DEPLOYMENT-AND-INFRASTRUCTURE.md, "Dokploy". Next: the owner adds the DNS record and either gives an agent Dokploy access or follows those steps; then seed, admin user, sample products, smoke checkout on staging; then backups; then the Bridge's admin user, its route allow-list and key.

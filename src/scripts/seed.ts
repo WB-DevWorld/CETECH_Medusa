@@ -7,6 +7,7 @@ import {
   createShippingProfilesWorkflow,
   createTaxRegionsWorkflow,
   linkSalesChannelsToApiKeyWorkflow,
+  updateRegionsWorkflow,
   updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows"
 import { CHANNELS, COMPANIES, GHANA, SHOP } from "./ghana"
@@ -78,6 +79,17 @@ export default async function seedMatlaoShop({ container }: ExecArgs) {
     })
     region = result[0]
     logger.info(`Made region ${GHANA.regionName} with payment providers: ${providers.join(", ") || "none"}`)
+  } else if (providers.length) {
+    // A provider configured after the first seed (a Paystack key typed later) is added to the
+    // region. Providers already there are kept: the seed never takes a payment method away.
+    const query = container.resolve(ContainerRegistrationKeys.QUERY)
+    const { data: links } = await query.graph({ entity: "region_payment_provider", fields: ["payment_provider_id"], filters: { region_id: region.id } })
+    const current = (links as { payment_provider_id: string }[]).map((l) => l.payment_provider_id)
+    const missing = providers.filter((id) => !current.includes(id))
+    if (missing.length) {
+      await updateRegionsWorkflow(container).run({ input: { selector: { id: region.id }, update: { payment_providers: [...current, ...missing] } } })
+      logger.info(`Added payment providers to ${GHANA.regionName}: ${missing.join(", ")}`)
+    }
   }
 
   // Tax: one Ghana rate for VAT and its levies (ERPNext stays the authority for tax).

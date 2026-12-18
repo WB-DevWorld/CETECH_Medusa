@@ -76,7 +76,7 @@ Each order item and delivery line keeps its lines in `tax_lines` (on `GET /admin
 
 Medusa keeps tax at full precision and rounds nothing: for GHS 215.00 the net is 179.1666…, VAT 26.875, NHIL and GETFund 4.47916… each, adding up to 215.00 exactly.
 
-For people, the split (`/store/carts/:id/tax-split`, `/store/orders/:id/tax-split`, `/admin/orders/:id/tax-split`, the admin card) is rounded **per order, to 2 places (the pesewa), half up**: each tax line's amounts are summed over the whole basket (items and delivery) at full precision, then rounded once; the **net is the total minus those rounded taxes**, so net + taxes = the total paid, exactly.
+For people, the split (`/store/carts/:id/tax-split`, with `?lines=true` also per item and delivery line, each rounded on its own, `/store/orders/:id/tax-split`, `/admin/orders/:id/tax-split`, the admin card) is rounded **per order, to 2 places (the pesewa), half up**: each tax line's amounts are summed over the whole basket (items and delivery) at full precision, then rounded once; the **net is the total minus those rounded taxes**, so net + taxes = the total paid, exactly.
 
 | | Rounded one by one | Medusa split |
 |---|---|---|

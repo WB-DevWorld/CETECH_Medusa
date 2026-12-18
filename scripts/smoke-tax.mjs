@@ -137,6 +137,9 @@ try {
   check(codes(order.items[0].tax_lines) === THREE, `order item tax lines: ${order.items[0].tax_lines.map((l) => `${l.code} ${l.rate}% ${Number(l.total).toFixed(4)}`).join(", ")}`)
   const { tax_split: after } = await call(`/store/orders/${done.order.id}/tax-split`, { store: true })
   check(JSON.stringify(after) === JSON.stringify(before), `order split: ${show(after)}`)
+  const { tax_split: perLine } = await call(`/store/orders/${done.order.id}/tax-split?lines=true`, { store: true })
+  const it = perLine.items?.[0]
+  check(it && it.total === 215 && it.net === 179.16 && it.taxes.length === 3 && perLine.shipping_methods?.length === 1, `per line: item ${it?.total} = ${it?.net} + ${it?.taxes.map((t) => t.amount).join(" + ")}; ${perLine.shipping_methods?.length} delivery line`)
   await call(`/admin/orders/${done.order.id}/cancel`, { method: "POST", token })
 } finally {
   for (const id of made) await raw(`/admin/products/${id}`, { method: "DELETE", token })

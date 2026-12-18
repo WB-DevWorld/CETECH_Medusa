@@ -35,7 +35,7 @@ What you must provide:
 | 4 | `GET /store/shipping-options?cart_id=…` | Delivery and pickup choices, priced before payment | `id`, `name`, `amount` (or `calculated_price.calculated_amount`), `type.code` = `delivery` or `pickup`. Options of every location in the channel are listed; Matlao shows only the basket's company. |
 | 5 | `POST /store/carts/:id/shipping-methods` `{option_id}` | Add the chosen option | Updated `total` and `shipping_total`. |
 | 6 | `POST /store/payment-collections` `{cart_id}` then `POST /store/payment-collections/:id/payment-sessions` `{provider_id, data:{email}}` | Start Paystack | The session's `data.paystackTxAuthorizationUrl` (https) is the hosted page Matlao sends the member to. Manual provider: no URL. |
-| 8 | `GET /store/carts/:id/tax-split` (basket, checkout) and `GET /store/orders/:id/tax-split` (order page, receipt). **Added 19 Dec 2026, additive.** | Show the Ghana tax split GRA expects | `tax_split: {currency_code, total, net, tax_total, taxes:[{code, name, rate, amount}]}`, in cedis rounded to the pesewa. `taxes` is VAT 15%, NHIL 2.5%, GETFund 2.5% in that order (as ERPNext sets them for the company), or empty when ERPNext has the company's tax off. `net + taxes = total` exactly; `total` is Medusa's own total. Show these lines on the basket, checkout, order page and receipt. The same lines, unrounded, are in `items[].tax_lines` and `shipping_methods[].tax_lines` (`code` `VAT`, `NHIL`, `GETFUND`). See GHANA-TAX.md. |
+| 8 | `GET /store/carts/:id/tax-split[?lines=true]` (basket, checkout) and `GET /store/orders/:id/tax-split[?lines=true]` (order page, receipt). **Added 19 Dec 2026, additive.** See section 3a. | Show the Ghana tax split GRA expects | `tax_split: {currency_code, total, net, tax_total, taxes:[{code, name, rate, amount}]}`, in cedis rounded to the pesewa. `taxes` is VAT 15%, NHIL 2.5%, GETFund 2.5% in that order (as ERPNext sets them for the company), or empty when ERPNext has the company's tax off. `net + taxes = total` exactly; `total` is Medusa's own total. Show these lines on the basket, checkout, order page and receipt. The same lines, unrounded, are in `items[].tax_lines` and `shipping_methods[].tax_lines` (`code` `VAT`, `NHIL`, `GETFUND`). See GHANA-TAX.md. |
 | 7 | `POST /store/carts/:id/complete` | Finish after payment (member returns, or Matlao's worker polls) | `{type:"order", order:{id, display_id, total, currency_code}}` once Paystack confirms; `{type:"cart", error}` while not paid. Medusa must verify with Paystack before making the order. Matlao cancels unpaid checkouts after 24 hours and flags a paid total that differs from what the member saw. |
 
 Matlao does **not** call Medusa for: customers or accounts (members sign in with AccessLobby; the cart carries only email), order history, returns, or fulfilment. Those gaps are listed in section 5.
@@ -52,6 +52,22 @@ Matlao does **not** call Medusa for: customers or accounts (members sign in with
 | `metadata.company` (lowercase code, e.g. `cetech`, `cb`; Consolidated Businesses was `consolidated` until 19 Dec 2026) | Which company sells it; one checkout per company. **Required.** | Bridge |
 | `metadata.company_name` | "From Consolidated Businesses" on the product | Bridge |
 | `metadata.no_pickup: true` | Hides pickup for that product | Bridge (optional) |
+
+## 3a. Tax display (Matlao's admin setting)
+
+Matlao's admin chooses how checkout shows tax: **final price only**, **price plus total tax**, or **price plus the VAT, NHIL and GETFund breakdown**. The setting is Matlao's; Medusa gives what all three need. Prices are always tax-included, so the amount the member pays is the same in every mode.
+
+| Need | Where (cart and order alike) |
+|---|---|
+| Final price of an item | `items[].total` (and `items[].unit_price`, tax included) |
+| Final total paid | `total` (cart, order) or `tax_split.total` |
+| Total tax, unrounded | `tax_total`, `items[].tax_total`, `shipping_methods[].tax_total` |
+| Total tax, rounded to the pesewa | `tax_split.tax_total` (cart or order), `tax_split.items[].tax_total` with `?lines=true` |
+| Each tax line, unrounded | `items[].tax_lines[]` and `shipping_methods[].tax_lines[]`: `code` (`VAT`, `NHIL`, `GETFUND`), `rate` (%), `total` (amount), `subtotal` (the net it is on). Use `code`, not `description`. |
+| Each tax line, rounded, per cart or order | `tax_split.taxes[]`: `code`, `name` (to show), `rate`, `amount`; with `tax_split.net` |
+| Each tax line, rounded, per item and delivery line | `tax_split.items[]` and `tax_split.shipping_methods[]` with `?lines=true`: `{id, total, net, tax_total, taxes[]}`; `id` is the cart or order line's id |
+
+Rules: amounts are cedis. Rounded figures are half up to the pesewa, and each set adds up exactly (`net + taxes = total`). Per-line figures are rounded line by line, so their sum can differ from the cart's or order's figures by a pesewa: show the cart or order figures as the totals. `taxes` is empty when ERPNext has the company's tax off; then show the price only. Which lines exist and their rates come from ERPNext (through the Bridge), so show whatever lines are there rather than a fixed three.
 
 ## 4. Sales tracking back to Matlao (send-out stores)
 

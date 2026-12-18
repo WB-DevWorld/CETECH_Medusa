@@ -34,9 +34,11 @@ M-numbers are from the Matlao project's decision log (ContentDomains `docs/hando
 | CM-012 | 18 Dec | Stop the old staging copy on Matlao's server once the new staging works (Matlao team stops it, without deleting volumes). | Owner | Decided, waits for new staging |
 | CM-013 | 18 Dec | Paystack test key not given yet: staging uses the manual (simulated) provider until the owner types one. | Owner (default) | Standing |
 | CM-014 | 18 Dec | Dokploy shape: one Compose service from `ops/compose.dokploy.yml` (Medusa, its own Postgres 17 and Redis 7), migrations on every start, domain only on `medusa`, Isolated Deployments on. | This team | Built |
+| CM-015 | 18 Dec | The Bridge's access: its own password-less admin user and a secret key made by `src/scripts/bridge-access.ts`, held by a route allow-list to exactly the reads and writes of Bridge PRs 32/34/36 (no deletes, batches, cancels, payments, users or keys; a product change may not carry `variants` or `status`). | This team (Medusa OSS has no scoped keys) | Built, merged |
+| CM-016 | 18 Dec | Signed order webhooks to the Bridge: thin messages (ids and states, no customer details), HMAC-SHA256 over `timestamp.body`, base64, 5-minute window, 3 tries; off until `BRIDGE_WEBHOOK_URL` and `BRIDGE_WEBHOOK_SECRET` are set. The Bridge's hourly read stays the safety net. | This team | Built, merged; Bridge receiver not built (their side) |
+| CM-017 | 18 Dec | Fulfilment intake uses Medusa's own `POST /admin/orders/:id/fulfillments` as Bridge PR 34/36 calls it; nothing custom. | This team | Tested in CI |
 
 ## Proposed, not decided (RECOMMENDED)
 
-- Fulfilment from ERPNext Delivery Notes back to Medusa through the Bridge.
 - Marketplace as a separate Medusa (Mercur or own build); sellers' stock and money outside ERPNext.
 - Plans, wallet and Promote as custom Medusa modules (from the 14 Dec design).

@@ -39,6 +39,10 @@ services:
       MATLAO_TRACKING_URL: ${MATLAO_TRACKING_URL:-}
       MATLAO_TRACKING_STORE_KEY: ${MATLAO_TRACKING_STORE_KEY:-}
       MATLAO_TRACKING_TOKEN: ${MATLAO_TRACKING_TOKEN:-}
+      # Signed order messages to the Commerce Bridge (docs/handover/MEDUSA-FOR-THE-BRIDGE.md).
+      # Left empty, none are sent and the Bridge reads orders hourly as before.
+      BRIDGE_WEBHOOK_URL: ${BRIDGE_WEBHOOK_URL:-}
+      BRIDGE_WEBHOOK_SECRET: ${BRIDGE_WEBHOOK_SECRET:-}
     expose: ["9000"]
     mem_limit: 1g
     depends_on:

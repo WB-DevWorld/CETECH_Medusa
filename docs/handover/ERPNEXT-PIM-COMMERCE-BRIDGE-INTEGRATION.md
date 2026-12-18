@@ -20,7 +20,7 @@
 | Carts, checkout, holds | Medusa | — | Owns |
 | Orders as placed | Medusa | Bridge reads paid orders → one **draft** Sales Order per company | Owns; exposes them |
 | Payment outcome | Paystack | Reference on the Sales Order | Owns the Paystack session and verification |
-| Fulfilment, delivery notes, invoices | ERPNext | Bridge should send fulfilment back to Medusa (not built) | Accept fulfilments |
+| Fulfilment, delivery notes, invoices | ERPNext | Bridge sends a fulfilment per Delivery Note (PR 34/36, off) | Accepts fulfilments (core route, allowed for the Bridge's key) |
 | Returns | Start in Medusa (RECOMMENDED) | ERPNext records return, credit note, restock | Initiate, refund through Paystack |
 | Customers | Matlao (members) / the shop | Matched in ERPNext by email or phone | Carts carry email only today |
 
@@ -34,7 +34,9 @@ Medusa's own paid orders, once they are mirrored into ERPNext as Sales Orders, m
 
 ## What you owe the Bridge team
 
-1. **A scoped admin API key** for the Bridge (owner types it into the Bridge), on staging first.
+**Built 18 Dec (merged, not deployed): 1, 3 and 4. See `MEDUSA-FOR-THE-BRIDGE.md`.** 2 is documented there; 5 waits for staging.
+
+1. **A limited admin API key** for the Bridge (owner types it into the Bridge), on staging first. Built: own user, key script, route allow-list.
 2. **Stable conventions**, documented here and in `MULTI-COMPANY-AND-SALES-CHANNELS.md`: `metadata.company`, `metadata.company_name`, location metadata keys, channel names, and `store.metadata.channel_companies`.
 3. **Signed webhooks** for `order.placed`, `order.canceled`, refunds (RECOMMENDED, so the Bridge doesn't poll only), plus a "changed since" read they can rely on. Agree the format with them; build it here.
 4. **Fulfilment intake:** accept a fulfilment (with tracking) for a Medusa order when ERPNext delivers.

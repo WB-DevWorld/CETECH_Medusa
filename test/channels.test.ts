@@ -3,11 +3,11 @@ import assert from "node:assert/strict"
 import { CHANNELS, COMPANIES } from "../src/scripts/ghana.ts"
 import { channelIdsFor, withCompany } from "../src/scripts/channels.ts"
 
-const setting = { matlao: ["cetech", "consolidated"], nextjs: ["cetech"] }
+const setting = { matlao: ["cetech", "cb"], nextjs: ["cetech"] }
 
 test("CETECH sells in both channels; Consolidated Businesses only on Matlao", () => {
   assert.deepEqual(channelIdsFor("cetech", setting), ["matlao", "nextjs"])
-  assert.deepEqual(channelIdsFor("consolidated", setting), ["matlao"])
+  assert.deepEqual(channelIdsFor("cb", setting), ["matlao"])
 })
 
 test("the CETECH Next.js shop starts fixed to CETECH", () => {
@@ -17,14 +17,14 @@ test("the CETECH Next.js shop starts fixed to CETECH", () => {
 })
 
 test("a company switched off in Matlao's setting drops out", () => {
-  assert.deepEqual(channelIdsFor("cetech", { matlao: ["consolidated"] }), [])
+  assert.deepEqual(channelIdsFor("cetech", { matlao: ["cb"] }), [])
 })
 
 test("another ERPNext company can be added to Matlao, never to a fixed channel", () => {
   const next = withCompany(setting, "acme", ["matlao"], ["nextjs"])
-  assert.deepEqual(next.matlao, ["cetech", "consolidated", "acme"])
+  assert.deepEqual(next.matlao, ["cetech", "cb", "acme"])
   assert.deepEqual(channelIdsFor("acme", next), ["matlao"])
-  assert.deepEqual(setting.matlao, ["cetech", "consolidated"], "the old setting is not changed")
+  assert.deepEqual(setting.matlao, ["cetech", "cb"], "the old setting is not changed")
   assert.deepEqual(withCompany(next, "acme", ["matlao"]).matlao, next.matlao, "adding twice changes nothing")
   assert.throws(() => withCompany(setting, "acme", ["nextjs"], ["nextjs"]), /fixed/)
 })
@@ -33,4 +33,10 @@ test("every starting company has its own location, warehouse and cost centre", (
   assert.equal(new Set(COMPANIES.map((c) => c.location.name)).size, COMPANIES.length)
   assert.equal(new Set(COMPANIES.map((c) => c.location.erpnextWarehouse)).size, COMPANIES.length)
   assert.equal(new Set(COMPANIES.map((c) => c.location.erpnextCostCenter)).size, COMPANIES.length)
+})
+
+test("renaming a company's short word keeps the rest of the setting", async () => {
+  const { renamedCompany } = await import("../src/scripts/channels.ts")
+  assert.deepEqual(renamedCompany({ m: ["cetech", "consolidated"], n: ["cetech"] }, "consolidated", "cb"), { m: ["cetech", "cb"], n: ["cetech"] })
+  assert.deepEqual(renamedCompany({ m: ["cetech", "cb"] }, "consolidated", "cb"), { m: ["cetech", "cb"] })
 })

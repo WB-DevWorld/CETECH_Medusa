@@ -11,7 +11,8 @@ import {
   updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows"
 import { CHANNELS, COMPANIES, GHANA, SHOP } from "./ghana"
-import { channelCompanies, ensureCompany } from "./company"
+import { channelCompanies, ensureCompany, renameCompany } from "./company"
+import { GHANA_TAX } from "../lib/ghana-tax"
 
 /**
  * Sets up the commerce core for Ghana (M-117): two companies, two sales channels. Safe to run again: each record is looked up
@@ -30,6 +31,10 @@ export default async function seedMatlaoShop({ container }: ExecArgs) {
   const fulfillment = container.resolve(Modules.FULFILLMENT)
   const locations = container.resolve(Modules.STOCK_LOCATION)
   const apiKeys = container.resolve(Modules.API_KEY)
+
+  // Consolidated Businesses' short word was `consolidated` before 19 Dec 2026; ERPNext and the
+  // Bridge use `cb`. A database seeded before then is moved over once; later runs change nothing.
+  await renameCompany(container, "consolidated", "cb")
 
   // Sales channels, each with its companies setting.
   const channelIds: Record<string, string> = {}
@@ -93,13 +98,28 @@ export default async function seedMatlaoShop({ container }: ExecArgs) {
     }
   }
 
-  // Tax: one Ghana rate for VAT and its levies (ERPNext stays the authority for tax).
-  const [taxRegion] = await taxes.listTaxRegions({ country_code: GHANA.country })
+  // Tax: the Ghana rate (20% in all), shown as VAT 15%, NHIL 2.5% and GETFund 2.5% by the Ghana
+  // tax provider. An existing region (made before 19 Dec 2026 with Medusa's one-line provider) is
+  // moved to the Ghana provider and its rate renamed; a company's off switch (company-tax.ts) stays.
+  const [taxRegion] = (await taxes.listTaxRegions({ country_code: GHANA.country })).filter((r) => !r.province_code)
   if (!taxRegion) {
     await createTaxRegionsWorkflow(container).run({
-      input: [{ country_code: GHANA.country, provider_id: "tp_system", default_tax_rate: { name: GHANA.tax.name, code: GHANA.tax.code, rate: GHANA.tax.rate } }],
+      input: [{ country_code: GHANA.country, provider_id: GHANA.taxProviderId, default_tax_rate: { name: GHANA_TAX.name, code: GHANA_TAX.code, rate: GHANA_TAX.rate } }],
     })
-    logger.info(`Made Ghana tax region at ${GHANA.tax.rate}%`)
+    logger.info(`Made Ghana tax region: ${GHANA_TAX.name}`)
+  } else {
+    if (taxRegion.provider_id !== GHANA.taxProviderId) {
+      await taxes.updateTaxRegions({ id: taxRegion.id, provider_id: GHANA.taxProviderId })
+      logger.info(`Ghana tax region now uses ${GHANA.taxProviderId} (three tax lines)`)
+    }
+    const [rate] = await taxes.listTaxRates({ tax_region_id: taxRegion.id, is_default: true } as never)
+    if (!rate) {
+      await taxes.createTaxRates({ tax_region_id: taxRegion.id, is_default: true, name: GHANA_TAX.name, code: GHANA_TAX.code, rate: GHANA_TAX.rate })
+      logger.info(`Made Ghana default tax rate: ${GHANA_TAX.name}`)
+    } else if (rate.code !== GHANA_TAX.code || rate.name !== GHANA_TAX.name || Number(rate.rate) !== GHANA_TAX.rate) {
+      await taxes.updateTaxRates(rate.id, { name: GHANA_TAX.name, code: GHANA_TAX.code, rate: GHANA_TAX.rate })
+      logger.info(`Ghana default tax rate set to ${GHANA_TAX.name} (was ${rate.name} ${rate.rate}%)`)
+    }
   }
 
   // Shipping profile.

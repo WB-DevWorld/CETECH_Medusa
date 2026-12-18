@@ -7,7 +7,7 @@ All HISTORICAL (owner, 14 Dec 2026 20:31–20:43) and VERIFIED in `src/scripts/`
 | Code (`metadata.company`) | ERPNext company | Stock location | ERPNext warehouse | Cost centre |
 |---|---|---|---|---|
 | `cetech` | CETECH | CETECH store | `Stores - CETECH` (placeholder) | `Main - CETECH` (placeholder) |
-| `consolidated` | Consolidated Businesses | Consolidated Businesses store | `Stores - CB` (placeholder) | `Main - CB` (placeholder) |
+| `cb` (was `consolidated` until 19 Dec 2026) | Consolidated Businesses | Consolidated Businesses store | `Stores - CB` (placeholder) | `Main - CB` (placeholder) |
 
 - Location metadata keys: `company`, `erpnext_company`, `erpnext_warehouse`, `erpnext_cost_center`, `placeholder: true` (until the owner gives the real names). Addresses are "To be confirmed", city Accra.
 - Each location has its own delivery (GHS 30 placeholder) and free pickup options named after the company.

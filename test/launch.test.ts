@@ -75,7 +75,7 @@ const facts = (over: Partial<Facts> = {}): Facts => ({
   region: { name: "Ghana", currency: "ghs", providers: ["pp_matlao-paystack_paystack"] },
   locations: [
     { name: "CETECH store", metadata: { company: "cetech", erpnext_company: "C", erpnext_warehouse: "W", erpnext_cost_center: "CC", erpnext_tax_account: "T", erpnext_delivery_account: "D", placeholder: false } },
-    { name: "Consolidated Businesses store", metadata: { company: "consolidated", erpnext_company: "CB", erpnext_warehouse: "W", erpnext_cost_center: "CC", placeholder: true } },
+    { name: "Consolidated Businesses store", metadata: { company: "cb", erpnext_company: "CB", erpnext_warehouse: "W", erpnext_cost_center: "CC", placeholder: true } },
   ],
   products: [{ handle: "drill", status: "published", metadata: { company: "cetech" } }],
   matlaoKey: true,
@@ -95,13 +95,13 @@ test("readiness: a ready production passes; a company that sells nothing may sta
 test("readiness: manual payment, samples, no products, no Bridge key, placeholder seller all block", () => {
   const r = judgeReadiness(facts({
     region: { name: "Ghana", currency: "ghs", providers: ["pp_system_default"] },
-    products: [{ handle: "sample-cordless-drill-18v", status: "published", metadata: { company: "consolidated" } }],
+    products: [{ handle: "sample-cordless-drill-18v", status: "published", metadata: { company: "cb" } }],
     bridgeKeys: 0,
   }))
   assert.equal(r.ready, false)
   const all = r.problems.join("\n")
   for (const want of [/Paystack is not offered/, /manual/, /Sample or smoke/, /No published products/, /Bridge has no live key/]) assert.match(all, want)
-  const r2 = judgeReadiness(facts({ products: [{ handle: "paint", status: "published", metadata: { company: "consolidated" } }] }))
+  const r2 = judgeReadiness(facts({ products: [{ handle: "paint", status: "published", metadata: { company: "cb" } }] }))
   assert.match(r2.problems.join(), /Consolidated.*placeholders/)
   assert.match(judgeReadiness(facts({ settings: launchCheck({ ...prod, MEDUSA_ENV: "" }) })).problems.join(), /not production/)
 })
@@ -156,4 +156,13 @@ test("monitor: backup age is the newest dump's", () => {
   assert.equal(newestAgeHours([], now), Infinity)
   assert.equal(newestAgeHours([{ name: "other.txt", mtimeMs: now }], now), Infinity)
   assert.equal(newestAgeHours([{ name: "cetech_medusa-1.dump", mtimeMs: 0 }, { name: "cetech_medusa-2.dump", mtimeMs: 8 * 3_600_000 }], now), 2)
+})
+
+test("readiness: the Ghana tax provider must be in place; a company with tax off is a warning", () => {
+  assert.ok(judgeReadiness(facts({ tax: { provider: "tp_ghana_ghana", offCompanies: [] } })).passed.some((p) => /VAT, NHIL and GETFund/.test(p)))
+  const old = judgeReadiness(facts({ tax: { provider: "tp_system", offCompanies: [] } }))
+  assert.equal(old.ready, false)
+  assert.ok(old.problems.some((p) => /tp_system/.test(p)))
+  const off = judgeReadiness(facts({ tax: { provider: "tp_ghana_ghana", offCompanies: ["cb"] } }))
+  assert.ok(off.warnings.some((w) => /OFF for: cb/.test(w)))
 })

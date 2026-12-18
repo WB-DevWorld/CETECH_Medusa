@@ -3,8 +3,9 @@ export const GHANA = {
   regionName: "Ghana",
   country: "gh",
   currency: "ghs",
-  // VAT 15% + NHIL 2.5% + GETFund 2.5% (Ghana, from 1 Jan 2026; see docs/commerce/RESEARCH-2026-12.md).
-  tax: { name: "VAT, NHIL and GETFund", code: "GH-VAT-LEVIES", rate: 20 },
+  // VAT 15% + NHIL 2.5% + GETFund 2.5%, each on the net (Ghana, from 1 Jan 2026). Shown as three
+  // tax lines by the Ghana tax provider; see src/lib/ghana-tax.ts and docs/handover/GHANA-TAX.md.
+  taxProviderId: "tp_ghana_ghana",
 } as const
 
 /**
@@ -16,7 +17,7 @@ export const GHANA = {
  */
 export const COMPANIES = [
   { code: "cetech", erpnextCompany: "CETECH", location: { name: "CETECH store", address: "To be confirmed", city: "Accra", erpnextWarehouse: "Stores - CETECH", erpnextCostCenter: "Main - CETECH" } },
-  { code: "consolidated", erpnextCompany: "Consolidated Businesses", location: { name: "Consolidated Businesses store", address: "To be confirmed", city: "Accra", erpnextWarehouse: "Stores - CB", erpnextCostCenter: "Main - CB" } },
+  { code: "cb", erpnextCompany: "Consolidated Businesses", location: { name: "Consolidated Businesses store", address: "To be confirmed", city: "Accra", erpnextWarehouse: "Stores - CB", erpnextCostCenter: "Main - CB" } },
 ] as const
 export type CompanyCode = (typeof COMPANIES)[number]["code"]
 
@@ -28,7 +29,7 @@ export type CompanyCode = (typeof COMPANIES)[number]["code"]
  * (Medusa admin, or Matlao's admin later) and the Bridge adds or removes products.
  */
 export const CHANNELS = [
-  { name: "Matlao shop", description: "Sold on matlao.com/shop", apiKeyTitle: "Matlao API", companies: ["cetech", "consolidated"] as CompanyCode[], fixed: false },
+  { name: "Matlao shop", description: "Sold on matlao.com/shop", apiKeyTitle: "Matlao API", companies: ["cetech", "cb"] as CompanyCode[], fixed: false },
   { name: "CETECH Next.js shop", description: "CETECH's own Next.js storefront", apiKeyTitle: "CETECH Next.js API", companies: ["cetech"] as CompanyCode[], fixed: true },
 ] as const
 

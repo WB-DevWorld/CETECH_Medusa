@@ -21,7 +21,10 @@ function required(name: string): string {
   return value || "supersecret"
 }
 
-const modules: Record<string, unknown>[] = []
+const modules: Record<string, unknown>[] = [
+  // Ghana's VAT, NHIL and GETFund as three tax lines (tp_ghana_ghana); see src/lib/ghana-tax.ts.
+  { resolve: "@medusajs/medusa/tax", options: { providers: [{ resolve: "./src/modules/ghana-tax", id: "ghana" }] } },
+]
 
 if (process.env.PAYSTACK_SECRET_KEY) {
   modules.push({

@@ -2,6 +2,10 @@
 
 Update this file at the end of every session.
 
+## 19 Dec 2026, Ghana tax lines from ERPNext
+
+Medusa shows each company's tax lines (VAT 15%, NHIL 2.5%, GETFund 2.5% today) on carts and orders, inside the tax-inclusive price; ERPNext sets them through the Bridge with `POST /admin/bridge/tax-lines` (GHANA-TAX.md, CM-022, CM-023). New for Matlao: `GET /store/carts/:id/tax-split`, `GET /store/orders/:id/tax-split` (storefront contract, call 8). Consolidated Businesses' short word is now `cb`. On any database seeded before this change, **run the seed once after deploying** (moves the tax region to `tp_ghana_ghana`, renames `consolidated` to `cb`). Next: the ERPNext team builds the Bridge's sending of tax lines and books the three lines from `tax_lines`; the Matlao team shows the split on basket, checkout and receipt.
+
 ## 18 Dec 2026, production launch prepared (not deployed)
 
 Built and merged for the launch on 19 Dec evening; production not touched. `ops/compose.production.yml` (MEDUSA_ENV=production, dumps every 6 hours kept 30 days, `medusa-monitor`, capped logs, autodeploy off); the server refuses unsafe settings at boot (`src/lib/launch-checks.ts`: live key only on production, test key on production only with `PAYSTACK_ALLOW_TEST_KEY=true`, https and no staging addresses, no manual payment or samples); read-only readiness check `src/scripts/launch-readiness.ts`; 5xx alerts to `ALERT_WEBHOOK_URL`; external uptime workflow (`.github/workflows/uptime.yml`, idle until the `PROD_MEDUSA_URL` secret is set). Docs: PRODUCTION-LAUNCH-RUNBOOK.md, GO-NO-GO-AND-ROLLBACK.md, MONITORING.md, LAUNCH-OWNER-TODO.md. Next: the owner's items in LAUNCH-OWNER-TODO.md (biggest: the Bridge on production ERPNext, Paystack live activation, the bucket, the alert channel); then the runbook from step 1 with the owner's typed approvals.

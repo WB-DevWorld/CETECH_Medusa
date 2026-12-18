@@ -21,7 +21,7 @@ const { sales_channels: [channel] } = await call("/admin/sales-channels?name=Mat
 const { shipping_profiles: [profile] } = await call("/admin/shipping-profiles?type=default", { token })
 const samples = [
   ["Sample: cordless drill 18 V", "sample-cordless-drill-18v", 450, "cetech", "CETECH", "CETECH store"],
-  ["Sample: emulsion paint 4 l", "sample-emulsion-paint-4l", 120, "consolidated", "Consolidated Businesses", "Consolidated Businesses store"],
+  ["Sample: emulsion paint 4 l", "sample-emulsion-paint-4l", 120, "cb", "Consolidated Businesses", "Consolidated Businesses store"],
 ]
 for (const [title, handle, price, company, companyName, place] of samples) {
   const { products: found } = await call(`/admin/products?handle=${handle}`, { token })

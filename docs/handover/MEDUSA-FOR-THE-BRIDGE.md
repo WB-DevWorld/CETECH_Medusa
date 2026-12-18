@@ -44,6 +44,8 @@ The key is sent as HTTP Basic, the key as the user name and an empty password (a
 | POST | `products/prod_…` | change words, pictures, channels, metadata. **Never `variants` or `status`** (403) |
 | POST | `products/prod_…/variants`, `…/variants/variant_…` | make or change a variant and its price |
 | POST | `products/prod_…/options/opt_…` | add a value to a product's choice |
+| GET | `bridge/tax-lines` | read back each company's tax lines (GHANA-TAX.md) |
+| POST | `bridge/tax-lines` | set one company's tax lines and on/off state from ERPNext (GHANA-TAX.md) |
 
 Refused, for example: any DELETE, `products/batch`, order cancel or archive, payments (capture, refund), customers, users, API keys, stores, stock locations, price lists. If the Bridge needs another address, ask this team: it is added to `BRIDGE_RULES` with a test.
 

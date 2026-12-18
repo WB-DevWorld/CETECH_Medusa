@@ -41,6 +41,8 @@ M-numbers are from the Matlao project's decision log (ContentDomains `docs/hando
 | CM-019 | 18 Dec | Production has its own compose file (`ops/compose.production.yml`, `MEDUSA_ENV=production`), autodeploy off; staging's file is unchanged. The server refuses unsafe settings at boot, and a live Paystack key anywhere but production (`src/lib/launch-checks.ts`). | This team | Built |
 | CM-020 | 18 Dec | Launch path: rehearse on production with a Paystack test key (`PAYSTACK_ALLOW_TEST_KEY=true`, Bridge order sync off, rehearsal order cancelled), then switch to the live key on the owner's GO. | This team (RECOMMENDED to the owner) | Built, awaits the owner |
 | CM-021 | 18 Dec | Monitoring: 5xx alerts from Medusa and an in-server monitor to one webhook (`ALERT_WEBHOOK_URL`), plus an external check (GitHub Actions, secrets only). Production dumps every 6 hours, 30 days, plus the off-site volume backup. | This team | Built |
+| CM-022 | 19 Dec | Ghana tax shown as separate lines (VAT 15%, NHIL 2.5%, GETFund 2.5%), each on the net, prices tax-inclusive, through our tax provider `tp_ghana_ghana`. Rounded split: per order, each tax rounded once to the pesewa, net = total − taxes, so the lines add up to the total paid (GHANA-TAX.md). | ERPNext team asked, owner forwarded; this team | Built |
+| CM-023 | 19 Dec | ERPNext is the only source of tax (owner, 18 Dec): the Bridge sets each company's lines and on/off state with `POST /admin/bridge/tax-lines` (read back with GET); Medusa has no switch of its own. Its key may use only those two tax addresses. Consolidated Businesses' short word is `cb` (was `consolidated`). | Owner; ERPNext team; this team | Built |
 
 ## Proposed, not decided (RECOMMENDED)
 

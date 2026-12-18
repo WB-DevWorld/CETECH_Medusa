@@ -84,6 +84,14 @@ jobs:
           # Errors still get Medusa's own answers with the alerting error handler in front.
           code=$(curl -s -o /tmp/notfound.json -w '%{http_code}' -H "x-publishable-api-key: $MEDUSA_PUBLISHABLE_KEY" http://localhost:9000/store/products/prod_does_not_exist)
           test "$code" = 404 && grep -q '"type":"not_found"' /tmp/notfound.json
+      - name: Ghana tax lines (VAT, NHIL, GETFund) set by the Bridge's key
+        run: |
+          export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
+          export BRIDGE_SECRET_KEY=$(sed -n 's/^BRIDGE_SECRET_KEY=//p' /tmp/bridge-access.log)
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-tax.mjs
+          # A third seed keeps the Ghana provider, the rate and the companies' tax lines, and changes nothing.
+          pnpm seed | tee /tmp/seed3.log
+          ! grep -q "Ghana tax region now uses\|Ghana default tax rate set\|is now cb" /tmp/seed3.log
       - name: The production readiness check runs (and says NOT READY on a CI database)
         run: |
           pnpm exec medusa exec ./src/scripts/launch-readiness.ts > /tmp/readiness.log 2>&1 || true
@@ -96,6 +104,8 @@ jobs:
           out=$(MEDUSA_ENV=production node scripts/add-sample-products.mjs 2>&1 || true)
           echo "$out" | grep -q "Refusing to run on production"
           out=$(MEDUSA_ENV=production MEDUSA_PUBLISHABLE_KEY=pk_x node scripts/smoke-checkout.mjs 2>&1 || true)
+          echo "$out" | grep -q "Refusing to run on production"
+          out=$(MEDUSA_ENV=production MEDUSA_PUBLISHABLE_KEY=pk_x node scripts/smoke-tax.mjs 2>&1 || true)
           echo "$out" | grep -q "Refusing to run on production"
       - if: failure()
         run: tail -n 200 /tmp/medusa.log || true

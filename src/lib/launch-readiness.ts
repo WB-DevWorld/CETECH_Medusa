@@ -15,6 +15,8 @@ export type Facts = {
   bridgeKeys: number
   adminEmails: string[]
   channelCompanies: boolean
+  /** The Ghana tax region's provider and the companies whose tax ERPNext has switched off (src/lib/company-tax.ts). */
+  tax?: { provider: string | null; offCompanies: string[] }
 }
 
 export type Readiness = { ready: boolean; problems: string[]; warnings: string[]; passed: string[] }
@@ -41,6 +43,10 @@ export function judgeReadiness(f: Facts): Readiness {
   if (f.region) {
     pass(f.region.providers.includes(PAYSTACK), "Paystack is offered in the Ghana region", "Paystack is not offered in the Ghana region: type the key, redeploy, run the seed again")
     pass(!f.region.providers.includes(MANUAL), "The simulated (manual) payment is not offered", "The simulated (manual) payment provider is offered: remove pp_system_default from the Ghana region in Medusa Admin")
+  }
+  if (f.tax) {
+    pass(f.tax.provider === "tp_ghana_ghana", "Ghana tax shows VAT, NHIL and GETFund (tp_ghana_ghana)", `The Ghana tax region uses ${f.tax.provider ?? "no provider"}, not tp_ghana_ghana: run the seed again`)
+    pass(f.tax.offCompanies.length === 0, "Every company charges VAT, NHIL and GETFund", `Tax is switched OFF for: ${f.tax.offCompanies.join(", ")} (set from ERPNext by the Bridge; check that this is meant)`, true)
   }
   pass(f.channelCompanies, "Sales channels know their companies", "store.metadata.channel_companies is missing: run the seed")
   pass(f.matlaoKey, `The "Matlao API" publishable key exists`, `No "Matlao API" publishable key: run the seed`)

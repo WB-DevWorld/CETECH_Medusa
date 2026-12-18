@@ -120,3 +120,11 @@ test("with lines, each item and delivery line gets its own rounded split that ad
   assert.equal(s.shipping_methods?.[0].net, 24.99)
   assert.equal(taxSplit({ total: 245, items: [item] }).items, undefined, "without lines, no per-line figures")
 })
+
+test("the tax line codes the Bridge books by stay VAT, NHIL and GETFUND (agreed with the ERPNext team, 18 Dec 2026)", () => {
+  assert.deepEqual(GHANA_TAX.parts.map((p) => p.code), ["VAT", "NHIL", "GETFUND"])
+  // Codes the Bridge sends are kept as sent (upper case), never renamed by Medusa.
+  const sent = parseTaxLines(body({ lines: [{ code: "vat", name: "VAT", rate: 15 }, { code: "NHIL", name: "NHIL", rate: 2.5 }, { code: "GetFund", name: "GETFund", rate: 2.5 }] }), ["cetech"])
+  const lines = splitRate({ id: "t", code: companyRateCode("cetech"), name: "x", rate: 20, metadata: storedOf(sent) })
+  assert.deepEqual(lines.map((l) => l.code), ["VAT", "NHIL", "GETFUND"])
+})

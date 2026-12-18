@@ -93,6 +93,17 @@ Notes: tracking numbers and "shipped"/"delivered" marks are not sent by the Brid
 
 Unchanged; see `MULTI-COMPANY-AND-SALES-CHANNELS.md` and `ERPNEXT-PIM-COMMERCE-BRIDGE-INTEGRATION.md`: location metadata (`company`, `erpnext_company`, `erpnext_warehouse`, `erpnext_cost_center`, optional `erpnext_tax_account`, `erpnext_delivery_account`), product `metadata.company`/`company_name`, `external_id` = PIM code, variant SKU = ERPNext Item code, `store.metadata.channel_companies`.
 
+### Setting a location's ERPNext names
+
+The names must be exactly those of the ERPNext site the Bridge runs on (staging and production differ), so they are never written in code. In the Medusa container:
+
+```sh
+cd /srv/.medusa/server && LOCATION_COMPANY=cetech ERPNEXT_COMPANY="<company>" ERPNEXT_WAREHOUSE="<warehouse>" \
+  ERPNEXT_COST_CENTER="<cost centre>" ERPNEXT_TAX_ACCOUNT="<optional>" /srv/node_modules/.bin/medusa exec ./src/scripts/set-location-erpnext.js
+```
+
+`LOCATION_COMPANY` is the location's `company` short word and must be listed in `store.metadata.channel_companies`. Only the given keys change; running it again changes nothing; the seed never overwrites them. `CONFIRMED=yes` also clears `placeholder` once the owner confirms these are the real names. The Bridge's connection test then says whether the location can be used.
+
 ## 5. How it is checked
 
 - `test/bridge-access.test.ts`: every address the Bridge's client uses is allowed; deletes, batches, cancels, refunds, users, keys and odd paths are refused.

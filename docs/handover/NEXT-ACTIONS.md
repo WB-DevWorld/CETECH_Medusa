@@ -2,6 +2,10 @@
 
 Update this file at the end of every session.
 
+## 18 Dec 2026, Bridge key page
+
+The owner made the Bridge's key on staging with the terminal command (18 Dec). Medusa Admin now has **Settings, Commerce Bridge**: make a new Bridge key (shown once, made for the Bridge's user, never switches off the current key), see the live keys, revoke one. People only; API keys are refused. Tested in CI (`scripts/smoke-bridge.mjs`, section 6). Next: the owner types the key into the Bridge's Store Connection (Medusa Secret API Key, Read and Write) and presses Test the connection.
+
 ## 18 Dec 2026, Paystack test key on staging
 
 The owner typed the Paystack test key and callback on staging and accepted their admin invite; the Bridge key was made. After redeploy and re-seed, the Ghana region offers `pp_matlao-paystack_paystack` and `pp_system_default`, and a Paystack session for one sample item (GHS 450) returned a hosted page on checkout.paystack.com (amount 45000 pesewas, GHS). Paystack refuses `.test` email addresses, so use a real-looking domain in tests. Not yet done: paying on the hosted page with a Paystack test card and completing the cart; registering the webhook in the Paystack dashboard (`https://<staging>/hooks/payment/matlao-paystack_paystack`); the Matlao switch-over.

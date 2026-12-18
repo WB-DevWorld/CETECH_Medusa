@@ -10,17 +10,17 @@ Free Medusa has no scoped API keys: a secret key can do everything the admin use
 - **A secret API key made for that user**, by a script. Medusa keeps only a hash of it.
 - **An allow-list** (`src/lib/bridge-access.ts`, applied to every `/admin` request by `src/api/middlewares.ts`). A request made with the Bridge's key, or with any secret key titled "Commerce Bridge…", may use only the addresses below. Anything else answers **403** `{"type":"not_allowed"}`. People in the dashboard and other keys are not affected.
 
-### Making the key (staging first; the owner runs it)
+### Making, replacing and revoking the key (the owner)
 
-On the server, in the Medusa container (Dokploy, service `medusa`, Open Terminal):
+**In Medusa Admin: Settings, Commerce Bridge** (under Extensions). Only a person signed in to the dashboard can use it; API keys, the Bridge's included, are refused (`src/api/admin/bridge-access/`).
 
-```sh
-/srv/node_modules/.bin/medusa exec ./src/scripts/bridge-access.js
-```
+- **Make the Bridge's key** (or **Make a new key** when one exists) makes a secret key for the Bridge's own user, and shows its value **once**. Copy it into the Bridge's Store Connection (**Medusa Secret API Key**, What the Key May Do: Read and Write). Making a new key never switches off the key the Bridge uses now.
+- **Revoke** next to a key switches it off at once. To rotate: make a new key, type it into the Bridge, press the Bridge's Test the connection, then revoke the old key here.
+- The page also lists what the key may do.
 
-It prints the key **once**, on a line starting `BRIDGE_SECRET_KEY=sk_…`. The owner types it into the Bridge's Store Connection (**Medusa Secret API Key**, What the Key May Do: Read and Write). Running the script again makes nothing new. To replace a lost key: `BRIDGE_NEW_KEY=yes` in front of the same command, then revoke the old key in the dashboard (Settings, Secret API Keys) once the Bridge works with the new one.
+Or from the terminal, in the Medusa container: `cd /srv/.medusa/server && /srv/node_modules/.bin/medusa exec ./src/scripts/bridge-access.js` (prints `BRIDGE_SECRET_KEY=sk_…` once; makes a key only when there is none; `BRIDGE_NEW_KEY=yes` in front makes another).
 
-Never make the Bridge's key in the dashboard as yourself: it would carry your full rights. (If one is made there anyway and titled "Commerce Bridge", the allow-list still holds it.)
+Never make the Bridge's key under Settings, Secret API Keys: that key would carry your own full rights. Use Settings, Commerce Bridge. (If one is made there anyway and titled "Commerce Bridge", the allow-list still holds it.)
 
 ### What the key may do
 

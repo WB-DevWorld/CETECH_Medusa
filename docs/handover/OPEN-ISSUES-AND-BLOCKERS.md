@@ -16,7 +16,7 @@
 
 ## Blockers
 
-- **No product flow from ERPNext yet.** The Bridge's Medusa adapter (merged 17 Dec) sends stock and reads orders but never creates products, variants, prices or stock levels, and nobody has planned that part. Until then staging can only use sample products, and the Bridge's stock figures need products whose variant SKU is the ERPNext Item code. Raise it with the ERPNext team; make it easy from here (admin key, webhooks, conventions).
+- **Products from ERPNext wait on us.** The ERPNext team built products and prices to Medusa (Bridge PR 36, 18 Dec, not merged, off). It needs from this team: the **staging https address** and a **limited admin key**. Medusa open source has no per-key permissions (a secret key acts as the admin user who made it), so "limited" means a dedicated Bridge admin user plus a route allow-list in this repo for that user. Their sender also needs each company's stock location `company` metadata and `store.metadata.channel_companies`, which the seed sets.
 - **Tax and delivery accounts for Bridge orders.** The Bridge holds an order for a person unless each stock location (`erpnext_tax_account`, `erpnext_delivery_account` in metadata) or its connection names those accounts. The seed doesn't set them yet.
 - **No server deployment** on the new Dokploy projects yet.
 

@@ -28,7 +28,7 @@ flowchart LR
   subgraph ERPSITE["CETECH Frappe site (other team)"]
     PIM["PIM: product text, media, identity"]
     ERP["ERPNext: items, prices, stock on hand,\nwarehouses, cost centres, POS, accounts"]
-    BR["Commerce Bridge\nwoocommerce/ (live)\nmedusa/ adapter (merged 17 Dec, off):\nstock + paid orders only"]
+    BR["Commerce Bridge\nwoocommerce/ (live)\nmedusa/ adapter (off): stock + orders merged;\nproducts + fulfilment in PR 36, not merged"]
   end
   subgraph MED["CETECH Medusa (this repo, your team)"]
     M["Medusa v2\nchannels: Matlao shop, CETECH Next.js shop\none stock location per company\nPaystack provider, tracking subscriber"]
@@ -47,11 +47,11 @@ flowchart LR
   M <-->|"hosted page, verify, webhook"| PS
 ```
 
-1. **Products** are set up in the PIM (content, media, identity) and ERPNext (item, price, stock). The Bridge publishes them into Medusa, tagging each with `metadata.company`, and puts each product in the sales channels whose company list includes that company. (HISTORICAL design. **Not built by anyone yet:** the Bridge's Medusa adapter, merged 17 Dec, sends stock and reads orders but does not create products, variants or prices, and never creates anything at Medusa. See section 6.)
+1. **Products** are set up in the PIM (content, media, identity) and ERPNext (item, price, stock). The Bridge publishes them into Medusa, tagging each with `metadata.company`, and puts each product in the sales channels whose company list includes that company. (Built by the ERPNext team in Bridge PR 36, 18 Dec, **not merged yet**, off by default: text, pictures, variants, GHS prices tax included, company tag, sales channels; new products arrive as drafts; nothing deleted. See section 6.)
 2. **Matlao** reads Medusa's Store API with the "Matlao API" publishable key, so it sees exactly the products of the companies the Matlao channel sells. It merges them with its other connected stores into one catalogue. (VERIFIED in ContentDomains `apps/api/src/shop/medusa.ts`)
 3. **Checkout:** Matlao creates a Medusa cart (one seller = one company per checkout), lists shipping options, adds the chosen one, starts a Paystack session and sends the member to Paystack's hosted page. Medusa prices goods and delivery **before** payment (Ghana Act 772). On return, Matlao completes the cart; Medusa verifies with Paystack (amount and currency must match) before an order is made, and reserves stock. (VERIFIED)
 4. **Orders back to ERPNext:** the Bridge reads paid Medusa orders and creates a **draft** Sales Order per company with the warehouse and cost centre from the stock location's metadata. (VERIFIED in Bridge `main`, 0.14.2, Bridge PR 32 merged 17 Dec; switched off until the owner turns a connection on)
-5. **Fulfilment back to Medusa:** not built. Matlao's dispatch step does not mark the Medusa order fulfilled. (VERIFIED gap, 15 Dec)
+5. **Fulfilment back to Medusa:** each submitted ERPNext Delivery Note becomes a Medusa fulfilment (Bridge PR 34, inside PR 36, not merged, off). Matlao's dispatch step does not mark the Medusa order fulfilled.
 
 ## 4. History (all dates 2026)
 
@@ -82,7 +82,7 @@ Full detail: `ERPNEXT-PIM-COMMERCE-BRIDGE-INTEGRATION.md`. In short:
 
 - **ERPNext** (`WB-DevWorld/CETECH-ERPNext`): Frappe 16 on Dokploy, production on four servers. Owns items, prices, stock on hand, warehouses, cost centres, POS, invoices, accounts, fulfilment. Its docs say the CETECH apps (PIM, Bridge) were **not** yet on production on 16 Dec. (DOCUMENTED)
 - **PIM** (`WB-DevWorld/cetech_pim`, Frappe app): product content, media, identity (CT codes into ERPNext Item). Never names a store. (DOCUMENTED)
-- **Commerce Bridge** (`WB-DevWorld/cetech_commerce_bridge`, Frappe app, v0.14.2): moves data between ERPNext/PIM and stores through a send list with retries. It has a WooCommerce adapter and, since 17 Dec, a **Medusa adapter** (`medusa/`, PR 32, off by default) that sets stock levels and turns paid Medusa orders into draft Sales Orders. It does **not** create products or set prices at Medusa; that part is still unplanned on their side. You owe them a stable admin API, metadata conventions, a scoped admin key and, ideally, signed webhooks. (DOCUMENTED / HISTORICAL)
+- **Commerce Bridge** (`WB-DevWorld/cetech_commerce_bridge`, Frappe app, v0.14.2): moves data between ERPNext/PIM and stores through a send list with retries. It has a WooCommerce adapter and, since 17 Dec, a **Medusa adapter** (`medusa/`, PR 32, off by default) that sets stock levels and turns paid Medusa orders into draft Sales Orders. Products, prices and sales channels to Medusa, and fulfilment back, are built in Bridge PR 36 (18 Dec, not merged, off). It waits for this team's staging https address and a limited admin key. You owe them a stable admin API, metadata conventions, a scoped admin key and, ideally, signed webhooks. (DOCUMENTED / HISTORICAL)
 
 ## 7. Decisions you must keep
 

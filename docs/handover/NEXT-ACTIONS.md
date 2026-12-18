@@ -4,7 +4,7 @@ Update this file at the end of every session.
 
 ## 18 Dec 2026, verification done
 
-Steps 1 to 4 below are done: the handover was checked against the code, CI, Matlao's side and the other team's repos. Differences were corrected in this folder (the Bridge's Medusa adapter is merged; the stock rule and draft Sales Orders are decided). The servers were not reachable from the agent's container, so their state is UNKNOWN. Next: step 5, after the owner answers the open questions.
+Steps 1 to 4 below are done: the handover was checked against the code, CI, Matlao's side and the other team's repos. Differences were corrected in this folder (the Bridge's Medusa adapter is merged; the stock rule and draft Sales Orders are decided). The servers were not reachable from the agent's container, so their state is UNKNOWN. Next: step 5, after the owner answers the open questions. Update 18 Dec: the ERPNext team built product publishing (Bridge PR 36) and waits for our staging https address and a limited admin key, so the staging domain is now the first blocker.
 
 ## As of 18 Dec 2026 (handover)
 

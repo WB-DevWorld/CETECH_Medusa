@@ -2,6 +2,10 @@
 
 Update this file at the end of every session.
 
+## 18 Dec 2026, Paystack test key on staging
+
+The owner typed the Paystack test key and callback on staging and accepted their admin invite; the Bridge key was made. After redeploy and re-seed, the Ghana region offers `pp_matlao-paystack_paystack` and `pp_system_default`, and a Paystack session for one sample item (GHS 450) returned a hosted page on checkout.paystack.com (amount 45000 pesewas, GHS). Paystack refuses `.test` email addresses, so use a real-looking domain in tests. Not yet done: paying on the hosted page with a Paystack test card and completing the cart; registering the webhook in the Paystack dashboard (`https://<staging>/hooks/payment/matlao-paystack_paystack`); the Matlao switch-over.
+
 ## 18 Dec 2026, staging deployed
 
 Staging is deployed and tested (CURRENT-STATE-AUDIT.md). Waiting on the owner: (1) their own admin user (`medusa user -e <email> --invite`, or with a password they type, in the `medusa` container terminal); (2) run `medusa exec ./src/scripts/bridge-access.js` there and type the key into the Bridge; (3) pass the staging https address and the "Matlao API" key to the Matlao team, who switch `MATLAO_SHOP_STORES` and place a simulated order; (4) Paystack test key and `PAYSTACK_CALLBACK_URL`; (5) an S3 bucket's keys for the off-site volume backup. Known: the first dump of a fresh deploy is taken before migrations and is empty; `medusa exec` prints a harmless "Cannot find module 'ts-node'".

@@ -2,6 +2,10 @@
 
 Update this file at the end of every session.
 
+## 19 Dec 2026, staging sign-off check
+
+Staging runs main (560d7c9), healthy; tax region `tp_ghana_ghana`; locations `cetech` and `cb`. Found: the seed's rename of `consolidated` to `cb` skipped products, so the sample paint kept `consolidated` (no tax lines, and Matlao staging order 17 carried the old word). Fixed: `renameCompany` now renames products too; run the seed once on staging after deploying. Signed order webhooks stay off on staging (`BRIDGE_WEBHOOK_URL`/`SECRET` empty); the Bridge's hourly read covers orders.
+
 ## 19 Dec 2026, Ghana tax lines from ERPNext
 
 Medusa shows each company's tax lines (VAT 15%, NHIL 2.5%, GETFund 2.5% today) on carts and orders, inside the tax-inclusive price; ERPNext sets them through the Bridge with `POST /admin/bridge/tax-lines` (GHANA-TAX.md, CM-022, CM-023). New for Matlao: `GET /store/carts/:id/tax-split`, `GET /store/orders/:id/tax-split` (storefront contract, call 8). Consolidated Businesses' short word is now `cb`. On any database seeded before this change, **run the seed once after deploying** (moves the tax region to `tp_ghana_ghana`, renames `consolidated` to `cb`). Next: the ERPNext team builds the Bridge's sending of tax lines and books the three lines from `tax_lines`; the Matlao team shows the split on basket, checkout and receipt.

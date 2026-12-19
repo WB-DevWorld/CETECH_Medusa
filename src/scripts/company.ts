@@ -107,4 +107,13 @@ export async function renameCompany(container: MedusaContainer, from: string, to
   for (const o of await fulfillment.listShippingOptions({}, { select: ["id", "metadata"], take: 1000 })) {
     if ((o.metadata as any)?.company === from) await fulfillment.updateShippingOptions(o.id, { metadata: { ...(o.metadata ?? {}), company: to } } as never)
   }
+  // Products carry the short word too (the Bridge sets it; the samples were seeded with it). The tax rules
+  // and Matlao's one-checkout-per-company both read it, so a product left on the old word loses both.
+  const products = container.resolve(Modules.PRODUCT)
+  for (const p of await products.listProducts({}, { select: ["id", "title", "metadata"], take: 5000 })) {
+    if ((p.metadata as any)?.company === from) {
+      await products.updateProducts(p.id, { metadata: { ...(p.metadata ?? {}), company: to } })
+      logger.info(`${p.title}: company ${from} -> ${to}`)
+    }
+  }
 }

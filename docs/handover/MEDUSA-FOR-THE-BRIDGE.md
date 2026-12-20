@@ -93,6 +93,8 @@ Notes: tracking numbers and "shipped"/"delivered" marks are not sent by the Brid
 
 ## 4. Conventions the Bridge relies on
 
+**Order identity (CM-024).** Every order carries `sales_channel_id` (Medusa sets it from the publishable key; it is in the order read and in the signed messages), which the Bridge maps to the storefront. `display_id` is the "Store order number" in ERPNext. It comes from one Postgres sequence (`SERIAL`) for the whole Medusa database, shared by every sales channel, so it is unique across both storefronts and never changes once given. Numbers can have gaps (draft orders use the same sequence). Staging and production have separate sequences, so the same number exists in both; a restore from backup keeps the sequence. Do not wipe the database or reset the sequence. A WooCommerce order or a future second Medusa (marketplace) can reuse a number, so ERPNext should match on platform + connection + number, not the number alone. `custom_display_id` is unused.
+
 Unchanged; see `MULTI-COMPANY-AND-SALES-CHANNELS.md` and `ERPNEXT-PIM-COMMERCE-BRIDGE-INTEGRATION.md`: location metadata (`company`, `erpnext_company`, `erpnext_warehouse`, `erpnext_cost_center`, optional `erpnext_tax_account`, `erpnext_delivery_account`), product `metadata.company`/`company_name`, `external_id` = PIM code, variant SKU = ERPNext Item code, `store.metadata.channel_companies`.
 
 ### Setting a location's ERPNext names

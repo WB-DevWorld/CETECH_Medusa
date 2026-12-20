@@ -24,8 +24,13 @@ The Bridge (other team) puts a product into a channel only when its company is l
 
 ## Orders
 
-- A Matlao basket with both companies becomes **one checkout and one order per company**, so each goes back to its own ERPNext company.
-- Who collects the money for a mixed basket is the owner's decision. RECOMMENDED: one Paystack charge split to each company's Paystack subaccount (not built).
+**Since 20 Dec 2026 (CM-024, CETECH-ERPNext ADR-0011): Consolidated Businesses (`cb`) sells every online order.**
+
+- The Bridge sends the shop's products under `cb`, whichever business owns them in ERPNext, so a basket holds one company and is **one checkout, one Paystack payment, one order**. Mixed baskets need nothing special.
+- One Paystack account (the owner to confirm it is in Consolidated Businesses' name). No Paystack subaccount split; the businesses are settled weekly inside ERPNext.
+- The Bridge makes one draft Sales Order for the shop per order, tagged with the storefront (from `sales_channel_id`), platform "Medusa" and `display_id` as "Store order number".
+- What still assumes per-company selling, to change only when the owner says so: the "CETECH Next.js shop" channel is fixed to `cetech` (`src/scripts/ghana.ts`, `fixed_channels` in store metadata) and must sell `cb` before that storefront opens; the `cetech` location, delivery options and tax lines stay in place but carry no online products.
+- Before 20 Dec the rule was one checkout and one order per company, with a split payment planned (CM-008, superseded).
 
 ## Connected stores (Matlao's side, for context)
 

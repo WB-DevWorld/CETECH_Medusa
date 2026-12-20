@@ -10,4 +10,4 @@
 | 5. Real catalogue on staging | Bridge publishes PIM/ERPNext products, prices and allocation | Matlao shows real products with right prices and stock; orders reach ERPNext as Sales Orders | Bridge team, Q3, Q6, Q7 |
 | 6. Fulfilment and returns | Delivery Notes → Medusa fulfilment; returns and Paystack refunds | Full order lifecycle tested on staging | Bridge team |
 | 7. Production | Same on the production project | Owner's typed go, live keys, restore proven | Owner |
-| 8. Later | Split payments, CETECH Next.js storefront, marketplace Medusa, plans/wallet/Promote as modules | Each by owner decision | Owner |
+| 8. Later | CETECH Next.js storefront (its channel must sell `cb` first, CM-024), marketplace Medusa, plans/wallet/Promote as modules | Each by owner decision | Owner |

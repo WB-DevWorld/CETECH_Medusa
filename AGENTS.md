@@ -30,6 +30,10 @@ If a change needs ERPNext, the PIM or the Bridge to change, write it up as a req
 7. Keep the checks green: `pnpm typecheck`, `pnpm test`, `pnpm build`, and the CI job (migrate, seed twice, checkout smoke test).
 8. In docs and commits, call the owner "the owner". Never write the owner's name or email.
 
+## Quality standard
+
+Every pull request answers the quality gate (`docs/quality/QUALITY-GATE.md`, in the PR template): Verified, Failed, Unverified or N/A for each item, never a tick for something nobody checked. Record experience problems in `docs/quality/EXPERIENCE-AUDIT.md` (MX-xxx). The adoption record is `docs/quality/README.md` (CM-027).
+
 ## How to report
 
 Plain English, result first, then done / next / left. Group questions for the owner, number them, and give each a recommendation and a default. Engineering choices are yours.

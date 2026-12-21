@@ -70,7 +70,7 @@ jobs:
           grep -qx 'pp_matlao-paystack_paystack' /tmp/providers
           grep -qx 'pp_system_default' /tmp/providers
       - run: pnpm exec medusa user -e ci@example.test -p ci-only-password-0001
-      - name: Take CETECH out of the Matlao shop, as on staging (CM-027); twice, to show it is safe to repeat
+      - name: Take CETECH out of the Matlao shop, as on staging (CM-028); twice, to show it is safe to repeat
         run: |
           for i in 1 2; do COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=remove pnpm exec medusa exec ./src/scripts/channel-company.ts; done
       - name: Start the server and run the checkout smoke test
@@ -79,7 +79,7 @@ jobs:
           for i in $(seq 1 90); do curl -sf http://localhost:9000/health && break; sleep 2; done
           export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-checkout.mjs
-          # The older Bridge and tax checks sell CETECH on the Matlao shop: put it back (the add direction of CM-027).
+          # The older Bridge and tax checks sell CETECH on the Matlao shop: put it back (the add direction of CM-028).
           COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=add pnpm exec medusa exec ./src/scripts/channel-company.ts
           # The Commerce Bridge's own user and key (a disposable CI key), then what the Bridge does with it.
           pnpm exec medusa exec ./src/scripts/bridge-access.ts | tee /tmp/bridge-access.log

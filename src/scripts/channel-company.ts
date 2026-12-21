@@ -5,7 +5,7 @@ import { channelCompanies } from "./company"
 import { withCompany, withoutCompany } from "./channels"
 
 /**
- * Takes a company out of a sales channel, or puts it back (CM-027). Usage:
+ * Takes a company out of a sales channel, or puts it back (CM-028). Usage:
  *   COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=remove pnpm exec medusa exec ./src/scripts/channel-company.ts
  * remove: the company leaves the channel's setting (store metadata.channel_companies, so the Bridge
  * stops putting its products there) and its stock location is unlinked from the channel. Medusa

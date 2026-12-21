@@ -2,6 +2,10 @@
 
 Update this file at the end of every session.
 
+## 21 Dec 2026, quality standard adopted (CM-027)
+
+The owner chose to apply Chameleon, the product experience and quality standard, to Medusa. Added `docs/quality/`: the adoption record (service promises, handoff check, how the 34 requirements apply to a backend, draft performance budgets), the experience audit with the first baseline (12 findings, MX-001 to MX-012), and the quality gate, now in `.github/pull_request_template.md`. Biggest findings: no check for a paid Paystack transaction without a Medusa order (MX-001, S1), and no returns or refunds anywhere (MX-005, S1). Next, each only on the owner's word: build the paid-without-order check (MX-001), flag paid lines that left the channel (MX-002), give the channel-guard error plain words (MX-006), assert the delivery amount in the smoke test (MX-007), measure the budgets (MX-008).
+
 ## 19 Dec 2026, staging sign-off check
 
 Staging runs main (560d7c9), healthy; tax region `tp_ghana_ghana`; locations `cetech` and `cb`. Found: the seed's rename of `consolidated` to `cb` skipped products, so the sample paint kept `consolidated` (no tax lines, and Matlao staging order 17 carried the old word). Fixed: `renameCompany` now renames products too; run the seed once on staging after deploying. Signed order webhooks stay off on staging (`BRIDGE_WEBHOOK_URL`/`SECRET` empty); the Bridge's hourly read covers orders.

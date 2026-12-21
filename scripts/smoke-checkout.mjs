@@ -21,7 +21,7 @@ async function call(path, { method = "GET", body, token, store = false } = {}) {
 const check = (cond, msg) => { if (!cond) throw new Error("FAILED: " + msg); console.log("ok  " + msg) }
 
 const { token } = await call("/auth/user/emailpass", { method: "POST", body: { email: process.env.MEDUSA_ADMIN_EMAIL, password: process.env.MEDUSA_ADMIN_PASSWORD } })
-// CM-027: the Matlao shop sells from the Consolidated Businesses store only (CI takes CETECH out of it first,
+// CM-028: the Matlao shop sells from the Consolidated Businesses store only (CI takes CETECH out of it first,
 // as on staging). The product also has stock at the CETECH store, which the Matlao cart must not use.
 const { stock_locations: [location] } = await call("/admin/stock-locations?name=Consolidated%20Businesses%20store", { token })
 const { stock_locations: [cetechLocation] } = await call("/admin/stock-locations?name=CETECH%20store", { token })

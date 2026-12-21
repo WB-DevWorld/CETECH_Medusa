@@ -29,9 +29,9 @@ companies' products to this one Medusa (and to separate WooCommerce stores). In 
   It makes the company's location and options and adds it to the channels named. The CETECH
   Next.js shop is fixed and refuses other companies.
 
-A Matlao basket that mixes both companies becomes one order per company, so each goes back to
-its own company in ERPNext. Who collects the money for such a basket is the owner's decision
-(recommended: one Paystack payment split to each company's Paystack subaccount). Medusa lists
+Since 20 Dec 2026 (CM-024) Consolidated Businesses (`cb`) sells every online order: the Bridge
+sends the shop's products under `cb`, so a basket is one checkout, one Paystack payment and one
+order, with no split. (Before, a mixed basket became one order per company.) Medusa lists
 shipping options for every location of the channel, so Matlao shows only the options of the
 companies in the basket.
 

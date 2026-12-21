@@ -91,7 +91,7 @@ See `DECISION-REGISTER.md`. The ones most likely to be broken by accident:
 1. ERPNext is the source of truth for everything CETECH owns. Medusa receives products, prices and an **online stock allocation** from the Bridge; nobody types them into Medusa.
 2. One Medusa holds both companies. Products carry `metadata.company`. Each company is a stock location with ERPNext company, warehouse and cost centre in metadata.
 3. Channel "CETECH Next.js shop" sells CETECH only. Channel "Matlao shop" sells the companies listed in `store.metadata.channel_companies` (default both). New companies via `add-company.ts`, no code change.
-4. A mixed basket becomes one order per company.
+4. Consolidated Businesses (`cb`) sells every online order, mixed baskets included: one checkout, one Paystack payment, one order, no split (CM-024, 20 Dec; replaces "one order per company").
 5. Delivery is priced before payment.
 6. Paystack (card and MoMo) is the one payment path; Medusa verifies every payment before an order exists. Test keys only until the owner gives live ones.
 7. The marketplace (other sellers) will be a **separate** Medusa (with Mercur or similar) later; its sellers' stock and money never enter ERPNext.

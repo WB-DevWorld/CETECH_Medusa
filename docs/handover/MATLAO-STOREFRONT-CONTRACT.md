@@ -49,8 +49,10 @@ Matlao does **not** call Medusa for: customers or accounts (members sign in with
 | `options`, `variants[].options` | Variation pickers (up to 8 attributes, 40 values each) | Bridge |
 | `variants[].calculated_price.calculated_amount` | Price in cedis, tax included (VAT, NHIL and GETFund are inside it, never added on top). Variants without a price are hidden. | Bridge (ERPNext price list) |
 | `variants[].inventory_quantity`, `manage_inventory`, `allow_backorder` | Stock shown. Not managed or backorder allowed = shown as 99. | Bridge (online allocation) |
-| `metadata.company` (lowercase code, e.g. `cetech`, `cb`; Consolidated Businesses was `consolidated` until 19 Dec 2026) | Which company sells it; one checkout per company. **Required.** | Bridge |
+| `metadata.company` (lowercase code, e.g. `cetech`, `cb`; Consolidated Businesses was `consolidated` until 19 Dec 2026) | Which company sells it. Since 20 Dec (CM-024) the Bridge sends every product as `cb`, so a basket is always one checkout. **Required.** | Bridge |
 | `metadata.company_name` | "From Consolidated Businesses" on the product | Bridge |
+| `metadata.owner`, `metadata.owner_name` | The business that owns the goods (e.g. `kingsales`, "KingSales"), beside the selling company (CM-025). Without them Matlao uses the company. | Bridge |
+| Cart line `metadata`: `owner`, `owner_name`, `matlao_source` | Sent by Matlao on `POST /store/carts/:id/line-items`; Medusa keeps them on the order's line items (checked in CI). Cart `metadata`: `company` (`cb`), `matlao_order`, `matlao_environment`. | Matlao |
 | `metadata.no_pickup: true` | Hides pickup for that product | Bridge (optional) |
 
 ## 3a. Tax display (Matlao's admin setting)
@@ -77,7 +79,7 @@ Rules: amounts are cedis. Rounded figures are half up to the pesewa, and each se
 
 1. **Fulfilment:** Matlao's admin "dispatch" and "collected" steps change only Matlao's order. The Medusa order stays unfulfilled. Decide with the Bridge team whether ERPNext's Delivery Note drives Medusa fulfilment (RECOMMENDED: yes, through the Bridge), and whether Matlao should read the status back.
 2. **Delivery price check:** on the 15 Dec staging order, the GHS 30 delivery line on the Medusa order was not checked.
-3. **Mixed baskets:** today one checkout covers one company; the bag keeps the rest. A single payment split across companies is an owner decision (see PAYMENTS-AND-PAYSTACK.md).
+3. **Mixed baskets:** settled 20 Dec (CM-024). Consolidated Businesses sells everything, so products all carry `company: cb` and a mixed basket is one checkout and one payment. Since 21 Dec (CM-025) Matlao sends one cart per basket whoever owns the goods, with the owner on each line, and can show `owner_name` instead of the company.
 4. **Returns and refunds** start nowhere yet.
 5. **A real storefront that keeps `matlao_click`** in cart metadata is only described, not built (applies to redirect stores).
 

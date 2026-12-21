@@ -39,8 +39,10 @@ const { variants: [withInv] } = await call(`/admin/products/${product.id}/varian
 const inventoryItemId = withInv.inventory_items[0].inventory_item_id
 await call(`/admin/inventory-items/${inventoryItemId}/location-levels`, { method: "POST", token, body: { location_id: location.id, stocked_quantity: 10 } })
 
+// Matlao sends the goods' owner and source on each line (CM-025); they must reach the order.
+const owner = { owner: "kingsales", owner_name: "KingSales", matlao_source: "cetech" }
 let { cart } = await call("/store/carts", { method: "POST", store: true, body: { region_id: region.id, sales_channel_id: channel.id } })
-;({ cart } = await call(`/store/carts/${cart.id}/line-items`, { method: "POST", store: true, body: { variant_id: variant.id, quantity: 3 } }))
+;({ cart } = await call(`/store/carts/${cart.id}/line-items`, { method: "POST", store: true, body: { variant_id: variant.id, quantity: 3, metadata: owner } }))
 ;({ cart } = await call(`/store/carts/${cart.id}`, { method: "POST", store: true, body: { email: "smoke@example.test", shipping_address: { first_name: "Smoke", last_name: "Test", address_1: "1 Test Road", city: "Accra", country_code: "gh", phone: "0200000000" } } }))
 check(Number(cart.total) === 300, `basket total GHS ${cart.total} (tax-inclusive 3 x 100)`)
 const { shipping_options } = await call(`/store/shipping-options?cart_id=${cart.id}`, { store: true })
@@ -52,6 +54,10 @@ const { payment_collection } = await call("/store/payment-collections", { method
 await call(`/store/payment-collections/${payment_collection.id}/payment-sessions`, { method: "POST", store: true, body: { provider_id: "pp_system_default" } })
 const done = await call(`/store/carts/${cart.id}/complete`, { method: "POST", store: true })
 check(done.type === "order", `cart became order ${done.order?.display_id}`)
+const { order: withLines } = await call(`/admin/orders/${done.order.id}?fields=id,sales_channel_id,items.metadata`, { token })
+const kept = withLines.items[0]?.metadata ?? {}
+check(kept.owner === owner.owner && kept.owner_name === owner.owner_name && kept.matlao_source === owner.matlao_source, `line owner tags kept on the order: ${JSON.stringify(kept)}`)
+check(withLines.sales_channel_id === channel.id, "order carries the Matlao sales channel")
 
 const { inventory_item } = await call(`/admin/inventory-items/${inventoryItemId}?fields=location_levels.*`, { token })
 const level = inventory_item.location_levels.find((l) => l.location_id === location.id)

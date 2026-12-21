@@ -68,4 +68,19 @@ await call(`/admin/orders/${done.order.id}/cancel`, { method: "POST", token })
 const after = (await call(`/admin/inventory-items/${inventoryItemId}?fields=location_levels.*`, { token })).inventory_item.location_levels.find((l) => l.location_id === location.id)
 check(after.reserved_quantity === 0 && after.available_quantity === 10, `after cancelling: reserved ${after.reserved_quantity}, available ${after.available_quantity}`)
 await call(`/admin/products/${product.id}`, { method: "DELETE", token })
+// CM-026: a product outside the cart's channel is refused, even with stock at a location of that channel.
+const outsideHandle = `smoke-outside-${Date.now()}`
+const { product: outside } = await call("/admin/products", { method: "POST", token, body: {
+  title: "Smoke test, not in the Matlao shop", handle: outsideHandle, status: "published",
+  options: [{ title: "Size", values: ["One"] }],
+  variants: [{ title: "One", sku: outsideHandle, options: { Size: "One" }, manage_inventory: true, prices: [{ currency_code: "ghs", amount: 100 }] }],
+  shipping_profile_id: profile.id, sales_channels: [], metadata: { smoke_test: true, company: "cetech" },
+} })
+const { variants: [outsideInv] } = await call(`/admin/products/${outside.id}/variants?fields=id,inventory_items.inventory_item_id`, { token })
+await call(`/admin/inventory-items/${outsideInv.inventory_items[0].inventory_item_id}/location-levels`, { method: "POST", token, body: { location_id: location.id, stocked_quantity: 10 } })
+const { cart: second } = await call("/store/carts", { method: "POST", store: true, body: { region_id: region.id, sales_channel_id: channel.id } })
+let refused = ""
+try { await call(`/store/carts/${second.id}/line-items`, { method: "POST", store: true, body: { variant_id: outside.variants[0].id, quantity: 1 } }) } catch (e) { refused = String(e.message) }
+check(/Not sold in this shop/.test(refused), `product outside the Matlao channel refused: ${refused.slice(0, 120) || "it was added"}`)
+await call(`/admin/products/${outside.id}`, { method: "DELETE", token })
 console.log("smoke checkout passed")

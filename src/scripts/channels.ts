@@ -23,3 +23,10 @@ export function withCompany(setting: ChannelCompanies, code: string, channelIds:
 export function renamedCompany(setting: ChannelCompanies, from: string, to: string): ChannelCompanies {
   return Object.fromEntries(Object.entries(setting).map(([id, codes]) => [id, [...new Set(codes.map((c) => (c === from ? to : c)))]]))
 }
+
+/** Takes a company out of the channels named; unchanged when absent (pure; tested). */
+export function withoutCompany(setting: ChannelCompanies, code: string, channelIds: string[]): ChannelCompanies {
+  const next: ChannelCompanies = { ...setting }
+  for (const id of channelIds) if (next[id]) next[id] = next[id].filter((c) => c !== code)
+  return next
+}

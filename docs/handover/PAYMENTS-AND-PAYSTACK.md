@@ -14,7 +14,7 @@
 
 1. **A real Paystack test charge** has never run. Needs a Paystack test secret key from the owner (staging only).
 2. **Webhook URL** in the Paystack dashboard for the new staging host.
-3. ~~Split payments to company subaccounts~~ **Not needed (CM-024, 20 Dec):** Consolidated Businesses sells every online order, so one Paystack account takes every payment, unsplit. Do not build subaccount splits. Open: the owner to confirm that account is in Consolidated Businesses' name for both storefronts.
+3. ~~Split payments to company subaccounts~~ **Not needed (CM-024, 20 Dec):** Consolidated Businesses sells every online order, so one Paystack account takes every payment, unsplit. Do not build subaccount splits. The owner confirmed (21 Dec) one account for both storefronts; whose account it is and its details are to follow.
 4. **Live keys**: only with the owner's typed approval, after staging passes end to end.
 5. **Refunds** through Paystack when a return is accepted.
 6. Plans, wallet top-ups and Promote are paid in Matlao's own billing today; the 14 Dec design moved them into Medusa as custom modules later (RECOMMENDED, not decided as a task).

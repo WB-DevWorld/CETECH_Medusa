@@ -40,3 +40,12 @@ test("renaming a company's short word keeps the rest of the setting", async () =
   assert.deepEqual(renamedCompany({ m: ["cetech", "consolidated"], n: ["cetech"] }, "consolidated", "cb"), { m: ["cetech", "cb"], n: ["cetech"] })
   assert.deepEqual(renamedCompany({ m: ["cetech", "cb"] }, "consolidated", "cb"), { m: ["cetech", "cb"] })
 })
+
+test("taking a company out of a channel leaves the others (CM-028)", async () => {
+  const { withoutCompany } = await import("../src/scripts/channels.ts")
+  const before = { matlao: ["cetech", "cb"], nextjs: ["cetech"] }
+  const after = withoutCompany(before, "cetech", ["matlao"])
+  assert.deepEqual(after, { matlao: ["cb"], nextjs: ["cetech"] })
+  assert.deepEqual(withoutCompany(after, "cetech", ["matlao"]), after, "removing twice changes nothing")
+  assert.deepEqual(before.matlao, ["cetech", "cb"], "the input is not changed")
+})

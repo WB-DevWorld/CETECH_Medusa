@@ -53,8 +53,14 @@ const { shipping_options } = await call(`/store/shipping-options?cart_id=${cart.
 const names = shipping_options.map((o) => `${o.name} ${o.amount}`)
 check(shipping_options.length >= 2, `delivery and pickup offered before payment: ${names.join(", ")}`)
 check(!shipping_options.some((o) => /CETECH/.test(o.name)), "no CETECH delivery or pickup in the Matlao shop")
+// MX-007: delivery is charged at GHS 30 and lands in the total; then the shopper switches to pickup.
+const delivery = shipping_options.find((o) => o.amount === 30 && /Consolidated Businesses/.test(o.name))
+check(!!delivery, `Consolidated Businesses delivery offered at GHS 30: ${names.join(", ")}`)
+;({ cart } = await call(`/store/carts/${cart.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: delivery.id } }))
+check(Number(cart.shipping_total) === 30 && Number(cart.total) === 330, `with delivery: shipping GHS ${cart.shipping_total}, total GHS ${cart.total} (300 + 30)`)
 const pickup = shipping_options.find((o) => o.amount === 0 && /Consolidated Businesses/.test(o.name))
 ;({ cart } = await call(`/store/carts/${cart.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: pickup.id } }))
+check(Number(cart.shipping_total) === 0 && Number(cart.total) === 300 && cart.shipping_methods.length === 1, `switched to pickup: one shipping method, shipping GHS ${cart.shipping_total}, total GHS ${cart.total}`)
 const { payment_collection } = await call("/store/payment-collections", { method: "POST", store: true, body: { cart_id: cart.id } })
 await call(`/store/payment-collections/${payment_collection.id}/payment-sessions`, { method: "POST", store: true, body: { provider_id: "pp_system_default" } })
 const done = await call(`/store/carts/${cart.id}/complete`, { method: "POST", store: true })
@@ -89,5 +95,36 @@ const { cart: second } = await call("/store/carts", { method: "POST", store: tru
 let refused = ""
 try { await call(`/store/carts/${second.id}/line-items`, { method: "POST", store: true, body: { variant_id: outside.variants[0].id, quantity: 1 } }) } catch (e) { refused = String(e.message) }
 check(/Not sold in this shop/.test(refused), `product outside the Matlao channel refused: ${refused.slice(0, 120) || "it was added"}`)
+check(!/variant_/.test(refused) && /Smoke test, not in the Matlao shop/.test(refused), `the refusal names the product, not its id (MX-006): ${refused.slice(0, 160)}`)
 await call(`/admin/products/${outside.id}`, { method: "DELETE", token })
+
+// MX-002: a product taken off the shop after it is in the basket still completes (the shopper may
+// have paid), and the order is marked so staff check it before promising the goods.
+const lateHandle = `smoke-late-${Date.now()}`
+const { product: late } = await call("/admin/products", { method: "POST", token, body: {
+  title: "Smoke test, withdrawn after basket", handle: lateHandle, status: "published",
+  options: [{ title: "Size", values: ["One"] }],
+  variants: [{ title: "One", sku: lateHandle, options: { Size: "One" }, manage_inventory: true, prices: [{ currency_code: "ghs", amount: 100 }] }],
+  shipping_profile_id: profile.id, sales_channels: [{ id: channel.id }], metadata: { smoke_test: true, company: "cb" },
+} })
+const { variants: [lateInv] } = await call(`/admin/products/${late.id}/variants?fields=id,inventory_items.inventory_item_id`, { token })
+await call(`/admin/inventory-items/${lateInv.inventory_items[0].inventory_item_id}/location-levels`, { method: "POST", token, body: { location_id: location.id, stocked_quantity: 5 } })
+let { cart: third } = await call("/store/carts", { method: "POST", store: true, body: { region_id: region.id, sales_channel_id: channel.id } })
+;({ cart: third } = await call(`/store/carts/${third.id}/line-items`, { method: "POST", store: true, body: { variant_id: late.variants[0].id, quantity: 1 } }))
+;({ cart: third } = await call(`/store/carts/${third.id}`, { method: "POST", store: true, body: { email: "smoke@example.test", shipping_address: { first_name: "Smoke", last_name: "Test", address_1: "1 Test Road", city: "Accra", country_code: "gh", phone: "0200000000" } } }))
+;({ cart: third } = await call(`/store/carts/${third.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: pickup.id } }))
+const { payment_collection: thirdPc } = await call("/store/payment-collections", { method: "POST", store: true, body: { cart_id: third.id } })
+await call(`/store/payment-collections/${thirdPc.id}/payment-sessions`, { method: "POST", store: true, body: { provider_id: "pp_system_default" } })
+await call(`/admin/products/${late.id}`, { method: "POST", token, body: { sales_channels: [] } })
+const lateDone = await call(`/store/carts/${third.id}/complete`, { method: "POST", store: true })
+check(lateDone.type === "order", `a basket whose product left the shop after payment still becomes order ${lateDone.order?.display_id}`)
+let flagged = null
+for (let i = 0; i < 20 && !flagged; i++) {
+  const { order } = await call(`/admin/orders/${lateDone.order.id}?fields=id,metadata`, { token })
+  flagged = order.metadata?.lines_not_in_shop ?? null
+  if (!flagged) await new Promise((r) => setTimeout(r, 500))
+}
+check(Array.isArray(flagged) && flagged.length === 1 && /withdrawn after basket/.test(flagged[0].title), `order marked for staff (MX-002): ${JSON.stringify(flagged)}`)
+await call(`/admin/orders/${lateDone.order.id}/cancel`, { method: "POST", token })
+await call(`/admin/products/${late.id}`, { method: "DELETE", token })
 console.log("smoke checkout passed")

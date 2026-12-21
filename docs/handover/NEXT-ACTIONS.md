@@ -2,6 +2,10 @@
 
 Update this file at the end of every session.
 
+## 21 Dec 2026, quality fixes MX-002, MX-006, MX-007
+
+Built (CI-tested): a paid order with a line whose product left the shop after it was in the basket is marked with order metadata `lines_not_in_shop`, logged and alerted (`src/subscribers/order-lines-outside-channel.ts`, MX-002); the channel-guard refusal names products in plain words instead of variant ids (MX-006, contract section 5a); the smoke test checks the GHS 30 delivery and switching to pickup (MX-007). Next: confirm on staging after autodeploy.
+
 ## 21 Dec 2026, paid-without-order check (MX-001)
 
 Built: a Medusa scheduled job (`src/jobs/paystack-reconcile.ts`) that every 15 minutes lists Paystack's successful payments of the last 48 hours started by this Medusa (metadata `source: matlao-shop`), looks each reference up in `payment_session` and its order, and alerts `ALERT_WEBHOOK_URL` about any payment over 20 minutes old with no order (reference, amount, time, cart id or refusal reason; no customer details). Read-only. Manual run: `medusa exec ./src/scripts/paystack-reconcile.js`. Tested in unit tests; CI runs its SQL on the real schema. Next: deploy on staging (autodeploy from main), run the script once in the medusa container, and check the log line `paystack-reconcile:` appears every 15 minutes. Staging alerts only if its `ALERT_WEBHOOK_URL` is set.

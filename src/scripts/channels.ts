@@ -30,3 +30,8 @@ export function withoutCompany(setting: ChannelCompanies, code: string, channelI
   for (const id of channelIds) if (next[id]) next[id] = next[id].filter((c) => c !== code)
   return next
 }
+
+/** The channel sells this company alone, fixed or not (pure; tested). */
+export function onlyCompany(setting: ChannelCompanies, code: string, channelId: string): ChannelCompanies {
+  return { ...setting, [channelId]: [code] }
+}

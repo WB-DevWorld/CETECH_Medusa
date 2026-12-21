@@ -23,14 +23,14 @@ export type CompanyCode = (typeof COMPANIES)[number]["code"]
 
 /**
  * Sales channels. `companies` is the channel's setting: which companies' products the
- * Bridge puts in it, kept in the store's metadata.channel_companies (by channel id). The CETECH
- * Next.js shop sells CETECH only, always (metadata.fixed_channels). The Matlao shop
- * sells CETECH, Consolidated Businesses or both: change its line in channel_companies
- * (Medusa admin, or Matlao's admin later) and the Bridge adds or removes products.
+ * Bridge puts in it, kept in the store's metadata.channel_companies (by channel id). Since CM-024
+ * Consolidated Businesses (`cb`) sells every online order, so both storefronts start with `cb`
+ * alone; owners of the goods are product tags (CM-025). A fresh seed only: on a running server the
+ * setting is kept and changed with src/scripts/channel-company.ts.
  */
 export const CHANNELS = [
-  { name: "Matlao shop", description: "Sold on matlao.com/shop", apiKeyTitle: "Matlao API", companies: ["cetech", "cb"] as CompanyCode[], fixed: false },
-  { name: "CETECH Next.js shop", description: "CETECH's own Next.js storefront", apiKeyTitle: "CETECH Next.js API", companies: ["cetech"] as CompanyCode[], fixed: true },
+  { name: "Matlao shop", description: "Sold on matlao.com/shop", apiKeyTitle: "Matlao API", companies: ["cb"] as CompanyCode[], fixed: false },
+  { name: "CETECH Next.js shop", description: "CETECH's own Next.js storefront", apiKeyTitle: "CETECH Next.js API", companies: ["cb"] as CompanyCode[], fixed: false },
 ] as const
 
 export const SHOP = {

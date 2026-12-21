@@ -10,10 +10,12 @@ test("CETECH sells in both channels; Consolidated Businesses only on Matlao", ()
   assert.deepEqual(channelIdsFor("cb", setting), ["matlao"])
 })
 
-test("the CETECH Next.js shop starts fixed to CETECH", () => {
-  const nextjs = CHANNELS.find((c) => c.name === "CETECH Next.js shop")
-  assert.deepEqual(nextjs?.companies, ["cetech"])
-  assert.equal(nextjs?.fixed, true)
+test("both storefronts start selling Consolidated Businesses only (CM-024, CM-029)", () => {
+  for (const name of ["Matlao shop", "CETECH Next.js shop"]) {
+    const channel = CHANNELS.find((c) => c.name === name)
+    assert.deepEqual(channel?.companies, ["cb"], name)
+    assert.equal(channel?.fixed, false, name)
+  }
 })
 
 test("a company switched off in Matlao's setting drops out", () => {
@@ -48,4 +50,11 @@ test("taking a company out of a channel leaves the others (CM-028)", async () =>
   assert.deepEqual(after, { matlao: ["cb"], nextjs: ["cetech"] })
   assert.deepEqual(withoutCompany(after, "cetech", ["matlao"]), after, "removing twice changes nothing")
   assert.deepEqual(before.matlao, ["cetech", "cb"], "the input is not changed")
+})
+
+test("a channel can be set to one company, even a fixed one (CM-029)", async () => {
+  const { onlyCompany } = await import("../src/scripts/channels.ts")
+  const before = { matlao: ["cb"], nextjs: ["cetech"] }
+  assert.deepEqual(onlyCompany(before, "cb", "nextjs"), { matlao: ["cb"], nextjs: ["cb"] })
+  assert.deepEqual(before.nextjs, ["cetech"], "the input is not changed")
 })

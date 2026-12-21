@@ -77,6 +77,9 @@ jobs:
       - name: Take CETECH out of the Matlao shop, as on staging (CM-028); twice, to show it is safe to repeat
         run: |
           for i in 1 2; do COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=remove pnpm exec medusa exec ./src/scripts/channel-company.ts; done
+          # CM-029: the CETECH web store sells cb only, as on staging; twice, safe to repeat.
+          for i in 1 2; do COMPANY_CODE=cb CHANNEL="CETECH Next.js shop" ACTION=only pnpm exec medusa exec ./src/scripts/channel-company.ts | tee /tmp/only.log; done
+          grep -q "CETECH Next.js shop now sells: cb$" /tmp/only.log
       - name: Start the server and run the checkout smoke test
         run: |
           pnpm dev > /tmp/medusa.log 2>&1 &

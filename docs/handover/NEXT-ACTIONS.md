@@ -2,6 +2,10 @@
 
 Update this file at the end of every session.
 
+## 21 Dec 2026, paid-without-order check (MX-001)
+
+Built: a Medusa scheduled job (`src/jobs/paystack-reconcile.ts`) that every 15 minutes lists Paystack's successful payments of the last 48 hours started by this Medusa (metadata `source: matlao-shop`), looks each reference up in `payment_session` and its order, and alerts `ALERT_WEBHOOK_URL` about any payment over 20 minutes old with no order (reference, amount, time, cart id or refusal reason; no customer details). Read-only. Manual run: `medusa exec ./src/scripts/paystack-reconcile.js`. Tested in unit tests; CI runs its SQL on the real schema. Next: deploy on staging (autodeploy from main), run the script once in the medusa container, and check the log line `paystack-reconcile:` appears every 15 minutes. Staging alerts only if its `ALERT_WEBHOOK_URL` is set.
+
 ## 21 Dec 2026, quality standard adopted (CM-027)
 
 The owner chose to apply Chameleon, the product experience and quality standard, to Medusa. Added `docs/quality/`: the adoption record (service promises, handoff check, how the 34 requirements apply to a backend, draft performance budgets), the experience audit with the first baseline (12 findings, MX-001 to MX-012), and the quality gate, now in `.github/pull_request_template.md`. Biggest findings: no check for a paid Paystack transaction without a Medusa order (MX-001, S1), and no returns or refunds anywhere (MX-005, S1). Next, each only on the owner's word: build the paid-without-order check (MX-001), flag paid lines that left the channel (MX-002), give the channel-guard error plain words (MX-006), assert the delivery amount in the smoke test (MX-007), measure the budgets (MX-008).

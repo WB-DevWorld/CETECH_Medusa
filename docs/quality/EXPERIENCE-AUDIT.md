@@ -35,7 +35,7 @@ This is the living record of experience problems in this project (see `README.md
 
 | Id | Sev | Area | Finding | Requirement | Owner | Status | Recheck when |
 |---|---|---|---|---|---|---|---|
-| MX-001 | S1 | Payment → order handoff | Nothing notices a **paid Paystack transaction that has no Medusa order**. This can happen if completion fails after payment: the stock is gone, the server errors, or the charge check refuses a mismatch (`matlaoRefused`). The customer has paid but has no order, and only someone reading the Paystack dashboard would see it. | CX-05, CT-03, CA-08, CE-07 | This team | open | A reconciliation check (Paystack verified transactions against orders, alert on a gap) is built |
+| MX-001 | S1 | Payment → order handoff | Nothing notices a **paid Paystack transaction that has no Medusa order**. This can happen if completion fails after payment: the stock is gone, the server errors, or the charge check refuses a mismatch (`matlaoRefused`). The customer has paid but has no order, and only someone reading the Paystack dashboard would see it. | CX-05, CT-03, CA-08, CE-07 | This team | in progress (check built 21 Dec, PR pending) | Deployed on staging and a test gap alerts |
 | MX-002 | S2 | Eligibility after checkout starts | The channel guard rightly does not run at completion, so a product taken off the shop after payment still becomes an order line. Staff are not told that the line is no longer sellable, so they may promise something they can't supply. | CX-05, CA-08 | This team (flag); ERPNext team (decide) | open | A flag (order metadata or Admin widget) and a written remedy path exist |
 | MX-003 | S2 | Paid but unsupplyable lines | There is no agreed way to show a paid line that can't be supplied (stock gone, product withdrawn) or to fix it (substitute with the buyer's approval, or partial refund). It depends on MX-005. | CX-05, CT-03 | This team + ERPNext + Matlao | open | Returns and refunds decided |
 | MX-004 | S2 | Dispatch → status | Matlao's "dispatched" and "collected" change only Matlao's order. The Medusa order stays unfulfilled until the Bridge sends ERPNext's Delivery Note (Bridge PR 34/36, off). The two systems can tell different stories about one order. | CT-03, CA-08 | Bridge team + Matlao team; this team ready | open | Bridge fulfilment switched on, and Matlao reads status back |
@@ -51,3 +51,4 @@ This is the living record of experience problems in this project (see `README.md
 ## History
 
 - 21 Dec 2026: baseline recorded (MX-001 to MX-012).
+- 21 Dec 2026: MX-001 check built (`src/jobs/paystack-reconcile.ts`): every 15 minutes, Paystack payments without a Medusa order alert `ALERT_WEBHOOK_URL`.

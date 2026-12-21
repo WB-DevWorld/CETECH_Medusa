@@ -69,6 +69,10 @@ jobs:
             "select payment_provider_id from region_payment_provider where deleted_at is null order by 1" | tee /tmp/providers
           grep -qx 'pp_matlao-paystack_paystack' /tmp/providers
           grep -qx 'pp_system_default' /tmp/providers
+      - name: The paid-without-order check's SQL runs on the real schema (MX-001)
+        run: |
+          node --experimental-strip-types -e "import('./src/lib/paystack-reconcile.ts').then((m) => console.log(m.SESSION_FACTS_SQL.replace('?', \"'{ci_none,ref_two}'\")))" > /tmp/facts.sql
+          PGPASSWORD=test-only-medusa-password-000001 psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U medusa -d matlao_commerce -f /tmp/facts.sql
       - run: pnpm exec medusa user -e ci@example.test -p ci-only-password-0001
       - name: Take CETECH out of the Matlao shop, as on staging (CM-028); twice, to show it is safe to repeat
         run: |

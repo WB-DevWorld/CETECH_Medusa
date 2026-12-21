@@ -1,5 +1,5 @@
 // End-to-end check of CETECH's Medusa shop (M-117) on a NON-production server:
-// a test product with 10 units at the CETECH store, a basket of 3, pickup, the manual
+// a test product with 10 units at the Consolidated Businesses store, a basket of 3, pickup, the manual
 // payment provider, then the order and the stock it reserved. Usage:
 //   MEDUSA_URL=http://localhost:9000 MEDUSA_PUBLISHABLE_KEY=pk_... \
 //   MEDUSA_ADMIN_EMAIL=... MEDUSA_ADMIN_PASSWORD=... node scripts/smoke-checkout.mjs
@@ -21,7 +21,10 @@ async function call(path, { method = "GET", body, token, store = false } = {}) {
 const check = (cond, msg) => { if (!cond) throw new Error("FAILED: " + msg); console.log("ok  " + msg) }
 
 const { token } = await call("/auth/user/emailpass", { method: "POST", body: { email: process.env.MEDUSA_ADMIN_EMAIL, password: process.env.MEDUSA_ADMIN_PASSWORD } })
-const { stock_locations: [location] } = await call("/admin/stock-locations?name=CETECH%20store", { token })
+// CM-027: the Matlao shop sells from the Consolidated Businesses store only (CI takes CETECH out of it first,
+// as on staging). The product also has stock at the CETECH store, which the Matlao cart must not use.
+const { stock_locations: [location] } = await call("/admin/stock-locations?name=Consolidated%20Businesses%20store", { token })
+const { stock_locations: [cetechLocation] } = await call("/admin/stock-locations?name=CETECH%20store", { token })
 const { sales_channels: [channel] } = await call("/admin/sales-channels?name=Matlao%20shop", { token })
 const { shipping_profiles: [profile] } = await call("/admin/shipping-profiles?type=default", { token })
 const { regions: [region] } = await call("/store/regions", { store: true })
@@ -32,12 +35,13 @@ const { product } = await call("/admin/products", { method: "POST", token, body:
   title: "Smoke test drill (not for sale)", handle, status: "published",
   options: [{ title: "Size", values: ["One"] }],
   variants: [{ title: "One", sku: handle, options: { Size: "One" }, manage_inventory: true, prices: [{ currency_code: "ghs", amount: 100 }] }],
-  shipping_profile_id: profile.id, sales_channels: [{ id: channel.id }], metadata: { smoke_test: true, company: "cetech" },
+  shipping_profile_id: profile.id, sales_channels: [{ id: channel.id }], metadata: { smoke_test: true, company: "cb" },
 } })
 const variant = product.variants[0]
 const { variants: [withInv] } = await call(`/admin/products/${product.id}/variants?fields=id,inventory_items.inventory_item_id`, { token })
 const inventoryItemId = withInv.inventory_items[0].inventory_item_id
 await call(`/admin/inventory-items/${inventoryItemId}/location-levels`, { method: "POST", token, body: { location_id: location.id, stocked_quantity: 10 } })
+await call(`/admin/inventory-items/${inventoryItemId}/location-levels`, { method: "POST", token, body: { location_id: cetechLocation.id, stocked_quantity: 10 } })
 
 // Matlao sends the goods' owner and source on each line (CM-025); they must reach the order.
 const owner = { owner: "kingsales", owner_name: "KingSales", matlao_source: "cetech" }
@@ -48,7 +52,8 @@ check(Number(cart.total) === 300, `basket total GHS ${cart.total} (tax-inclusive
 const { shipping_options } = await call(`/store/shipping-options?cart_id=${cart.id}`, { store: true })
 const names = shipping_options.map((o) => `${o.name} ${o.amount}`)
 check(shipping_options.length >= 2, `delivery and pickup offered before payment: ${names.join(", ")}`)
-const pickup = shipping_options.find((o) => o.amount === 0 && /CETECH/.test(o.name))
+check(!shipping_options.some((o) => /CETECH/.test(o.name)), "no CETECH delivery or pickup in the Matlao shop")
+const pickup = shipping_options.find((o) => o.amount === 0 && /Consolidated Businesses/.test(o.name))
 ;({ cart } = await call(`/store/carts/${cart.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: pickup.id } }))
 const { payment_collection } = await call("/store/payment-collections", { method: "POST", store: true, body: { cart_id: cart.id } })
 await call(`/store/payment-collections/${payment_collection.id}/payment-sessions`, { method: "POST", store: true, body: { provider_id: "pp_system_default" } })
@@ -61,7 +66,9 @@ check(withLines.sales_channel_id === channel.id, "order carries the Matlao sales
 
 const { inventory_item } = await call(`/admin/inventory-items/${inventoryItemId}?fields=location_levels.*`, { token })
 const level = inventory_item.location_levels.find((l) => l.location_id === location.id)
-check(level.stocked_quantity === 10 && level.reserved_quantity === 3 && level.available_quantity === 7, `CETECH store: stocked ${level.stocked_quantity}, reserved ${level.reserved_quantity}, available ${level.available_quantity}`)
+const cetechLevel = inventory_item.location_levels.find((l) => l.location_id === cetechLocation.id)
+check(cetechLevel.reserved_quantity === 0, `CETECH store's stock untouched: reserved ${cetechLevel.reserved_quantity}`)
+check(level.stocked_quantity === 10 && level.reserved_quantity === 3 && level.available_quantity === 7, `Consolidated Businesses store: stocked ${level.stocked_quantity}, reserved ${level.reserved_quantity}, available ${level.available_quantity}`)
 
 // Cancellation releases the hold (scenario 7 of the architecture doc), then clean up.
 await call(`/admin/orders/${done.order.id}/cancel`, { method: "POST", token })

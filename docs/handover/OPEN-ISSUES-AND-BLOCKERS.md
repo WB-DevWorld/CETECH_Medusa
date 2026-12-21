@@ -8,7 +8,7 @@
 2. **Paystack test secret key** for staging. Default: Paystack not offered; staging uses the manual provider.
 3. **Real warehouse, cost centre and store address** for each company. Default: placeholders stay, marked `placeholder: true`.
 4. **Real delivery zones and prices.** Default: GHS 30 flat.
-5. ~~Mixed-basket payment~~ **Settled 20 Dec (CM-024):** Consolidated Businesses sells everything; one checkout, one payment, no split. Still open: the owner to confirm one Paystack account in Consolidated Businesses' name for both storefronts.
+5. ~~Mixed-basket payment~~ **Settled 20 Dec (CM-024):** Consolidated Businesses sells everything; one checkout, one payment, no split. The owner confirmed (21 Dec) one Paystack account in Consolidated Businesses' name for both storefronts; account details to follow.
 6. ~~Stock held twice~~ **Decided 17 Dec** (CETECH-ERPNext ADR-0009): Medusa's own open orders added back, buffer 2 per item. Built in Bridge 0.14.2.
 7. ~~Draft or submitted Sales Orders~~ **Decided 17 Dec:** draft (ADR-0009). Built in Bridge 0.14.2.
 8. **Who builds the CETECH Next.js storefront** (the second channel)? Rec: this team, later, as a separate repo or folder. Default: nobody yet.

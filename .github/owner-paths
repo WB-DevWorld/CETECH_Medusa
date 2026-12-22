@@ -1,0 +1,33 @@
+# Files that wait for the owner. A pull request that touches one needs the owner's yes for that exact
+# commit (docs/handover/CONTINUOUS-DELIVERY.md; checked by scripts/owner-gate.mjs).
+# One path per line. A path ending in / covers everything under it; any other line is a prefix.
+
+# Money, tax and what the server lets through
+src/modules/
+src/workflows/
+src/api/
+src/lib/bridge-
+src/lib/channel-guard
+src/lib/company-tax
+src/lib/ghana-tax
+src/lib/tax-split
+src/lib/paystack-
+src/lib/launch-
+src/jobs/
+src/subscribers/
+# Scripts that change a shop's set-up when run
+src/scripts/
+medusa-config.ts
+# Dependencies
+package.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+# Checks, merge rules, servers and releases
+.github/
+.dockerignore
+.node-version
+Dockerfile
+ops/
+scripts/owner-gate.mjs
+scripts/check-live.mjs
+AGENTS.md

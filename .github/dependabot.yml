@@ -1,0 +1,24 @@
+# Weekly dependency updates, as pull requests that must pass the same checks as any other.
+# New versions wait a few days first, so a freshly hijacked package is not picked up. Security
+# updates do not wait; they need "Dependabot security updates" on in the repository's settings.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: {interval: weekly, day: monday}
+    open-pull-requests-limit: 4
+    cooldown: {default-days: 5, semver-major-days: 30}
+    groups:
+      # Medusa's packages only work together, at one version.
+      medusa:
+        patterns: ["@medusajs/*"]
+      other-minor-and-patch:
+        patterns: ["*"]
+        exclude-patterns: ["@medusajs/*", "medusa-payment-paystack"]
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly, day: monday}
+    cooldown: {default-days: 5}
+    groups:
+      actions: {patterns: ["*"]}

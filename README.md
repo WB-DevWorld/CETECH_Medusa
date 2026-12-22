@@ -12,6 +12,7 @@ PIM + ERPNext  --(Commerce Bridge)-->  CETECH Medusa  --(Store API)-->  Matlao s
 
 - Agents: start with [`AGENTS.md`](AGENTS.md), then [`docs/handover/`](docs/handover/).
 - How it is built and run: [`docs/MEDUSA.md`](docs/MEDUSA.md).
+- How a change reaches staging and production: [`docs/handover/CONTINUOUS-DELIVERY.md`](docs/handover/CONTINUOUS-DELIVERY.md).
 - The API Matlao relies on: [`docs/handover/MATLAO-STOREFRONT-CONTRACT.md`](docs/handover/MATLAO-STOREFRONT-CONTRACT.md).
 - What the Commerce Bridge may call, and the signed order messages: [`docs/handover/MEDUSA-FOR-THE-BRIDGE.md`](docs/handover/MEDUSA-FOR-THE-BRIDGE.md).
 

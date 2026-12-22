@@ -83,7 +83,7 @@ Medusa tells the Bridge at once when an order changes, so it need not wait for i
 
 **The receiver should:** recompute the signature over the raw body and compare in constant time; refuse a timestamp more than 5 minutes from now; keep one message per event id; answer 2xx quickly. Medusa tries a message up to 3 times (about 2 s and 4 s apart) on a network error, 429 or 5xx; any other answer (401, 404, a redirect) is final and logged. A lost message is put right by the Bridge's hourly read. Test vector: secret `secret`, timestamp `1700000000`, body `{"a":1}` → `SfJOU3QHdD+koCQrtjuUuaR+6Zy74HHM2KIlUK5BFoY=`.
 
-**For the Bridge team (their work, not ours):** the Bridge has a receiver only for WooCommerce today (`commerce_bridge_receivers` in `hooks.py`). Taking these messages needs a `medusa` receiver that checks the headers above, and a secret field on the Medusa connection. Until then, leave `BRIDGE_WEBHOOK_URL` empty; nothing is lost.
+**On the Bridge's side:** the receiver for these messages is built (Bridge 0.15.2, `medusa/receiver.py`). It stays off until the same secret is typed on both sides.
 
 ## 3. Fulfilment intake
 

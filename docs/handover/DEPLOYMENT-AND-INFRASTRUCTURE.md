@@ -6,8 +6,8 @@ This repository is public: **server addresses, dashboard links, hostnames with k
 
 | Environment | Where | State |
 |---|---|---|
-| Staging | Dokploy project "CETECH_Medusa" on CETECH's staging Dokploy server | Project exists, empty |
-| Production | Dokploy project "CETECH_Medusa" on CETECH's production Dokploy server | Project exists, empty; compose file and runbook built 18 Dec. **Nothing goes here without the owner's typed approval.** |
+| Staging | Dokploy project "CETECH_Medusa" on CETECH's staging Dokploy server | Deployed 18 Dec |
+| Production | Dokploy project "CETECH_Medusa" on CETECH's production Dokploy server | Deployed 19 Dec on the Paystack test key, not launched. **Nothing goes here without the owner's typed approval.** |
 
 ## What one environment needs
 
@@ -20,12 +20,12 @@ This repository is public: **server addresses, dashboard links, hostnames with k
 - **Backups:** daily Postgres dumps off the server, and a restore proven on staging before production holds real orders (RECOMMENDED; the ERPNext suite uses Backblaze for its offsite backups).
 - **Disk:** image ~1.3 GB, Postgres and Redis ~0.6 GB at start. Check free space before pulling.
 
-## Dokploy (built 18 Dec: `ops/compose.dokploy.yml`; not deployed)
+## Dokploy (`ops/compose.dokploy.yml`)
 
 Set-up on the CETECH_Medusa project's staging environment (production the same, later, with the owner's go):
 
 1. **DNS (owner):** an A record for the staging subdomain pointing at the staging server.
-2. **Create a Compose service** (Provider: GitHub, this repo, branch `main`, Compose path `./ops/compose.dokploy.yml`). Turn on **Isolated Deployments**.
+2. **Create a Compose service** (Provider: GitHub, this repo, branch `staging` (CONTINUOUS-DELIVERY.md), Compose path `./ops/compose.dokploy.yml`). Turn on **Isolated Deployments**.
 3. **Environment tab:** `POSTGRES_PASSWORD`, `JWT_SECRET`, `COOKIE_SECRET` (each `openssl rand -hex 32`, typed by the owner), `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS`, `MEDUSA_BACKEND_URL` (all the staging https address), and later `PAYSTACK_SECRET_KEY` (test) and `PAYSTACK_CALLBACK_URL` (Matlao staging's shop return page).
 4. **Domains tab:** service `medusa`, the staging subdomain, port 9000, HTTPS on, Let's Encrypt.
 5. **Deploy.** The server migrates on start. Check `https://<staging>/health` answers OK.
@@ -57,6 +57,6 @@ A Dokploy "Compose" service built from this repo with three services (`medusa`, 
 
 ## Production
 
-Built 18 Dec, not deployed: `ops/compose.production.yml` and the step-by-step [PRODUCTION-LAUNCH-RUNBOOK.md](PRODUCTION-LAUNCH-RUNBOOK.md), with [GO-NO-GO-AND-ROLLBACK.md](GO-NO-GO-AND-ROLLBACK.md), [MONITORING.md](MONITORING.md) and [LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md). `ops/backup.sh` also takes `BACKUP_EVERY_HOURS` (production: 6).
+Deployed 19 Dec on the Paystack test key, not launched: `ops/compose.production.yml` and the step-by-step [PRODUCTION-LAUNCH-RUNBOOK.md](PRODUCTION-LAUNCH-RUNBOOK.md), with [GO-NO-GO-AND-ROLLBACK.md](GO-NO-GO-AND-ROLLBACK.md), [MONITORING.md](MONITORING.md) and [LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md). `ops/backup.sh` also takes `BACKUP_EVERY_HOURS` (production: 6).
 
 Only after: staging passes a Paystack **test** charge end to end from Matlao; backups and a restore are proven; the Bridge publishes real products to staging; the owner gives live keys and says go.

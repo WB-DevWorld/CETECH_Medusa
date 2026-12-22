@@ -27,8 +27,9 @@ If a change needs ERPNext, the PIM or the Bridge to change, write it up as a req
 4. ERPNext stays the single source of truth for everything CETECH owns (items, prices, stock on hand, costs, accounts). **Medusa never becomes a second place where products, prices or stock are typed in by hand.** Products arrive from the Bridge.
 5. Never `docker compose down -v`, delete volumes, or drop the database without the owner's word.
 6. A green build is not a deployment, and a deployment is not a working shop. Use the status words planned, built, merged, deployed, tested, accepted, production-ready exactly. Say what was mocked.
-7. Keep the checks green: `pnpm typecheck`, `pnpm test`, `pnpm build`, and the CI job (migrate, seed twice, checkout smoke test).
-8. In docs and commits, call the owner "the owner". Never write the owner's name or email.
+7. Keep the checks green: `pnpm typecheck`, `pnpm test`, `pnpm build`, and the CI job (migrate, seed twice, checkout smoke test). Never skip or weaken a check to get a merge through.
+8. A pull request that touches a path in `.github/owner-paths` needs the owner's yes for its last commit, and no pull request merges without the owner until they switch that on (`docs/handover/CONTINUOUS-DELIVERY.md`).
+9. In docs and commits, call the owner "the owner". Never write the owner's name or email.
 
 ## Quality standard
 
@@ -40,4 +41,4 @@ Plain English, result first, then done / next / left. Group questions for the ow
 
 ## At the end of every session
 
-Update `docs/handover/NEXT-ACTIONS.md`, `docs/handover/CURRENT-STATE-AUDIT.md` (if the state changed) and `docs/handover/DECISION-REGISTER.md` (if something was decided), so the next agent can continue.
+Bring `docs/handover/NEXT-ACTIONS.md` up to date (replace lines, do not append a log), and update `docs/handover/CURRENT-STATE-AUDIT.md` (if the state changed) and `docs/handover/DECISION-REGISTER.md` (if something was decided), so the next agent can continue.

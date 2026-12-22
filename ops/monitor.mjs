@@ -4,14 +4,18 @@
 //   2. with MONITOR_PUBLISHABLE_KEY set: the Store API gives the Ghana region, Paystack is
 //      offered there, and at least one product is for sale;
 //   3. the newest database dump is younger than BACKUP_MAX_AGE_HOURS (default 26);
-//   4. the server's disk has at least DISK_MIN_FREE_PERCENT free (default 15).
+//   4. the server's disk has at least DISK_MIN_FREE_PERCENT free (default 15);
+//   5. with WATCH_PUBLIC_URL set: another environment's public address, from outside its server:
+//      /health, more than 14 days on its certificate and, with WATCH_PUBLISHABLE_KEY, the Store API
+//      and Paystack. Staging watches production this way, on another server.
 // When a check starts failing it posts to ALERT_WEBHOOK_URL (Slack, Discord, Google Chat or ntfy;
 // the same formats as src/lib/alerts.ts), repeats every 6 hours while it fails, and says when it
 // is fixed. Every result is also in this service's log. It needs only Node (no packages) and sees
-// the backups volume read-only. It cannot see if the whole server is down: the external uptime
-// check (.github/workflows/uptime.yml or an uptime service) covers that. docs/handover/MONITORING.md.
+// the backups volume read-only. It cannot see if its own whole server is down: check 5 from the other
+// server and .github/workflows/uptime.yml cover that. docs/handover/MONITORING.md.
 
 import { readdir, stat, statfs } from "node:fs/promises"
+import { connect } from "node:tls"
 
 export function alertBody(url, text) {
   let host = ""
@@ -58,31 +62,85 @@ async function getJson(url, headers = {}) {
   return res.json()
 }
 
-async function runChecks(env) {
-  const base = (env.MEDUSA_INTERNAL_URL || "http://medusa:9000").replace(/\/$/, "")
-  const failures = {}
-  try {
-    const res = await fetch(`${base}/health`, { signal: AbortSignal.timeout(10_000) })
-    if (!res.ok) failures["Medusa health"] = `answered ${res.status}`
-  } catch (e) {
-    failures["Medusa health"] = `no answer (${e.message})`
-  }
-  if (env.MONITOR_PUBLISHABLE_KEY && !failures["Medusa health"]) {
-    const headers = { "x-publishable-api-key": env.MONITOR_PUBLISHABLE_KEY }
+/** Three tries, 20 s apart, so a restart during a release is not reported as an outage. */
+export async function healthProblem(base, { fetchFn = fetch, tries = 3, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  let problem = null
+  for (let i = 0; i < tries; i++) {
+    if (i) await sleep(20_000)
     try {
-      const { regions } = await getJson(`${base}/store/regions`, headers)
-      const ghana = (regions ?? []).find((r) => r.currency_code === "ghs")
-      if (!ghana) failures["Store API"] = "no Ghana region in cedis"
-      else {
-        const { payment_providers } = await getJson(`${base}/store/payment-providers?region_id=${ghana.id}`, headers)
-        if (!(payment_providers ?? []).some((p) => p.id === "pp_matlao-paystack_paystack")) failures["Paystack offered"] = "Paystack is not offered in the Ghana region"
+      const res = await fetchFn(`${base}/health`, { signal: AbortSignal.timeout(10_000) })
+      if (res.ok) return null
+      problem = `answered ${res.status}`
+    } catch (e) {
+      problem = `no answer (${e.message})`
+    }
+  }
+  return problem
+}
+
+async function shopProblems(base, key, { products }) {
+  const failures = {}
+  const headers = { "x-publishable-api-key": key }
+  try {
+    const { regions } = await getJson(`${base}/store/regions`, headers)
+    const ghana = (regions ?? []).find((r) => r.currency_code === "ghs")
+    if (!ghana) failures["Store API"] = "no Ghana region in cedis"
+    else {
+      const { payment_providers } = await getJson(`${base}/store/payment-providers?region_id=${ghana.id}`, headers)
+      if (!(payment_providers ?? []).some((p) => p.id === "pp_matlao-paystack_paystack")) failures["Paystack offered"] = "Paystack is not offered in the Ghana region"
+      if (products) {
         const { count } = await getJson(`${base}/store/products?limit=1&fields=id`, headers)
         if (!count) failures["Products for sale"] = "the Store API lists no products"
       }
+    }
+  } catch (e) {
+    failures["Store API"] = e.message
+  }
+  return failures
+}
+
+export const daysLeft = (validTo, now) => Math.floor((Date.parse(validTo) - now) / 86_400_000)
+
+function certificateEnd(url) {
+  const { hostname, port } = new URL(url)
+  return new Promise((resolve, reject) => {
+    // An expired certificate is still read here, so the alert can say how old it is.
+    const socket = connect({ host: hostname, port: Number(port || 443), servername: hostname, rejectUnauthorized: false, timeout: 10_000 }, () => {
+      resolve(socket.getPeerCertificate().valid_to)
+      socket.destroy()
+    })
+    socket.on("timeout", () => socket.destroy(new Error("no answer")))
+    socket.on("error", reject)
+  })
+}
+
+async function watchOther(env) {
+  const failures = {}
+  const base = env.WATCH_PUBLIC_URL.replace(/\/$/, "")
+  const name = env.WATCH_NAME || "Production"
+  const down = await healthProblem(base)
+  if (down) failures[`${name} from outside`] = down
+  else if (env.WATCH_PUBLISHABLE_KEY) {
+    for (const [what, detail] of Object.entries(await shopProblems(base, env.WATCH_PUBLISHABLE_KEY, { products: false }))) failures[`${name}: ${what}`] = detail
+  }
+  if (base.startsWith("https://")) {
+    try {
+      const days = daysLeft(await certificateEnd(base), Date.now())
+      if (!(days > 14)) failures[`${name} certificate`] = `${days} days left`
     } catch (e) {
-      failures["Store API"] = e.message
+      failures[`${name} certificate`] = `could not be read (${e.message})`
     }
   }
+  return failures
+}
+
+async function runChecks(env) {
+  const base = (env.MEDUSA_INTERNAL_URL || "http://medusa:9000").replace(/\/$/, "")
+  const failures = {}
+  const down = await healthProblem(base)
+  if (down) failures["Medusa health"] = down
+  else if (env.MONITOR_PUBLISHABLE_KEY) Object.assign(failures, await shopProblems(base, env.MONITOR_PUBLISHABLE_KEY, { products: true }))
+  if (env.WATCH_PUBLIC_URL) Object.assign(failures, await watchOther(env))
   const dir = env.BACKUP_DIR || "/backups"
   try {
     const names = await readdir(dir)
@@ -116,7 +174,7 @@ async function main(env) {
   const name = env.MONITOR_NAME || "CETECH Medusa"
   const every = Math.max(60, Number(env.CHECK_EVERY_SECONDS || 300)) * 1000
   let state = { failing: new Map() }
-  await send(env, `[${name}] monitor started: checking every ${every / 1000} s${env.MONITOR_PUBLISHABLE_KEY ? " (with Store API checks)" : ""}.`)
+  await send(env, `[${name}] monitor started: checking every ${every / 1000} s${env.MONITOR_PUBLISHABLE_KEY ? " (with Store API checks)" : ""}${env.WATCH_PUBLIC_URL ? `, and ${env.WATCH_NAME || "Production"} from outside` : ""}.`)
   // Give Medusa time to start before the first round.
   await new Promise((r) => setTimeout(r, Number(env.MONITOR_FIRST_DELAY_SECONDS || 180) * 1000))
   for (;;) {

@@ -1,4 +1,6 @@
-# Current state audit (18 Dec 2026)
+# Current state audit (18 Dec 2026, corrected 22 Dec)
+
+The tables record what was checked on the dates they name. For today's state, read [NEXT-ACTIONS.md](NEXT-ACTIONS.md) first.
 
 Labels as in `MASTER-PROJECT-HANDOVER.md`.
 
@@ -7,9 +9,9 @@ Labels as in `MASTER-PROJECT-HANDOVER.md`.
 | Part | Files | State | Evidence |
 |---|---|---|---|
 | Medusa 2.24.0 project | `package.json`, `medusa-config.ts`, `tsconfig.json` | Built, merged | VERIFIED: on 18 Dec, after the move to the repo root, `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test` (12/12), `pnpm build` passed in a clean container |
-| Ghana seed: region GHS, tax line 20% (VAT 15 + NHIL 2.5 + GETFund 2.5), store, two companies, stock locations, delivery GHS 30 (placeholder) and free pickup, two channels and publishable keys | `src/scripts/ghana.ts`, `seed.ts`, `company.ts`, `channels.ts` | Built, tested | VERIFIED 18 Dec: migrate, seed, seed again (made nothing twice) on Postgres 17-compatible local DB and Redis 7 |
+| Ghana seed: region GHS, tax lines (VAT 15, NHIL 2.5, GETFund 2.5; from ERPNext since 19 Dec), store, two companies, stock locations, delivery GHS 30 (placeholder) and free pickup, two channels and publishable keys | `src/scripts/ghana.ts`, `seed.ts`, `company.ts`, `channels.ts` | Built, tested | VERIFIED 18 Dec: migrate, seed, seed again (made nothing twice) on Postgres 17-compatible local DB and Redis 7 |
 | Add a later ERPNext company | `src/scripts/add-company.ts` | Built, unit-tested | VERIFIED (`test/channels.test.ts`) |
-| Paystack provider (community `medusa-payment-paystack` 2.1.1 + Matlao checks: exact amount and currency, MoMo and card only, https callback, session id in metadata) | `src/modules/matlao-paystack/` | Built, unit-tested. **Never run against a real Paystack test key.** | VERIFIED unit tests; UNKNOWN live behaviour |
+| Paystack provider (community `medusa-payment-paystack` 2.1.1 + Matlao checks: exact amount and currency, MoMo and card only, https callback, session id in metadata) | `src/modules/matlao-paystack/` | Built, unit-tested; test charges paid on staging (18 Dec) | VERIFIED with a test key; live key never used |
 | Manual "pay later" provider (outside production, with `MEDUSA_ALLOW_MANUAL_PAYMENT=true`) | `medusa-config.ts` | Built, tested | VERIFIED by smoke checkout |
 | Checkout smoke test (region, basket GHS 300, delivery and pickup priced before payment, order, 3 reserved, released on cancel) | `scripts/smoke-checkout.mjs` | Passes | VERIFIED 18 Dec |
 | Sample products for staging (refuses production without a flag) | `scripts/add-sample-products.mjs` | Built | DOCUMENTED (tested 14 Dec) |
@@ -39,4 +41,5 @@ Labels as in `MASTER-PROJECT-HANDOVER.md`.
 ## Tested vs not tested
 
 - Tested: build, unit tests, seed idempotency, a full checkout with the manual provider, stock reservation and release, a Matlao sell-here checkout becoming a Medusa order (locally 14 Dec, staging 15 Dec), tracking reports.
-- Not tested: a Paystack test charge; Paystack webhook; split payments; Bridge product publication; stock allocation from ERPNext; orders into ERPNext; fulfilment; returns; refunds; load; backups and restore; running on Dokploy.
+- Tested since (18 to 21 Dec, staging): Paystack test charges and webhook, products, stock and tax from the Bridge, running on Dokploy, backups and a restore.
+- Not tested: returns and refunds (no flow exists), load, a live payment, a rollback on staging.

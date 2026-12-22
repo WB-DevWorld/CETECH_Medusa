@@ -46,7 +46,7 @@ This is the living record of experience problems in this project (see `README.md
 | MX-009 | S3 | Monitoring | Staging has 5xx alerts only. There is no error tracking with stack traces, and no business checks such as orders held by the Bridge or MX-001. | CE-07 | This team; owner (account) | open | Error tracking chosen |
 | MX-010 | S3 | Accessibility | Our Admin page (Settings → Commerce Bridge) and the order tax widget have not been tested with a keyboard or a screen reader. They use Medusa UI components and native confirm dialogs. | CX-09 | This team | open (unverified) | Manual keyboard and screen-reader pass done |
 | MX-011 | S4 | Files | There is no file module: images are local disk or PIM URLs. If a person uploads an image in the Admin, it is lost when the container is replaced. | CE-07 | This team | accepted risk until uploads are needed | Someone needs Admin uploads |
-| MX-012 | S3 | Signed webhooks | Signed order webhooks to the Bridge are built but off, because the Bridge has no receiver. Orders reach ERPNext only by the Bridge's hourly read, so the handoff takes up to an hour. | CE-03, CA-08 | Bridge team | open | Bridge receiver exists |
+| MX-012 | S3 | Signed webhooks | Signed order webhooks to the Bridge are built but off. The Bridge has a receiver since 0.15.2, so both sides now wait for the owner to type the address and secret. Orders reach ERPNext only by the Bridge's hourly read, so the handoff takes up to an hour. | CE-03, CA-08 | Owner (types the secret) | open | `BRIDGE_WEBHOOK_URL` and `BRIDGE_WEBHOOK_SECRET` set |
 
 ## History
 

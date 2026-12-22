@@ -7,8 +7,9 @@ name: Production uptime
 #   PROD_MEDUSA_URL          the production https address, no path (required; without it this skips)
 #   PROD_PUBLISHABLE_KEY     the "Matlao API" publishable key (optional: adds the Store API check)
 #   ALERT_WEBHOOK_URL        the alert channel (optional: GitHub also emails on a failed run)
-# GitHub runs scheduled jobs late at busy times, and stops them after 60 days without a commit to
-# the repository: an uptime service is the stronger check (MONITORING.md).
+# GitHub drops many scheduled runs: 19 ran in the four days from 18 Dec 2026, not about 96 a day. So
+# this is only the backup; the monitor on the staging server watches production every 5 minutes
+# (MONITORING.md). GitHub also stops the schedule after 60 days without a commit.
 on:
   schedule:
     - cron: "7,22,37,52 * * * *"

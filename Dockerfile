@@ -21,6 +21,9 @@ COPY --from=build --chown=node:node /srv/node_modules /srv/node_modules
 COPY --from=build --chown=node:node /srv/.medusa/server /srv/.medusa/server
 # Staging checks: scripts/smoke-checkout.mjs and scripts/add-sample-products.mjs.
 COPY --from=build --chown=node:node /srv/scripts /srv/scripts
+# The commit this was released from, present only on the `staging` branch (ops/release-staging.sh);
+# GET /release answers it. The wildcard keeps the build working where the file does not exist.
+COPY --chown=node:node package.json RELEASE* /srv/.medusa/server/
 USER node
 # Node finds /srv/node_modules by walking up from the built server.
 WORKDIR /srv/.medusa/server

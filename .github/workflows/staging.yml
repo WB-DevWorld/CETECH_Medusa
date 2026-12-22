@@ -1,0 +1,97 @@
+name: Release to staging
+# Staging gets a commit of `main` only after the "Commerce (Medusa)" checks passed on it. This moves
+# the `staging` branch (ops/release-staging.sh), which Dokploy deploys, waits for the new version to
+# answer, checks the shop from outside, and puts the last release back if that fails.
+# Set-up, secrets and what a person must do: docs/handover/CONTINUOUS-DELIVERY.md.
+#   STAGING_MEDUSA_URL, STAGING_PUBLISHABLE_KEY   secrets; without them the branch moves unchecked
+#   ALERT_WEBHOOK_URL                             secret; optional, told when a release fails
+#   STAGING_RELEASES                              variable; "off" stops releases to staging
+on:
+  workflow_run:
+    workflows: ["Commerce (Medusa)"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: staging
+  cancel-in-progress: false
+jobs:
+  release:
+    # Only a finished, green run on this repository's own main; never a pull request's.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      vars.STAGING_RELEASES != 'off'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      MEDUSA_URL: ${{ secrets.STAGING_MEDUSA_URL }}
+      MEDUSA_PUBLISHABLE_KEY: ${{ secrets.STAGING_PUBLISHABLE_KEY }}
+      COMMIT: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - name: What is on staging now, and is it healthy
+        id: before
+        run: |
+          previous=$(git ls-remote origin refs/heads/staging | cut -f1)
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          if [ -n "$previous" ]; then
+            git fetch -q origin "$previous"
+            released=$(git show "$previous:RELEASE")
+            echo "released=$released" >> "$GITHUB_OUTPUT"
+            # A re-run of an old check must not take staging back to an older main.
+            if [ "$released" != "$COMMIT" ] && git merge-base --is-ancestor "$COMMIT" "$released"; then
+              echo "Staging already has a newer commit."; echo "skip=yes" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          fi
+          if [ -n "$MEDUSA_URL" ] && node scripts/check-live.mjs; then echo "healthy=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Release
+        id: release
+        if: steps.before.outputs.skip != 'yes'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ops/release-staging.sh publish "$COMMIT"
+      - name: Say so when nothing can be checked
+        if: steps.before.outputs.skip != 'yes' && env.MEDUSA_URL == ''
+        run: echo "::warning::STAGING_MEDUSA_URL is not set, so this release was not checked and would not be rolled back."
+      - name: Wait for the new version, then check the shop
+        id: check
+        if: steps.before.outputs.skip != 'yes' && env.MEDUSA_URL != ''
+        run: EXPECT_COMMIT="$COMMIT" node scripts/check-live.mjs
+      - name: Put the last release back
+        id: rollback
+        # Not when staging was already failing before: the release did not cause that.
+        if: failure() && steps.check.conclusion == 'failure' && steps.before.outputs.healthy == 'yes' && steps.before.outputs.previous != '' && steps.before.outputs.released != env.COMMIT
+        env:
+          PREVIOUS: ${{ steps.before.outputs.previous }}
+          RELEASED: ${{ steps.before.outputs.released }}
+        run: |
+          ops/release-staging.sh restore "$PREVIOUS"
+          EXPECT_COMMIT="$RELEASED" node scripts/check-live.mjs
+      - name: Alert
+        if: failure()
+        env:
+          ALERT: ${{ secrets.ALERT_WEBHOOK_URL }}
+          ROLLBACK: ${{ steps.rollback.outcome }}
+        run: |
+          case "$ROLLBACK" in
+            success) what="The last release was put back and works." ;;
+            failure) what="Putting the last release back FAILED too: staging needs a person." ;;
+            *) what="Nothing was rolled back." ;;
+          esac
+          node --input-type=module -e '
+            import { alertBody } from "./ops/monitor.mjs"
+            const [text, url] = [process.argv[1], process.env.ALERT]
+            console.log(text)
+            if (url) { const { contentType, body } = alertBody(url, text); await fetch(url, { method: "POST", headers: { "content-type": contentType }, body, signal: AbortSignal.timeout(10_000) }) }
+          ' "[CETECH Medusa staging] Release ${COMMIT:0:7} failed its check. $what $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

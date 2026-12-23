@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 11:03 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 11:03.
+**Last updated: 23 Dec 2026, 11:12 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 11:03.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -11,7 +11,7 @@ Status words: planned, built, merged, deployed, tested, accepted, production-rea
 | Part | State | What decides it |
 |---|---|---|
 | **Shop goods, paid with Paystack** | **Not ready.** Medusa's code is merged; production still runs the 19 Dec version on a test key, with no products at the last check (19 Dec) | Launch goods in ERPNext and on production; the production update; a practice order; the owner's GO |
-| **Manual MoMo** | **Not ready.** Medusa's part merged, switched off | A fix (below); Matlao's screen merged; a test on staging; ERPNext's update; a person to check payments |
+| **Manual MoMo** | **Not ready.** Medusa's part merged, switched off | Matlao's screen merged; a test on staging; ERPNext's update; a person to check payments |
 | **Matlao's plans through Medusa** | **Not ready.** Medusa's part merged, switched off | Matlao's part merged; the plan set-up on staging and production; a test on staging |
 
 Go or no-go for each, separately: proposed for Thursday 24 Dec, 18:00.
@@ -28,6 +28,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Matlao plan payments, switched off (CM-032) | PR 34, `18c88d1`. Merged, CI green with a pretend Paystack |
 | Owner's-approval check repaired | PR 35, `585f7d4` |
 | Manual MoMo, switched off (CM-033) | PR 33, `f7280e0`, on the owner's approval. CI green |
+| MoMo fix: an order whose payment staff captured with Medusa's own button is kept and shown as confirmed, never cancelled at 15 minutes | PR 39, `e66780f`, on the owner's approval. CI green, with a new check for this case; 90 of 90 tests |
 | Staff guide and staging test for MoMo and delivery | PR 36, `70f6658`. Written; the staging test is not run |
 | Production update rehearsed on a throwaway database, going back included | 23 Dec, from `560d7c9` to `70f6658`: LAUNCH-26-DECEMBER.md |
 | Launch documents rewritten for 26 Dec; staff guide for orders and refunds; status linked from the README | PR 37, `ee75eea`, and PR 38, `0ee34fd`. Merged, checks green |
@@ -37,21 +38,21 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 | What | Where |
 |---|---|
-| **MoMo fix:** an order whose payment staff captured with Medusa's own button, instead of Confirm, was cancelled when its 15 minutes ran out, with a refund recorded that nobody sent. Now such an order is kept and shown as confirmed | Built. Fault shown and fix proven on a local server (types, 90 of 90 tests, the whole MoMo check). PR 39. The owner approved its first commit (`50d3b54`) at 10:54, but GitHub's check failed there: the new test asked before the server had made the record. The test is corrected (`f46d691`, test file only); checks are running, and the new commit needs the owner's approval again. **Until it is merged and released, staff use only Confirm on the MoMo page.** No effect today, because MoMo is off everywhere |
+| MoMo fix on staging | Merged (below). `main` `e66780f` is running its checks, then releases to staging. **Until it runs there and on production, staff use only Confirm on the MoMo page** |
 
 ## Outstanding, ours
 
 | What | Waits for |
 |---|---|
 | Staging runs a commit we can prove, with the new delivery choices | The owner: Dokploy branch and the seed. `/health` answers OK; `/release` answers `unknown` |
-| Staging test of delivery, then MoMo | The line above; the MoMo fix |
+| Staging test of delivery, then MoMo | The line above |
 | Production update, set-up scripts, practice order, live key | The owner's typed approval for each; products |
 | Medusa 2.24.3 (CVE-2026-154363, low for us) | After the launch |
 | Dependabot PRs 26, 28, 29, 30, 31 | After the launch: they change dependencies |
 
 ## Blocked: needs the owner
 
-[LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md) is the full list. First: the staging set-up (items 7 to 9), the MoMo fix, who checks MoMo (5), who packs and answers customers (3).
+[LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md) is the full list. First: the staging set-up (items 7 to 9), who checks MoMo (5), who packs and answers customers (3).
 
 ## What we need from other teams
 
@@ -84,7 +85,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 **To Matlao, three questions about MoMo (23 Dec):**
 
 1. *Does repeating "complete" on a finished cart return the same order?* Yes. Medusa 2.24.0 looks up the cart's order first and returns it; it makes no second one (read in its code).
-2. *Can an order whose money was captured still expire?* With **Confirm** on the MoMo page: no. With Medusa's own "Capture payment" on the order: yes today, and that is the fault described under "In progress". After the fix: no.
+2. *Can an order whose money was captured still expire?* With **Confirm** on the MoMo page: no. With Medusa's own "Capture payment" on the order: no, since PR 39 (`e66780f`). Medusa keeps the order and `status` becomes `confirmed` when the hold runs out. Before it, such an order was cancelled.
 3. *Is the money captured at once when staff confirm?* Yes. The payment is captured first and `status` becomes `confirmed` after it, in the same request. If the capture fails, the status does not change.
 
 ## Risks
@@ -100,6 +101,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 11:12 | MoMo fix merged: PR 39, `e66780f`, all checks green, on the owner's approval |
 | 11:03 | MoMo fix is PR 39: approved, then a failed check in its own new test, corrected, checks running. ERPNext's production update is approved and under way. Matlao: the owner approved the returns rule (14 days; hair only if unopened; wrong, faulty or late items covered even when opened), added to our staff guide; PR 263 needs a new approval. Staging `/health` OK; `/release` still `unknown` |
 | 10:52 | PR 33 (manual MoMo) merged at 10:39 as `f7280e0` on the owner's approval; PR 38 merged as `0ee34fd`. Matlao merged plan payments (`0702192`) and published its status page; its three MoMo questions are answered above. Answering them uncovered the MoMo fault; the fix is built and waits for the owner |
 | 10:41 | **Correction:** the first version read only the other teams' `main` branches and said Matlao's parts were not seen. They are built on two branches; we read both against our contract and they match. ERPNext published its status page and rehearsed its production update (`08a5c9d`). It needs the plan company on staging: added to the owner's list |

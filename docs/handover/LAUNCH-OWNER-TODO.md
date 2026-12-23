@@ -28,6 +28,13 @@ Consolidated Businesses sells every shop order. One Paystack account. Paystack's
 10. In staging Medusa Admin: the six launch products are published (23 Dec, about 17:00). Still to do: cancel staging order 18 (the split test).
 11. GitHub and server set-up for safe releases: CONTINUOUS-DELIVERY.md, "Set-up, once, by the owner".
 
+## The three new servers
+
+- ⛔ Create them once the exact settings arrive (from the thread that builds them); at the latest Thu 24 Dec, 09:00 (proposed).
+- ⛔ Off-site backup keys, alert channel and all secrets are typed again there.
+- ⛔ Paystack dashboard: look whether an IP whitelist is on. If it is, add the new servers' outgoing addresses.
+- ⛔ Be reachable on Fri 25 Dec, 12:00 to 18:00: the move, the practice order and the decision.
+
 ## Do on production, on the day
 
 12. ⛔ Typed approval for each part of LAUNCH-26-DECEMBER.md.

@@ -15,9 +15,19 @@ For the production launch (PRODUCTION-LAUNCH-RUNBOOK.md). Written 18 Dec 2026, u
 
 Settings and server
 - [ ] ⛔ `https://<production domain>/health` answers OK, with a valid certificate.
-- [ ] ⛔ All five services run; `medusa` is healthy; its log has no `Medusa will not start`.
+- [ ] ⛔ All services run (on every new server); `medusa` is healthy; its log has no `Medusa will not start`.
 - [ ] ⛔ Production secrets are new (not staging's) and typed by the owner; Autodeploy is off; Isolated Deployments on.
 - [ ] ⛔ The readiness check (`launch-readiness.js`) prints **READY**, apart from the Paystack test-mode warning before step 10. Its warnings have been read.
+
+The three new servers (LAUNCH-26-DECEMBER.md, Part 3A)
+- [ ] ⛔ Each server was switched off in turn; the shop came back by itself every time. Times: ____ / ____ / ____ seconds.
+- [ ] ⛔ No test order was lost, and each server rejoined by itself.
+- [ ] ⛔ Production's data was moved with a dump, the row counts matched, and today's `medusa` service is stopped, not deleted.
+- [ ] ⛔ The public name reaches the new servers, with a valid certificate that renews by itself.
+- [ ] ⛔ Databases and Redis can't be reached from the internet.
+- [ ] ⛔ Paystack's IP whitelist is off, or holds the new servers' outgoing addresses.
+- [ ] ⛔ The practice order was made **after** the move.
+- [ ] ⚠ Someone is named to look at a takeover alert over the holidays.
 
 Payments
 - [ ] ⛔ The Paystack business is activated for **live** payments; MoMo and card are enabled.
@@ -35,7 +45,7 @@ Products, companies and orders
 - [ ] ⚠ Tax shown inside the price as VAT 15, NHIL 2.5 and GETFund 2.5 (CM-011, GHANA-TAX.md); the readiness check confirms `tp_ghana_ghana` and warns if any company's tax is off.
 
 Backups and monitoring
-- [ ] ⛔ `medusa-backup` wrote a dump after the seed; the off-site volume backup ran once and the file is in the bucket.
+- [ ] ⛔ On the servers that will be live: a dump was written after the move; the off-site volume backup ran once and the file is in the bucket.
 - [ ] ⛔ A restore of a production dump into a scratch database matched counts.
 - [ ] ⛔ The alert channel received the monitor's start line; a test alert reached the owner's phone.
 - [ ] ⚠ The external uptime check (GitHub workflow or uptime service) is green.
@@ -60,6 +70,10 @@ Parts with their own decision (a "no" keeps that part off and does not stop the 
 ## Rollback plan
 
 Pick the smallest step that stops the harm. Every step keeps the data. **Never** delete a volume or drop the database without the owner's word.
+
+### A server is lost (new servers)
+
+The takeover is automatic: do nothing first. Check `/health`, the takeover alert, and that the lost server rejoined. With one server gone the shop has less protection until it is back. If the shop does not answer within 5 minutes: R0, then the steps for the new servers. Going back to the old server is possible only before the first real order.
 
 ### R0. Pause sales (seconds to minutes; touches no Medusa setting)
 
@@ -88,7 +102,7 @@ Pick the smallest step that stops the harm. Every step keeps the data. **Never**
 
 **When:** orders, products or settings in Medusa are wrong in a way that cannot be fixed in the admin.
 
-**How:** R0; stop the Bridge's production connection (Bridge team). Take a fresh dump first (in `medusa-backup`: `pg_dump -h medusa-postgres -U medusa -d cetech_medusa -Fc -f /backups/before-restore-$(date -u +%Y%m%dT%H%M%SZ).dump`). With the owner's word: stop `medusa` (Stop, not Delete), restore the chosen dump (`pg_restore … --clean --if-exists --no-owner`, DEPLOYMENT-AND-INFRASTRUCTURE.md, "Backups and restore"), start `medusa`. Orders paid after that dump must be found again from the Paystack dashboard and ERPNext's draft Sales Orders. Products and stock come back from the Bridge on its next run.
+**How** (commands for today's single server; on the new ones restore only on the database in charge, by their own steps, and never while a takeover can happen): R0; stop the Bridge's production connection (Bridge team). Take a fresh dump first (in `medusa-backup`: `pg_dump -h medusa-postgres -U medusa -d cetech_medusa -Fc -f /backups/before-restore-$(date -u +%Y%m%dT%H%M%SZ).dump`). With the owner's word: stop `medusa` (Stop, not Delete), restore the chosen dump (`pg_restore … --clean --if-exists --no-owner`, DEPLOYMENT-AND-INFRASTRUCTURE.md, "Backups and restore"), start `medusa`. Orders paid after that dump must be found again from the Paystack dashboard and ERPNext's draft Sales Orders. Products and stock come back from the Bridge on its next run.
 
 ### R4. Full stop (minutes)
 

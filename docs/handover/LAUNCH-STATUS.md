@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 20:39 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 20:39.
+**Last updated: 23 Dec 2026, 20:53 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 20:39.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -14,7 +14,17 @@ Status words: planned, built, merged, deployed, tested, accepted, production-rea
 | **Manual MoMo** | **Not ready.** Medusa's part merged, switched off | Matlao's part on staging; a test on staging; ERPNext's update; a person to check payments |
 | **Matlao's plans through Medusa** | **Not ready.** Medusa's part merged, switched off | The plan set-up on staging and production; a test on staging |
 
-Go or no-go for each, separately: proposed for Thursday 24 Dec, 18:00.
+**New, 23 Dec, 20:47: the owner launches on three new production servers.** They are **not created yet**; their set-up is being built in another thread of this project. Proposed times, not yet agreed by the owner:
+
+| Latest | What |
+|---|---|
+| Thu 24 Dec, 09:00 | Servers created |
+| Thu 24 Dec, 18:00 | Medusa running on them with a copy of production's data; go or no-go for MoMo and plans; progress check for the shop |
+| **Fri 25 Dec, 12:00** | **Every test of the new servers passed** |
+| Fri 25 Dec, 15:00 | Moved |
+| Fri 25 Dec, 18:00 | Practice order done; go or no-go for the shop |
+
+The whole plan: [LAUNCH-26-DECEMBER.md, Part 3A](LAUNCH-26-DECEMBER.md).
 
 ## What this repository owns
 
@@ -39,6 +49,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 | What | Where |
 |---|---|
+| Three new production servers with automatic takeover | Planned. Another thread builds the set-up files and rehearses losing each server. The move of the database is rehearsed on a throwaway copy (23 Dec, 20:52): 153 of 153 tables equal, every key and sign-in still works |
 | Staging: Dokploy branch, seed, plan company and plans | Another thread of this project is doing it with the owner. Our staging tests follow at once |
 
 ## Outstanding, ours
@@ -64,6 +75,8 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Matlao | Test both on staging, then switch the production shop on, on the day | Not yet. Its release cut-off is Thursday 24 Dec, 10:00 |
 | ERPNext | Practice orders on staging | Not done; it waits for us (below) |
 | ERPNext | The launch goods, counted, with stock in the shop's store | **Count returned by the owner** at 15:27: 39 products, 26 with finished product pages. ERPNext checks the figures with the owner before it books anything |
+| ERPNext, Bridge, PIM | One pause in sending to production Medusa while we move to the new servers (proposed Fri 25 Dec, 12:00 to 15:00), then **Test the connection** | New, 23 Dec. The address, the Bridge's key and the product numbers stay the same, so the production update and the products need not wait for it |
+| Matlao | Someone reachable on Fri 25 Dec, 12:00 to 18:00, for the move and the practice order | New, 23 Dec. The address and key stay the same; its release of 24 Dec does not wait for the move |
 | ERPNext, Bridge, PIM | Production update, now planned as PIM 0.29.0 and Bridge 0.22.0 | **Not done.** Its page (20:19) says the picture work goes in first, on the owner's word: release, staging, rehearsal, backup, then the owner's Deploy, aimed at tonight. PIM 0.28.0 with Bridge 0.21.0 is the fallback. We read the new Bridge code against Medusa: every address it calls is on our allow-list and it never sends a product's status; read only, not run |
 
 ## What other teams need from us
@@ -92,6 +105,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 ## Risks
 
+1. **The new servers are the tightest part.** They don't exist yet, and have to be built, tested and moved to in under two days, over a public holiday. What happens if they miss Friday 12:00 is asked of the owner.
 1. **Time.** Booking the counted goods, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.
 2. **The shop at launch may show only the old GHS 30 Delivery**, if Matlao's new version is not released to production in time.
 3. **Staging can't be proven** to run the latest version until the owner changes its branch.
@@ -105,6 +119,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 20:53 | **The owner launches on three new production servers**, not created yet. Written: the order of work with proposed times, the tests, the move, going back, and what changes for the other teams (LAUNCH-26-DECEMBER.md, Part 3A), with the go/no-go, runbook, monitoring and owner list. Rehearsed the database move on a throwaway copy: 153 of 153 tables equal, keys and sign-ins work, two Medusa instances run together |
 | 20:39 | PIM 0.29.0 is released and Bridge PR 60 is merged; its 0.22.0 release is being prepared. The Medusa part of that release is the code we read at 20:24. Matlao also needs no change. Ours: nothing new; staging `/health` OK, `/release` still `unknown` |
 | 20:24 | Launch versions changed by the ERPNext team: PIM 0.29.0 and Bridge 0.22.0, aimed at tonight. Read the new Bridge code against Medusa 2.24.0: nothing it calls or sends is refused by our allow-list (read, not run). Products already sent may be sent again once. Staff guide now says which by-hand steps end with Bridge 0.22.0. Staging: `/health` OK, `/release` still `unknown` |
 | 20:07 | No change here or in the other repositories. Staging `/health` OK, `/release` still `unknown` |

@@ -12,6 +12,20 @@ What watches production CETECH Medusa, and who is told. Layers 1 and 2 are on pr
 
 Plus **Dokploy's own notifications** (Settings, Notifications): turn on "App deploy" and "App build error", and "Server threshold" (CPU and memory) where offered, to the same channel or email.
 
+## The three new servers
+
+Planned, not built (the owner, 23 Dec: the launch runs on them). The layers above stay; these are added, each tested once before the launch by causing it:
+
+| Alert | First step |
+|---|---|
+| A takeover happened | Check `/health` and that the shop sells; find why the server left |
+| A server is missing, or did not rejoin | Repair it soon: a second loss is not covered in the same way |
+| The database copy falls behind, or stopped | Disk and private network of the copy |
+| No fresh dump, or none off-site | As `Database backup` below. The copy is not a backup |
+| Disk under 15% free, on **each** server | As `Disk space` below |
+
+The outside checks (3a, 3b) keep the same public address, so their settings do not change. They cannot see that one server is missing while the shop still answers, so the alerts above are needed too.
+
 ## The alert channel (owner chooses)
 
 `ALERT_WEBHOOK_URL` takes any of these (the message format is chosen from the address):

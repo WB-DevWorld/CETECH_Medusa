@@ -1,6 +1,6 @@
 # Next actions
 
-One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 22 Dec 2026.
+One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 23 Dec 2026.
 
 ## Now
 
@@ -18,8 +18,8 @@ One current page: what is live, what is off, what comes next. Replace lines when
 
 ## Next, in order
 
-1. **The safeguards** (approved by the owner, 22 Dec): merge them, do the set-up in CONTINUOUS-DELIVERY.md, then prove that a broken change cannot merge and that a failed staging release goes back.
-2. **Update Medusa to 2.24.3**: 2.24.0 is in the range of CVE-2026-154363 (fixed in 2.24.2; low for us, because no shop uses customer accounts yet).
+1. **The safeguards** (merged 23 Dec, PR 25): do the set-up in CONTINUOUS-DELIVERY.md, then prove that a broken change cannot merge and that a failed staging release goes back.
+2. **Medusa 2.24.3** (from 2.24.0, past CVE-2026-154363): check it on staging; production gets it at its next deploy.
 3. **Launch, each step on the owner's word:** products published, a practice order placed and cancelled, Bridge order reading on, production brought up to `main` (including `channel-company.js` for CM-028 and CM-029), then the live key and GO (PRODUCTION-LAUNCH-RUNBOOK.md).
 
 ## Waiting for the owner

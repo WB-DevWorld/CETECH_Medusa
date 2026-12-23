@@ -68,7 +68,7 @@ Pick the smallest step that stops the harm. Every step keeps the data. **Never**
 **How:**
 1. A boot refusal (`Medusa will not start with these settings`) is a setting: fix the listed variable and Deploy. Nothing else is needed.
 2. A code problem: R0 first if customers are affected. On GitHub make a branch at the last good commit (the one noted at the previous deploy), for example `rollback/<short sha>`. In the production Compose service set **Branch** to it and press **Deploy**. Check `/health`, the log and the readiness check. Fix forward on `main` through staging, then set the branch back to `main` and deploy.
-3. Medusa's database migrations go forward only. Medusa stays pinned at 2.24.0 for the launch, so the launch adds no schema change; a later upgrade must be rehearsed on staging and have a fresh dump taken just before.
+3. Medusa's database migrations go forward only. Production runs 2.24.0 since 19 Dec. 2.24.3 adds one column with a default (`product_product_option.rank`), which 2.24.0 ignores, so going back to 2.24.0 code is safe. Any upgrade is rehearsed on staging first, with a fresh dump taken just before it reaches production.
 
 ### R2. Payments wrong (minutes)
 

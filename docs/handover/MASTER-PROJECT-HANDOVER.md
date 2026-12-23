@@ -8,7 +8,7 @@ Written 18 Dec 2026 by the Claude thread that built this Medusa in the Matlao pr
 
 ## 1. The short version
 
-- This is **not a new project**. A working Medusa v2.24.0 backend exists, with two companies, two sales channels, a Paystack provider, a sales-tracking subscriber, an idempotent Ghana seed, CI and a staging image. It ran on Matlao's staging server and took a real Matlao test order on 15 Dec 2026. (VERIFIED code; HISTORICAL staging order)
+- This is **not a new project**. A working Medusa v2.24.3 backend exists, with two companies, two sales channels, a Paystack provider, a sales-tracking subscriber, an idempotent Ghana seed, CI and a staging image. It ran on Matlao's staging server and took a real Matlao test order on 15 Dec 2026. (VERIFIED code; HISTORICAL staging order)
 - Your job: **own this Medusa backend and the API that the Matlao storefront uses**, move it onto its own Dokploy staging and production servers, and finish the open commerce work (payments, fulfilment, stock rules) with the owner.
 - **Not your job:** the Matlao app and storefront (the Matlao project keeps them), and ERPNext, the PIM and the Commerce Bridge (another team owns them). You must understand all of them, because the shop only works end to end through them.
 
@@ -74,7 +74,7 @@ flowchart LR
 
 ## 5. What is in this repository
 
-See `CURRENT-STATE-AUDIT.md` for the file-by-file state and `../MEDUSA.md` for how it is built and run. In one paragraph: Medusa 2.24.0 (Node 24 image, Postgres 17, Redis 7); `medusa-config.ts` requires real secrets in production and uses Redis modules when `REDIS_URL` is set; `src/modules/matlao-paystack` wraps the community `medusa-payment-paystack` 2.1.1 with amount/currency matching, MoMo and card only, https callback; `src/scripts/` seeds Ghana (GHS region, tax lines set by ERPNext, two companies with stock locations carrying ERPNext company, warehouse and cost centre, delivery GHS 30 placeholder and free pickup, two channels and keys) and adds companies later; `src/subscribers/matlao-tracking.ts` reports Matlao-referred sales back to Matlao; `scripts/smoke-checkout.mjs` proves a full checkout.
+See `CURRENT-STATE-AUDIT.md` for the file-by-file state and `../MEDUSA.md` for how it is built and run. In one paragraph: Medusa 2.24.3 (Node 24 image, Postgres 17, Redis 7); `medusa-config.ts` requires real secrets in production and uses Redis modules when `REDIS_URL` is set; `src/modules/matlao-paystack` wraps the community `medusa-payment-paystack` 2.1.1 with amount/currency matching, MoMo and card only, https callback; `src/scripts/` seeds Ghana (GHS region, tax lines set by ERPNext, two companies with stock locations carrying ERPNext company, warehouse and cost centre, delivery GHS 30 placeholder and free pickup, two channels and keys) and adds companies later; `src/subscribers/matlao-tracking.ts` reports Matlao-referred sales back to Matlao; `scripts/smoke-checkout.mjs` proves a full checkout.
 
 ## 6. The three systems you integrate with but don't build
 

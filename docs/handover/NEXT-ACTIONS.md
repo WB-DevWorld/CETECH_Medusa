@@ -12,6 +12,7 @@ One current page: what is live, what is off, what comes next. Replace lines when
 **Built and switched off, or waiting for set-up**
 
 - More delivery choices and the CETECH Ghana pickup address (CM-031): built; reach staging after merge when the seed runs again (`commerce-seed`), production on the owner's word. Tell the Matlao team (contract, row 4). Once Matlao shows the new options, switch off the plain GHS 30 Delivery with `ACTION=off` `src/scripts/flat-delivery.ts` (owner, 23 Dec: yes; production on the owner's word; `ACTION=on` undoes it).
+- Staff guide for manual MoMo and the delivery cut-offs (STAFF-GUIDE-MOMO-AND-DELIVERY.md) and the staging test for both (STAGING-TEST-DELIVERY-AND-MOMO.md): written 23 Dec, not yet run.
 
 - Staging releases only after green checks, with rollback: waits for the owner's set-up (CONTINUOUS-DELIVERY.md).
 - Watching production from the staging server: waits for `WATCH_PUBLIC_URL` on staging (MONITORING.md).

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 17:11 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 17:11.
+**Last updated: 23 Dec 2026, 17:27 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 17:27.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -105,6 +105,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 17:27 | No change here. The planned matlao.com release (`517dcdc`) runs on the Matlao staging. Waiting for the owner: the first practice order, our staging update, a time for the ERPNext production update. Staging `/health` OK, `/release` still `unknown` |
 | 17:11 | **The six launch products show in the Matlao staging shop**, so the first practice order can be placed there by someone signed in. Until our staging update runs, it can only use the old GHS 30 delivery or pickup: the new choices and MoMo come with the update. Matlao passed the dry run of its production release (`517dcdc`). Staging `/health` OK, `/release` still `unknown` |
 | 16:55 | No change in our code. Matlao merged its faster shop list (`c49f4a0`) and clearer sign-in (`0e87f6a`), and found its production server healthy and ready for the release planned for 24 Dec. Our staging sign-ins and the ERPNext production update still wait for the owner. Staging `/health` OK, `/release` still `unknown` |
 | 16:39 | No change here. Read the other repositories: PIM PR 78 (which pictures each shop shows) is merged, not released. Staging `/health` OK, `/release` still `unknown` |

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 13:43 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 13:43.
+**Last updated: 23 Dec 2026, 13:59 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 13:59.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -105,6 +105,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 13:59 | PR 42, by the Delivery Engine team, merged at 13:51 as `3469d6b`: the staging test follows the Matlao three-step checkout (documents only); Commerce and Release to staging green. Matlao has that checkout on its staging. Practice orders still wait for the owner: the staging sign-ins, then publishing the six products. Staging `/health` OK, `/release` still `unknown` |
 | 13:43 | ERPNext sent six launch products to staging Medusa as drafts, prices and stock right by its check; practice orders wait until they are published, which needs a sign-in to Medusa Admin there. Added to the owner's list (item 10). Matlao merged its three-step bag (`d95e905`) and its release fix (`c2a14a4`). The staging server has 17.6 GB free. Staging `/health` OK, `/release` still `unknown` |
 | 13:27 | Our staging update still waits for access to Dokploy; `/health` OK, `/release` still `unknown`. ERPNext put six prepared launch products in the PIM on staging, with practice stock; they wait for approval there before they reach Medusa. No change in our code |
 | 13:11 | **The shared staging server has space again** (11.4 GB free at 13:07, by the ERPNext team), so the hold on merges and on our staging update is lifted. The staging update now waits only for access to Dokploy. Other repositories: no change that affects us. Staging `/health` OK, `/release` still `unknown` |

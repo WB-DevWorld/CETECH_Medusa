@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 22:52 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 22:52.
+**Last updated: 23 Dec 2026, 23:08 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 23:08.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -104,6 +104,10 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 1. *The five plans show no price.* That is right. Matlao sends the exact amount for each invoice, so the plan products hold no price. Please don't add one.
 2. *The tax line for `cetech` was refused.* That is right too. Medusa takes tax lines only for a company that a sales channel sells for. On staging those are `cb`, for all shop goods, and `bpa`, for the plans. Please leave `cetech` out; nothing is missing.
 
+**To ERPNext, 23 Dec, 23:03 (please write before the address opens):** we will, before the data is copied to the new servers. The address may answer earlier, when Medusa first starts there, but with an empty database that doesn't know the Bridge's key, so your hourly round is refused and can change nothing. Your key works again only after the copy.
+
+**To Matlao, 23 Dec, 22:58:** we write here when production Medusa answers again with its data, and when the move is finished.
+
 ## Risks
 
 1. **The new servers are the tightest part.** They exist, but have to be set up, tested and moved to in under three days, over a public holiday. The launch waits for them, even past 26 Dec (the owner, 23 Dec, 20:53).
@@ -120,6 +124,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 23:08 | New servers: the first Deploy stopped at a setting, before anything started; the owner has the correction. ERPNext checked: nothing waits or ever went to production Medusa; it only reads from us, which is refused for now. Matlao: matlao.com is not affected. Both are answered above. Staging unchanged; the plan secret is not saved yet (503) |
 | 22:52 | **Production's public name was pointed at the new servers at 22:45, before they run Medusa.** So production Medusa does not answer at its address (checked from GitHub, 22:46 and 22:50). Kept that way: the shop is closed and the old server is untouched. **ERPNext: please pause sending to production Medusa** until we say here that the data is copied. Move steps changed to match. ERPNext production was not updated tonight; it tries again on 24 Dec |
 | 22:32 | **Staging runs `e1fecedf`** (PR 44), checks on `main` green; the delivery check passes. Plan payments there wait for the owner's secret (503). New servers: the load balancer is being made. ERPNext: production still paused, waiting for the two Deploys. Bridge: work for after the launch would need two more addresses from us; noted above. Public-safety checks added in the Bridge and the PIM, no effect on us |
 | 22:16 | Staging runs `dcb7cc4`; `e1fecedf` follows when its checks on `main` finish. ERPNext: production is paused and backed up since 22:05, waiting for the owner's two Deploys; we keep off the older production Dokploy. Matlao: product descriptions show code marks on staging; its fix (PR 277) waits for the owner and is needed before the shop opens, nothing to change here. Server 2 of the new ones still being looked at |

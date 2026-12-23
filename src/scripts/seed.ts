@@ -76,6 +76,8 @@ export default async function seedMatlaoShop({ container }: ExecArgs) {
   // non-production servers that ask for it (staging without a Paystack test key).
   const providers: string[] = []
   if (process.env.PAYSTACK_SECRET_KEY) providers.push(SHOP.paystackProviderId)
+  // Manual Mobile Money (CM-033), once the shop's MoMo account is set.
+  if (process.env.MOMO_ACCOUNT_NUMBER && process.env.MOMO_ACCOUNT_NAME) providers.push("pp_momo_momo")
   // Never on production (MEDUSA_ENV=production), even if someone types NODE_ENV=staging for the seed.
   if (process.env.MEDUSA_ENV !== "production" && process.env.NODE_ENV !== "production" && process.env.MEDUSA_ALLOW_MANUAL_PAYMENT === "true") providers.push("pp_system_default")
   let [region] = await regions.listRegions({ name: GHANA.regionName })

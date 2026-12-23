@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 10:52 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 10:47.
+**Last updated: 23 Dec 2026, 11:03 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 11:03.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -37,7 +37,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 | What | Where |
 |---|---|
-| **MoMo fix:** an order whose payment staff captured with Medusa's own button, instead of Confirm, was cancelled when its 15 minutes ran out, with a refund recorded that nobody sent. Now such an order is kept and shown as confirmed | Built. Fault shown and fix proven on a local server (types, 90 of 90 tests, the whole MoMo check). Not pushed yet: it changes payments, so it waits for the owner's yes. No effect today, because MoMo is off everywhere |
+| **MoMo fix:** an order whose payment staff captured with Medusa's own button, instead of Confirm, was cancelled when its 15 minutes ran out, with a refund recorded that nobody sent. Now such an order is kept and shown as confirmed | Built. Fault shown and fix proven on a local server (types, 90 of 90 tests, the whole MoMo check). PR 39. The owner approved its first commit (`50d3b54`) at 10:54, but GitHub's check failed there: the new test asked before the server had made the record. The test is corrected (`f46d691`, test file only); checks are running, and the new commit needs the owner's approval again. **Until it is merged and released, staff use only Confirm on the MoMo page.** No effect today, because MoMo is off everywhere |
 
 ## Outstanding, ours
 
@@ -57,12 +57,12 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 | Team | Need | Seen in its repository |
 |---|---|---|
-| Matlao | New delivery choices and the MoMo screen (its PR 263, M-151) | **Built, in review** (`dcd77d0`), not merged. We read it against our contract: option codes, prices, the MoMo calls and "not paid until confirmed" match |
+| Matlao | New delivery choices and the MoMo screen (its PR 263, M-151) | **Built, not merged.** New commit `28b55e6`, which needs review and the owner's approval. We read it against our contract: option codes, prices, the MoMo calls and "not paid until confirmed" match |
 | Matlao | Plan payments through Medusa (its PR 261, M-150) | **Merged** 23 Dec (`0702192`), off until switched on. Its calls and signature check match ours; its team reports a run against our code with a pretend Paystack |
 | Matlao | Merge PR 263, test both on staging, then switch the production shop on, on the day | Not yet |
 | ERPNext | Practice orders on staging | Not done; it waits for us (below) |
 | ERPNext | The launch goods, counted, with stock in the shop's store | Waits for the owner's count. The booking script is ready |
-| ERPNext, Bridge, PIM | Production update to PIM 0.28.0 and Bridge 0.21.0 | **Rehearsed** on a copy of production's data, 23 Dec, clean. Not run on production |
+| ERPNext, Bridge, PIM | Production update to PIM 0.28.0 and Bridge 0.21.0 | **Under way.** Approved by the owner; prepared and backed up; waits for the owner's Deploy. Production sends nothing to Medusa until it is finished |
 
 ## What other teams need from us
 
@@ -71,7 +71,9 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | ERPNext | On **staging**: the plan company and the plans set up (`add-company.js`, `matlao-plans.js`) | Scripts ready. Waits for the owner to run them (LAUNCH-OWNER-TODO.md, item 9); we have no access to the server's terminal |
 | ERPNext, Matlao | Manual MoMo merged (PR 33) and on staging | Merged. Running on staging can't be proven until the owner changes its branch |
 | Matlao | The shared secret and addresses for plans on staging, and the plan products | Wait for the owner (LAUNCH-OWNER-TODO.md, item 9; MATLAO-PLAN-PAYMENTS.md, section 6) |
-| Matlao | The flat GHS 30 delivery stays on until PR 263 is on staging | Agreed. We switch it off only after Matlao says so |
+| Matlao | The flat GHS 30 delivery stays on until PR 263 is on staging | Agreed. Once PR 263 is live, Matlao itself stops offering it as soon as Medusa has the new options, so the seed must have run first |
+| Matlao | The code of a named delivery option uses only letters and hyphens, and each has a price | True today (`cb-delivery-next-day`, `-same-day`, `-station`); we keep it so |
+| Matlao | It lists the production return page address as not given yet | We were given one on 19 Dec and set it. Tell us only if it changes |
 | ERPNext | On **production**: the plan company before it sends that company's tax lines (its runbook, part B, step 11) | Planned in LAUNCH-26-DECEMBER.md, part 2 |
 | Matlao | The seed on production before its new delivery choices go live | Planned in LAUNCH-26-DECEMBER.md, part 2 |
 
@@ -98,6 +100,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 11:03 | MoMo fix is PR 39: approved, then a failed check in its own new test, corrected, checks running. ERPNext's production update is approved and under way. Matlao: the owner approved the returns rule (14 days; hair only if unopened; wrong, faulty or late items covered even when opened), added to our staff guide; PR 263 needs a new approval. Staging `/health` OK; `/release` still `unknown` |
 | 10:52 | PR 33 (manual MoMo) merged at 10:39 as `f7280e0` on the owner's approval; PR 38 merged as `0ee34fd`. Matlao merged plan payments (`0702192`) and published its status page; its three MoMo questions are answered above. Answering them uncovered the MoMo fault; the fix is built and waits for the owner |
 | 10:41 | **Correction:** the first version read only the other teams' `main` branches and said Matlao's parts were not seen. They are built on two branches; we read both against our contract and they match. ERPNext published its status page and rehearsed its production update (`08a5c9d`). It needs the plan company on staging: added to the owner's list |
 | 10:39 | PR 37 merged as `ee75eea` (documents only). PR 33 still merges cleanly with it. The 15-minute and 30-minute routine starts at 10:47 |

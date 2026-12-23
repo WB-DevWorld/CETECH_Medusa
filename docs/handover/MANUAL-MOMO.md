@@ -20,7 +20,7 @@ The owner asked on 23 Dec 2026 for a "pay on your phone" option, for the shop to
 | `MOMO_ACCOUNT_NAME` | The name shoppers see on the account. Both this and the number must be set, or MoMo is not offered | (the owner's account name) |
 | `MOMO_ACCOUNT_NUMBER` | The MoMo number to pay | (the owner's number) |
 | `MOMO_NETWORK` | Optional; default "MTN Mobile Money" | Telecel Cash |
-| `MOMO_CHECK_HOURS` | Optional; the promise shown after "I have made payment" | We confirm payments within 1 hour, 8 am to 6 pm, Monday to Saturday. |
+| `MOMO_CHECK_HOURS` | Optional; the hours shown after "I have made payment" | We check payments from 8:30 am to 5:00 pm, Monday to Saturday. |
 
 Then run the seed again, which adds `pp_momo_momo` to the Ghana region and changes nothing else.
 
@@ -39,10 +39,23 @@ All calls use the publishable key and need the order's email.
 
 `status` is one of `awaiting_payment`, `submitted`, `confirmed`, `rejected` or `expired`. `message` is plain English ready to show.
 
+**An order is not paid until `status` is `confirmed`.** With MoMo, completing the cart returns an order straight away, before the shopper has sent any money; its payment is only authorized. Matlao must not mark it paid, notify "Payment received" or start dispatch when the cart completes. Keep the order waiting until `GET /store/momo/:order_id` answers `confirmed` (or the order's payment is `captured`). On `rejected` or `expired` the order is cancelled and its stock is already freed.
+
 ## For the Commerce Bridge team
 
-A confirmed MoMo order arrives like any paid order: `provider_id` `pp_momo_momo`, captured, with the MoMo transaction ID in `payment.data.reference`. The Bridge's `provider_title` names it "Momo", and its duplicate-reference check applies. Please map `pp_momo_momo` to an ERPNext Mode of Payment (for example "MoMo (manual)") linked to the MoMo account in the books of the company that receives the money.
+A confirmed MoMo order arrives like any paid order: `provider_id` `pp_momo_momo`, captured, with the MoMo transaction ID in `payment.data.reference`. The Bridge's `provider_title` names it "Momo", and its duplicate-reference check applies. Bridge 0.21.0 (Bridge PR 65, 23 Dec) already waits for this capture before it drafts a Sales Order, so an order that is only authorized is not drafted.
+
+Still needed: map `pp_momo_momo` to an ERPNext Mode of Payment (for example "MoMo (manual)"). The owner chose the CJ CETECH POWER TOOLS LIMITED MoMo account, while Consolidated Businesses sells, and the Bridge refuses an account that belongs to another company. The proposal is an account in Consolidated Businesses' books for the money CJ CETECH holds for the shop; the owner's accountant confirms it before the ERPNext team sets it up.
 
 ## Checks
 
 `test/momo.test.ts` covers the rules. `scripts/smoke-momo.mjs` runs in CI: checkout, hold, extension, proof refused and accepted, reused ID refused, staff screenshot and confirm, the job's expiry, and stock freed.
+
+## Checking hours and the promise
+
+The owner's hours are 8:30 am to 5:00 pm, Monday to Saturday, Ghana time. Proof sent on a checking day from 8:30 am up to 4:00 pm is promised a check within 1 hour. Proof sent later, before 8:30 am, or on a Sunday is promised a check by 9:30 am on the next checking day (`confirmBy` in `src/lib/momo.ts`). Changing the hours is a code change; `MOMO_CHECK_HOURS` only changes the words shown. Public holidays are not known, so staff who don't check on a holiday must tell customers themselves.
+
+## Settings reach the server
+
+`ops/compose.production.yml` and `ops/compose.dokploy.yml` pass `MOMO_ACCOUNT_NAME`, `MOMO_ACCOUNT_NUMBER`, `MOMO_NETWORK` and `MOMO_CHECK_HOURS` to the `medusa` service. Type them in Dokploy's Environment for that service, press Deploy, then run the seed once so the store offers `pp_momo_momo`.
+

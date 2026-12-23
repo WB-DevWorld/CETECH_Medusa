@@ -37,6 +37,11 @@ services:
       # Test key only on staging. Left empty, Paystack is not offered.
       PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-}
       PAYSTACK_CALLBACK_URL: ${PAYSTACK_CALLBACK_URL:-}
+      # Manual Mobile Money (CM-033, docs/handover/MANUAL-MOMO.md). Name and number both empty: not offered.
+      MOMO_ACCOUNT_NAME: ${MOMO_ACCOUNT_NAME:-}
+      MOMO_ACCOUNT_NUMBER: ${MOMO_ACCOUNT_NUMBER:-}
+      MOMO_NETWORK: ${MOMO_NETWORK:-}
+      MOMO_CHECK_HOURS: ${MOMO_CHECK_HOURS:-}
       MATLAO_TRACKING_URL: ${MATLAO_TRACKING_URL:-}
       MATLAO_TRACKING_STORE_KEY: ${MATLAO_TRACKING_STORE_KEY:-}
       MATLAO_TRACKING_TOKEN: ${MATLAO_TRACKING_TOKEN:-}

@@ -82,7 +82,7 @@ check((await refused(() => call(`${path}/proof`, { method: "POST", store: true, 
 check((await refused(() => call(`${path}/proof`, { method: "POST", store: true, body: { email, transaction_id: "12", screenshot: png } }))).status === 400, "a bad transaction ID: refused")
 check((await refused(() => call(`${path}/proof`, { method: "POST", store: true, body: { email, transaction_id: txn, screenshot: Buffer.from("<svg/>").toString("base64") } }))).status === 400, "a file that is not a picture: refused")
 ;({ momo } = await call(`${path}/proof`, { method: "POST", store: true, body: { email, transaction_id: txn, screenshot: `data:image/png;base64,${png}` } }))
-check(momo.status === "submitted" && /within 1 hour/.test(momo.message), `"I have made payment": ${momo.message}`)
+check(momo.status === "submitted" && /within 1 hour|by 9:30 am/.test(momo.message), `"I have made payment": ${momo.message}`)
 check((await refused(() => call(`${path}/proof`, { method: "POST", store: true, body: { email, transaction_id: txn, screenshot: png } }))).status === 409, "proof cannot be sent twice")
 
 const second = await momoOrder(1)

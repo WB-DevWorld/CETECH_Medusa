@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { accountFrom, canExtend, cleanTransactionId, extendedEnd, holdEnds, isExpired, open, readProof, view, type MomoRecord } from "../src/lib/momo.ts"
+import { accountFrom, canExtend, confirmBy, cleanTransactionId, extendedEnd, holdEnds, isExpired, open, readProof, view, type MomoRecord } from "../src/lib/momo.ts"
 
 const T0 = Date.parse("2026-12-24T10:00:00Z")
 const rec = (over: Partial<MomoRecord> = {}): MomoRecord => ({ id: "momo_1", order_id: "order_1", status: "awaiting_payment", expires_at: holdEnds(new Date(T0)), extended: false, ...over })
@@ -57,6 +57,16 @@ test("momo: the shop sees the account, time left and status, never the screensho
   const sent = view(rec({ status: "submitted", transaction_id: "ABC123456" }), account, 330, min(12))
   assert.equal(sent.seconds_left, 0)
   assert.equal(sent.transaction_id, "ABC123456")
-  assert.match(sent.message, /check again within 1 hour/)
+  assert.match(sent.message, /check again within 1 hour|by 9:30 am/)
   assert.match(view(rec({ status: "rejected", reason: "Not received" }), account, 330).reason ?? "", /Not received/)
+})
+
+test("the promise follows the checking hours, 8:30 am to 5:00 pm, Monday to Saturday", () => {
+  const at = (iso: string) => confirmBy(new Date(iso))
+  assert.equal(at("2026-12-23T10:00:00Z"), "Please check again within 1 hour.") // Wednesday morning
+  assert.equal(at("2026-12-23T15:59:00Z"), "Please check again within 1 hour.")
+  assert.equal(at("2026-12-23T16:00:00Z"), "We will check it by 9:30 am tomorrow.")
+  assert.equal(at("2026-12-23T07:00:00Z"), "We will check it by 9:30 am today.")
+  assert.equal(at("2026-12-26T17:30:00Z"), "We will check it by 9:30 am on Monday.") // Saturday evening
+  assert.equal(at("2026-12-27T12:00:00Z"), "We will check it by 9:30 am tomorrow.") // Sunday
 })

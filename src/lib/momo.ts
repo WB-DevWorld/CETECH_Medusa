@@ -91,7 +91,7 @@ export function accountFrom(env: Record<string, string | undefined>): Account | 
     name,
     number,
     network: env.MOMO_NETWORK?.trim() || "MTN Mobile Money",
-    hours: env.MOMO_CHECK_HOURS?.trim() || "We confirm payments within 1 hour, 8 am to 6 pm, Monday to Saturday.",
+    hours: env.MOMO_CHECK_HOURS?.trim() || "We check payments from 8:30 am to 5:00 pm, Monday to Saturday.",
   }
 }
 
@@ -111,14 +111,32 @@ export function view(record: MomoRecord, account: Account | null, amount: number
     reason: record.status === "rejected" ? record.reason ?? null : null,
     account: account ? { name: account.name, number: account.number, network: account.network } : null,
     check_hours: account?.hours ?? null,
-    message: messageFor(record.status, account),
+    message: messageFor(record.status, account, record.submitted_at ? new Date(record.submitted_at) : new Date(now)),
   }
 }
 
-export function messageFor(status: MomoStatus, account: Account | null): string {
+// The owner's checking hours (23 Dec): 8:30 am to 5:00 pm, Monday to Saturday, Ghana time (UTC).
+// A proof sent by 4:00 pm on a checking day is promised within 1 hour; any later, or outside the
+// hours, by 9:30 am on the next checking day. Public holidays are not known here.
+const OPEN_MIN = 8 * 60 + 30
+const LAST_PROMISE_MIN = 16 * 60
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+
+/** When a proof sent at `sent` will have been checked, in words. */
+export function confirmBy(sent: Date): string {
+  const minute = sent.getUTCHours() * 60 + sent.getUTCMinutes()
+  const day = sent.getUTCDay()
+  if (day !== 0 && minute >= OPEN_MIN && minute < LAST_PROMISE_MIN) return "Please check again within 1 hour."
+  if (day !== 0 && minute < OPEN_MIN) return "We will check it by 9:30 am today."
+  const next = (day + 1) % 7 === 0 ? 1 : (day + 1) % 7
+  const ahead = (next - day + 7) % 7
+  return `We will check it by 9:30 am ${ahead === 1 ? "tomorrow" : `on ${DAYS[next]}`}.`
+}
+
+export function messageFor(status: MomoStatus, account: Account | null, sent: Date = new Date()): string {
   switch (status) {
     case "awaiting_payment": return `Send the amount to ${account ? `${account.name}, ${account.number}` : "the shop's MoMo account"}, then enter the transaction ID and add a screenshot.`
-    case "submitted": return `Thank you. Your payment has been sent for confirmation. Please check again within 1 hour. ${account?.hours ?? ""}`.trim()
+    case "submitted": return `Thank you. Your payment has been sent for confirmation. ${confirmBy(sent)} ${account?.hours ?? ""}`.trim()
     case "confirmed": return "Your payment is confirmed. We are preparing your order."
     case "rejected": return "We could not confirm this payment, so the order was cancelled. If money left your wallet, contact us with the transaction ID."
     case "expired": return "The time to pay ran out, so the order was cancelled and the items went back on sale. If you already sent money, contact us with the transaction ID."

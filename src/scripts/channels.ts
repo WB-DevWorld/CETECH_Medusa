@@ -35,3 +35,8 @@ export function withoutCompany(setting: ChannelCompanies, code: string, channelI
 export function onlyCompany(setting: ChannelCompanies, code: string, channelId: string): ChannelCompanies {
   return { ...setting, [channelId]: [code] }
 }
+
+/** A delivery option's type code under the company's new short word; any other company's code as it is. */
+export function renamedOptionCode(code: string, from: string, to: string): string {
+  return code.startsWith(`${from}-`) ? `${to}-${code.slice(from.length + 1)}` : code
+}

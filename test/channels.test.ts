@@ -58,3 +58,12 @@ test("a channel can be set to one company, even a fixed one (CM-029)", async () 
   assert.deepEqual(onlyCompany(before, "cb", "nextjs"), { matlao: ["cb"], nextjs: ["cb"] })
   assert.deepEqual(before.nextjs, ["cetech"], "the input is not changed")
 })
+
+test("a renamed company's delivery option codes follow, and nobody else's", async () => {
+  const { renamedOptionCode } = await import("../src/scripts/channels.ts")
+  assert.equal(renamedOptionCode("consolidated-delivery", "consolidated", "cb"), "cb-delivery")
+  assert.equal(renamedOptionCode("consolidated-delivery-next-day", "consolidated", "cb"), "cb-delivery-next-day")
+  assert.equal(renamedOptionCode("cb-pickup", "consolidated", "cb"), "cb-pickup")
+  assert.equal(renamedOptionCode("cetech-delivery", "consolidated", "cb"), "cetech-delivery")
+  assert.equal(renamedOptionCode("consolidatedx-delivery", "consolidated", "cb"), "consolidatedx-delivery")
+})

@@ -1,0 +1,88 @@
+import { defineMiddlewares, errorHandler } from "@medusajs/framework/http"
+import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { bridgeMayCall, isBridgeKey, isBridgeUser } from "../lib/bridge-access"
+import { AlertLimiter, errorText, routeShape, sendAlert } from "../lib/alerts"
+
+// Holds the Commerce Bridge's admin access to its allow-list (see ../lib/bridge-access.ts).
+// Medusa's own authentication runs first for /admin routes, so `auth_context` is set here.
+// Every other admin (a person in the dashboard, or another key) passes through untouched.
+
+const CACHE_MS = 60_000
+const cache = new Map<string, { bridge: boolean; until: number }>()
+
+type Auth = { actor_id?: string; actor_type?: string } | undefined
+
+async function isBridge(req: MedusaRequest, auth: Auth): Promise<boolean> {
+  if (!auth?.actor_id || (auth.actor_type !== "api-key" && auth.actor_type !== "user")) return false
+  const cacheKey = `${auth.actor_type}:${auth.actor_id}`
+  const hit = cache.get(cacheKey)
+  if (hit && hit.until > Date.now()) return hit.bridge
+
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+  const userOf = async (userId: string | null | undefined) => {
+    if (!userId) return null
+    const { data } = await query.graph({ entity: "user", fields: ["id", "metadata"], filters: { id: userId } })
+    return data[0] ?? null
+  }
+  let bridge: boolean
+  if (auth.actor_type === "api-key") {
+    const { data } = await query.graph({
+      entity: "api_key",
+      fields: ["id", "title", "created_by"],
+      filters: { id: auth.actor_id },
+      withDeleted: true,
+    })
+    const key = data[0]
+    bridge = isBridgeKey(key, await userOf(key?.created_by))
+  } else {
+    bridge = isBridgeUser(await userOf(auth.actor_id))
+  }
+  cache.set(cacheKey, { bridge, until: Date.now() + CACHE_MS })
+  return bridge
+}
+
+export async function bridgeGuard(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
+  const auth = (req as unknown as { auth_context?: Auth }).auth_context
+  let bridge: boolean
+  try {
+    bridge = await isBridge(req, auth)
+  } catch {
+    // If it cannot be told who is asking, a key is refused rather than let through.
+    if (auth?.actor_type === "api-key") {
+      res.status(503).json({ type: "unavailable", message: "Could not check this key's access. Try again." })
+      return
+    }
+    return next()
+  }
+  if (!bridge) return next()
+  const verdict = bridgeMayCall(req.method, req.originalUrl, req.body)
+  if (verdict.allowed) return next()
+  res.status(403).json({ type: "not_allowed", message: verdict.reason })
+}
+
+// Medusa's own error handler answers as before; afterwards a server error (5xx) is reported to
+// ALERT_WEBHOOK_URL when it is set (../lib/alerts.ts, docs/handover/MONITORING.md).
+const medusaErrorHandler = errorHandler()
+const limiter = new AlertLimiter()
+
+export function alertingErrorHandler(error: unknown, req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction): void | Promise<void> {
+  const answered = medusaErrorHandler(error as never, req, res, next) as void | Promise<void>
+  try {
+    const url = process.env.ALERT_WEBHOOK_URL
+    if (url && res.statusCode >= 500) {
+      const route = routeShape(req.originalUrl ?? req.url ?? "")
+      const what = errorText(error)
+      if (limiter.allow(`${req.method} ${route} ${what}`)) {
+        const where = process.env.MEDUSA_ENV || "medusa"
+        void sendAlert(url, `[CETECH Medusa ${where}] ${res.statusCode} on ${req.method} ${route}\n${what}\nSee the medusa service's log for the full error.`)
+      }
+    }
+  } catch { /* an alert must never change the answer */ }
+  return answered
+}
+
+export default defineMiddlewares({
+  routes: [{ matcher: "/admin*", middlewares: [bridgeGuard] }],
+  errorHandler: alertingErrorHandler,
+})

@@ -1,0 +1,58 @@
+# Monitoring
+
+What watches production CETECH Medusa, and who is told. Layers 1 and 2 are on production since 19 Dec; layer 4 is on staging and reaches production at its next deploy; layer 3a waits for its settings. Several layers, so that one failure cannot silence all of them.
+
+| Layer | What | Where it runs | Sees |
+|---|---|---|---|
+| 1. Error alerts | Every API request that ends in a server error (5xx) is posted to `ALERT_WEBHOOK_URL` | Inside Medusa (`src/api/middlewares.ts`, `src/lib/alerts.ts`) | Crashes in checkout, payments, the Bridge's calls |
+| 2. In-server monitor | `medusa-monitor` every 5 minutes: `/health`; with `MONITOR_PUBLISHABLE_KEY`, the Store API gives the Ghana region, Paystack is offered, products are listed; the newest dump is under 8 hours old; disk has 15% free | The production Compose project (`ops/monitor.mjs`) | Medusa down or unhealthy, payments switched off, empty shop, backups stopped, disk filling |
+| 3a. Production from outside | Every 5 minutes: production's public `/health` (three tries), more than 14 days left on its certificate and, with `WATCH_PUBLISHABLE_KEY`, the Store API and Paystack | The **staging** server's `medusa-monitor` (`ops/monitor.mjs`), a different server | The whole production server or its network down, DNS or certificate broken |
+| 3b. Backup outside check | The same, from GitHub (`.github/workflows/uptime.yml`). Scheduled every 15 minutes, but GitHub drops most runs: 19 in the four days from 18 Dec | GitHub Actions | The staging server itself being down, slowly |
+| 4. Paid without order (MX-001) | Every 15 minutes, Paystack's successful payments of the last 48 hours (started by this Medusa) are compared with Medusa's orders. A payment more than 20 minutes old with no order is posted to `ALERT_WEBHOOK_URL`, repeated every 6 hours while open, and reported once when resolved. Read-only: it never makes an order or refunds. Off without `PAYSTACK_SECRET_KEY`, or with `PAYSTACK_RECONCILE=off`. Run once by hand: `medusa exec ./src/scripts/paystack-reconcile.js` | Inside Medusa (`src/jobs/paystack-reconcile.ts`, `src/lib/paystack-reconcile.ts`) | A customer who paid but has no order: stock gone at completion, a server error, a refused charge, an old reference paid |
+
+Plus **Dokploy's own notifications** (Settings, Notifications): turn on "App deploy" and "App build error", and "Server threshold" (CPU and memory) where offered, to the same channel or email.
+
+## The alert channel (owner chooses)
+
+`ALERT_WEBHOOK_URL` takes any of these (the message format is chosen from the address):
+
+- **ntfy** (`https://ntfy.sh/<long random topic>`): push notifications on a phone through the free ntfy app, no account. The topic name is the only secret, so make it long and random. RECOMMENDED for launch night: fastest to set up.
+- **Discord** channel webhook, **Slack** incoming webhook, or **Google Chat** space webhook, if the team already uses one.
+
+Set the same URL in Dokploy (Environment tab) and as the GitHub secret `ALERT_WEBHOOK_URL`. Test it before launch: the monitor posts `monitor started` on every start, so a deploy is a test.
+
+## What an alert looks like and what to do
+
+| Alert | Meaning | First step |
+|---|---|---|
+| `[CETECH Medusa production] 500 on POST /store/carts/:id/complete` + error line | A request failed inside Medusa. The same error is sent at most every 15 minutes, 20 alerts an hour in all | Open the `medusa` log in Dokploy at that time. Checkout errors: consider rollback R0 (GO-NO-GO-AND-ROLLBACK.md) |
+| `FAILING: Medusa health` | Medusa does not answer inside the server | Dokploy: is `medusa` running, restarting, out of memory? Log. R1 if a deploy caused it |
+| `FAILING: Paystack offered` | The Ghana region no longer offers Paystack | The key was removed or the region changed in the admin. Check `PAYSTACK_SECRET_KEY`, run the seed (it adds the provider back, never removes one) |
+| `FAILING: Products for sale` | The Store API lists nothing | Bridge problem or products unpublished. Ask the Bridge team; check Medusa Admin |
+| `FAILING: Database backup` | No new dump for 8 hours | `medusa-backup` log; disk space |
+| `FAILING: Disk space` | Under 15% free | Dokploy, Docker cleanup; old images; never delete volumes |
+| `[… external check] FAILING` | Not reachable from the internet, or certificate ending | DNS, server, Traefik/Dokploy domain, Let's Encrypt |
+
+Each `FAILING` is repeated every 6 hours while it lasts, and a `FIXED` line follows when it passes again.
+
+## Setting up the external check (owner, GitHub)
+
+Repository **Settings, Secrets and variables, Actions, New repository secret**:
+
+- `PROD_MEDUSA_URL` = `https://<production domain>` (no slash at the end)
+- `PROD_PUBLISHABLE_KEY` = the "Matlao API" key (optional; adds the Paystack check)
+- `ALERT_WEBHOOK_URL` = the alert channel (optional; GitHub also emails on a failed run to whoever last changed the workflow's schedule)
+
+Until `PROD_MEDUSA_URL` is set, the workflow does nothing and stays green. Run it once by hand: **Actions, Production uptime, Run workflow**. Secrets are masked in the public logs.
+
+## Setting up the watch from staging (owner, Dokploy)
+
+On **staging's** `medusa` service, Environment tab: `WATCH_PUBLIC_URL` = production's https address, `WATCH_PUBLISHABLE_KEY` = production's "Matlao API" key, `ALERT_WEBHOOK_URL` = the alert channel. Deploy. The monitor posts `monitor started: … and Production from outside`, which proves the alerts arrive.
+
+Limit: if both servers are lost together, only the GitHub check is left. An uptime service with the owner's phone number would close that; it needs an account.
+
+## Not covered yet (RECOMMENDED next)
+
+- **Error tracking with full stack traces** (Sentry or similar; Medusa documents it through the same error handler). Needs an account and a DSN from the owner.
+- **Orders held by the Bridge.** Today: the Bridge's own screens.
+- **Alerts on staging** need `ALERT_WEBHOOK_URL` in its Environment tab. Every message starts with the environment's name.

@@ -1,0 +1,107 @@
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { BRIDGE_RULES, bridgeMayCall, isBridgeKey, isBridgeUser, pathOf } from "../src/lib/bridge-access.ts"
+
+const ok = (method: string, url: string, body?: unknown) => assert.deepEqual(bridgeMayCall(method, url, body), { allowed: true }, `${method} ${url}`)
+const no = (method: string, url: string, body?: unknown) => assert.equal(bridgeMayCall(method, url, body).allowed, false, `${method} ${url}`)
+
+test("every read the Bridge's Medusa client makes is allowed (PRs 32, 34, 36)", () => {
+  ok("GET", "/admin/regions?fields=id,currency_code&limit=50")
+  ok("GET", "/admin/products?fields=id&limit=1")
+  ok("GET", "/admin/products?external_id=PIM-1&fields=id,*variants&limit=50&offset=0")
+  ok("GET", "/admin/products/prod_01ABC?fields=id")
+  ok("GET", "/admin/stock-locations?fields=id,name,metadata&limit=50&offset=0")
+  ok("GET", "/admin/inventory-items?fields=id,sku,title,*location_levels")
+  ok("GET", "/admin/inventory-items/iitem_01ABC?fields=id")
+  ok("GET", "/admin/orders?created_at[$gte]=2026-12-01T00:00:00Z&order=created_at")
+  ok("GET", "/admin/orders/order_01ABC?fields=id")
+  ok("GET", "/admin/reservations?line_item_id[]=ordli_1")
+  ok("GET", "/admin/stores?fields=id,name,metadata")
+  ok("GET", "/admin/sales-channels")
+  ok("GET", "/admin/shipping-profiles")
+  ok("GET", "/admin/shipping-options/so_01ABC?fields=id")
+  ok("HEAD", "/admin/regions")
+})
+
+test("every write the Bridge's Medusa client makes is allowed", () => {
+  ok("POST", "/admin/inventory-items/iitem_01A/location-levels/sloc_01B?fields=id", { stocked_quantity: 4 })
+  ok("POST", "/admin/inventory-items/iitem_01A/location-levels", { location_id: "sloc_01B", stocked_quantity: 0 })
+  ok("POST", "/admin/orders/order_01A/fulfillments", { items: [], location_id: "sloc_1" })
+  ok("POST", "/admin/products", { title: "x", status: "draft", variants: [] })
+  ok("POST", "/admin/products/prod_01A", { title: "x", metadata: {} })
+  ok("POST", "/admin/products/prod_01A/variants", { title: "x" })
+  ok("POST", "/admin/products/prod_01A/variants/variant_01B", { prices: [] })
+  ok("POST", "/admin/products/prod_01A/options/opt_01B", { title: "Size", values: ["S"] })
+})
+
+test("everything else is refused", () => {
+  no("DELETE", "/admin/products/prod_01A")
+  no("DELETE", "/admin/inventory-items/iitem_01A/location-levels/sloc_01B")
+  no("POST", "/admin/products/batch", { delete: ["prod_1"] })
+  no("POST", "/admin/products/prod_01A/variants/batch")
+  no("POST", "/admin/orders/order_01A/cancel")
+  no("POST", "/admin/orders/order_01A/archive")
+  no("POST", "/admin/payments/pay_01A/refund")
+  no("POST", "/admin/payments/pay_01A/capture")
+  no("POST", "/admin/api-keys", { type: "secret" })
+  no("GET", "/admin/api-keys")
+  no("GET", "/admin/users")
+  no("POST", "/admin/users/me")
+  no("GET", "/admin/customers")
+  no("POST", "/admin/stores/store_1", { metadata: {} })
+  no("POST", "/admin/stock-locations/sloc_1", { metadata: {} })
+  no("POST", "/admin/price-lists")
+  no("PUT", "/admin/products/prod_01A")
+  no("PATCH", "/admin/products/prod_01A")
+  no("GET", "/admin/orders/order_01A/changes")
+  no("GET", "/admin/products/prod_1/../../users")
+  no("GET", "/admin/products/prod_%2e%2e")
+  no("GET", "/admin//users")
+  no("GET", "/admin/productsX")
+  no("POST", "/admin/products/prod_01A/variants/variant_01B/inventory-items")
+})
+
+test("a product's change may not carry its variants or a status", () => {
+  no("POST", "/admin/products/prod_01A", { variants: [] })
+  no("POST", "/admin/products/prod_01A", { status: "published" })
+  ok("POST", "/admin/products", { status: "draft", variants: [] })
+})
+
+test("paths are compared without their query string or a trailing slash", () => {
+  assert.equal(pathOf("/admin/regions/?x=1"), "/admin/regions")
+  assert.equal(pathOf("/admin/orders#x"), "/admin/orders")
+  ok("GET", "/admin/regions/")
+})
+
+test("every rule is a whole-path match on /admin", () => {
+  for (const rule of BRIDGE_RULES) {
+    assert.ok(rule.path.source.replace(/\\\//g, "/").startsWith("^/admin/") && rule.path.source.endsWith("$"), rule.path.source)
+  }
+})
+
+test("who is the Bridge: its flagged user, or a key made for it or titled for it", () => {
+  assert.equal(isBridgeUser({ metadata: { commerce_bridge: true } }), true)
+  assert.equal(isBridgeUser({ metadata: { commerce_bridge: "true" } }), false)
+  assert.equal(isBridgeUser({ metadata: null }), false)
+  assert.equal(isBridgeUser(null), false)
+  assert.equal(isBridgeKey({ title: "Commerce Bridge" }, null), true)
+  assert.equal(isBridgeKey({ title: "commerce bridge (staging)" }, { metadata: {} }), true)
+  assert.equal(isBridgeKey({ title: "Reports" }, { metadata: { commerce_bridge: true } }), true)
+  assert.equal(isBridgeKey({ title: "Reports" }, { metadata: {} }), false)
+})
+
+test("tax: the Bridge may read and set company tax lines, and nothing else of tax", () => {
+  ok("GET", "/admin/bridge/tax-lines")
+  ok("GET", "/admin/bridge/tax-lines?company=cb")
+  ok("POST", "/admin/bridge/tax-lines", { company: "cetech", enabled: true, included_in_price: true, lines: [] })
+  no("DELETE", "/admin/bridge/tax-lines")
+  no("POST", "/admin/bridge/tax-lines/x")
+  no("GET", "/admin/tax-regions")
+  no("POST", "/admin/tax-regions")
+  no("GET", "/admin/tax-rates")
+  no("POST", "/admin/tax-rates/txr_01A", { rate: 0 })
+  no("POST", "/admin/tax-rates/txr_01A/rules", {})
+  no("GET", "/admin/bridge-access")
+  const tax = BRIDGE_RULES.filter((r) => /tax/.test(r.path.source))
+  assert.deepEqual(tax.map((r) => `${r.method} ${r.path.source.replace(/\\\//g, "/")}`), ["GET ^/admin/bridge/tax-lines$", "POST ^/admin/bridge/tax-lines$"])
+})

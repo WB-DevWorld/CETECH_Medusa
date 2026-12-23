@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 21:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 21:10.
+**Last updated: 23 Dec 2026, 21:23 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 21:23.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -64,12 +64,13 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 |---|---|---|
 | Matlao | New delivery choices and the MoMo screen (its PR 263, M-151) | **Merged** 23 Dec (`e29f904`) and on its staging since about 12:05. The Delivery Engine team reports 29 of 29 checks passed with both teams' code on a local machine and a pretend Paystack. We read its branch against our contract before the merge: option codes, prices, the MoMo calls and "not paid until confirmed" match |
 | Matlao | Plan payments through Medusa (its PR 261, M-150) | **Merged** 23 Dec (`0702192`), off until switched on. Its calls and signature check match ours; its team reports a run against our code with a pretend Paystack |
-| Matlao | Test both on staging, then switch the production shop on, on the day | Not yet. Its release cut-off is Thursday 24 Dec, 10:00 |
+| Matlao | Test both on staging, then switch the production shop on, on the day | Not yet. No fixed times any more. Its release (`517dcdc`) is on hold until the AccessLobby team confirms that the Dokploy maintenance and its own sign-in change are finished or moved |
 | ERPNext | Practice orders on staging | Not done; it waits for us (below) |
 | ERPNext | The launch goods, counted, with stock in the shop's store | **Count returned by the owner** at 15:27: 39 products, 26 with finished product pages. ERPNext checks the figures with the owner before it books anything |
+| Matlao | Say whether each plan payment was test or real money, so a test payment can't start a real plan | **Built, not merged** (`abe4111` on this branch): a new field `payment_mode` in the plan answers (MATLAO-PLAN-PAYMENTS.md, section 2). 94 of 94 tests and the plan smoke test passed, with a pretend Paystack. It touches payments, so it waits for the owner's approval, after PR 43. Matlao then has to read the field |
 | ERPNext, Matlao | **No production Deploy or release while Dokploy's maintenance runs** (AccessLobby team; 23 Dec evening if the owner confirms, else 24 Dec evening), and no maintenance during theirs | New, 23 Dec, 21:10. The owner is told |
 | ERPNext, Bridge, PIM | One pause in sending to production Medusa while we move to the new servers, then **Test the connection** | New, 23 Dec. The address, the Bridge's key and the product numbers stay the same, so the production update and the products need not wait for it |
-| Matlao | Someone reachable for the move and the practice order, once the servers have passed their tests | New, 23 Dec. The address and key stay the same; its release of 24 Dec does not wait for the move |
+| Matlao | Someone reachable for the move and the practice order, once the servers have passed their tests | New, 23 Dec. The address and key stay the same; its release does not wait for the move |
 | ERPNext, Bridge, PIM | Production update, now planned as PIM 0.29.1 and Bridge 0.22.0 | **Not done.** PIM 0.29.0 and Bridge 0.22.0 are on staging since 20:55; PIM 0.29.1 fixes a picture fault found there. **Must not overlap with the Dokploy maintenance** (LAUNCH-26-DECEMBER.md, "One change at a time"). Its page says the picture work goes in first, on the owner's word: release, staging, rehearsal, backup, then the owner's Deploy, aimed at tonight. PIM 0.28.0 with Bridge 0.21.0 is the fallback. We read the new Bridge code against Medusa: every address it calls is on our allow-list and it never sends a product's status; read only, not run |
 
 ## What other teams need from us
@@ -112,6 +113,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 21:23 | Matlao: delivery choices, manual MoMo, the three-step checkout and the policy pages are merged; the owner approved the policy texts for the launch; its production release is on hold (Dokploy maintenance, sign-in change). ERPNext: rehearsal on a copy of production passed, repeated with PIM 0.29.1. Ours: plan payments now say test or real money, built and tested, not merged |
 | 21:15 | PR 43 opened: production on three servers. Four losses rehearsed on pretend servers, every confirmed basket kept, longest pause 30 seconds. Go/no-go now lists what must still be proven on the real servers |
 | 21:10 | Maintenance of the production Dokploy is planned by the AccessLobby team. Our production and the ERPNext production update use it, so they must not overlap: rule added to the plan. PIM 0.29.1 replaces 0.29.0. First takeover rehearsal passed on pretend servers. Staging `/health` OK, `/release` still `unknown` |
 | 20:56 | On the owner's word (20:55) every proposed time is out of the plan: as soon as possible, the servers first. The settings to create them are with the owner. Bridge 0.22.0 is released and its image with PIM 0.29.0 is merged; Matlao no change. Staging `/health` OK, `/release` still `unknown` |

@@ -12,6 +12,7 @@ Consolidated Businesses sells every shop order. One Paystack account. Paystack's
 2. **What the old GHS 30 Delivery costs at launch** if Matlao does not show the new choices in time. Default: it stays GHS 30.
 3. ⛔ **Who packs, sends and answers customers**, and pickup hours and the number to call.
 4. ~~Refund rule~~: settled 23 Dec with the Matlao team (STAFF-GUIDE-ORDERS.md, section 3).
+   Also ⛔ **who handles returns, refunds and disputes** within the promised times (STAFF-GUIDE-ORDERS.md, section 3).
 5. **Who checks MoMo payments.** Manual MoMo stays off without a name.
 6. **Merge manual MoMo** (PR 33): it touches payments, so it waits for the owner's yes.
 
@@ -25,7 +26,7 @@ Consolidated Businesses sells every shop order. One Paystack account. Paystack's
    COMPANY_CODE=bpa COMPANY_NAME="BPA CETECH GLOBAL LTD" COMPANY_WAREHOUSE="Stores - BPA" COMPANY_COST_CENTER="Main - BPA" npx medusa exec ./src/scripts/add-company.js
    COMPANY_CODE=bpa npx medusa exec ./src/scripts/matlao-plans.js
    ```
-10. In staging Medusa Admin: the six launch products are published (23 Dec, about 17:00). Still to do: cancel staging order 18 (the split test).
+10. In staging Medusa Admin: the six launch products are published (23 Dec, about 17:00). Use only these for practice orders: three older test products have no Item in ERPNext. Still to do: cancel staging order 18 (the split test).
 11. GitHub and server set-up for safe releases: CONTINUOUS-DELIVERY.md, "Set-up, once, by the owner".
 
 ## The three new servers

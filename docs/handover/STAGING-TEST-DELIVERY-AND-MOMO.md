@@ -28,6 +28,8 @@ In the commands below, `$S` is `https://medusastaging.cetechbpa.com` and `$PK` i
 
 Use a basket under GHS 10,000 with pickup.
 
+`MEDUSA_URL=$S MEDUSA_PUBLISHABLE_KEY=$PK PROOF=yes node scripts/check-momo.mjs` does steps 1 to 6 by itself: it places one pickup order and prints its number and email for steps 7 and 8. Without `PROOF=yes` it stops after step 5 and leaves the order to run out; `WAIT_EXPIRY=yes` then checks step 11. It runs only on an address with "staging" in it, or on this computer, never on production. Step 2's "authorized, not captured" and the stock are still checked in the admin.
+
 1. **Offered.** `GET $S/store/payment-providers?region_id=<region>`. Pass: `pp_momo_momo` is listed.
 2. **Place the order.** Create the payment session with `pp_momo_momo`, then complete the cart. Pass: an order comes back; in Admin its payment is **authorized, not captured**, and the product's reserved stock went up.
 3. **The waiting screen's data.** `GET $S/store/momo/<order_id>?email=<the cart's email>`. Pass: `status` `awaiting_payment`, `seconds_left` about 900, `can_extend` false, the test account's name and number, and a `message` to show. With another email: 404.

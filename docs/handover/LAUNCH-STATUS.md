@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 23:27 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 23:08.
+**Last updated: 23 Dec 2026, 23:40 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 23:40.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -126,6 +126,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 23:40 | New servers: the copy of the old data has started; a fresh backup is made, not restored yet. ERPNext: sending is not paused yet (waits for the owner), but it expects nothing to send against an exact copy, so the copy can go on; **we will tell it first if we change product codes or add products**. Matlao: no change. Staging unchanged |
 | 23:27 | **Medusa runs on the new servers and answers at production's address**, with a new certificate (checked from GitHub too, 23:28). The data copy can happen any time from now. **ERPNext: this is the warning you asked for**, above |
 | 23:24 | New servers: the set-up is running on them and visitors reach it through the load balancer. Not finished: the https certificate is not made yet, and plain http gives an error; its fix is [PR 46](https://github.com/WB-DevWorld/CETECH_Medusa/pull/46), waiting for the owner. No data copied yet, so nothing changes for the other teams. ERPNext and Matlao: no change that affects us |
 | 23:08 | New servers: the first Deploy stopped at a setting, before anything started; the owner has the correction. ERPNext checked: nothing waits or ever went to production Medusa; it only reads from us, which is refused for now. Matlao: matlao.com is not affected. Both are answered above. Staging unchanged; the plan secret is not saved yet (503) |

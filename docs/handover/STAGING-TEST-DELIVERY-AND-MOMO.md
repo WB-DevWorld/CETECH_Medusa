@@ -42,8 +42,27 @@ Use a basket under GHS 10,000 with pickup.
 12. **ERPNext (staging Bridge 0.21.0 or later).** Pass: only the confirmed order becomes a draft Sales Order, with the reference `STG123456`; the rejected and expired ones do not.
 13. **Refund and clean up.** On the confirmed order, record a refund of its full amount with the note "staging test", then cancel the order. Pass: the payment shows refunded, the stock is back, and the staging Bridge flags the refund on its draft Sales Order.
 
-## C. Matlao (once the Matlao team has built its part)
+## C. Matlao (staging.matlao.com, three-step checkout)
 
-Repeat B from the shop on staging.matlao.com. Pass when: MoMo orders are **not** shown as paid until confirmed; the countdown, the single Extend and both proof fields work; the screen survives signing in again in the middle; and the delivery choices show with their descriptions and follow the GHS 10,000 rule.
+Matlao's checkout has three steps since 23 Dec: **Bag**, **Delivery**, **Pay** (ContentDomains PR 267). Use an invited test member and the same product. Pass when each line is true:
+
+**Bag**
+1. The bag total matches Medusa's price for the product.
+
+**Delivery**
+2. Four choices with their descriptions: same-day GHS 80, next-day GHS 50, "Outside Greater Accra, by bus" GHS 30, and pickup free at CETECH Ghana, School Junction, Ashaley Botwe. The old flat price is not shown.
+3. With GHS 10,000 or more in the bag, same-day and next-day show GHS 0 and the bus stays GHS 30. Lowering the bag brings the prices back.
+4. **By bus:** any town is accepted. The step asks for an "Accra bus station" (one that sends goods to the town) and a phone number for the station. The bus choice's description says the station calls with its own fare, which the customer pays the station, and that if they don't agree they are refunded and the goods come back (Matlao's delivery policy adds: in full, including the GHS 30).
+5. **Same-day or next-day:** an area outside the listed ones is refused, with "Not listed? Choose pickup or a bus station above."
+6. **Pickup:** the WhatsApp number is optional.
+7. Going back from Pay to Delivery keeps what was typed.
+
+**Pay**
+8. "Pay with MoMo on your phone" is offered, and says a transaction ID and screenshot are needed and items are kept for 15 minutes.
+9. Choosing MoMo opens the order's own page, `/shop/pay/?order=`, with the test account, the amount and the countdown. The order is **not** shown as paid.
+10. Extend appears only at 5 minutes or fewer, and works once.
+11. Both the transaction ID and the screenshot are required for "I have made payment". Signing in again in the middle keeps the form filled.
+12. After proof, the page says it is being checked. After Confirm in Medusa Admin: paid, with one "Payment received" notice. After Reject: cancelled, with the reason. After the time runs out: cancelled, and the items are back in the bag.
+13. Paystack still works for a second order. Use a test card on the test key only.
 
 Record the date, the build, and pass or fail for each step in NEXT-ACTIONS.md.

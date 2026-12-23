@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 12:07 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 11:51.
+**Last updated: 23 Dec 2026, 12:24 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 12:24.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -59,12 +59,12 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 | Team | Need | Seen in its repository |
 |---|---|---|
-| Matlao | New delivery choices and the MoMo screen (its PR 263, M-151) | **Merged** 23 Dec (`e29f904`), not on its staging yet: its staging has stopped taking new versions, and its team is on it. We read its branch against our contract before the merge: option codes, prices, the MoMo calls and "not paid until confirmed" match |
+| Matlao | New delivery choices and the MoMo screen (its PR 263, M-151) | **Merged** 23 Dec (`e29f904`) and on its staging since about 12:05. The Delivery Engine team reports 29 of 29 checks passed with both teams' code on a local machine and a pretend Paystack. We read its branch against our contract before the merge: option codes, prices, the MoMo calls and "not paid until confirmed" match |
 | Matlao | Plan payments through Medusa (its PR 261, M-150) | **Merged** 23 Dec (`0702192`), off until switched on. Its calls and signature check match ours; its team reports a run against our code with a pretend Paystack |
 | Matlao | Test both on staging, then switch the production shop on, on the day | Not yet. Its release cut-off is Thursday 24 Dec, 10:00 |
 | ERPNext | Practice orders on staging | Not done; it waits for us (below) |
 | ERPNext | The launch goods, counted, with stock in the shop's store | Waits for the owner's count. The booking script is ready |
-| ERPNext, Bridge, PIM | Production update to PIM 0.28.0 and Bridge 0.21.0 | **Under way.** Approved by the owner; prepared and backed up; waits for the owner's Deploy. Production sends nothing to Medusa until it is finished |
+| ERPNext, Bridge, PIM | Production update to PIM 0.28.0 and Bridge 0.21.0 | **Not done.** Approved by the owner, but the first window (10:42 to 12:00) passed without the Deploy. Production is back on its old versions; a new window waits for the owner |
 
 ## What other teams need from us
 
@@ -94,8 +94,8 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 1. **Time.** The goods count, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.
 2. **The shop at launch may show only the old GHS 30 Delivery**, if Matlao's new version is not released to production in time.
 3. **Staging can't be proven** to run the latest version until the owner changes its branch.
-4. **Matlao's staging has stopped taking new versions** (its report, 11:44). Until that is repaired, delivery and MoMo can be tested on our staging directly but not through Matlao's screens.
-5. Matlao reports its shop list on staging takes about 14 seconds. Our staging answered `/health` and unauthenticated shop requests in 0.2 to 0.6 seconds at 11:52; the product list itself is not measured, because that needs the storefront key.
+4. **The shared staging server's disk is almost full** (about 450 MB free at 12:07, reported by the ERPNext and Matlao teams, who ask everyone to stop builds and deploys there). Our staging very probably runs on it; we can't see its disk. So we merge nothing more to `main`, because each merge makes staging build again, and our staging update waits until the owner has let space be freed. Our merges at 11:30 and 12:10 came before we had read the request and probably each caused a build.
+5. Matlao's staging releases can stop by chance; the repair (its PR 270) waits for the owner. The slow shop list there came from another store's server, not from Medusa (0.1 to 0.2 seconds, measured by Matlao).
 6. No real money has been taken or refunded through Medusa yet. The first live order is the test.
 
 ## Update log
@@ -104,6 +104,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 12:24 | **Merges to our `main` are on hold: the shared staging server is almost out of disk** (risk 4). PR 41 (delivery policy in the staff guide) was merged by its team at 12:10 as `658c998`; Commerce and Release to staging green. ERPNext production was not updated in its first window. Matlao put delivery choices and MoMo on its staging. Staging `/health` OK, `/release` still `unknown` |
 | 12:07 | PR 41, opened by the Delivery Engine team at 12:01: our MoMo and delivery staff guide follows the Matlao delivery policy (documents only). Read against the policy; one check still running, its author merges it. Staging `/health` OK, `/release` still `unknown`: the staging update has not started. No code change since `82d68a0` |
 | 11:51 | `main` `82d68a0`: Commerce and Release to staging green. Staging `/health` OK, `/release` still `unknown`. Staff guide: three things done by hand at launch, because the Bridge's version for them comes later (Bridge PR 67, merged, not released). Read the other repositories: Matlao merged its policy pages (`04f5fc9`), but its staging is stuck on `2617dd5`; ERPNext's production update still waits for the owner's Deploy. The 11:35 update of this page failed and was not published |
 | 11:30 | PR 40 merged as `82d68a0`, all checks green. Matlao merged delivery choices and manual MoMo (`e29f904`); its staging is ready for the plan test and waits for the plan set-up on ours. The refund deadlines of its policy pages are in our staff guide. ERPNext's production update still waits for the owner's Deploy; its fixes since 11:03 change nothing for us. Staging `/release` still `unknown` |

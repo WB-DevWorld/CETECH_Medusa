@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 17:59 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 17:59.
+**Last updated: 23 Dec 2026, 18:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 18:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -105,6 +105,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 18:15 | No change here or in the other repositories. Staging `/health` OK, `/release` still `unknown` |
 | 17:59 | No change here or in the other repositories. Staging `/health` OK, `/release` still `unknown` |
 | 17:43 | No change here. The Delivery Engine team repeated its local test of both teams' code on the planned matlao.com release: 29 of 29 passed, by its report. Still waiting for the owner, as at 17:27. Staging `/health` OK, `/release` still `unknown` |
 | 17:27 | No change here. The planned matlao.com release (`517dcdc`) runs on the Matlao staging. Waiting for the owner: the first practice order, our staging update, a time for the ERPNext production update. Staging `/health` OK, `/release` still `unknown` |

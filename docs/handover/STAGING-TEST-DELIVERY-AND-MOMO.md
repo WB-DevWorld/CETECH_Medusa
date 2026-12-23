@@ -15,7 +15,7 @@ In the commands below, `$S` is `https://medusastaging.cetechbpa.com` and `$PK` i
 ## A. Delivery choices (CM-031)
 
 1. **The seed's log** says it made the next-day, same-day and station options, and set the store's address to CETECH Ghana, School Junction, Ashaley Botwe. A second seed run says neither again. Pass: both true.
-2. **Medusa Admin, Settings, Locations**: the CB location shows that address, and its shipping options list Delivery (GHS 30), Next-day (GHS 50), Same-day (GHS 80), Outside Greater Accra by bus (GHS 30) and Pick up (free). Pass: all five, with those prices.
+2. **Medusa Admin, Settings, Locations**: the CB location shows that address, and its shipping options list "Delivery" (GHS 30), "Next-day delivery in Greater Accra" (GHS 50), "Same-day delivery in Greater Accra" (GHS 80), "Outside Greater Accra, by bus" (GHS 30) and "Pick up at the store" (free). Pass: all five, with those prices.
 3. **A small basket.** Make a cart in the Matlao region with the product, a Greater Accra address, then `GET $S/store/shipping-options?cart_id=<cart>` with header `x-publishable-api-key: $PK`. Pass: next-day 50, same-day 80, station 30, pickup 0, each with its description.
 4. **GHS 10,000 or more.** Raise the quantity until the goods total is at least GHS 10,000 and ask again. Pass: next-day 0, same-day 0, station still 30.
 5. **Drop below again.** Lower the quantity. Pass: next-day back to 50, same-day to 80.
@@ -38,7 +38,7 @@ Use a basket under GHS 10,000 with pickup.
 10. **Reject.** On that second order send proof with another ID, then Reject it with a reason. Pass: the order is **cancelled**, its stock freed, and the waiting screen shows `rejected` with the reason.
 11. **Runs out.** Place a third order and send nothing. Pass: about 15 minutes later (one more for the job) it is cancelled and its stock freed.
 12. **ERPNext (staging Bridge 0.21.0 or later).** Pass: only the confirmed order becomes a draft Sales Order, with the reference `STG123456`; the rejected and expired ones do not.
-13. **Clean up.** Cancel the confirmed test order in Admin and record a refund of its amount with the note "staging test". Pass: the stock is back.
+13. **Refund and clean up.** On the confirmed order, record a refund of its full amount with the note "staging test", then cancel the order. Pass: the payment shows refunded, the stock is back, and the staging Bridge flags the refund on its draft Sales Order.
 
 ## C. Matlao (once the Matlao team has built its part)
 

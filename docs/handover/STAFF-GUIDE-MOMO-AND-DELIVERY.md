@@ -47,14 +47,20 @@ Medusa shows the shopper the price and the rule. It **does not check the clock**
 |---|---|---|
 | Same-day, Greater Accra | GHS 80, free from GHS 10,000 | Paid before **3:00 pm**: send today. Later: next working day. A **free** same-day order goes today only if paid before **1:00 pm**. |
 | Next-day, Greater Accra | GHS 50, free from GHS 10,000 | Paid by **5:00 pm**: next working day. Later: a day after that. |
-| Outside Greater Accra, by bus | GHS 30 | Take it to the Accra station the shopper chose. The station calls them with its fare, which they pay the station. If they don't agree with the station, bring the goods back and **refund** them (section 3 for MoMo). |
-| Pick up | Free | Confirm on WhatsApp when it is ready, and say exactly which store or warehouse (usually CETECH Ghana, School Junction, Ashaley Botwe). Closed Sundays. |
+| Outside Greater Accra, by bus | GHS 30 | Take it to the Accra station the shopper chose. The station calls them with its fare, which they pay the station. If they don't agree with the station, bring the goods back and **refund in full, including the GHS 30** (section 3 for MoMo). |
+| Pick up | Free | Confirm on WhatsApp when it is ready, and say exactly which store or warehouse (usually CETECH Ghana, School Junction, Ashaley Botwe). Closed Sundays. Kept 14 days with a reminder; not collected by then, cancel and refund in full. |
 
 "Paid" means confirmed: for MoMo, the time you pressed Confirm, not when the order was placed.
 
 The old "Delivery" at GHS 30 stays on until the Matlao shop shows the new choices. If an order still uses it, treat it as next-day in Greater Accra.
 
 If a shopper picks a Greater Accra choice for an address outside Greater Accra, call them before sending: offer the bus option and refund the difference, or cancel and refund.
+
+**Matlao's delivery policy is in force from 26 December** (ContentDomains `docs/legal/matlao/shop-delivery.md`). It is what customers were promised, so follow it when this guide says less. In short:
+- a full refund for any reason before the order is sent;
+- a full refund, delivery included, if the order is late and not yet delivered;
+- the delivery fee refunded if the order arrives 3 days late or more and the customer keeps it;
+- no cash on delivery, and the customer never owes the rider anything.
 
 ## 5. Who to tell
 

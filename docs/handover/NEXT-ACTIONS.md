@@ -1,6 +1,6 @@
 # Next actions
 
-One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 22 Dec 2026.
+One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 23 Dec 2026.
 
 ## Now
 
@@ -10,6 +10,8 @@ One current page: what is live, what is off, what comes next. Replace lines when
 | Production | Deployed 19 Dec at `560d7c9` on the Paystack test key. Not launched: no published products at the last readiness check (19 Dec) |
 
 **Built and switched off, or waiting for set-up**
+
+- Manual Mobile Money (CM-032, MANUAL-MOMO.md): built. Waits for the owner's MoMo account settings, the seed run again, and the Matlao team's waiting screen. Staff check payments under MoMo payments in the admin.
 
 - Staging releases only after green checks, with rollback: waits for the owner's set-up (CONTINUOUS-DELIVERY.md).
 - Watching production from the staging server: waits for `WATCH_PUBLIC_URL` on staging (MONITORING.md).

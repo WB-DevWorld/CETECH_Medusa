@@ -1,0 +1,62 @@
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { accountFrom, canExtend, cleanTransactionId, extendedEnd, holdEnds, isExpired, open, readProof, view, type MomoRecord } from "../src/lib/momo.ts"
+
+const T0 = Date.parse("2026-12-24T10:00:00Z")
+const rec = (over: Partial<MomoRecord> = {}): MomoRecord => ({ id: "momo_1", order_id: "order_1", status: "awaiting_payment", expires_at: holdEnds(new Date(T0)), extended: false, ...over })
+const min = (n: number) => T0 + n * 60_000
+
+test("momo: the hold is 15 minutes from the order", () => {
+  assert.equal(holdEnds(new Date(T0)).toISOString(), "2026-12-24T10:15:00.000Z")
+  assert.equal(open(rec(), min(14)), true)
+  assert.equal(open(rec(), min(15)), false)
+  assert.equal(isExpired(rec(), min(15)), true)
+})
+
+test("momo: one extension of 15 minutes, only with 5 minutes or fewer left", () => {
+  assert.equal(canExtend(rec(), min(9)), false, "too early")
+  assert.equal(canExtend(rec(), min(10)), true)
+  assert.equal(extendedEnd(rec()).toISOString(), "2026-12-24T10:30:00.000Z")
+  assert.equal(canExtend(rec({ extended: true, expires_at: new Date(min(30)) }), min(26)), false, "only once")
+  assert.equal(canExtend(rec(), min(16)), false, "not after the hold ran out")
+})
+
+test("momo: a payment sent for confirmation never expires; staff decide", () => {
+  assert.equal(isExpired(rec({ status: "submitted" }), min(120)), false)
+  assert.equal(open(rec({ status: "submitted" }), min(1)), false, "proof cannot be sent twice")
+})
+
+test("momo: transaction IDs are cleaned and checked", () => {
+  assert.equal(cleanTransactionId(" 5583 1234 9012 "), "558312349012")
+  assert.equal(cleanTransactionId("ab12cd.34-5"), "AB12CD.34-5")
+  assert.equal(cleanTransactionId("12345"), null, "too short")
+  assert.equal(cleanTransactionId("<script>"), null)
+  assert.equal(cleanTransactionId(42), null)
+})
+
+const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(32)])
+test("momo: the screenshot must be a real PNG, JPEG or WebP up to 3 MB", () => {
+  const ok = readProof(`data:image/png;base64,${png.toString("base64")}`)
+  assert.equal(ok.ok && ok.type, "image/png")
+  const jpeg = readProof(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]).toString("base64"))
+  assert.equal(jpeg.ok && jpeg.type, "image/jpeg")
+  assert.equal(readProof(`data:image/png;base64,${Buffer.from("<svg onload=x>").toString("base64")}`).ok, false, "type comes from the bytes, not the label")
+  assert.equal(readProof(Buffer.concat([png, Buffer.alloc(3 * 1024 * 1024)]).toString("base64")).ok, false, "too large")
+  assert.equal(readProof("").ok, false)
+  assert.equal(readProof("not base64 !!").ok, false)
+})
+
+test("momo: the shop sees the account, time left and status, never the screenshot", () => {
+  const account = accountFrom({ MOMO_ACCOUNT_NAME: "Shop Ltd", MOMO_ACCOUNT_NUMBER: "0200000000" })
+  assert.equal(accountFrom({ MOMO_ACCOUNT_NAME: "Shop Ltd" }), null, "no number, no MoMo")
+  const v = view(rec(), account, 330, min(11))
+  assert.equal(v.seconds_left, 240)
+  assert.equal(v.can_extend, true)
+  assert.deepEqual(v.account, { name: "Shop Ltd", number: "0200000000", network: "MTN Mobile Money" })
+  assert.equal("proof" in v, false)
+  const sent = view(rec({ status: "submitted", transaction_id: "ABC123456" }), account, 330, min(12))
+  assert.equal(sent.seconds_left, 0)
+  assert.equal(sent.transaction_id, "ABC123456")
+  assert.match(sent.message, /check again within 1 hour/)
+  assert.match(view(rec({ status: "rejected", reason: "Not received" }), account, 330).reason ?? "", /Not received/)
+})

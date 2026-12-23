@@ -26,22 +26,26 @@ const modules: Record<string, unknown>[] = [
   { resolve: "@medusajs/medusa/tax", options: { providers: [{ resolve: "./src/modules/ghana-tax", id: "ghana" }] } },
 ]
 
+// Manual Mobile Money (CM-032): its own table, always present so its migration runs everywhere.
+modules.push({ resolve: "./src/modules/momo" })
+
+const paymentProviders: Record<string, unknown>[] = []
 if (process.env.PAYSTACK_SECRET_KEY) {
-  modules.push({
-    resolve: "@medusajs/medusa/payment",
+  paymentProviders.push({
+    resolve: "./src/modules/matlao-paystack",
+    id: "paystack",
     options: {
-      providers: [
-        {
-          resolve: "./src/modules/matlao-paystack",
-          id: "paystack",
-          options: {
-            secret_key: process.env.PAYSTACK_SECRET_KEY,
-            callback_url: process.env.PAYSTACK_CALLBACK_URL,
-          },
-        },
-      ],
+      secret_key: process.env.PAYSTACK_SECRET_KEY,
+      callback_url: process.env.PAYSTACK_CALLBACK_URL,
     },
   })
+}
+// Offered only when the shop's MoMo account is set (the owner types it): pp_momo_momo.
+if (process.env.MOMO_ACCOUNT_NUMBER && process.env.MOMO_ACCOUNT_NAME) {
+  paymentProviders.push({ resolve: "./src/modules/momo-provider", id: "momo" })
+}
+if (paymentProviders.length) {
+  modules.push({ resolve: "@medusajs/medusa/payment", options: { providers: paymentProviders } })
 }
 
 // With Redis, events, workflows, cache and locks survive a restart and work across

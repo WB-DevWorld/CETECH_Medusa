@@ -1,0 +1,126 @@
+// Manual Mobile Money (owner, 23 Dec 2026, CM-032): the shopper sends the money from their own
+// phone to the shop's MoMo account, then gives the transaction ID and a screenshot. The order is
+// placed at once (so its stock is held) but its payment is only authorised; staff confirm it
+// (capture) or reject it (the order is cancelled). An order whose proof does not arrive in time
+// is cancelled by the momo-expire job, which frees the stock.
+// This file needs no Medusa, so the tests can run it directly.
+
+export const MOMO_PROVIDER_ID = "pp_momo_momo"
+export const HOLD_MINUTES = 15
+export const EXTEND_MINUTES = 15
+/** The one extension is offered when this many minutes or fewer are left. */
+export const EXTEND_WHEN_LEFT_MINUTES = 5
+export const MAX_PROOF_BYTES = 3 * 1024 * 1024
+
+export type MomoStatus = "awaiting_payment" | "submitted" | "confirmed" | "rejected" | "expired"
+export type MomoRecord = {
+  id: string
+  order_id: string
+  status: MomoStatus
+  expires_at: Date | string
+  extended: boolean
+  transaction_id?: string | null
+  submitted_at?: Date | string | null
+  decided_at?: Date | string | null
+  reason?: string | null
+}
+
+const ms = (d: Date | string) => new Date(d).getTime()
+
+export function holdEnds(placedAt: Date | string, minutes = HOLD_MINUTES): Date {
+  return new Date(ms(placedAt) + minutes * 60_000)
+}
+
+/** Whether the shopper may still send proof: waiting, and the hold has not run out. */
+export function open(record: MomoRecord, now = Date.now()): boolean {
+  return record.status === "awaiting_payment" && ms(record.expires_at) > now
+}
+
+/** The one extension: only while waiting, not used yet, and 5 minutes or fewer left. */
+export function canExtend(record: MomoRecord, now = Date.now()): boolean {
+  if (!open(record, now) || record.extended) return false
+  return ms(record.expires_at) - now <= EXTEND_WHEN_LEFT_MINUTES * 60_000
+}
+
+export function extendedEnd(record: MomoRecord): Date {
+  return new Date(ms(record.expires_at) + EXTEND_MINUTES * 60_000)
+}
+
+/** Held orders whose time ran out without proof. Submitted ones wait for staff, never expire. */
+export function isExpired(record: MomoRecord, now = Date.now()): boolean {
+  return record.status === "awaiting_payment" && ms(record.expires_at) <= now
+}
+
+/** A MoMo transaction ID as networks print them: letters, digits, dots and dashes, 6 to 40. */
+export function cleanTransactionId(raw: unknown): string | null {
+  if (typeof raw !== "string") return null
+  const id = raw.trim().replace(/\s+/g, "")
+  return /^[A-Za-z0-9.\-]{6,40}$/.test(id) ? id.toUpperCase() : null
+}
+
+const SIGNATURES: { type: string; test: (b: Uint8Array) => boolean }[] = [
+  { type: "image/png", test: (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 },
+  { type: "image/jpeg", test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  { type: "image/webp", test: (b) => b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50 },
+]
+
+export type Proof = { ok: true; type: string; base64: string; bytes: number } | { ok: false; message: string }
+
+/**
+ * The screenshot, sent as a data URL (data:image/png;base64,...) or bare base64. Only PNG, JPEG
+ * or WebP, up to 3 MB; the type is read from the file's first bytes, not from what was claimed.
+ */
+export function readProof(raw: unknown): Proof {
+  if (typeof raw !== "string" || !raw.trim()) return { ok: false, message: "Add a screenshot of the payment." }
+  const base64 = raw.trim().replace(/^data:[^;,]+;base64,/, "").replace(/\s+/g, "")
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) return { ok: false, message: "The screenshot could not be read. Please choose the picture again." }
+  const bytes = Buffer.from(base64, "base64")
+  if (bytes.length > MAX_PROOF_BYTES) return { ok: false, message: "The screenshot is larger than 3 MB. Please send a smaller picture." }
+  const kind = SIGNATURES.find((s) => s.test(bytes))
+  if (!kind) return { ok: false, message: "The screenshot must be a PNG, JPEG or WebP picture." }
+  return { ok: true, type: kind.type, base64, bytes: bytes.length }
+}
+
+export type Account = { name: string; number: string; network: string; hours: string }
+
+export function accountFrom(env: Record<string, string | undefined>): Account | null {
+  const number = env.MOMO_ACCOUNT_NUMBER?.trim()
+  const name = env.MOMO_ACCOUNT_NAME?.trim()
+  if (!number || !name) return null
+  return {
+    name,
+    number,
+    network: env.MOMO_NETWORK?.trim() || "MTN Mobile Money",
+    hours: env.MOMO_CHECK_HOURS?.trim() || "We confirm payments within 1 hour, 8 am to 6 pm, Monday to Saturday.",
+  }
+}
+
+/** What the shop shows. Never the screenshot, and the transaction ID only once sent. */
+export function view(record: MomoRecord, account: Account | null, amount: number, now = Date.now()) {
+  const left = Math.max(0, Math.round((ms(record.expires_at) - now) / 1000))
+  return {
+    order_id: record.order_id,
+    status: record.status,
+    amount,
+    currency_code: "ghs",
+    expires_at: new Date(record.expires_at).toISOString(),
+    seconds_left: record.status === "awaiting_payment" ? left : 0,
+    can_extend: canExtend(record, now),
+    extended: record.extended,
+    transaction_id: record.status === "awaiting_payment" ? null : record.transaction_id ?? null,
+    reason: record.status === "rejected" ? record.reason ?? null : null,
+    account: account ? { name: account.name, number: account.number, network: account.network } : null,
+    check_hours: account?.hours ?? null,
+    message: messageFor(record.status, account),
+  }
+}
+
+export function messageFor(status: MomoStatus, account: Account | null): string {
+  switch (status) {
+    case "awaiting_payment": return `Send the amount to ${account ? `${account.name}, ${account.number}` : "the shop's MoMo account"}, then enter the transaction ID and add a screenshot.`
+    case "submitted": return `Thank you. Your payment has been sent for confirmation. Please check again within 1 hour. ${account?.hours ?? ""}`.trim()
+    case "confirmed": return "Your payment is confirmed. We are preparing your order."
+    case "rejected": return "We could not confirm this payment, so the order was cancelled. If money left your wallet, contact us with the transaction ID."
+    case "expired": return "The time to pay ran out, so the order was cancelled and the items went back on sale. If you already sent money, contact us with the transaction ID."
+  }
+}

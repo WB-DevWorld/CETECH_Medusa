@@ -10,6 +10,8 @@
   - Without `PAYSTACK_SECRET_KEY` Paystack is not offered at all.
 - The manual "pay later" provider exists only outside production with `MEDUSA_ALLOW_MANUAL_PAYMENT=true`. Matlao's simulated checkouts on staging use it.
 
+- **Manual Mobile Money** (`pp_momo_momo`, CM-032): the shopper pays the shop's MoMo account from their phone, and staff confirm it in the admin. See MANUAL-MOMO.md.
+
 ## Not done
 
 1. **A real Paystack test charge** has never run. Needs a Paystack test secret key from the owner (staging only).

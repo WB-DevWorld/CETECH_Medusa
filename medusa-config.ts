@@ -51,6 +51,28 @@ if (paymentProviders.length) {
   modules.push({ resolve: "@medusajs/medusa/payment", options: { providers: paymentProviders } })
 }
 
+// Uploaded pictures and files in a bucket (S3-compatible), needed once Medusa runs on more than one
+// server (CM-034). Without S3_BUCKET, Medusa's own default: a folder on this server.
+if (process.env.S3_BUCKET) {
+  modules.push({
+    resolve: "@medusajs/medusa/file",
+    options: {
+      providers: [{
+        resolve: "@medusajs/medusa/file-s3",
+        id: "s3",
+        options: {
+          file_url: process.env.S3_FILE_URL,
+          access_key_id: process.env.S3_ACCESS_KEY_ID,
+          secret_access_key: process.env.S3_SECRET_ACCESS_KEY,
+          region: process.env.S3_REGION,
+          bucket: process.env.S3_BUCKET,
+          endpoint: process.env.S3_ENDPOINT,
+        },
+      }],
+    },
+  })
+}
+
 // With Redis, events, workflows, cache and locks survive a restart and work across
 // processes, which production needs. Without it (local work), Medusa's in-memory ones.
 if (redisUrl) {

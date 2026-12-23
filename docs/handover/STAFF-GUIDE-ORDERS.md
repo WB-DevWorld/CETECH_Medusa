@@ -1,0 +1,43 @@
+# Staff guide: orders, sending and refunds
+
+For the people who pack and send shop orders in Medusa Admin. Button names are those of Medusa 2.24.0. MoMo checks and delivery cut-offs are in [STAFF-GUIDE-MOMO-AND-DELIVERY.md](STAFF-GUIDE-MOMO-AND-DELIVERY.md).
+
+Written 23 Dec 2026 from Medusa's own screens and code. Not yet tried by staff.
+
+## 1. Which orders to work on
+
+Open **Orders**. Pack an order only when its payment says **Captured**. "Authorized", "Awaiting" or "Not paid" means no money has been confirmed: do not send it.
+
+Each order also becomes a draft Sales Order in ERPNext within about an hour. The stock count is ERPNext's.
+
+## 2. Packing and sending
+
+1. Open the order. Check the items, the delivery choice, the name, phone and address.
+2. Under **Unfulfilled Items**, choose **Fulfill items**, pick the Consolidated Businesses store, and **Create Fulfillment**.
+3. When it leaves: **Mark as shipped**. For pickup: **Mark as picked up** when the customer has it.
+4. When it arrives: **Mark as delivered**.
+
+Agree with the ERPNext team first who marks an order as sent. If the Bridge sends the fulfilment from ERPNext, do not also make one by hand.
+
+## 3. Refunding a Paystack payment
+
+**Part of the money, or goods that were already sent:** open the order, **Payments**, the payment's menu, **Refund**. Type the amount and a note. Paystack sends the money back to the card or wallet that paid.
+
+**The whole order, nothing sent yet:** cancel the order. **Cancelling a paid order refunds everything not yet refunded** and puts the stock back on sale. Do not refund it as well.
+
+- An order with a live fulfilment can't be cancelled. Cancel the fulfilment first, if the goods are still here.
+- A refund can't be undone. Read the amount twice.
+- If the refund shows an error, do not press it again. Look for the refund in the Paystack dashboard first.
+- Tell the ERPNext team when the refunded order already has a Sales Order.
+
+**MoMo sent by hand is different.** Medusa records the refund but moves no money, and cancelling a confirmed MoMo order also only *records* it. Send the money first (the MoMo guide, section 3).
+
+## 4. Paid, but no order
+
+The alert channel says so. Find the payment in the Paystack dashboard. Tell the owner: either the order is finished by hand, or the payment is refunded **in the Paystack dashboard**, because Medusa has no order to refund.
+
+## 5. Never
+
+- Never type products, prices or stock into Medusa: they come from ERPNext and the next run overwrites them.
+- Never share a login. Every admin can do everything.
+- Never send customer details, keys or screenshots to a public place.

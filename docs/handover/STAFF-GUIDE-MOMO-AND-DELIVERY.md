@@ -1,6 +1,6 @@
 # Staff guide: manual MoMo payments and delivery choices
 
-For the people who check payments and send orders. It adds to the general staff guide (finding, packing, fulfilling and refunding an order). Manual MoMo (CM-033, [MANUAL-MOMO.md](MANUAL-MOMO.md)) applies once it is merged and switched on; the delivery choices (CM-031) are merged.
+For the people who check payments and send orders. It adds to the general staff guide ([STAFF-GUIDE-ORDERS.md](STAFF-GUIDE-ORDERS.md): packing, sending and refunding an order). Manual MoMo (CM-033, [MANUAL-MOMO.md](MANUAL-MOMO.md)) applies once it is merged and switched on; the delivery choices (CM-031) are merged.
 
 Times are Ghana time. Checking hours: **8:30 am to 5:00 pm, Monday to Saturday.**
 

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 12:55 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 12:55.
+**Last updated: 23 Dec 2026, 13:11 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 13:11.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -94,7 +94,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 1. **Time.** The goods count, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.
 2. **The shop at launch may show only the old GHS 30 Delivery**, if Matlao's new version is not released to production in time.
 3. **Staging can't be proven** to run the latest version until the owner changes its branch.
-4. **The shared staging server's disk is almost full** (381 MB free at 12:24, reported by the ERPNext and Matlao teams, who ask everyone to stop builds and deploys there). Our staging very probably runs on it; we can't see its disk. So we merge nothing more to `main`, because each merge makes staging build again, and our staging update waits until the owner has let space be freed. Our merges at 11:30 and 12:10 came before we had read the request and probably each caused a build.
+4. **The shared staging server fills up quickly.** It was almost full at midday; 11.4 GB was free again at 13:07, on the owner's yes (reported by the ERPNext team). To save space we merge to `main` only when it is needed: each merge makes staging build again.
 5. Matlao's staging releases can stop by chance; the repair (its PR 270) waits for the owner. The slow shop list there came from another store's server, not from Medusa (0.1 to 0.2 seconds, measured by Matlao).
 6. No real money has been taken or refunded through Medusa yet. The first live order is the test.
 
@@ -104,6 +104,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 13:11 | **The shared staging server has space again** (11.4 GB free at 13:07, by the ERPNext team), so the hold on merges and on our staging update is lifted. The staging update now waits only for access to Dokploy. Other repositories: no change that affects us. Staging `/health` OK, `/release` still `unknown` |
 | 12:55 | No change. Everyone still waits for the owner: space on the shared staging server, a time for the ERPNext production update, and the staging set-up. Staging `/health` OK, `/release` still `unknown` |
 | 12:39 | Read the other repositories. The shared staging server still needs space (381 MB free at 12:24, by Matlao), so merges and our staging update stay on hold; the owner has been asked. ERPNext and Matlao both hold as well. Merged elsewhere, for after the launch: Bridge PR 68, PIM PRs 76 and 77. No change in our code. Staging `/health` OK, `/release` still `unknown` |
 | 12:24 | **Merges to our `main` are on hold: the shared staging server is almost out of disk** (risk 4). PR 41 (delivery policy in the staff guide) was merged by its team at 12:10 as `658c998`; Commerce and Release to staging green. ERPNext production was not updated in its first window. Matlao put delivery choices and MoMo on its staging. Staging `/health` OK, `/release` still `unknown` |

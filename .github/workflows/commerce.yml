@@ -181,6 +181,13 @@ jobs:
         run: |
           docker compose --env-file /tmp/dokploy.env -f ops/compose.production.yml config -q
           docker compose --env-file /tmp/dokploy.env -f ops/compose.production.yml config | grep -q "MEDUSA_ENV: production"
+      - name: Check the three-server compose file and build its images
+        run: |
+          printf '%s\n' NODE_NAME=node1 NODE_IP=10.77.0.11 NODE1_IP=10.77.0.11 NODE2_IP=10.77.0.12 NODE3_IP=10.77.0.13 \
+            PRIVATE_NET=10.77.0.0/24 CLUSTER_PASSWORD=ci SHOP_DOMAIN=shop.example.test | cat /tmp/dokploy.env - > /tmp/cluster.env
+          docker compose --env-file /tmp/cluster.env -f ops/compose.cluster.yml config -q
+          docker compose --env-file /tmp/cluster.env -f ops/compose.cluster.yml build postgres caddy
+          bash -n ops/cluster/rehearse.sh && bash -n ops/cluster/setup-server.sh
       - name: Build the staging image, as released (with the RELEASE file) and as is
         run: |
           docker build -t cetech-medusa:ci .

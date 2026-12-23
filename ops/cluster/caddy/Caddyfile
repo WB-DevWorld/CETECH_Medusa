@@ -1,0 +1,35 @@
+# https for the shop's address, on every server. The OVHcloud load balancer passes ports 80 and 443
+# through to 8080 and 8443 here (TCP, PROXY protocol v2, so Medusa sees the shopper's address).
+# Each Caddy can use Medusa on any of the three servers, its own first.
+{
+	http_port 8080
+	https_port 8443
+	default_bind {$NODE_IP}
+	admin off
+	storage redis {
+		host 127.0.0.1
+		port 6000
+		password {$CLUSTER_PASSWORD}
+		key_prefix caddy
+	}
+	servers {
+		listener_wrappers {
+			proxy_protocol {
+				timeout 5s
+				allow {$PRIVATE_NET}
+			}
+			tls
+		}
+	}
+	{$CADDY_EXTRA}
+}
+{$SHOP_DOMAIN} {
+	reverse_proxy {$NODE_IP}:9000 {$NODE1_IP}:9000 {$NODE2_IP}:9000 {$NODE3_IP}:9000 {
+		lb_policy first
+		lb_try_duration 5s
+		health_uri /health
+		health_interval 3s
+		health_timeout 3s
+		fail_duration 10s
+	}
+}

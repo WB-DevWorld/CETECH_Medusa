@@ -23,6 +23,7 @@ The launch on 26 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATU
 - Matlao's plan payments (CM-032): built in Medusa, off until `MATLAO_PLANS_SECRET` is set and Matlao's side is built (MATLAO-PLAN-PAYMENTS.md).
 - Manual MoMo (CM-033): PR 33, waits for the owner's yes, then for Matlao's part and Bridge 0.21.0 on production.
 - Merging without the owner (owner, 23 Dec, until the launch): allowed for our own work that needs no input, approval, key or decision and has green checks. Paths in `.github/owner-paths` and every production step still wait for the owner.
+- Three-server production (CM-034, PRODUCTION-CLUSTER.md): built and rehearsed on one machine. Waits for the servers, then the drills on them. The launch waits for it.
 
 ## Next, in order
 

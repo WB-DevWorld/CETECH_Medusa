@@ -1,6 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import type { MedusaContainer } from "@medusajs/framework/types"
-import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { cancelOrderWorkflow } from "@medusajs/medusa/core-flows"
 import { MOMO_MODULE } from "../modules/momo"
 import type MomoModuleService from "../modules/momo/service"
@@ -58,9 +58,17 @@ export async function ensureRecord(scope: MedusaContainer, order: OrderFacts): P
   }
 }
 
-/** Cancels the order (its stock goes back on sale) and records why. */
+/**
+ * Cancels the order (its stock goes back on sale) and records why. Never an order whose money is in:
+ * staff can also press Medusa's own "Capture payment" on the order, and cancelling a paid order
+ * records a refund nobody sent. That payment is marked confirmed instead, and the caller is told.
+ */
 export async function cancelHeld(scope: MedusaContainer, record: MomoRecord, status: "rejected" | "expired", by: string, reason: string | null) {
   const order = await orderFacts(scope, record.order_id)
+  if (order && order.status !== "canceled" && order.payments.some((p) => p.provider_id === MOMO_PROVIDER_ID && p.captured_at)) {
+    await momoService(scope).updateMomoPayments({ id: record.id, status: "confirmed", decided_at: new Date(), decided_by: by } as never)
+    throw new MedusaError(MedusaError.Types.INVALID_DATA, "This payment is already captured on the order, so it is now marked confirmed. To undo the sale, refund it on the order.")
+  }
   if (order && order.status !== "canceled") await cancelOrderWorkflow(scope).run({ input: { order_id: order.id, canceled_by: by } as never })
   await momoService(scope).updateMomoPayments({ id: record.id, status, decided_at: new Date(), decided_by: by, reason } as never)
 }

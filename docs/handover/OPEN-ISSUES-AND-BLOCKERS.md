@@ -28,8 +28,8 @@
 - Signed order webhooks are built here, and the Bridge has a receiver since 0.15.2. Both sides are off until the owner types `BRIDGE_WEBHOOK_URL` and `BRIDGE_WEBHOOK_SECRET`.
 - The GHS 30 delivery line on the 15 Dec staging order wasn't checked.
 - No file module (local disk). Fine while images are PIM URLs; needs object storage if anyone uploads in the admin. (DonLoft, the planned storage control plane, is an empty repo today.)
-- No returns or refunds flow.
+- No returns flow. Refunds work from Medusa Admin (STAFF-GUIDE-ORDERS.md); a refund of a real shop payment has not been tried.
 - No customer accounts in Medusa (Matlao passes email only).
 - `medusa-payment-paystack` is a community plugin pinned at 2.1.1; watch for updates and re-review on upgrade.
-- Medusa pinned at 2.24.0, which is in the range of CVE-2026-154363 (fixed in 2.24.2; low for us, no customer accounts). Update to 2.24.3 next.
+- Medusa pinned at 2.24.0, which is in the range of CVE-2026-154363 (fixed in 2.24.2; low for us, no customer accounts). Update to 2.24.3 after the 26 Dec launch.
 - GitGuardian flagged `${X_PASSWORD:?…}` compose placeholders in the Matlao repo before; avoid that pattern in new compose files.

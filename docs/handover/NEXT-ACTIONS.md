@@ -2,6 +2,8 @@
 
 One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 23 Dec 2026.
 
+The launch on 26 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
+
 ## Now
 
 | Place | State |
@@ -18,17 +20,17 @@ One current page: what is live, what is off, what comes next. Replace lines when
 - Watching production from the staging server: waits for `WATCH_PUBLIC_URL` on staging (MONITORING.md).
 - Signed order messages to the Bridge: wait for `BRIDGE_WEBHOOK_URL` and `BRIDGE_WEBHOOK_SECRET`. The Bridge has a receiver since 0.15.2. Until then it reads orders hourly.
 - Matlao's plan payments (CM-032): built in Medusa, off until `MATLAO_PLANS_SECRET` is set and Matlao's side is built (MATLAO-PLAN-PAYMENTS.md).
-- Merging without the owner: not approved. Every merge waits for the owner.
+- Manual MoMo (CM-033): PR 33, waits for the owner's yes, then for Matlao's part and Bridge 0.21.0 on production.
+- Merging without the owner (owner, 23 Dec, until the launch): allowed for our own work that needs no input, approval, key or decision and has green checks. Paths in `.github/owner-paths` and every production step still wait for the owner.
 
 ## Next, in order
 
-1. **The safeguards** (approved by the owner, 22 Dec): merge them, do the set-up in CONTINUOUS-DELIVERY.md, then prove that a broken change cannot merge and that a failed staging release goes back.
-2. **Update Medusa to 2.24.3**: 2.24.0 is in the range of CVE-2026-154363 (fixed in 2.24.2; low for us, because no shop uses customer accounts yet).
-3. **Launch, each step on the owner's word:** products published, a practice order placed and cancelled, Bridge order reading on, production brought up to `main` (including `channel-company.js` for CM-028 and CM-029), then the live key and GO (PRODUCTION-LAUNCH-RUNBOOK.md).
+1. **The launch on 26 December** (LAUNCH-26-DECEMBER.md; live state in LAUNCH-STATUS.md; the owner's list in LAUNCH-OWNER-TODO.md).
+2. **The safeguards' set-up** by the owner (CONTINUOUS-DELIVERY.md), then prove that a broken change cannot merge and that a failed staging release goes back.
+3. **After the launch: update Medusa to 2.24.3.** Held until then, because production is deployed from `main`. 2.24.0 is in the range of CVE-2026-154363 (fixed in 2.24.2; low for us, because no shop uses customer accounts yet).
 
 ## Waiting for the owner
 
-- Cancel staging order 18 (the split test).
-- The Paystack account details for live payments.
+- Everything in LAUNCH-OWNER-TODO.md.
 - One return and refund policy (MX-005).
 - Who builds the CETECH Next.js storefront (CM-009 says this team, later; README and AGENTS.md cover the backend only).

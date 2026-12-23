@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 15:19 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 15:19.
+**Last updated: 23 Dec 2026, 15:35 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 15:35.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -63,7 +63,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Matlao | Plan payments through Medusa (its PR 261, M-150) | **Merged** 23 Dec (`0702192`), off until switched on. Its calls and signature check match ours; its team reports a run against our code with a pretend Paystack |
 | Matlao | Test both on staging, then switch the production shop on, on the day | Not yet. Its release cut-off is Thursday 24 Dec, 10:00 |
 | ERPNext | Practice orders on staging | Not done; it waits for us (below) |
-| ERPNext | The launch goods, counted, with stock in the shop's store | Waits for the owner's count. The booking script is ready |
+| ERPNext | The launch goods, counted, with stock in the shop's store | **Count returned by the owner** at 15:27: 39 products, 26 with finished product pages. ERPNext checks the figures with the owner before it books anything |
 | ERPNext, Bridge, PIM | Production update to PIM 0.28.0 and Bridge 0.21.0 | **Not done.** Approved by the owner, but the first window (10:42 to 12:00) passed without the Deploy. Production is back on its old versions; a new window waits for the owner |
 
 ## What other teams need from us
@@ -92,7 +92,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 ## Risks
 
-1. **Time.** The goods count, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.
+1. **Time.** Booking the counted goods, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.
 2. **The shop at launch may show only the old GHS 30 Delivery**, if Matlao's new version is not released to production in time.
 3. **Staging can't be proven** to run the latest version until the owner changes its branch.
 4. **The shared staging server fills up quickly.** It was almost full at midday; 11.4 GB was free again at 13:07, on the owner's yes (reported by the ERPNext team). To save space we merge to `main` only when it is needed: each merge makes staging build again.
@@ -105,6 +105,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 15:35 | The owner returned the launch count to ERPNext: 39 products, 26 with finished pages; nothing booked yet. No change in our code. Staging `/health` OK, `/release` still `unknown` |
 | 15:19 | No change here or in the other repositories. The owner was reminded at 15:04. Staging `/health` OK, `/release` still `unknown` |
 | 15:03 | No change here or in the other repositories. Every team waits for the owner. Staging `/health` OK, `/release` still `unknown` |
 | 14:47 | No change here or in the other repositories. Staging `/health` OK, `/release` still `unknown` |

@@ -76,7 +76,7 @@ The servers are built and tested by their own thread of this project; its steps 
 |---|---|---|
 | Thu 24 Dec, 09:00 | The three servers exist, with the exact settings from the thread that builds them | The Friday times are at risk; tell the owner at once |
 | Thu 24 Dec, 18:00 | Medusa runs on them under a temporary address, with a copy of production's data. Progress check with the owner | The same |
-| **Fri 25 Dec, 12:00** | **Every test below has passed** | The owner's choice (asked 23 Dec): launch on today's server and move later, or wait |
+| **Fri 25 Dec, 12:00** | **Every test below has passed** | **The launch waits** (the owner, 23 Dec, 20:53). The shop opens only after the new servers pass every test, even if that is after 26 Dec. It does not open on today's server |
 | Fri 25 Dec, 15:00 | The move below is done | Go back (below) |
 | Fri 25 Dec, 18:00 | Practice order done; the owner's go or no-go for the shop | No launch on 26 Dec |
 

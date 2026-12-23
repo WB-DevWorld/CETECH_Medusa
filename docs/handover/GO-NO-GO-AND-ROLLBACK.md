@@ -20,6 +20,7 @@ Settings and server
 - [ ] ⛔ The readiness check (`launch-readiness.js`) prints **READY**, apart from the Paystack test-mode warning before step 10. Its warnings have been read.
 
 The three new servers (LAUNCH-26-DECEMBER.md, Part 3A)
+- [ ] ⛔ All of the lines below: the shop does not open before the new servers pass (the owner, 23 Dec, 20:53).
 - [ ] ⛔ Each server was switched off in turn; the shop came back by itself every time. Times: ____ / ____ / ____ seconds.
 - [ ] ⛔ No test order was lost, and each server rejoined by itself.
 - [ ] ⛔ Production's data was moved with a dump, the row counts matched, and today's `medusa` service is stopped, not deleted.

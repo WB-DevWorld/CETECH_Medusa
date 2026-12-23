@@ -51,6 +51,9 @@ jobs:
       MATLAO_PLANS_SECRET: test-only-matlao-plans-secret-0000000001
       MATLAO_PLANS_RETURN_URL: http://localhost:3000/api/billing/medusa/return
       MATLAO_PLANS_WEBHOOK_URL: http://localhost:9912/hook
+      # Manual MoMo (CM-033): a made-up account, never a real one.
+      MOMO_ACCOUNT_NAME: CI Test Shop
+      MOMO_ACCOUNT_NUMBER: "0200000000"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -75,6 +78,7 @@ jobs:
             "select payment_provider_id from region_payment_provider where deleted_at is null order by 1" | tee /tmp/providers
           grep -qx 'pp_matlao-paystack_paystack' /tmp/providers
           grep -qx 'pp_system_default' /tmp/providers
+          grep -qx 'pp_momo_momo' /tmp/providers
       - name: The paid-without-order check's SQL runs on the real schema (MX-001)
         run: |
           node --experimental-strip-types -e "import('./src/lib/paystack-reconcile.ts').then((m) => console.log(m.SESSION_FACTS_SQL.replace('?', \"'{ci_none,ref_two}'\")))" > /tmp/facts.sql
@@ -93,6 +97,7 @@ jobs:
           for i in $(seq 1 90); do curl -sf http://localhost:9000/health && break; sleep 2; done
           export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-checkout.mjs
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-momo.mjs
           # The older Bridge and tax checks sell CETECH on the Matlao shop: put it back (the add direction of CM-028).
           COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=add pnpm exec medusa exec ./src/scripts/channel-company.ts
           # The Commerce Bridge's own user and key (a disposable CI key), then what the Bridge does with it.

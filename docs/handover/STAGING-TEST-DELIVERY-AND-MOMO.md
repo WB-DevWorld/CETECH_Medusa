@@ -52,7 +52,7 @@ Matlao's checkout has three steps since 23 Dec: **Bag**, **Delivery**, **Pay** (
 **Delivery**
 2. Four choices with their descriptions: same-day GHS 80, next-day GHS 50, "Outside Greater Accra, by bus" GHS 30, and pickup free at CETECH Ghana, School Junction, Ashaley Botwe. The old flat price is not shown.
 3. With GHS 10,000 or more in the bag, same-day and next-day show GHS 0 and the bus stays GHS 30. Lowering the bag brings the prices back.
-4. **By bus:** any town is accepted. The step asks for an "Accra bus station" (one that sends goods to the town) and a phone number for the station. The station note says the station calls with its own fare, and that a refusal means a full refund including the GHS 30.
+4. **By bus:** any town is accepted. The step asks for an "Accra bus station" (one that sends goods to the town) and a phone number for the station. The bus choice's description says the station calls with its own fare, which the customer pays the station, and that if they don't agree they are refunded and the goods come back (Matlao's delivery policy adds: in full, including the GHS 30).
 5. **Same-day or next-day:** an area outside the listed ones is refused, with "Not listed? Choose pickup or a bus station above."
 6. **Pickup:** the WhatsApp number is optional.
 7. Going back from Pay to Delivery keeps what was typed.

@@ -110,7 +110,7 @@ export function buildEvent(topic: string, order: OrderFacts, extra: { payment_id
  * and 5xx are tried up to 3 times. Every try carries the same event id, so the Bridge keeps
  * one. Redirects are not followed.
  */
-export async function sendEvent(config: WebhookConfig, event: BridgeEvent, fetcher: Fetch = fetch as unknown as Fetch, wait = (ms: number) => new Promise((r) => setTimeout(r, ms)), clock = () => Math.floor(Date.now() / 1000)): Promise<{ ok: boolean; status: number; body: string }> {
+export async function sendEvent(config: WebhookConfig, event: { id: string; topic: string }, fetcher: Fetch = fetch as unknown as Fetch, wait = (ms: number) => new Promise((r) => setTimeout(r, ms)), clock = () => Math.floor(Date.now() / 1000)): Promise<{ ok: boolean; status: number; body: string }> {
   const body = JSON.stringify(event)
   let last = { ok: false, status: 0, body: "" }
   for (let attempt = 1; attempt <= 3; attempt++) {

@@ -54,10 +54,12 @@ export function judgeReadiness(f: Facts): Readiness {
 
   const testProducts = f.products.filter(isTestProduct)
   pass(testProducts.length === 0, "No sample or smoke-test products", `Sample or smoke-test products are in the database: ${testProducts.map((p) => p.handle).join(", ")}`)
-  const forSale = f.products.filter((p) => p.status === "published" && !isTestProduct(p))
+  const published = f.products.filter((p) => p.status === "published" && !isTestProduct(p))
+  // Matlao's plans (CM-032) come from a script, not the Bridge, and are not on the shop's shelf.
+  const forSale = published.filter((p) => p.metadata?.matlao_plan !== true)
   pass(forSale.length > 0, `${forSale.length} published products from the Bridge`, "No published products: nothing to sell yet (the Bridge publishes them)")
 
-  const companiesSelling = new Set(forSale.map((p) => String(p.metadata?.company ?? "")))
+  const companiesSelling = new Set(published.map((p) => String(p.metadata?.company ?? "")))
   for (const loc of f.locations) {
     const m = loc.metadata ?? {}
     const company = String(m.company ?? "")

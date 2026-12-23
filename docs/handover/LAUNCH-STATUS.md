@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 12:39 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 12:39.
+**Last updated: 23 Dec 2026, 12:55 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 12:55.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -104,6 +104,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 12:55 | No change. Everyone still waits for the owner: space on the shared staging server, a time for the ERPNext production update, and the staging set-up. Staging `/health` OK, `/release` still `unknown` |
 | 12:39 | Read the other repositories. The shared staging server still needs space (381 MB free at 12:24, by Matlao), so merges and our staging update stay on hold; the owner has been asked. ERPNext and Matlao both hold as well. Merged elsewhere, for after the launch: Bridge PR 68, PIM PRs 76 and 77. No change in our code. Staging `/health` OK, `/release` still `unknown` |
 | 12:24 | **Merges to our `main` are on hold: the shared staging server is almost out of disk** (risk 4). PR 41 (delivery policy in the staff guide) was merged by its team at 12:10 as `658c998`; Commerce and Release to staging green. ERPNext production was not updated in its first window. Matlao put delivery choices and MoMo on its staging. Staging `/health` OK, `/release` still `unknown` |
 | 12:07 | PR 41, opened by the Delivery Engine team at 12:01: our MoMo and delivery staff guide follows the Matlao delivery policy (documents only). Read against the policy; one check still running, its author merges it. Staging `/health` OK, `/release` still `unknown`: the staging update has not started. No code change since `82d68a0` |

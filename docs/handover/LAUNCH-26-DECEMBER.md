@@ -4,7 +4,7 @@ The order of work that takes production from what it runs today (`560d7c9`, 19 D
 
 **Rules.** Each numbered part needs the owner's typed approval on the day. The owner types every key. Never delete a volume. No server address or key goes in this repository.
 
-**Where it runs (the owner, 23 Dec, 20:47):** the launch runs on **three new servers** that take over from each other by themselves. They are not created yet. Parts 1 to 3 still happen on today's production server, so products and tests do not wait for the new ones; **Part 3A** then moves everything across.
+**Where it runs (the owner, 23 Dec, 20:47):** the launch runs on **three new servers** that take over from each other by themselves. The owner created them on 23 Dec; Medusa is not on them yet. Parts 1 to 3 still happen on today's production server, so products and tests do not wait for the new ones; **Part 3A** then moves everything across.
 
 There are three separate decisions. A "no" for one does not stop the others.
 
@@ -78,7 +78,7 @@ The two `channel-company` lines are CM-028 and CM-029: every online order is sol
 
 ## Part 3A. Move to the three new servers
 
-Three equal servers, each able to do everything: PostgreSQL 17 under Patroni, Redis with Sentinel, Medusa and https, with a load balancer in front. Another thread of this project builds and tests them; its guide is `PRODUCTION-CLUSTER.md`, in [PR 43](https://github.com/WB-DevWorld/CETECH_Medusa/pull/43), not merged yet. This part is the move itself. On those servers `127.0.0.1` port 5000 always reaches the main database, and `backup` replaces `medusa-backup`.
+Three equal servers, each able to do everything: PostgreSQL 17 under Patroni, Redis with Sentinel, Medusa and https, with a load balancer in front. Another thread of this project builds and tests them; its guide is `PRODUCTION-CLUSTER.md`, merged in [PR 43](https://github.com/WB-DevWorld/CETECH_Medusa/pull/43). This part is the move itself. On those servers `127.0.0.1` port 5000 always reaches the main database, and `backup` replaces `medusa-backup`.
 
 Not covered by the takeover: losing the whole region, or two servers at once. The way back from that is the off-site dump.
 

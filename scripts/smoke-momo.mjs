@@ -115,6 +115,27 @@ check(gone.status === "canceled", "and its order cancelled")
 const freed = await level()
 check(freed.reserved_quantity === 3, `its stock freed: reserved ${freed.reserved_quantity} (the confirmed order's 3)`)
 
+// Staff can also press Medusa's own "Capture payment" on the order, before any proof arrives. That order
+// is paid: when its hold runs out it is kept, never cancelled and refunded, and it can't be rejected.
+const third = await momoOrder(1)
+const { order: held } = await call(`/admin/orders/${third.id}?fields=id,payment_collections.payments.id`, { token })
+await call(`/admin/payments/${held.payment_collections[0].payments[0].id}/capture`, { method: "POST", token, body: {} })
+// The hold's record is made just after the order is placed; reading the waiting screen makes sure it is there.
+await call(`/store/momo/${third.id}?email=${encodeURIComponent(email)}`, { store: true })
+const thirdRecord = sql(`select id from momo_payment where order_id = '${third.id}'`)
+const rejected = await refused(() => call(`/admin/momo/${thirdRecord}/reject`, { method: "POST", token, body: { reason: "Smoke test" } }))
+check(rejected.status === 400 && /already captured/.test(rejected.data?.message), `a captured payment can't be rejected (${rejected.status})`)
+sql(`update momo_payment set status = 'awaiting_payment', expires_at = now() - interval '1 second' where order_id = '${third.id}'`)
+status = ""
+for (let i = 0; i < 50 && !["confirmed", "expired"].includes(status); i++) {
+  await new Promise((r) => setTimeout(r, 2000))
+  status = sql(`select status from momo_payment where order_id = '${third.id}'`)
+}
+check(status === "confirmed", `captured on the order itself: the shop shows confirmed (${status})`)
+const { order: kept } = await call(`/admin/orders/${third.id}?fields=id,status`, { token })
+check(kept.status !== "canceled", "and the job does not cancel it")
+await call(`/admin/orders/${third.id}/cancel`, { method: "POST", token }).catch(() => {})
+
 await call(`/admin/orders/${order.id}/cancel`, { method: "POST", token }).catch(() => {})
 await call(`/admin/products/${product.id}`, { method: "DELETE", token })
 console.log("smoke momo passed")

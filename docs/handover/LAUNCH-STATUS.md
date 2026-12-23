@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 11:12 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 11:03.
+**Last updated: 23 Dec 2026, 11:20 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 11:03.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -30,15 +30,16 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Manual MoMo, switched off (CM-033) | PR 33, `f7280e0`, on the owner's approval. CI green |
 | MoMo fix: an order whose payment staff captured with Medusa's own button is kept and shown as confirmed, never cancelled at 15 minutes | PR 39, `e66780f`, on the owner's approval. CI green, with a new check for this case; 90 of 90 tests |
 | Staff guide and staging test for MoMo and delivery | PR 36, `70f6658`. Written; the staging test is not run |
-| Production update rehearsed on a throwaway database, going back included | 23 Dec, from `560d7c9` to `70f6658`: LAUNCH-26-DECEMBER.md |
+| Production update rehearsed on a throwaway database, going back included | 23 Dec, from `560d7c9` to `e66780f`, with manual MoMo: LAUNCH-26-DECEMBER.md |
+| One command that checks the delivery choices and prices from outside, safe on production (`scripts/check-delivery.mjs`) | Built; passed on the rehearsal database, and fails when a price or option is wrong. 93 of 93 tests |
 | Launch documents rewritten for 26 Dec; staff guide for orders and refunds; status linked from the README | PR 37, `ee75eea`, and PR 38, `0ee34fd`. Merged, checks green |
-| Checks on `main` `f7280e0` | GitHub: Release to staging green, which runs only after a green Commerce run |
+| Checks on `main` `e66780f` | GitHub: Release to staging green, which runs only after a green Commerce run |
 
 ## In progress
 
 | What | Where |
 |---|---|
-| MoMo fix on staging | Merged (below). `main` `e66780f` is running its checks, then releases to staging. **Until it runs there and on production, staff use only Confirm on the MoMo page** |
+| Staging: Dokploy branch, seed, plan company and plans | Another thread of this project is doing it with the owner. Our staging tests follow at once |
 
 ## Outstanding, ours
 
@@ -101,6 +102,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 11:20 | Production update rehearsed again with today's final code, going back included. Delivery check built. `main` `e66780f`: Commerce and Release to staging green |
 | 11:12 | MoMo fix merged: PR 39, `e66780f`, all checks green, on the owner's approval |
 | 11:03 | MoMo fix is PR 39: approved, then a failed check in its own new test, corrected, checks running. ERPNext's production update is approved and under way. Matlao: the owner approved the returns rule (14 days; hair only if unopened; wrong, faulty or late items covered even when opened), added to our staff guide; PR 263 needs a new approval. Staging `/health` OK; `/release` still `unknown` |
 | 10:52 | PR 33 (manual MoMo) merged at 10:39 as `f7280e0` on the owner's approval; PR 38 merged as `0ee34fd`. Matlao merged plan payments (`0702192`) and published its status page; its three MoMo questions are answered above. Answering them uncovered the MoMo fault; the fix is built and waits for the owner |

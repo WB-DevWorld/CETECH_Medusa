@@ -9,22 +9,23 @@ There are three separate decisions. A "no" for one does not stop the others.
 | Part | Needs |
 |---|---|
 | **Shop goods, paid with Paystack** | Parts 1 to 5 below |
-| **Manual MoMo** | PR 33 merged; Matlao's waiting screen, and Matlao no longer marking a placed order as paid; Bridge 0.21.0 on production; someone named to check payments |
+| **Manual MoMo** | PR 33 and its fix, PR 39 (both merged); Matlao's waiting screen, and Matlao no longer marking a placed order as paid; Bridge 0.21.0 on production; someone named to check payments |
 | **Matlao's own plans** | Matlao's part built; ERPNext's plan company and Items on production; a plan paid on staging with a test card (MATLAO-PLAN-PAYMENTS.md) |
 
 ## Rehearsed on 23 Dec 2026
 
-Run on a throwaway database, not on a server: production's version (`560d7c9`) was installed, seeded and given its company names; then `main` (`70f6658`) was put on top with production settings.
+Run on a throwaway database, not on a server: production's version (`560d7c9`) was installed, seeded and given its company names; then `main` (`e66780f`, with manual MoMo) was put on top with production settings.
 
 | Check | Result |
 |---|---|
-| Migration from `560d7c9` | Passed. Adds one table (`matlao_plan_payment`) and changes no other |
+| Migration from `560d7c9` | Passed. Adds two tables, `matlao_plan_payment` and `momo_payment` |
 | Seed, first run | Added three delivery choices for each company and the pickup address. No second channel, key, region or tax rate |
 | Seed, second run | Changed nothing |
 | Part 2 scripts, each run twice | Passed. Both channels sell `cb` only |
 | Readiness check | Only the two expected problems: no Bridge key and no published products on an empty database |
-| New version starts | `/health` OK; Paystack is the only payment offered; plan payments answer "not switched on" |
-| **Old version started on the updated database** | `/health` OK, products and payment options answer. So going back to `560d7c9` needs no restore |
+| New version starts | `/health` OK; Paystack is the only payment offered while the MoMo account is not set; plan payments answer "not switched on" |
+| Delivery check with a test product, on the new version | Every choice and price right, free next-day and same-day from GHS 10,000, charged again when the basket shrinks; also with the old Delivery switched off |
+| **Old version started on the updated database** | `/health` OK, products, payments and delivery prices answer. So going back to `560d7c9` needs no restore |
 
 Not covered: production's real data, Paystack itself, and Dokploy.
 
@@ -54,6 +55,14 @@ The two `channel-company` lines are CM-028 and CM-029: every online order is sol
 2. They arrive as drafts. Check each: price in cedis, stock in the Consolidated Businesses store, picture, `metadata.company` = `cb`.
 3. The owner publishes them.
 4. `npx medusa exec ./src/scripts/launch-readiness.js` answers READY, with the Paystack test-mode warning.
+
+5. Check delivery from outside, from a computer with this repository. It makes baskets that nobody pays and places no order:
+
+   ```sh
+   MEDUSA_URL=https://<production domain> MEDUSA_PUBLISHABLE_KEY=<the "Matlao API" key> node scripts/check-delivery.mjs
+   ```
+
+   It fails if a price is wrong, a choice is missing, or another company's delivery is offered. Add `FLAT=off` once the old Delivery is switched off.
 
 ## Part 4. Practice order (test money)
 

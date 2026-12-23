@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 16:55 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 16:55.
+**Last updated: 23 Dec 2026, 17:11 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 17:11.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -73,7 +73,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | ERPNext | On **staging**: the plan company and the plans set up (`add-company.js`, `matlao-plans.js`) | Scripts ready. Waits for the owner to run them (LAUNCH-OWNER-TODO.md, item 9); we have no access to the server's terminal |
 | ERPNext, Matlao | Manual MoMo merged (PR 33) and on staging | Merged. Running on staging can't be proven until the owner changes its branch |
 | Matlao | The shared secret and addresses for plans on staging, and the plan products | Wait for the owner (LAUNCH-OWNER-TODO.md, item 9; MATLAO-PLAN-PAYMENTS.md, section 6) |
-| ERPNext | The six launch products published on **staging** Medusa (drafts there since 13:30) | Passed to the thread that updates staging. Waits for the owner to sign in to Medusa Admin there |
+| ERPNext | The six launch products published on **staging** Medusa | **Done**, by the Matlao team's check: they show in its staging shop since about 17:00 with prices, stock and picture addresses |
 | Matlao | The flat GHS 30 delivery stays on: on staging until the new options are live there, on production until matlao.com runs a version with PR 263 | Agreed. Once PR 263 is live, Matlao itself stops offering it as soon as Medusa has the new options, so the seed must have run first |
 | Matlao | The code of a named delivery option uses only letters and hyphens, and each has a price | True today (`cb-delivery-next-day`, `-same-day`, `-station`); we keep it so |
 | Matlao | The promised refund and return deadlines in our staff guide | Done, on this branch: STAFF-GUIDE-ORDERS.md, section 3 |
@@ -105,6 +105,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 17:11 | **The six launch products show in the Matlao staging shop**, so the first practice order can be placed there by someone signed in. Until our staging update runs, it can only use the old GHS 30 delivery or pickup: the new choices and MoMo come with the update. Matlao passed the dry run of its production release (`517dcdc`). Staging `/health` OK, `/release` still `unknown` |
 | 16:55 | No change in our code. Matlao merged its faster shop list (`c49f4a0`) and clearer sign-in (`0e87f6a`), and found its production server healthy and ready for the release planned for 24 Dec. Our staging sign-ins and the ERPNext production update still wait for the owner. Staging `/health` OK, `/release` still `unknown` |
 | 16:39 | No change here. Read the other repositories: PIM PR 78 (which pictures each shop shows) is merged, not released. Staging `/health` OK, `/release` still `unknown` |
 | 16:23 | No change here or in the other repositories (new Bridge and PIM work on pictures is on branches, not merged). Staging `/health` OK, `/release` still `unknown` |

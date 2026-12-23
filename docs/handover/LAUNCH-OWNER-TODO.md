@@ -25,7 +25,7 @@ Consolidated Businesses sells every shop order. One Paystack account. Paystack's
    COMPANY_CODE=bpa COMPANY_NAME="BPA CETECH GLOBAL LTD" COMPANY_WAREHOUSE="Stores - BPA" COMPANY_COST_CENTER="Main - BPA" npx medusa exec ./src/scripts/add-company.js
    COMPANY_CODE=bpa npx medusa exec ./src/scripts/matlao-plans.js
    ```
-10. In staging Medusa Admin: publish the six launch products that ERPNext sent as drafts, and cancel staging order 18 (the split test).
+10. In staging Medusa Admin: the six launch products are published (23 Dec, about 17:00). Still to do: cancel staging order 18 (the split test).
 11. GitHub and server set-up for safe releases: CONTINUOUS-DELIVERY.md, "Set-up, once, by the owner".
 
 ## Do on production, on the day

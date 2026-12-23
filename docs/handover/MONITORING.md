@@ -1,12 +1,13 @@
 # Monitoring
 
-What watches production CETECH Medusa, and who is told. Built 18 Dec 2026, **not deployed**. Three layers, so that one failure cannot silence all of them.
+What watches production CETECH Medusa, and who is told. Layers 1 and 2 are on production since 19 Dec; layer 4 is on staging and reaches production at its next deploy; layer 3a waits for its settings. Several layers, so that one failure cannot silence all of them.
 
 | Layer | What | Where it runs | Sees |
 |---|---|---|---|
 | 1. Error alerts | Every API request that ends in a server error (5xx) is posted to `ALERT_WEBHOOK_URL` | Inside Medusa (`src/api/middlewares.ts`, `src/lib/alerts.ts`) | Crashes in checkout, payments, the Bridge's calls |
 | 2. In-server monitor | `medusa-monitor` every 5 minutes: `/health`; with `MONITOR_PUBLISHABLE_KEY`, the Store API gives the Ghana region, Paystack is offered, products are listed; the newest dump is under 8 hours old; disk has 15% free | The production Compose project (`ops/monitor.mjs`) | Medusa down or unhealthy, payments switched off, empty shop, backups stopped, disk filling |
-| 3. External uptime | `/health` from outside, TLS certificate more than 14 days left, Paystack offered | GitHub Actions every 15 minutes (`.github/workflows/uptime.yml`), and an uptime service if the owner adds one | The whole server or its network down, DNS or certificate broken |
+| 3a. Production from outside | Every 5 minutes: production's public `/health` (three tries), more than 14 days left on its certificate and, with `WATCH_PUBLISHABLE_KEY`, the Store API and Paystack | The **staging** server's `medusa-monitor` (`ops/monitor.mjs`), a different server | The whole production server or its network down, DNS or certificate broken |
+| 3b. Backup outside check | The same, from GitHub (`.github/workflows/uptime.yml`). Scheduled every 15 minutes, but GitHub drops most runs: 19 in the four days from 18 Dec | GitHub Actions | The staging server itself being down, slowly |
 | 4. Paid without order (MX-001) | Every 15 minutes, Paystack's successful payments of the last 48 hours (started by this Medusa) are compared with Medusa's orders. A payment more than 20 minutes old with no order is posted to `ALERT_WEBHOOK_URL`, repeated every 6 hours while open, and reported once when resolved. Read-only: it never makes an order or refunds. Off without `PAYSTACK_SECRET_KEY`, or with `PAYSTACK_RECONCILE=off`. Run once by hand: `medusa exec ./src/scripts/paystack-reconcile.js` | Inside Medusa (`src/jobs/paystack-reconcile.ts`, `src/lib/paystack-reconcile.ts`) | A customer who paid but has no order: stock gone at completion, a server error, a refused charge, an old reference paid |
 
 Plus **Dokploy's own notifications** (Settings, Notifications): turn on "App deploy" and "App build error", and "Server threshold" (CPU and memory) where offered, to the same channel or email.
@@ -44,10 +45,14 @@ Repository **Settings, Secrets and variables, Actions, New repository secret**:
 
 Until `PROD_MEDUSA_URL` is set, the workflow does nothing and stays green. Run it once by hand: **Actions, Production uptime, Run workflow**. Secrets are masked in the public logs.
 
-Limits: GitHub may run scheduled jobs late, and pauses them after 60 days without a commit. For a stronger check, add `/health` to an uptime service (UptimeRobot, Better Stack and similar have free plans checking every few minutes) with the owner's email or phone. RECOMMENDED within the first week.
+## Setting up the watch from staging (owner, Dokploy)
+
+On **staging's** `medusa` service, Environment tab: `WATCH_PUBLIC_URL` = production's https address, `WATCH_PUBLISHABLE_KEY` = production's "Matlao API" key, `ALERT_WEBHOOK_URL` = the alert channel. Deploy. The monitor posts `monitor started: … and Production from outside`, which proves the alerts arrive.
+
+Limit: if both servers are lost together, only the GitHub check is left. An uptime service with the owner's phone number would close that; it needs an account.
 
 ## Not covered yet (RECOMMENDED next)
 
 - **Error tracking with full stack traces** (Sentry or similar; Medusa documents it through the same error handler). Needs an account and a DSN from the owner.
-- **Business checks:** paid Paystack transactions without a Medusa order, orders held by the Bridge. Today: the Paystack dashboard and the Bridge's own screens.
-- **Staging** has only the 5xx alerts, and only when `ALERT_WEBHOOK_URL` is set in its Environment tab (use a different ntfy topic from production's). No monitor service, no external check.
+- **Orders held by the Bridge.** Today: the Bridge's own screens.
+- **Alerts on staging** need `ALERT_WEBHOOK_URL` in its Environment tab. Every message starts with the environment's name.

@@ -119,6 +119,15 @@ jobs:
           echo "$out" | grep -q "Refusing to run on production"
           out=$(MEDUSA_ENV=production MEDUSA_PUBLISHABLE_KEY=pk_x node scripts/smoke-tax.mjs 2>&1 || true)
           echo "$out" | grep -q "Refusing to run on production"
+      - name: The release check for staging passes on a working shop, and fails on a wrong version
+        run: |
+          export MEDUSA_URL=http://localhost:9000
+          export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/add-sample-products.mjs
+          node scripts/check-live.mjs | tee /tmp/live.log
+          grep -q "the total with delivery is right" /tmp/live.log
+          curl -sf http://localhost:9000/release | grep -q '"commit":"unknown"'
+          ! EXPECT_COMMIT=$(git rev-parse HEAD) WAIT_MINUTES=0.01 node scripts/check-live.mjs
       - if: failure()
         run: tail -n 200 /tmp/medusa.log || true
   image:
@@ -141,5 +150,10 @@ jobs:
         run: |
           docker compose --env-file /tmp/dokploy.env -f ops/compose.production.yml config -q
           docker compose --env-file /tmp/dokploy.env -f ops/compose.production.yml config | grep -q "MEDUSA_ENV: production"
-      - name: Build the staging image
-        run: docker build -t cetech-medusa:ci .
+      - name: Build the staging image, as released (with the RELEASE file) and as is
+        run: |
+          docker build -t cetech-medusa:ci .
+          docker run --rm cetech-medusa:ci test ! -e RELEASE
+          git rev-parse HEAD > RELEASE
+          docker build -t cetech-medusa:released .
+          test "$(docker run --rm cetech-medusa:released cat RELEASE)" = "$(git rev-parse HEAD)"

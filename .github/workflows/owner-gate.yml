@@ -1,0 +1,36 @@
+name: Owner gate
+# Fails while a pull request touches a path in .github/owner-paths without the owner's approval of its
+# last commit (scripts/owner-gate.mjs, docs/handover/CONTINUOUS-DELIVERY.md). After the approval
+# comment, re-run this check. It reads the rules from the base branch and runs none of the pull
+# request's code.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: owner-gate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  owner-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+          OWNER_PATHS_FILE: .github/owner-paths
+        run: |
+          if [ ! -f scripts/owner-gate.mjs ]; then
+            echo "The base branch has no owner gate yet; this is the pull request that adds it."
+            exit 0
+          fi
+          node scripts/owner-gate.mjs

@@ -17,8 +17,8 @@ All HISTORICAL (owner, 14 Dec 2026 20:31–20:43) and VERIFIED in `src/scripts/`
 
 | Channel | Publishable key title | Companies | Storefront |
 |---|---|---|---|
-| Matlao shop | Matlao API | By setting `store.metadata.channel_companies` (channel id → list of codes). Default both. A later seed never overwrites it. | Matlao (ContentDomains) |
-| CETECH Next.js shop | CETECH Next.js API | CETECH only, fixed; refuses others | CETECH's own Next.js storefront: **not built; who builds it is UNKNOWN** |
+| Matlao shop | Matlao API | `cb` only (CM-028), by setting `store.metadata.channel_companies` (channel id → list of codes). The seed's default is both, and a later seed never overwrites the setting. | Matlao (ContentDomains) |
+| CETECH Next.js shop | CETECH Next.js API | `cb` only, no longer fixed (CM-029) | CETECH's own Next.js storefront: **not built; who builds it is UNKNOWN** |
 
 The Bridge (other team) puts a product into a channel only when its company is listed for that channel, and removes it when not.
 

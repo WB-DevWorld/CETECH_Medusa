@@ -1,8 +1,9 @@
 # CETECH Medusa on Dokploy: one "Compose" service in the CETECH_Medusa project, built from this
-# repository. The same file serves staging and production; only the environment differs.
+# repository. This is staging's file; production has its own (compose.production.yml).
 # How to set it up and run it: docs/handover/DEPLOYMENT-AND-INFRASTRUCTURE.md, "Dokploy".
 #
-# - Dokploy clones the repo and builds the image from ./Dockerfile.
+# - Dokploy clones the repo and builds the image from ./Dockerfile. On staging it follows the
+#   `staging` branch, which moves only after the checks pass (docs/handover/CONTINUOUS-DELIVERY.md).
 # - Settings come from the service's Environment tab, which Dokploy writes to .env next to this
 #   file. They are never in git. Each variable is named below; nothing else is passed in.
 # - The domain is added in Dokploy's Domains tab on the `medusa` service, port 9000, HTTPS on,
@@ -100,6 +101,32 @@ services:
     mem_limit: 256m
     depends_on:
       medusa-postgres: {condition: service_healthy}
+
+  # Health, backup age and disk of this server and, with WATCH_PUBLIC_URL, production from outside,
+  # every 5 minutes (ops/monitor.mjs). Without ALERT_WEBHOOK_URL it only logs.
+  medusa-monitor:
+    image: node:24-bookworm-slim
+    restart: unless-stopped
+    init: true
+    user: node
+    security_opt: [no-new-privileges:true]
+    command: ["node", "/ops/monitor.mjs"]
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+    environment:
+      MONITOR_NAME: ${MONITOR_NAME:-CETECH Medusa staging}
+      MEDUSA_INTERNAL_URL: http://medusa:9000
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      MONITOR_PUBLISHABLE_KEY: ${MONITOR_PUBLISHABLE_KEY:-}
+      # Production's public https address and its "Matlao API" publishable key.
+      WATCH_PUBLIC_URL: ${WATCH_PUBLIC_URL:-}
+      WATCH_PUBLISHABLE_KEY: ${WATCH_PUBLISHABLE_KEY:-}
+      BACKUP_MAX_AGE_HOURS: ${BACKUP_MAX_AGE_HOURS:-26}
+    volumes:
+      - ./monitor.mjs:/ops/monitor.mjs:ro
+      - medusa_backups:/backups:ro
+    mem_limit: 128m
 
 volumes:
   medusa_postgres:

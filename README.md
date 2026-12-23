@@ -2,6 +2,8 @@
 
 The Medusa v2 commerce backend behind the **Matlao shop**: CETECH's sellable catalogue, prices, carts, stock holds, orders, returns and Paystack payments, for the companies CETECH runs (CETECH and Consolidated Businesses).
 
+> **Launch, 26 December 2026.** Other teams: our [live launch status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md) says what is ready, what we need from you and what you are waiting for from us. It is updated about every 15 minutes. The steps for the day are in [`LAUNCH-26-DECEMBER.md`](docs/handover/LAUNCH-26-DECEMBER.md).
+
 Products come from **ERPNext and the PIM through the Commerce Bridge**. Matlao (the hair and beauty app, repo `WB-DevWorld/ContentDomains`) reads them through Medusa's Store API and checks out against it. Paid orders go back to ERPNext through the Bridge.
 
 ```

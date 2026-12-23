@@ -19,12 +19,18 @@ Consolidated Businesses sells every shop order. One Paystack account. Paystack's
 
 7. Dokploy, staging `medusa` service: Branch `main` becomes `staging`, then Deploy.
 8. In its terminal: `cd /srv/.medusa/server && npx medusa exec ./src/scripts/seed.js`.
-9. Cancel staging order 18 (the split test).
-10. GitHub and server set-up for safe releases: CONTINUOUS-DELIVERY.md, "Set-up, once, by the owner".
+9. In the same terminal, set up the plan company and the plans, so the ERPNext and Matlao teams can test plan payments:
+
+   ```sh
+   COMPANY_CODE=bpa COMPANY_NAME="BPA CETECH GLOBAL LTD" COMPANY_WAREHOUSE="Stores - BPA" COMPANY_COST_CENTER="Main - BPA" npx medusa exec ./src/scripts/add-company.js
+   COMPANY_CODE=bpa npx medusa exec ./src/scripts/matlao-plans.js
+   ```
+10. Cancel staging order 18 (the split test).
+11. GitHub and server set-up for safe releases: CONTINUOUS-DELIVERY.md, "Set-up, once, by the owner".
 
 ## Do on production, on the day
 
-11. ⛔ Typed approval for each part of LAUNCH-26-DECEMBER.md.
-12. ⛔ Publish the products.
-13. ⛔ Type the **live** Paystack key, delete `PAYSTACK_ALLOW_TEST_KEY`, set the live webhook and callback address in Paystack.
-14. ⛔ Type **GO**, then buy the first item.
+12. ⛔ Typed approval for each part of LAUNCH-26-DECEMBER.md.
+13. ⛔ Publish the products.
+14. ⛔ Type the **live** Paystack key, delete `PAYSTACK_ALLOW_TEST_KEY`, set the live webhook and callback address in Paystack.
+15. ⛔ Type **GO**, then buy the first item.

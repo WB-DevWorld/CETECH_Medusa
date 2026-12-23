@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 13:11 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 13:11.
+**Last updated: 23 Dec 2026, 13:27 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 13:27.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -104,6 +104,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 13:27 | Our staging update still waits for access to Dokploy; `/health` OK, `/release` still `unknown`. ERPNext put six prepared launch products in the PIM on staging, with practice stock; they wait for approval there before they reach Medusa. No change in our code |
 | 13:11 | **The shared staging server has space again** (11.4 GB free at 13:07, by the ERPNext team), so the hold on merges and on our staging update is lifted. The staging update now waits only for access to Dokploy. Other repositories: no change that affects us. Staging `/health` OK, `/release` still `unknown` |
 | 12:55 | No change. Everyone still waits for the owner: space on the shared staging server, a time for the ERPNext production update, and the staging set-up. Staging `/health` OK, `/release` still `unknown` |
 | 12:39 | Read the other repositories. The shared staging server still needs space (381 MB free at 12:24, by Matlao), so merges and our staging update stay on hold; the owner has been asked. ERPNext and Matlao both hold as well. Merged elsewhere, for after the launch: Bridge PR 68, PIM PRs 76 and 77. No change in our code. Staging `/health` OK, `/release` still `unknown` |

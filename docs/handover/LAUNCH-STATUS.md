@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 15:35 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 15:35.
+**Last updated: 23 Dec 2026, 15:51 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 15:51.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -105,6 +105,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 15:51 | No change in our code; the uptime check of production on GitHub is green. ERPNext now waits for the costs of the counted goods from the owner. Staging `/health` OK, `/release` still `unknown` |
 | 15:35 | The owner returned the launch count to ERPNext: 39 products, 26 with finished pages; nothing booked yet. No change in our code. Staging `/health` OK, `/release` still `unknown` |
 | 15:19 | No change here or in the other repositories. The owner was reminded at 15:04. Staging `/health` OK, `/release` still `unknown` |
 | 15:03 | No change here or in the other repositories. Every team waits for the owner. Staging `/health` OK, `/release` still `unknown` |

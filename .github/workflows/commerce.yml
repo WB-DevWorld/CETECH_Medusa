@@ -66,6 +66,8 @@ jobs:
         run: pnpm seed
         env:
           PAYSTACK_SECRET_KEY: ""
+          # Plan payments need Paystack, so a server at this stage has them off too.
+          MATLAO_PLANS_SECRET: ""
       - name: Seed again with Paystack; it must add the provider and make nothing twice
         run: |
           pnpm seed

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 11:20 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 11:03.
+**Last updated: 23 Dec 2026, 11:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 11:31.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -11,8 +11,8 @@ Status words: planned, built, merged, deployed, tested, accepted, production-rea
 | Part | State | What decides it |
 |---|---|---|
 | **Shop goods, paid with Paystack** | **Not ready.** Medusa's code is merged; production still runs the 19 Dec version on a test key, with no products at the last check (19 Dec) | Launch goods in ERPNext and on production; the production update; a practice order; the owner's GO |
-| **Manual MoMo** | **Not ready.** Medusa's part merged, switched off | Matlao's screen merged; a test on staging; ERPNext's update; a person to check payments |
-| **Matlao's plans through Medusa** | **Not ready.** Medusa's part merged, switched off | Matlao's part merged; the plan set-up on staging and production; a test on staging |
+| **Manual MoMo** | **Not ready.** Medusa's part merged, switched off | Matlao's part on staging; a test on staging; ERPNext's update; a person to check payments |
+| **Matlao's plans through Medusa** | **Not ready.** Medusa's part merged, switched off | The plan set-up on staging and production; a test on staging |
 
 Go or no-go for each, separately: proposed for Thursday 24 Dec, 18:00.
 
@@ -31,9 +31,9 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | MoMo fix: an order whose payment staff captured with Medusa's own button is kept and shown as confirmed, never cancelled at 15 minutes | PR 39, `e66780f`, on the owner's approval. CI green, with a new check for this case; 90 of 90 tests |
 | Staff guide and staging test for MoMo and delivery | PR 36, `70f6658`. Written; the staging test is not run |
 | Production update rehearsed on a throwaway database, going back included | 23 Dec, from `560d7c9` to `e66780f`, with manual MoMo: LAUNCH-26-DECEMBER.md |
-| One command that checks the delivery choices and prices from outside, safe on production (`scripts/check-delivery.mjs`) | Built; passed on the rehearsal database, and fails when a price or option is wrong. 93 of 93 tests |
+| One command that checks the delivery choices and prices from outside, safe on production (`scripts/check-delivery.mjs`) | PR 40, `82d68a0`. Merged, all checks green. Passed on the rehearsal database, and fails when a price or option is wrong. 93 of 93 tests |
 | Launch documents rewritten for 26 Dec; staff guide for orders and refunds; status linked from the README | PR 37, `ee75eea`, and PR 38, `0ee34fd`. Merged, checks green |
-| Checks on `main` `e66780f` | GitHub: Release to staging green, which runs only after a green Commerce run |
+| Checks on `main` | `e66780f`: Commerce and Release to staging green. `82d68a0`: running |
 
 ## In progress
 
@@ -59,9 +59,9 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 | Team | Need | Seen in its repository |
 |---|---|---|
-| Matlao | New delivery choices and the MoMo screen (its PR 263, M-151) | **Built, not merged.** New commit `28b55e6`, which needs review and the owner's approval. We read it against our contract: option codes, prices, the MoMo calls and "not paid until confirmed" match |
+| Matlao | New delivery choices and the MoMo screen (its PR 263, M-151) | **Merged** 23 Dec (`e29f904`), not on its staging yet. We read its branch against our contract before the merge: option codes, prices, the MoMo calls and "not paid until confirmed" match |
 | Matlao | Plan payments through Medusa (its PR 261, M-150) | **Merged** 23 Dec (`0702192`), off until switched on. Its calls and signature check match ours; its team reports a run against our code with a pretend Paystack |
-| Matlao | Merge PR 263, test both on staging, then switch the production shop on, on the day | Not yet |
+| Matlao | Test both on staging, then switch the production shop on, on the day | Not yet. Its release cut-off is Thursday 24 Dec, 10:00 |
 | ERPNext | Practice orders on staging | Not done; it waits for us (below) |
 | ERPNext | The launch goods, counted, with stock in the shop's store | Waits for the owner's count. The booking script is ready |
 | ERPNext, Bridge, PIM | Production update to PIM 0.28.0 and Bridge 0.21.0 | **Under way.** Approved by the owner; prepared and backed up; waits for the owner's Deploy. Production sends nothing to Medusa until it is finished |
@@ -75,7 +75,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Matlao | The shared secret and addresses for plans on staging, and the plan products | Wait for the owner (LAUNCH-OWNER-TODO.md, item 9; MATLAO-PLAN-PAYMENTS.md, section 6) |
 | Matlao | The flat GHS 30 delivery stays on until PR 263 is on staging | Agreed. Once PR 263 is live, Matlao itself stops offering it as soon as Medusa has the new options, so the seed must have run first |
 | Matlao | The code of a named delivery option uses only letters and hyphens, and each has a price | True today (`cb-delivery-next-day`, `-same-day`, `-station`); we keep it so |
-| Matlao | It lists the production return page address as not given yet | We were given one on 19 Dec and set it. Tell us only if it changes |
+| Matlao | The promised refund and return deadlines in our staff guide | Done, on this branch: STAFF-GUIDE-ORDERS.md, section 3 |
 | ERPNext | On **production**: the plan company before it sends that company's tax lines (its runbook, part B, step 11) | Planned in LAUNCH-26-DECEMBER.md, part 2 |
 | Matlao | The seed on production before its new delivery choices go live | Planned in LAUNCH-26-DECEMBER.md, part 2 |
 
@@ -91,8 +91,8 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 ## Risks
 
-1. **Time.** The goods count, the practice orders and Matlao's PR 263 are still to do, with a public holiday on 25 Dec.
-2. **The shop at launch may show only the old GHS 30 Delivery**, if Matlao's branch is not merged and released.
+1. **Time.** The goods count, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.
+2. **The shop at launch may show only the old GHS 30 Delivery**, if Matlao's new version is not released to production in time.
 3. **Staging can't be proven** to run the latest version until the owner changes its branch.
 4. No real money has been taken or refunded through Medusa yet. The first live order is the test.
 
@@ -102,6 +102,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 11:30 | PR 40 merged as `82d68a0`, all checks green. Matlao merged delivery choices and manual MoMo (`e29f904`); its staging is ready for the plan test and waits for the plan set-up on ours. The refund deadlines of its policy pages are in our staff guide. ERPNext's production update still waits for the owner's Deploy; its fixes since 11:03 change nothing for us. Staging `/release` still `unknown` |
 | 11:20 | Production update rehearsed again with today's final code, going back included. Delivery check built. `main` `e66780f`: Commerce and Release to staging green |
 | 11:12 | MoMo fix merged: PR 39, `e66780f`, all checks green, on the owner's approval |
 | 11:03 | MoMo fix is PR 39: approved, then a failed check in its own new test, corrected, checks running. ERPNext's production update is approved and under way. Matlao: the owner approved the returns rule (14 days; hair only if unopened; wrong, faulty or late items covered even when opened), added to our staff guide; PR 263 needs a new approval. Staging `/health` OK; `/release` still `unknown` |

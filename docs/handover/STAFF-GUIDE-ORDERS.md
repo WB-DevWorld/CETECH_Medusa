@@ -23,6 +23,15 @@ Agree with the ERPNext team first who marks an order as sent. If the Bridge send
 
 **Which returns are accepted** (approved by the owner for the Matlao shop, 23 Dec): 14 days for a change of mind, hair only if unopened. Wrong, faulty or late items are covered even when opened. The Matlao shop's returns page is the full rule; if this differs from it, the page is right.
 
+**Deadlines promised to customers** (from the same policy pages, which start on 26 Dec):
+
+| What | By when |
+|---|---|
+| Check a returned item, with photos, and tell the customer the result | 5 working days after it arrives |
+| Send the refund, MoMo by hand included | 2 working days after it is approved |
+| Refund an item that sold out after payment | 7 days |
+| Decide a dispute or a missing parcel | 10 working days after you have what you asked for |
+
 **Part of the money, or goods that were already sent:** open the order, **Payments**, the payment's menu, **Refund**. Type the amount and a note. Paystack sends the money back to the card or wallet that paid.
 
 **The whole order, nothing sent yet:** cancel the order. **Cancelling a paid order refunds everything not yet refunded** and puts the stock back on sale. Do not refund it as well.

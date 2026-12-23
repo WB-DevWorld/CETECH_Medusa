@@ -103,7 +103,7 @@ jobs:
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-tax.mjs
           # A third seed keeps the Ghana provider, the rate and the companies' tax lines, and changes nothing.
           pnpm seed | tee /tmp/seed3.log
-          ! grep -q "Ghana tax region now uses\|Ghana default tax rate set\|is now cb" /tmp/seed3.log
+          ! grep -q "Ghana tax region now uses\|Ghana default tax rate set\|is now cb\|Made delivery option\|address to" /tmp/seed3.log
       - name: The production readiness check runs (and says NOT READY on a CI database)
         run: |
           pnpm exec medusa exec ./src/scripts/launch-readiness.ts > /tmp/readiness.log 2>&1 || true

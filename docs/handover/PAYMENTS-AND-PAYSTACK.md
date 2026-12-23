@@ -17,7 +17,7 @@
 3. ~~Split payments to company subaccounts~~ **Not needed (CM-024, 20 Dec):** Consolidated Businesses sells every online order, so one Paystack account takes every payment, unsplit. Do not build subaccount splits. The owner confirmed (21 Dec) one account for both storefronts; whose account it is and its details are to follow.
 4. **Live keys**: only with the owner's typed approval, after staging passes end to end.
 5. **Refunds** through Paystack when a return is accepted.
-6. Plans, wallet top-ups and Promote are paid in Matlao's own billing today; the 14 Dec design moved them into Medusa as custom modules later (RECOMMENDED, not decided as a task).
+6. Matlao's **plans** through Medusa are built and off (CM-032, [MATLAO-PLAN-PAYMENTS.md](MATLAO-PLAN-PAYMENTS.md)); Matlao's side is not built. Wallet top-ups, bookings, Data & Intelligence plans and Promote are still paid in Matlao's own billing (not decided).
 
 ## Rules
 

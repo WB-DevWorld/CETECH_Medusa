@@ -53,6 +53,10 @@ services:
       PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-}
       PAYSTACK_ALLOW_TEST_KEY: ${PAYSTACK_ALLOW_TEST_KEY:-}
       PAYSTACK_CALLBACK_URL: ${PAYSTACK_CALLBACK_URL:-}
+      # Matlao's own paid plans (docs/handover/MATLAO-PLAN-PAYMENTS.md). Secret empty: off.
+      MATLAO_PLANS_SECRET: ${MATLAO_PLANS_SECRET:-}
+      MATLAO_PLANS_RETURN_URL: ${MATLAO_PLANS_RETURN_URL:-}
+      MATLAO_PLANS_WEBHOOK_URL: ${MATLAO_PLANS_WEBHOOK_URL:-}
       # Server errors (5xx) are posted here (Slack, Discord, Google Chat or ntfy). Empty: log only.
       ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
       MATLAO_TRACKING_URL: ${MATLAO_TRACKING_URL:-}

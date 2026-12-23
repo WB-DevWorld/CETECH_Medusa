@@ -1,6 +1,6 @@
 # Next actions
 
-One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 22 Dec 2026.
+One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 23 Dec 2026.
 
 ## Now
 
@@ -14,6 +14,7 @@ One current page: what is live, what is off, what comes next. Replace lines when
 - Staging releases only after green checks, with rollback: waits for the owner's set-up (CONTINUOUS-DELIVERY.md).
 - Watching production from the staging server: waits for `WATCH_PUBLIC_URL` on staging (MONITORING.md).
 - Signed order messages to the Bridge: wait for `BRIDGE_WEBHOOK_URL` and `BRIDGE_WEBHOOK_SECRET`. The Bridge has a receiver since 0.15.2. Until then it reads orders hourly.
+- Matlao's plan payments (CM-032): built in Medusa, off until `MATLAO_PLANS_SECRET` is set and Matlao's side is built (MATLAO-PLAN-PAYMENTS.md).
 - Merging without the owner: not approved. Every merge waits for the owner.
 
 ## Next, in order

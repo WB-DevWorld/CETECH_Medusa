@@ -11,7 +11,24 @@ export function toSubunit(amount: unknown): number {
 }
 
 export type ExpectedCharge = { matlaoAmount?: unknown; matlaoCurrency?: unknown }
-export type PaystackTransaction = { amount?: unknown; currency?: unknown; status?: unknown }
+export type PaystackTransaction = { amount?: unknown; currency?: unknown; status?: unknown; domain?: unknown }
+
+export type PaystackMode = "test" | "live"
+
+/** Whether this key moves real money. */
+export function keyMode(secretKey: unknown): PaystackMode | null {
+  return /^sk_(test|live)_/.exec(String(secretKey ?? ""))?.[1] as PaystackMode | undefined ?? null
+}
+
+/**
+ * Whether one payment is test or real money: Paystack's own word once it has answered (`domain`),
+ * before that the key that started it. Never the key in use now, which may have been changed since.
+ * Null when neither is known.
+ */
+export function paymentMode(session: Record<string, any> | null | undefined): PaystackMode | null {
+  const said = session?.paystackTxData?.domain ?? session?.matlaoMode
+  return said === "test" || said === "live" ? said : null
+}
 
 /**
  * A successful Paystack transaction counts only if it is for exactly the amount and

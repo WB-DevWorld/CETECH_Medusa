@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 10:36 Ghana time (UTC).** Other teams' repositories last read: 23 Dec, 10:34.
+**Last updated: 23 Dec 2026, 10:39 Ghana time (UTC).** Other teams' repositories last read: 23 Dec, 10:34.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -29,7 +29,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Owner's-approval check repaired | PR 35, `585f7d4` |
 | Staff guide and staging test for MoMo and delivery | PR 36, `70f6658`. Written; the staging test is not run |
 | Production update rehearsed on a throwaway database, going back included | 23 Dec, from `560d7c9` to `70f6658`: LAUNCH-26-DECEMBER.md |
-| Launch documents rewritten for 26 Dec; staff guide for orders and refunds | The pull request that adds this file |
+| Launch documents rewritten for 26 Dec; staff guide for orders and refunds | PR 37, `ee75eea`. Merged, checks green |
 | Checks on `main` `70f6658` | GitHub: Commerce green, Release to staging green. Local: types, 83 of 83 tests, build |
 
 ## In progress
@@ -86,4 +86,5 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 10:39 | PR 37 merged as `ee75eea` (documents only). PR 33 still merges cleanly with it. The 15-minute and 30-minute routine starts at 10:47 |
 | 10:36 | First version. Production update rehearsed; launch documents rewritten; PR 33 green and waiting for the owner. Read the four other repositories: ERPNext added its production runbook (`b0cda3d`), Bridge fixed picture messages (`677b33f`, no effect on us), Matlao and PIM unchanged since 10:06 and 01:30 |

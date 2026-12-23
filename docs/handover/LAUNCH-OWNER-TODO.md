@@ -12,8 +12,7 @@ Consolidated Businesses sells every shop order. One Paystack account. Paystack's
 2. **What the old GHS 30 Delivery costs at launch** if Matlao does not show the new choices in time. Default: it stays GHS 30.
 3. ⛔ **Who packs, sends and answers customers**, and pickup hours and the number to call.
 4. ~~Refund rule~~: settled 23 Dec with the Matlao team (STAFF-GUIDE-ORDERS.md, section 3).
-   Also ⛔ **who handles returns, refunds and disputes** within the promised times (STAFF-GUIDE-ORDERS.md, section 3).
-5. **Who checks MoMo payments.** Manual MoMo stays off without a name.
+5. ~~Who checks MoMo payments, who handles returns and refunds~~: no names needed (the owner, 23 Dec).
 6. **Merge manual MoMo** (PR 33): it touches payments, so it waits for the owner's yes.
 
 ## Do on staging

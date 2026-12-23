@@ -11,7 +11,7 @@ Status words: planned, built, merged, deployed, tested, accepted, production-rea
 | Part | State | What decides it |
 |---|---|---|
 | **Shop goods, paid with Paystack** | **Not ready.** Medusa's code is merged; production still runs the 19 Dec version on a test key, with no products at the last check (19 Dec) | Launch goods in ERPNext and on production; the production update; a practice order; the owner's GO |
-| **Manual MoMo** | **Not ready.** Medusa's part merged, switched off | Matlao's part on staging; a test on staging; ERPNext's update; a person to check payments |
+| **Manual MoMo** | **Not ready.** Medusa's part merged, switched off | Matlao's part on staging; a test on staging; ERPNext's update |
 | **Matlao's plans through Medusa** | **Not ready.** Medusa's part merged, switched off | The plan set-up on staging and production; a test on staging |
 
 **New, 23 Dec, 20:47: the owner launches on three new production servers.** They are **not created yet**; their set-up is being built in another thread of this project. No clock times: as soon as possible, the servers first (the owner, 20:55). The order: servers created; Medusa on them with a copy of production's data; every test passed; the move; the practice order; the owner's go or no-go for the shop. MoMo and the plans are decided on their own, once tested.
@@ -56,7 +56,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 ## Blocked: needs the owner
 
-[LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md) is the full list. First: the staging set-up (items 7 to 9), who checks MoMo (5), who packs and answers customers (3).
+[LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md) is the full list. First: the staging set-up (items 7 to 9), who packs and answers customers (3).
 
 ## What we need from other teams
 
@@ -113,6 +113,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 21:23 | Taken off the list on the owner's word: who checks MoMo payments, and who handles returns and refunds |
 | 21:23 | Matlao: delivery choices, manual MoMo, the three-step checkout and the policy pages are merged; the owner approved the policy texts for the launch; its production release is on hold (Dokploy maintenance, sign-in change). ERPNext: rehearsal on a copy of production passed, repeated with PIM 0.29.1. Ours: plan payments now say test or real money, built and tested, not merged |
 | 21:15 | PR 43 opened: production on three servers. Four losses rehearsed on pretend servers, every confirmed basket kept, longest pause 30 seconds. Go/no-go now lists what must still be proven on the real servers |
 | 21:10 | Maintenance of the production Dokploy is planned by the AccessLobby team. Our production and the ERPNext production update use it, so they must not overlap: rule added to the plan. PIM 0.29.1 replaces 0.29.0. First takeover rehearsal passed on pretend servers. Staging `/health` OK, `/release` still `unknown` |

@@ -35,7 +35,6 @@ Rehearsed 23 Dec on three pretend servers on one machine ([PR 43](https://github
 - [ ] ⛔ Databases and Redis can't be reached from the internet.
 - [ ] ⛔ Paystack's IP whitelist is off, or holds the new servers' outgoing addresses.
 - [ ] ⛔ The practice order was made **after** the move.
-- [ ] ⚠ Someone is named to look at a takeover alert over the holidays.
 
 Payments
 - [ ] ⛔ The Paystack business is activated for **live** payments; MoMo and card are enabled.
@@ -65,7 +64,7 @@ People
 - [ ] ⛔ The owner types **GO** in the project thread.
 
 Parts with their own decision (a "no" keeps that part off and does not stop the shop)
-- [ ] **Manual MoMo:** `MOMO_ACCOUNT_*` stay empty unless PR 33 is merged and tested on staging, Matlao shows an order as paid only when Medusa says `confirmed`, production ERPNext has Bridge 0.21.0 or later, and a named person checks payments.
+- [ ] **Manual MoMo:** `MOMO_ACCOUNT_*` stay empty unless PR 33 is merged and tested on staging, Matlao shows an order as paid only when Medusa says `confirmed`, production ERPNext has Bridge 0.21.0 or later. No name is needed for who checks payments (the owner, 23 Dec).
 - [ ] **Matlao's plans:** `MATLAO_PLANS_SECRET` stays empty unless a plan was bought and refunded on staging with a Paystack test card, and it became a draft Sales Order for the plan company with no delivery.
 
 ## C. After the live switch (runbook steps 10 to 12)

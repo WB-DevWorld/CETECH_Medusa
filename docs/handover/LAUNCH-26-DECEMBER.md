@@ -11,7 +11,7 @@ There are three separate decisions. A "no" for one does not stop the others.
 | Part | Needs |
 |---|---|
 | **Shop goods, paid with Paystack** | Parts 1 to 5 below |
-| **Manual MoMo** | PR 33 and its fix, PR 39 (both merged); Matlao's waiting screen, and Matlao no longer marking a placed order as paid; Bridge 0.21.0 on production; someone named to check payments |
+| **Manual MoMo** | PR 33 and its fix, PR 39 (both merged); Matlao's waiting screen, and Matlao no longer marking a placed order as paid; Bridge 0.21.0 or later on production |
 | **Matlao's own plans** | Matlao's part built; ERPNext's plan company and Items on production; a plan paid on staging with a test card (MATLAO-PLAN-PAYMENTS.md) |
 
 ## Rehearsed on 23 Dec 2026

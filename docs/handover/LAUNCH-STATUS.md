@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 21:10 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 21:10.
+**Last updated: 23 Dec 2026, 21:11 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 21:10.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -67,7 +67,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Matlao | Test both on staging, then switch the production shop on, on the day | Not yet. Its release cut-off is Thursday 24 Dec, 10:00 |
 | ERPNext | Practice orders on staging | Not done; it waits for us (below) |
 | ERPNext | The launch goods, counted, with stock in the shop's store | **Count returned by the owner** at 15:27: 39 products, 26 with finished product pages. ERPNext checks the figures with the owner before it books anything |
-| ERPNext, Matlao | **No production Deploy or release while Dokploy's maintenance runs** (AccessLobby team; 23 Dec evening if the owner confirms, else 24 Dec evening), and no maintenance during theirs | New, 23 Dec, 21:12. The owner is told |
+| ERPNext, Matlao | **No production Deploy or release while Dokploy's maintenance runs** (AccessLobby team; 23 Dec evening if the owner confirms, else 24 Dec evening), and no maintenance during theirs | New, 23 Dec, 21:10. The owner is told |
 | ERPNext, Bridge, PIM | One pause in sending to production Medusa while we move to the new servers, then **Test the connection** | New, 23 Dec. The address, the Bridge's key and the product numbers stay the same, so the production update and the products need not wait for it |
 | Matlao | Someone reachable for the move and the practice order, once the servers have passed their tests | New, 23 Dec. The address and key stay the same; its release of 24 Dec does not wait for the move |
 | ERPNext, Bridge, PIM | Production update, now planned as PIM 0.29.1 and Bridge 0.22.0 | **Not done.** PIM 0.29.0 and Bridge 0.22.0 are on staging since 20:55; PIM 0.29.1 fixes a picture fault found there. **Must not overlap with the Dokploy maintenance** (LAUNCH-26-DECEMBER.md, "One change at a time"). Its page says the picture work goes in first, on the owner's word: release, staging, rehearsal, backup, then the owner's Deploy, aimed at tonight. PIM 0.28.0 with Bridge 0.21.0 is the fallback. We read the new Bridge code against Medusa: every address it calls is on our allow-list and it never sends a product's status; read only, not run |

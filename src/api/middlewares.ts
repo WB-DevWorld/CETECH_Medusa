@@ -2,6 +2,8 @@ import { defineMiddlewares, errorHandler } from "@medusajs/framework/http"
 import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { bridgeMayCall, isBridgeKey, isBridgeUser } from "../lib/bridge-access"
+import { plansConfig } from "../lib/launch-checks"
+import { isMatlao } from "../lib/matlao-plans"
 import { AlertLimiter, errorText, routeShape, sendAlert } from "../lib/alerts"
 
 // Holds the Commerce Bridge's admin access to its allow-list (see ../lib/bridge-access.ts).
@@ -61,6 +63,14 @@ export async function bridgeGuard(req: MedusaRequest, res: MedusaResponse, next:
   res.status(403).json({ type: "not_allowed", message: verdict.reason })
 }
 
+// Matlao's plan payments (CM-032): only Matlao's server, with the shared secret, may call them.
+export function matlaoGuard(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
+  const config = plansConfig()
+  if (!config) return void res.status(503).json({ type: "unavailable", message: "Matlao plan payments are not switched on." })
+  if (!isMatlao(req.headers.authorization, config.secret)) return void res.status(401).json({ type: "unauthorized", message: "Unauthorized" })
+  next()
+}
+
 // Medusa's own error handler answers as before; afterwards a server error (5xx) is reported to
 // ALERT_WEBHOOK_URL when it is set (../lib/alerts.ts, docs/handover/MONITORING.md).
 const medusaErrorHandler = errorHandler()
@@ -85,6 +95,7 @@ export function alertingErrorHandler(error: unknown, req: MedusaRequest, res: Me
 export default defineMiddlewares({
   routes: [
     { matcher: "/admin*", middlewares: [bridgeGuard] },
+    { matcher: "/matlao*", middlewares: [matlaoGuard] },
     // A MoMo screenshot is up to 3 MB, sent as base64 (CM-033).
     { matcher: "/store/momo/:order_id/proof", methods: ["POST"], bodyParser: { sizeLimit: "5mb" } },
   ],

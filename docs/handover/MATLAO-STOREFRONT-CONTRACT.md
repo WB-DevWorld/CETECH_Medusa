@@ -89,6 +89,10 @@ Rules: amounts are cedis. Rounded figures are half up to the pesewa, and each se
 - Adding or raising a basket line whose product is not in the cart's sales channel (CM-026) answers `type: not_allowed` with a message that names the product, for example `Not sold in this shop: "Matte paint 4L". Remove it from your basket to continue.` (since 21 Dec, MX-006; it used to list variant ids). The message still starts with `Not sold in this shop`.
 - An order paid for a product that left the shop after it was in the basket is completed and marked for staff with order metadata `lines_not_in_shop` (`item_id`, `title`), MX-002. Matlao may show "we are checking availability" for such an order.
 
+## 5b. Matlao's own paid plans
+
+A separate, server-to-server address with its own secret, not the Store API: [MATLAO-PLAN-PAYMENTS.md](MATLAO-PLAN-PAYMENTS.md) (CM-032). Nothing in sections 1 to 5a changes.
+
 ## 6. Change rules
 
 - Additive changes (new metadata, new options) are safe; tell the Matlao team.

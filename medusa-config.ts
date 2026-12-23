@@ -24,6 +24,8 @@ function required(name: string): string {
 const modules: Record<string, unknown>[] = [
   // Ghana's VAT, NHIL and GETFund as three tax lines (tp_ghana_ghana); see src/lib/ghana-tax.ts.
   { resolve: "@medusajs/medusa/tax", options: { providers: [{ resolve: "./src/modules/ghana-tax", id: "ghana" }] } },
+  // Which cart pays which Matlao plan invoice (CM-032); see src/lib/matlao-plans.ts.
+  { resolve: "./src/modules/matlao-plan-payment" },
 ]
 
 // Manual Mobile Money (CM-033): its own table, always present so its migration runs everywhere.
@@ -37,6 +39,7 @@ if (process.env.PAYSTACK_SECRET_KEY) {
     options: {
       secret_key: process.env.PAYSTACK_SECRET_KEY,
       callback_url: process.env.PAYSTACK_CALLBACK_URL,
+      plans_callback_url: process.env.MATLAO_PLANS_RETURN_URL,
     },
   })
 }

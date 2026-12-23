@@ -166,3 +166,11 @@ test("readiness: the Ghana tax provider must be in place; a company with tax off
   const off = judgeReadiness(facts({ tax: { provider: "tp_ghana_ghana", offCompanies: ["cb"] } }))
   assert.ok(off.warnings.some((w) => /OFF for: cb/.test(w)))
 })
+
+test("readiness: Matlao's plans alone are not a stocked shop, and their seller needs real ERPNext names", () => {
+  const plan = { handle: "matlao-plan-plus", status: "published", metadata: { company: "bpa", matlao_plan: true } }
+  assert.ok(judgeReadiness(facts({ products: [plan] })).problems.some((p) => /No published products/.test(p)))
+  const base = facts()
+  const r = judgeReadiness({ ...base, products: [...base.products, plan], locations: [...base.locations, { name: "BPA store", metadata: { company: "bpa", placeholder: true } }] })
+  assert.ok(r.problems.some((p) => /BPA store.*placeholders/.test(p)))
+})

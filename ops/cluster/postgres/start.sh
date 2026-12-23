@@ -4,13 +4,15 @@
 set -eu
 umask 077
 PRIVATE_NET="${PRIVATE_NET:?}"
+: "${CLUSTER_PASSWORD:?}"
+login() { printf '{username: %s, password: "%s"}' "$1" "$CLUSTER_PASSWORD"; }
 cat > /tmp/patroni.yml <<YML
 scope: cetech-medusa
 name: ${NODE_NAME:?}
 restapi:
   listen: ${NODE_IP:?}:8008
   connect_address: ${NODE_IP}:8008
-  authentication: {username: patroni, password: "${CLUSTER_PASSWORD:?}"}
+  authentication: $(login patroni)
 etcd3:
   hosts: [${NODE1_IP:?}:2379, ${NODE2_IP:?}:2379, ${NODE3_IP:?}:2379]
 bootstrap:
@@ -20,7 +22,7 @@ bootstrap:
     loop_wait: 5
     retry_timeout: 5
     # An order is confirmed only once either of the other two servers has it too, and only a server
-    # that has every confirmed order may take over. With `quorum`, losing one copy does not hold up saves.
+    # that has every confirmed order may take over. With quorum, losing one copy does not hold up saves.
     synchronous_mode: quorum
     synchronous_node_count: 1
     maximum_lag_on_failover: 1048576
@@ -52,9 +54,9 @@ postgresql:
   remove_data_directory_on_rewind_failure: true
   remove_data_directory_on_diverged_timelines: true
   authentication:
-    superuser: {username: postgres, password: "${CLUSTER_PASSWORD}"}
-    replication: {username: replicator, password: "${CLUSTER_PASSWORD}"}
-    rewind: {username: rewind, password: "${CLUSTER_PASSWORD}"}
+    superuser: $(login postgres)
+    replication: $(login replicator)
+    rewind: $(login rewind)
   parameters:
     unix_socket_directories: /tmp
     password_encryption: scram-sha-256

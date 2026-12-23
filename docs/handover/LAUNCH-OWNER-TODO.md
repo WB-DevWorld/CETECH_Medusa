@@ -17,6 +17,8 @@ Consolidated Businesses sells every shop order. One Paystack account. Paystack's
 
 ## Do on staging
 
+Items 7, 8 and 9 were done on 23 Dec, about 21:20. Still to type there: the plan secret (`MATLAO_PLANS_SECRET`).
+
 7. Dokploy, staging `medusa` service: Branch `main` becomes `staging`, then Deploy.
 8. In its terminal: `cd /srv/.medusa/server && npx medusa exec ./src/scripts/seed.js`.
 9. In the same terminal, set up the plan company and the plans, so the ERPNext and Matlao teams can test plan payments:

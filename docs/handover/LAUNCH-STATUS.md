@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 21:23 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 21:23.
+**Last updated: 23 Dec 2026, 21:28 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 21:28.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -42,13 +42,13 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | What | Where |
 |---|---|
 | Three new production servers with automatic takeover | Not created yet; that thread creates them with the owner. The set-up files are written, not merged; four losses rehearsed on three pretend servers: saving paused 6 to 30 seconds and every confirmed basket was kept (that thread's report). [PR 43](https://github.com/WB-DevWorld/CETECH_Medusa/pull/43) is open: it needs green checks and the owner's approval. The real servers are not tested. The move of the database is rehearsed on a throwaway copy (23 Dec, 20:52): 153 of 153 tables equal, every key and sign-in still works |
-| Staging: Dokploy branch, seed, plan company and plans | Another thread of this project is doing it with the owner. Our staging tests follow at once |
+| Staging tests: delivery, pickup, MoMo, refund, a plan | Staging is updated and proven: `/release` answers `3469d6b`, all delivery prices of a small basket are right, manual MoMo is offered, the plan company and plans are set up. One fault: the old delivery and pickup options have an old code, so Matlao can't offer **pickup** there. Being corrected on staging; the code fix (`e78ae39` on this branch, tested) waits for the owner's approval. By the code, production doesn't have it |
 
 ## Outstanding, ours
 
 | What | Waits for |
 |---|---|
-| Staging runs a commit we can prove, with the new delivery choices | The owner: Dokploy branch and the seed. `/health` answers OK; `/release` answers `unknown` |
+| Free delivery from GHS 10,000, tested on staging | A product there with enough stock |
 | Staging test of delivery, then MoMo | The line above |
 | Production update, set-up scripts, practice order, live key | The owner's typed approval for each; products |
 | Medusa 2.24.3 (CVE-2026-154363, low for us) | After the launch |
@@ -56,7 +56,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 ## Blocked: needs the owner
 
-[LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md) is the full list. First: the staging set-up (items 7 to 9), who packs and answers customers (3).
+[LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md) is the full list. First: the plan secret on staging, a first practice order there, who packs and answers customers (3).
 
 ## What we need from other teams
 
@@ -77,9 +77,9 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 | Team | Need | State |
 |---|---|---|
-| ERPNext | On **staging**: the plan company and the plans set up (`add-company.js`, `matlao-plans.js`) | Scripts ready. Waits for the owner to run them (LAUNCH-OWNER-TODO.md, item 9); we have no access to the server's terminal |
-| ERPNext, Matlao | Manual MoMo merged (PR 33) and on staging | Merged. Running on staging can't be proven until the owner changes its branch |
-| Matlao | The shared secret and addresses for plans on staging, and the plan products | Wait for the owner (LAUNCH-OWNER-TODO.md, item 9; MATLAO-PLAN-PAYMENTS.md, section 6) |
+| ERPNext | On **staging**: the plan company and the plans set up (`add-company.js`, `matlao-plans.js`) | **Done** 23 Dec, about 21:20. The tax line for `bpa` and the plans channel can be connected now |
+| ERPNext, Matlao | Manual MoMo merged (PR 33) and on staging | **On staging** (`3469d6b`), offered with test account details. No MoMo order yet |
+| Matlao | The shared secret and addresses for plans on staging, and the plan products | Plan products and both addresses are set. The owner still types the secret; until then the plan address answers 503 |
 | ERPNext | The six launch products published on **staging** Medusa | **Done**, by the Matlao team's check: they show in its staging shop since about 17:00 with prices, stock and picture addresses |
 | Matlao | The flat GHS 30 delivery stays on: on staging until the new options are live there, on production until matlao.com runs a version with PR 263 | Agreed. Once PR 263 is live, Matlao itself stops offering it as soon as Medusa has the new options, so the seed must have run first |
 | Matlao | The code of a named delivery option uses only letters and hyphens, and each has a price | True today (`cb-delivery-next-day`, `-same-day`, `-station`); we keep it so |
@@ -102,7 +102,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 1. **The new servers are the tightest part.** They don't exist yet, and have to be built, tested and moved to in under two days, over a public holiday. The launch waits for them, even past 26 Dec (the owner, 23 Dec, 20:53).
 1. **Time.** Booking the counted goods, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.
 2. **The shop at launch may show only the old GHS 30 Delivery**, if Matlao's new version is not released to production in time.
-3. **Staging can't be proven** to run the latest version until the owner changes its branch.
+3. **Staging's tests are only starting.** It has run the launch version since about 21:20 on 23 Dec.
 4. **The shared staging server fills up quickly.** It was almost full at midday; 11.4 GB was free again at 13:07, on the owner's yes (reported by the ERPNext team). To save space we merge to `main` only when it is needed: each merge makes staging build again.
 5. Matlao's staging releases can stop by chance; the repair (its PR 270) waits for the owner. The slow shop list there came from another store's server, not from Medusa (0.1 to 0.2 seconds, measured by Matlao).
 6. No real money has been taken or refunded through Medusa yet. The first live order is the test.
@@ -113,6 +113,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 21:28 | **Staging runs the launch version and it is proven** (`/release` = `3469d6b`): new delivery choices, manual MoMo, the plan company and the plans. A fault found: old codes on the first delivery and pickup options there; fix built and tested, 95 of 95 tests. ERPNext: staging runs PIM 0.29.1 and Bridge 0.22.0; its production update takes turns with the Dokploy maintenance |
 | 21:23 | Taken off the list on the owner's word: who checks MoMo payments, and who handles returns and refunds |
 | 21:23 | Matlao: delivery choices, manual MoMo, the three-step checkout and the policy pages are merged; the owner approved the policy texts for the launch; its production release is on hold (Dokploy maintenance, sign-in change). ERPNext: rehearsal on a copy of production passed, repeated with PIM 0.29.1. Ours: plan payments now say test or real money, built and tested, not merged |
 | 21:15 | PR 43 opened: production on three servers. Four losses rehearsed on pretend servers, every confirmed basket kept, longest pause 30 seconds. Go/no-go now lists what must still be proven on the real servers |

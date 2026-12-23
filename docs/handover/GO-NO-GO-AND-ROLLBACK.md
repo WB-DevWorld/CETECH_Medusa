@@ -1,6 +1,6 @@
 # Go/no-go checklist and rollback plan
 
-For the production launch (PRODUCTION-LAUNCH-RUNBOOK.md). Written 18 Dec 2026. Every line is a **yes** before the owner types **GO**. A **no** on a line marked ⛔ stops the launch; a line marked ⚠ may be accepted by the owner in writing, with the reason noted in NEXT-ACTIONS.md.
+For the production launch (PRODUCTION-LAUNCH-RUNBOOK.md). Written 18 Dec 2026, updated 23 Dec for the 26 Dec launch (LAUNCH-26-DECEMBER.md). Every line is a **yes** before the owner types **GO**. A **no** on a line marked ⛔ stops the launch; a line marked ⚠ may be accepted by the owner in writing, with the reason noted in NEXT-ACTIONS.md.
 
 ## A. Staging accepted (before production is touched)
 
@@ -30,7 +30,9 @@ Products, companies and orders
 - [ ] ⛔ Each company that sells has its real **production** ERPNext names on its stock location (warehouse, cost centre, company); `placeholder` false.
 - [ ] ⚠ Each selling company has its tax and delivery accounts (else the Bridge holds its orders for a person).
 - [ ] ⛔ The Bridge's production connection passes Test the connection with its own key (Settings, Commerce Bridge), and the Bridge team is ready to switch on order sync at launch.
-- [ ] ⚠ Delivery GHS 30 flat and free pickup are right for launch (CM-007). Tax shown inside the price as VAT 15, NHIL 2.5 and GETFund 2.5 (CM-011, GHANA-TAX.md); the readiness check confirms `tp_ghana_ghana` and warns if any company's tax is off.
+- [ ] ⛔ The Matlao shop channel sells from the Consolidated Businesses store only (CM-028); `channel-company.js` has run on production.
+- [ ] ⛔ The delivery choices Matlao shows are the ones Medusa offers, with the owner's prices (CM-031), and the old GHS 30 Delivery is on or off as the owner said.
+- [ ] ⚠ Tax shown inside the price as VAT 15, NHIL 2.5 and GETFund 2.5 (CM-011, GHANA-TAX.md); the readiness check confirms `tp_ghana_ghana` and warns if any company's tax is off.
 
 Backups and monitoring
 - [ ] ⛔ `medusa-backup` wrote a dump after the seed; the off-site volume backup ran once and the file is in the bucket.
@@ -43,6 +45,10 @@ People
 - [ ] ⛔ The Matlao team has the production URL and "Matlao API" key (handed privately) and is ready to switch `MATLAO_SHOP_STORES` on Matlao production.
 - [ ] ⛔ Someone from each team is reachable for the next two hours: the owner, the Matlao team, the Bridge team, and the agent.
 - [ ] ⛔ The owner types **GO** in the project thread.
+
+Parts with their own decision (a "no" keeps that part off and does not stop the shop)
+- [ ] **Manual MoMo:** `MOMO_ACCOUNT_*` stay empty unless PR 33 is merged and tested on staging, Matlao shows an order as paid only when Medusa says `confirmed`, production ERPNext has Bridge 0.21.0 or later, and a named person checks payments.
+- [ ] **Matlao's plans:** `MATLAO_PLANS_SECRET` stays empty unless a plan was bought and refunded on staging with a Paystack test card, and it became a draft Sales Order for the plan company with no delivery.
 
 ## C. After the live switch (runbook steps 10 to 12)
 
@@ -68,13 +74,13 @@ Pick the smallest step that stops the harm. Every step keeps the data. **Never**
 **How:**
 1. A boot refusal (`Medusa will not start with these settings`) is a setting: fix the listed variable and Deploy. Nothing else is needed.
 2. A code problem: R0 first if customers are affected. On GitHub make a branch at the last good commit (the one noted at the previous deploy), for example `rollback/<short sha>`. In the production Compose service set **Branch** to it and press **Deploy**. Check `/health`, the log and the readiness check. Fix forward on `main` through staging, then set the branch back to `main` and deploy.
-3. Medusa's database migrations go forward only. Medusa stays pinned at 2.24.0 for the launch, so the launch adds no schema change; a later upgrade must be rehearsed on staging and have a fresh dump taken just before.
+3. Medusa's database migrations go forward only. Medusa stays pinned at 2.24.0 for the launch. The launch adds our own tables only (plan payments, and manual MoMo if it is merged); the version of 19 Dec was started on a database updated to `70f6658` and worked (rehearsal of 23 Dec, not on production's data). A later upgrade must be rehearsed on staging and have a fresh dump taken just before.
 
 ### R2. Payments wrong (minutes)
 
 **When:** an amount or currency mismatch (the provider refuses the order and logs it), a Paystack success without an order, or the webhook failing.
 
-**How:** R0. Then compare the Paystack live dashboard (Transactions) with Medusa Admin orders for the period. A customer who paid without an order is **refunded in the Paystack dashboard** (refunds are not automated in Medusa yet) or the order is completed by hand with the owner. A webhook failing after a key change: check that the key in Dokploy is the live key whose webhook it is, and redeploy.
+**How:** R0. Then compare the Paystack live dashboard (Transactions) with Medusa Admin orders for the period. A customer who paid without an order is **refunded in the Paystack dashboard** (Medusa has no order to refund; with an order, refund in Medusa Admin, STAFF-GUIDE-ORDERS.md) or the order is completed by hand with the owner. A webhook failing after a key change: check that the key in Dokploy is the live key whose webhook it is, and redeploy.
 
 **Key exposed:** in the Paystack dashboard generate a new live secret key, type it into Dokploy, Deploy. The old key stops at once.
 

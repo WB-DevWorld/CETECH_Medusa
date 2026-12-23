@@ -1,6 +1,6 @@
 # Production launch runbook
 
-How CETECH Medusa goes live on the production Dokploy server. Written 18 Dec 2026 for the launch planned on **19 Dec 2026, evening**. Built and merged; **nothing here has been run on production yet**.
+How CETECH Medusa goes live on the production Dokploy server. Written 18 Dec 2026 for the launch planned on **19 Dec 2026, evening**. **State, 23 Dec:** steps 1 to 6 and 9 were done on production on 19 Dec with the Paystack test key; no products were published, so steps 7 (live), 8 and 10 to 12 are left. For the launch on **26 Dec 2026** follow [LAUNCH-26-DECEMBER.md](LAUNCH-26-DECEMBER.md), which points back here for the details.
 
 This repository is public: the production server's address, the Dokploy dashboard link and the production domain are in the owner's project notes, never here. Below they are `<production domain>` (the Medusa production subdomain) and `<production server>`.
 
@@ -24,7 +24,7 @@ Read with: [GO-NO-GO-AND-ROLLBACK.md](GO-NO-GO-AND-ROLLBACK.md) (the checklist a
 
 With `MEDUSA_ENV=production`, Medusa will not start, and its log lists every problem at once, if: the Paystack key is missing, is not a secret key, or is a test key (unless `PAYSTACK_ALLOW_TEST_KEY=true`); any of `MEDUSA_BACKEND_URL`, `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS`, `PAYSTACK_CALLBACK_URL` is not https, is localhost, or contains `staging`; `JWT_SECRET` or `COOKIE_SECRET` is shorter than 32 characters or they are equal; `DATABASE_URL` or `REDIS_URL` is empty; `MEDUSA_ALLOW_MANUAL_PAYMENT` or `MEDUSA_ALLOW_SAMPLES` is `true`; `BRIDGE_WEBHOOK_URL` is set and not https. Everywhere else (staging, laptops, CI) a **live** key is refused. The seed never offers the simulated payment on production; the sample and smoke-test scripts refuse to run.
 
-## The plan for 19 Dec
+## The plan for 19 Dec (history; not used)
 
 | When (Ghana time) | What | Who |
 |---|---|---|
@@ -92,7 +92,7 @@ cd /srv/.medusa/server
 /srv/node_modules/.bin/medusa exec ./src/scripts/seed.js
 ```
 
-No `NODE_ENV=staging`, no `MEDUSA_ALLOW_MANUAL_PAYMENT`. The seed makes the Ghana region with **Paystack only**, the two companies' stock locations, delivery GHS 30 and free pickup (CM-007), the two sales channels and their publishable keys, and **no products**. It prints `Made publishable key "Matlao API" … pk_…`: the owner copies that key (it is shown in Medusa Admin too, Settings, Publishable API Keys). Run the seed a second time: it must make nothing new. The Ghana tax region must use `tp_ghana_ghana` (three tax lines; the readiness check says "Ghana tax shows VAT, NHIL and GETFund"). Each company's tax lines come from ERPNext through the Bridge (`POST /admin/bridge/tax-lines`, GHANA-TAX.md); until it sends them, the default VAT, NHIL and GETFund apply.
+No `NODE_ENV=staging`, no `MEDUSA_ALLOW_MANUAL_PAYMENT`. The seed makes the Ghana region with **Paystack only**, the two companies' stock locations, delivery GHS 30 and free pickup (CM-007), the priced delivery choices (CM-031), the two sales channels and their publishable keys, and **no products**. It prints `Made publishable key "Matlao API" … pk_…`: the owner copies that key (it is shown in Medusa Admin too, Settings, Publishable API Keys). Run the seed a second time: it must make nothing new. The Ghana tax region must use `tp_ghana_ghana` (three tax lines; the readiness check says "Ghana tax shows VAT, NHIL and GETFund"). Each company's tax lines come from ERPNext through the Bridge (`POST /admin/bridge/tax-lines`, GHANA-TAX.md); until it sends them, the default VAT, NHIL and GETFund apply.
 
 Admin user (the owner, with their own password typed in the terminal, or an invite):
 
@@ -175,7 +175,7 @@ The owner (or a trusted person) buys one low-priced item on the Matlao productio
 - Within the hour (or at once if webhooks to the Bridge are on): a **draft Sales Order** in production ERPNext for the right company.
 - Matlao: the member sees the order.
 
-Optionally refund it from the Paystack dashboard and cancel it in Medusa (refunds are not automated yet).
+Then refund it in Medusa Admin: cancelling the paid order refunds it through Paystack (STAFF-GUIDE-ORDERS.md, section 3). See the refund in the Paystack dashboard.
 
 Then the launch is **tested**; the owner says when it is **accepted**. Write the deployed commit, the time and the results in NEXT-ACTIONS.md and CURRENT-STATE-AUDIT.md, and update the owner's project notes (domain, keys handed over: which, to whom, when; never the keys themselves).
 

@@ -43,9 +43,11 @@ All three answer:
 
 ```json
 {"plan_payment":{"invoice_id":"3f2b…","status":"paid","plan":"Plus","interval":"monthly","kind":"upgrade",
- "amount_minor":3317,"currency":"GHS","payment_url":null,"reference":"abc123",
+ "amount_minor":3317,"currency":"GHS","payment_url":null,"reference":"abc123","payment_mode":"live",
  "order":{"id":"order_…","display_id":42},"captured_minor":3317,"refunded_minor":0}}
 ```
+
+`payment_mode` is `test` or `live`: whether **this** payment was test or real money, also after Medusa's key has changed. It is `null` when Medusa doesn't know (a payment started before this field existed). Start a plan only when it equals Matlao's own mode; send anything else to staff review.
 
 | `status` | Meaning | Matlao |
 |---|---|---|

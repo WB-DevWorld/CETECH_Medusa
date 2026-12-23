@@ -9,7 +9,7 @@ import type {
   UpdatePaymentOutput,
 } from "@medusajs/framework/types"
 import { PLAN_PURPOSE } from "../../lib/matlao-plans"
-import { CHANNELS, chargeMatches, safeCallback, toSubunit } from "./checks"
+import { CHANNELS, chargeMatches, keyMode, safeCallback, toSubunit, type PaystackMode } from "./checks"
 
 type Options = { secret_key: string; callback_url?: string; plans_callback_url?: string; disable_retries?: boolean; debug?: boolean }
 type PaystackApi = { requestPaystackAPI(request: { path: string; method: string; body?: unknown }): Promise<{ status: boolean; message?: string; data: any }> }
@@ -29,11 +29,13 @@ class MatlaoPaystackService extends PaystackPaymentProcessor {
   static identifier = "matlao-paystack"
   private readonly callbackUrl: string | undefined
   private readonly plansCallbackUrl: string | undefined
+  private readonly mode: PaystackMode | null
 
   constructor(cradle: Record<string, unknown>, options: Options) {
     super(cradle, options)
     this.callbackUrl = safeCallback(options.callback_url)
     this.plansCallbackUrl = safeCallback(options.plans_callback_url)
+    this.mode = keyMode(options.secret_key)
   }
 
   private api(): PaystackApi {
@@ -69,6 +71,7 @@ class MatlaoPaystackService extends PaystackPaymentProcessor {
         paystackTxAuthorizationUrl: result.data.authorization_url,
         matlaoAmount: subunit,
         matlaoCurrency: currency,
+        matlaoMode: this.mode,
         session_id,
       },
     }

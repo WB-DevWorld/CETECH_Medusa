@@ -8,7 +8,7 @@ import {
 } from "@medusajs/medusa/core-flows"
 import { PLAN_PAYMENT_MODULE } from "../modules/matlao-plan-payment"
 import type MatlaoPlanPaymentService from "../modules/matlao-plan-payment/service"
-import { chargeMatches, type PaystackTransaction } from "../modules/matlao-paystack/checks"
+import { chargeMatches, paymentMode, type PaystackMode, type PaystackTransaction } from "../modules/matlao-paystack/checks"
 import { GHANA, SHOP } from "../scripts/ghana"
 import { PLANS_CHANNEL, PLAN_PURPOSE, planPaymentStatus, planSku, samePayment, type PlanPaymentRequest, type PlanPaymentStatus } from "./matlao-plans"
 
@@ -28,6 +28,8 @@ export type PlanPaymentView = {
   payment_url: string | null
   /** Paystack's reference; it is also what Paystack adds to the return address. */
   reference: string | null
+  /** Test money or real money. Null while no payment page was made, or when it is not known. */
+  payment_mode: PaystackMode | null
   order: { id: string; display_id: number } | null
   captured_minor: number
   refunded_minor: number
@@ -66,6 +68,7 @@ function viewOf(row: Row, facts: Facts, paystack: { paid: boolean; matches: bool
     invoice_id: row.invoice_id, status, plan: row.plan, interval: row.interval, kind: row.kind, amount_minor: row.amount_minor, currency: row.currency,
     payment_url: status === "awaiting_payment" ? facts.session?.data?.paystackTxAuthorizationUrl ?? null : null,
     reference: facts.session?.data?.paystackTxRef ?? null,
+    payment_mode: paymentMode(facts.session?.data),
     order: facts.order ? { id: facts.order.id, display_id: Number(facts.order.display_id) } : null,
     captured_minor: captured, refunded_minor: refunded,
   }

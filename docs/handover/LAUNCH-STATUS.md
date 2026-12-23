@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 13:27 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 13:27.
+**Last updated: 23 Dec 2026, 13:43 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 13:43.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -73,7 +73,8 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | ERPNext | On **staging**: the plan company and the plans set up (`add-company.js`, `matlao-plans.js`) | Scripts ready. Waits for the owner to run them (LAUNCH-OWNER-TODO.md, item 9); we have no access to the server's terminal |
 | ERPNext, Matlao | Manual MoMo merged (PR 33) and on staging | Merged. Running on staging can't be proven until the owner changes its branch |
 | Matlao | The shared secret and addresses for plans on staging, and the plan products | Wait for the owner (LAUNCH-OWNER-TODO.md, item 9; MATLAO-PLAN-PAYMENTS.md, section 6) |
-| Matlao | The flat GHS 30 delivery stays on until PR 263 is on staging | Agreed. Once PR 263 is live, Matlao itself stops offering it as soon as Medusa has the new options, so the seed must have run first |
+| ERPNext | The six launch products published on **staging** Medusa (drafts there since 13:30) | Passed to the thread that updates staging. Waits for the owner to sign in to Medusa Admin there |
+| Matlao | The flat GHS 30 delivery stays on: on staging until the new options are live there, on production until matlao.com runs a version with PR 263 | Agreed. Once PR 263 is live, Matlao itself stops offering it as soon as Medusa has the new options, so the seed must have run first |
 | Matlao | The code of a named delivery option uses only letters and hyphens, and each has a price | True today (`cb-delivery-next-day`, `-same-day`, `-station`); we keep it so |
 | Matlao | The promised refund and return deadlines in our staff guide | Done, on this branch: STAFF-GUIDE-ORDERS.md, section 3 |
 | ERPNext | On **production**: the plan company before it sends that company's tax lines (its runbook, part B, step 11) | Planned in LAUNCH-26-DECEMBER.md, part 2 |
@@ -104,6 +105,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 13:43 | ERPNext sent six launch products to staging Medusa as drafts, prices and stock right by its check; practice orders wait until they are published, which needs a sign-in to Medusa Admin there. Added to the owner's list (item 10). Matlao merged its three-step bag (`d95e905`) and its release fix (`c2a14a4`). The staging server has 17.6 GB free. Staging `/health` OK, `/release` still `unknown` |
 | 13:27 | Our staging update still waits for access to Dokploy; `/health` OK, `/release` still `unknown`. ERPNext put six prepared launch products in the PIM on staging, with practice stock; they wait for approval there before they reach Medusa. No change in our code |
 | 13:11 | **The shared staging server has space again** (11.4 GB free at 13:07, by the ERPNext team), so the hold on merges and on our staging update is lifted. The staging update now waits only for access to Dokploy. Other repositories: no change that affects us. Staging `/health` OK, `/release` still `unknown` |
 | 12:55 | No change. Everyone still waits for the owner: space on the shared staging server, a time for the ERPNext production update, and the staging set-up. Staging `/health` OK, `/release` still `unknown` |

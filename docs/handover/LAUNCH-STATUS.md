@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 22:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 22:00.
+**Last updated: 23 Dec 2026, 22:14 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 22:00.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -35,6 +35,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Production update rehearsed on a throwaway database, going back included | 23 Dec, from `560d7c9` to `e66780f`, with manual MoMo: LAUNCH-26-DECEMBER.md |
 | One command that checks the delivery choices and prices from outside, safe on production (`scripts/check-delivery.mjs`) | PR 40, `82d68a0`. Merged, all checks green. Passed on the rehearsal database, and fails when a price or option is wrong. 93 of 93 tests |
 | Launch documents rewritten for 26 Dec; staff guide for orders and refunds; status linked from the README | PR 37, `ee75eea`, and PR 38, `0ee34fd`. Merged, checks green |
+| Plan payments say test or real money; renaming a company also fixes its delivery codes; launch documents for the new servers | PR 44, `e1fecedf`, on the owner's approval. Checks green, 99 of 99 tests |
 | Checks on `main` | `e66780f`: Commerce and Release to staging green. `82d68a0`: the same, both green |
 
 ## In progress
@@ -42,7 +43,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | What | Where |
 |---|---|
 | Three new production servers with automatic takeover | **Created by the owner** (seen at 21:44), kept on separate physical machines. Servers 1 and 3 passed their first check; server 2 does not answer yet and is being looked at (22:00). Medusa is on none of them. The set-up files are merged (`a3e17d2`); four losses rehearsed on three pretend servers: saving paused 6 to 30 seconds and every confirmed basket was kept (that thread's report). [PR 43](https://github.com/WB-DevWorld/CETECH_Medusa/pull/43) is merged on the owner's approval. The real servers are not tested. The move of the database is rehearsed on a throwaway copy (23 Dec, 20:52): 153 of 153 tables equal, every key and sign-in still works |
-| Staging tests: delivery, pickup, MoMo, refund, a plan | Staging is updated and proven: `/release` answers `a3e17d2`, all delivery prices of a small basket are right, manual MoMo is offered, the plan company and plans are set up. The delivery check passes from outside. One fault was found and corrected there at 21:28: the old delivery and pickup options had an old code, so Matlao could not offer them. The code fix (`e78ae39` on this branch, tested) waits for the owner's approval; by the code, production doesn't have the fault. **MoMo, the shopper's half: tested, passed** (21:29 to 21:45): choosing it, the 15 minutes, one extension and no second, proof sent (order 20), the same transaction ID refused on order 21, and order 21 cancelled by itself with its item back in stock. **Staff's half not tested:** confirm, reject and refund need a sign-in to staging's admin. Order 20 waits for that; please leave it |
+| Staging tests: delivery, pickup, MoMo, refund, a plan | Staging is updated and proven: `/release` answers `a3e17d2`, all delivery prices of a small basket are right, manual MoMo is offered, the plan company and plans are set up. The delivery check passes from outside. One fault was found and corrected there at 21:28: the old delivery and pickup options had an old code, so Matlao could not offer them. The code fix is merged (PR 44, `e1fecedf`); by the code, production doesn't have the fault. **MoMo, the shopper's half: tested, passed** (21:29 to 21:45): choosing it, the 15 minutes, one extension and no second, proof sent (order 20), the same transaction ID refused on order 21, and order 21 cancelled by itself with its item back in stock. **Staff's half not tested:** confirm, reject and refund need a sign-in to staging's admin. Order 20 waits for that; please leave it |
 
 ## Outstanding, ours
 
@@ -51,7 +52,6 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Free delivery from GHS 10,000, tested on staging | A product there with enough stock |
 | Staging test of delivery, then MoMo | The line above |
 | Production update, set-up scripts, practice order, live key | The owner's typed approval for each; products |
-| [PR 44](https://github.com/WB-DevWorld/CETECH_Medusa/pull/44): plan payments say test or real money, the delivery code fix, these documents | The owner's approval (asked 21:46). Commerce checks green; `owner-gate` is red until then |
 | Medusa 2.24.3 (CVE-2026-154363, low for us) | After the launch |
 | Dependabot PRs 26, 28, 29, 30, 31 | After the launch: they change dependencies |
 
@@ -68,7 +68,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Matlao | Test both on staging, then switch the production shop on, on the day | Not yet. No fixed times any more. Its release (`517dcdc`) is on hold until the AccessLobby team confirms that the Dokploy maintenance and its own sign-in change are finished or moved |
 | ERPNext | Practice orders on staging | Not done; it waits for us (below) |
 | ERPNext | The launch goods, counted, with stock in the shop's store | **Count returned by the owner** at 15:27: 39 products, 26 with finished product pages. ERPNext checks the figures with the owner before it books anything |
-| Matlao | Say whether each plan payment was test or real money, so a test payment can't start a real plan | **Built, not merged** (`abe4111` on this branch): a new field `payment_mode` in the plan answers (MATLAO-PLAN-PAYMENTS.md, section 2). 94 of 94 tests and the plan smoke test passed, with a pretend Paystack. It touches payments, so it waits for the owner's approval. Matlao's side is built too, not merged (its PR 275); its live plan checkout stays closed until our change is on production |
+| Matlao | Say whether each plan payment was test or real money, so a test payment can't start a real plan | **Merged** (PR 44, `e1fecedf`), not on production: a new field `payment_mode` in the plan answers (MATLAO-PLAN-PAYMENTS.md, section 2). 94 of 94 tests and the plan smoke test passed, with a pretend Paystack. Merged on the owner's approval. Matlao's side is built too, not merged (its PR 275); its live plan checkout stays closed until our change is on production |
 | ERPNext, Matlao | **No production Deploy or release while Dokploy's maintenance runs** (AccessLobby team; 23 Dec evening if the owner confirms, else 24 Dec evening), and no maintenance during theirs | New, 23 Dec, 21:10. The owner is told |
 | ERPNext, Bridge, PIM | One pause in sending to production Medusa while we move to the new servers, then **Test the connection** | New, 23 Dec. The address, the Bridge's key and the product numbers stay the same, so the production update and the products need not wait for it |
 | Matlao | Someone reachable for the move and the practice order, once the servers have passed their tests | New, 23 Dec. The address and key stay the same; its release does not wait for the move |
@@ -119,6 +119,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 22:14 | PR 44 merged as `e1fecedf` on the owner's approval, all checks green. Matlao: `payment_mode` is on `main`; staging gets it once the checks on `main` pass. PR 45 (MoMo test command) merged by its team as `dcb7cc4` |
 | 22:00 | **ERPNext is updating production now** (started 21:58): we touch nothing there. Two of the three new servers passed their first check; the second does not answer yet. Our PR 44 is open and green, waiting for the owner. Staging runs `a3e17d2`, proven. PR 45, by the Delivery Engine team: one command for the shopper's MoMo test; read, no problem found, its checks are running. That test already passed on staging, so it need not be run again; the signed-in order through Matlao can be placed now |
 | 21:46 | **The owner created the three new servers**; PR 43 (their set-up) is merged as `a3e17d2`. MoMo on staging, the shopper's half: every check passed; staff's half needs an admin sign-in. Our two held changes (test or live plan payments, old delivery codes) are up to date with `main`: 99 of 99 tests, typecheck and build pass. ERPNext's two questions are answered above |
 | 21:29 | Staging: the delivery check passes, pickup included. MoMo test started: two test orders (20 and 21) placed, stock held, wrong proof and early extension refused |

@@ -68,19 +68,21 @@ The two `channel-company` lines are CM-028 and CM-029: every online order is sol
 
 ## Part 3A. Move to the three new servers
 
-The servers are built and tested by their own thread of this project; its steps are linked here once written. This part is the move itself.
+Three equal servers, each able to do everything: PostgreSQL 17 under Patroni, Redis with Sentinel, Medusa and https, with a load balancer in front. Another thread of this project builds and tests them; its guide will be `PRODUCTION-CLUSTER.md` in this folder. This part is the move itself. On those servers `127.0.0.1` port 5000 always reaches the main database, and `backup` replaces `medusa-backup`.
 
-### Times (proposed 23 Dec, not yet agreed by the owner)
+Not covered by the takeover: losing the whole region, or two servers at once. The way back from that is the off-site dump.
 
-| Latest (Ghana time) | What must be true | If not |
-|---|---|---|
-| Thu 24 Dec, 09:00 | The three servers exist, with the exact settings from the thread that builds them | The Friday times are at risk; tell the owner at once |
-| Thu 24 Dec, 18:00 | Medusa runs on them under a temporary address, with a copy of production's data. Progress check with the owner | The same |
-| **Fri 25 Dec, 12:00** | **Every test below has passed** | **The launch waits** (the owner, 23 Dec, 20:53). The shop opens only after the new servers pass every test, even if that is after 26 Dec. It does not open on today's server |
-| Fri 25 Dec, 15:00 | The move below is done | Go back (below) |
-| Fri 25 Dec, 18:00 | Practice order done; the owner's go or no-go for the shop | No launch on 26 Dec |
+### Order (no clock times: "as soon as possible", the owner, 23 Dec, 20:55)
 
-25 December is a public holiday: the owner and one person from each team must be reachable that afternoon.
+The servers come first. Each step starts as soon as the one before it is done.
+
+1. The owner creates the three servers with the exact settings from the thread that builds them.
+2. Medusa runs on them under a temporary address, with a copy of production's data.
+3. Every test below passes.
+4. The move below.
+5. The practice order, then the owner's go or no-go for the shop.
+
+**The shop waits for the new servers** (the owner, 23 Dec, 20:53): it opens only after they pass every test, even if that is after 26 Dec. It does not open on today's server.
 
 ### Tests before the move
 
@@ -93,12 +95,12 @@ The servers are built and tested by their own thread of this project; its steps 
 
 ### The move (owner's typed approval; allow one hour, before any real order exists)
 
-1. The day before: set the public name's DNS lifetime (TTL) to 5 minutes. Note its present value in the owner's project notes, not here.
+1. As soon as the servers exist: set the public name's DNS lifetime (TTL) to 5 minutes. Note its present value in the owner's project notes, not here.
 2. The ERPNext team pauses sending to production Medusa. The Matlao shop is still closed.
 3. In Dokploy, **Stop** today's `medusa` service (never Delete), then take the last dump. From here nothing may be written there. To be able to take the dump, `medusa-postgres` and `medusa-backup` stay running.
 4. Restore the dump on the new servers. **Do not seed a new database:** the dump carries the keys, companies, products and their numbers, which Matlao, the PIM and the Bridge hold.
-5. The owner types the settings on the new servers. Secrets may be new; admins sign in again.
-6. Compare the row counts, then point the public name at the new servers. `/health` answers with a valid certificate, from outside.
+5. The owner types the settings on the new servers. Secrets may be new; admins sign in again. Until this move the new servers keep the Paystack **test** key and no Bridge webhook.
+6. Compare the row counts, then point the public name at the new servers. The certificate for the public name is made only after the name points there, so https fails for a short time. Wait until `/health` answers with a valid certificate, from outside.
 7. Readiness check and delivery check on the public name. The Bridge's **Test the connection** passes. The ERPNext team resumes sending.
 8. Part 4, the practice order, on the new servers.
 

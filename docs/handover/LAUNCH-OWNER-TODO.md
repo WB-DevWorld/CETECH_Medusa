@@ -30,10 +30,10 @@ Consolidated Businesses sells every shop order. One Paystack account. Paystack's
 
 ## The three new servers
 
-- ⛔ Create them once the exact settings arrive (from the thread that builds them); at the latest Thu 24 Dec, 09:00 (proposed).
+- ⛔ Create them once the exact settings arrive (from the thread that builds them). Everything else waits for this.
 - ⛔ Off-site backup keys, alert channel and all secrets are typed again there.
 - ⛔ Paystack dashboard: look whether an IP whitelist is on. If it is, add the new servers' outgoing addresses.
-- ⛔ Be reachable on Fri 25 Dec, 12:00 to 18:00: the move, the practice order and the decision.
+- ⛔ Be reachable for the move, the practice order and the decision, once the servers have passed their tests.
 
 ## Do on production, on the day
 

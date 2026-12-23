@@ -14,7 +14,7 @@ Plus **Dokploy's own notifications** (Settings, Notifications): turn on "App dep
 
 ## The three new servers
 
-Planned, not built (the owner, 23 Dec: the launch runs on them). The layers above stay; these are added, each tested once before the launch by causing it:
+Built in the new servers' set-up files, not yet tried on the real alert channel or merged (the owner, 23 Dec: the launch runs on them). The layers above stay; these are added, each tested once before the launch by causing it:
 
 | Alert | First step |
 |---|---|

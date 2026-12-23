@@ -46,7 +46,7 @@ Products, companies and orders
 - [ ] ⚠ Tax shown inside the price as VAT 15, NHIL 2.5 and GETFund 2.5 (CM-011, GHANA-TAX.md); the readiness check confirms `tp_ghana_ghana` and warns if any company's tax is off.
 
 Backups and monitoring
-- [ ] ⛔ On the servers that will be live: a dump was written after the move; the off-site volume backup ran once and the file is in the bucket.
+- [ ] ⛔ On the servers that will be live: a dump was written after the move, on each of them; the off-site volume backup ran once and the file is in the bucket.
 - [ ] ⛔ A restore of a production dump into a scratch database matched counts.
 - [ ] ⛔ The alert channel received the monitor's start line; a test alert reached the owner's phone.
 - [ ] ⚠ The external uptime check (GitHub workflow or uptime service) is green.

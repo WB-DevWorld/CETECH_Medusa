@@ -44,12 +44,12 @@ export const SHOP = {
   defaultChannel: "Matlao shop",
   paystackProviderId: "pp_matlao-paystack_paystack",
   delivery: { type: "shipping", setName: "Delivery", optionName: "Delivery", code: "delivery", description: "Delivered to your address", price: 30, placeholder: true },
-  pickup: { type: "pickup", setName: "Pickup", optionName: "Pick up at the store", code: "pickup", description: "Collect it free at CETECH Ghana, School Junction, Ashaley Botwe, Accra, once we tell you it is ready (usually 3 to 24 hours; closed Sundays)", price: 0, placeholder: false },
+  pickup: { type: "pickup", setName: "Pickup", optionName: "Pick up at the store", code: "pickup", description: "Free. Come yourself or send your own rider once we confirm on WhatsApp that your order is ready, with the exact store or warehouse to collect from (usually CETECH Ghana, School Junction, Ashaley Botwe, Accra). Closed Sundays.", price: 0, placeholder: false },
 } as const
 
 /**
  * More delivery services beside SHOP.delivery, from CETECH Ghana's published delivery terms
- * (cetechbpa.com/gh/payment-and-delivery, last updated 9 Apr 2026). Each is a flat-price option on
+ * (cetechbpa.com/gh/payment-and-delivery, 9 Apr 2026) and the owner's prices of 23 Dec 2026. Each is a flat-price option on
  * the company's delivery fulfilment set, so the shopper chooses it at checkout like the GHS 30
  * Delivery; staff confirm the address and arrange the trip, as they do today.
  * `freeFrom`: the option costs nothing when the basket's item total (tax-inclusive) is at least
@@ -65,9 +65,23 @@ export const DELIVERY_SERVICES = [
     freeFrom: 10000,
   },
   {
+    code: "delivery-next-day",
+    optionName: "Next-day delivery in Greater Accra",
+    description: "Inside Greater Accra, delivered the next working day for orders placed by 5:00 pm. Orders after 5:00 pm go a day later.",
+    price: 50,
+    freeFrom: null,
+  },
+  {
+    code: "delivery-same-day",
+    optionName: "Same-day delivery in Greater Accra",
+    description: "Inside Greater Accra, delivered today for orders placed before 3:00 pm. Orders after 3:00 pm go the next working day.",
+    price: 80,
+    freeFrom: null,
+  },
+  {
     code: "delivery-station",
     optionName: "Outside Greater Accra, by bus",
-    description: "We take it to the bus or courier station in Accra for GHS 30, usually within 2 to 3 working days. We call you with the fare to your town, which you pay to the driver, and send you the driver's name, number and car.",
+    description: "GHS 30 takes it to the Accra station you choose (one that sends goods to your area). The station calls you with its fare to you, which you pay them. If you don't agree with the station, we refund you and take the goods back to our warehouse.",
     price: 30,
     freeFrom: null,
   },

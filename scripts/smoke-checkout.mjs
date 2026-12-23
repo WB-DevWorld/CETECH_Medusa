@@ -65,6 +65,8 @@ const accra = shipping_options.find((o) => /^Greater Accra delivery from Consoli
 const station = shipping_options.find((o) => /^Outside Greater Accra, by bus from Consolidated Businesses/.test(o.name))
 check(accra?.amount === 25, `Greater Accra delivery offered at GHS 25 on a GHS 300 basket: ${names.join(", ")}`)
 check(station?.amount === 30, `bus station delivery offered at GHS 30: ${names.join(", ")}`)
+check(shipping_options.find((o) => /^Next-day delivery in Greater Accra from Consolidated/.test(o.name))?.amount === 50, `next-day delivery offered at GHS 50: ${names.join(", ")}`)
+check(shipping_options.find((o) => /^Same-day delivery in Greater Accra from Consolidated/.test(o.name))?.amount === 80, `same-day delivery offered at GHS 80: ${names.join(", ")}`)
 ;({ cart } = await call(`/store/carts/${cart.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: pickup.id } }))
 check(Number(cart.shipping_total) === 0 && Number(cart.total) === 300 && cart.shipping_methods.length === 1, `switched to pickup: one shipping method, shipping GHS ${cart.shipping_total}, total GHS ${cart.total}`)
 const { payment_collection } = await call("/store/payment-collections", { method: "POST", store: true, body: { cart_id: cart.id } })

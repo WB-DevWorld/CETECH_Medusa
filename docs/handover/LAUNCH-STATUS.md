@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 11:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 11:31.
+**Last updated: 23 Dec 2026, 11:51 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 11:51.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -33,7 +33,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Production update rehearsed on a throwaway database, going back included | 23 Dec, from `560d7c9` to `e66780f`, with manual MoMo: LAUNCH-26-DECEMBER.md |
 | One command that checks the delivery choices and prices from outside, safe on production (`scripts/check-delivery.mjs`) | PR 40, `82d68a0`. Merged, all checks green. Passed on the rehearsal database, and fails when a price or option is wrong. 93 of 93 tests |
 | Launch documents rewritten for 26 Dec; staff guide for orders and refunds; status linked from the README | PR 37, `ee75eea`, and PR 38, `0ee34fd`. Merged, checks green |
-| Checks on `main` | `e66780f`: Commerce and Release to staging green. `82d68a0`: running |
+| Checks on `main` | `e66780f`: Commerce and Release to staging green. `82d68a0`: the same, both green |
 
 ## In progress
 
@@ -59,7 +59,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 | Team | Need | Seen in its repository |
 |---|---|---|
-| Matlao | New delivery choices and the MoMo screen (its PR 263, M-151) | **Merged** 23 Dec (`e29f904`), not on its staging yet. We read its branch against our contract before the merge: option codes, prices, the MoMo calls and "not paid until confirmed" match |
+| Matlao | New delivery choices and the MoMo screen (its PR 263, M-151) | **Merged** 23 Dec (`e29f904`), not on its staging yet: its staging has stopped taking new versions, and its team is on it. We read its branch against our contract before the merge: option codes, prices, the MoMo calls and "not paid until confirmed" match |
 | Matlao | Plan payments through Medusa (its PR 261, M-150) | **Merged** 23 Dec (`0702192`), off until switched on. Its calls and signature check match ours; its team reports a run against our code with a pretend Paystack |
 | Matlao | Test both on staging, then switch the production shop on, on the day | Not yet. Its release cut-off is Thursday 24 Dec, 10:00 |
 | ERPNext | Practice orders on staging | Not done; it waits for us (below) |
@@ -94,7 +94,9 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 1. **Time.** The goods count, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.
 2. **The shop at launch may show only the old GHS 30 Delivery**, if Matlao's new version is not released to production in time.
 3. **Staging can't be proven** to run the latest version until the owner changes its branch.
-4. No real money has been taken or refunded through Medusa yet. The first live order is the test.
+4. **Matlao's staging has stopped taking new versions** (its report, 11:44). Until that is repaired, delivery and MoMo can be tested on our staging directly but not through Matlao's screens.
+5. Matlao reports its shop list on staging takes about 14 seconds. Our staging answered `/health` and unauthenticated shop requests in 0.2 to 0.6 seconds at 11:52; the product list itself is not measured, because that needs the storefront key.
+6. No real money has been taken or refunded through Medusa yet. The first live order is the test.
 
 ## Update log
 
@@ -102,6 +104,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 11:51 | `main` `82d68a0`: Commerce and Release to staging green. Staging `/health` OK, `/release` still `unknown`. Staff guide: three things done by hand at launch, because the Bridge's version for them comes later (Bridge PR 67, merged, not released). Read the other repositories: Matlao merged its policy pages (`04f5fc9`), but its staging is stuck on `2617dd5`; ERPNext's production update still waits for the owner's Deploy. The 11:35 update of this page failed and was not published |
 | 11:30 | PR 40 merged as `82d68a0`, all checks green. Matlao merged delivery choices and manual MoMo (`e29f904`); its staging is ready for the plan test and waits for the plan set-up on ours. The refund deadlines of its policy pages are in our staff guide. ERPNext's production update still waits for the owner's Deploy; its fixes since 11:03 change nothing for us. Staging `/release` still `unknown` |
 | 11:20 | Production update rehearsed again with today's final code, going back included. Delivery check built. `main` `e66780f`: Commerce and Release to staging green |
 | 11:12 | MoMo fix merged: PR 39, `e66780f`, all checks green, on the owner's approval |

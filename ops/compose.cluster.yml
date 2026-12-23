@@ -1,0 +1,230 @@
+# CETECH Medusa PRODUCTION on three equal servers (CM-034). The SAME file runs on each; only
+# NODE_NAME and NODE_IP differ. Any one server can be lost and the other two carry on by themselves.
+# How it works, set-up and drills: docs/handover/PRODUCTION-CLUSTER.md. Rehearsal on one machine:
+# ops/cluster/rehearse.sh. The one-server file (ops/compose.production.yml) stays the live one until
+# the owner approves the move.
+#
+# - Everything uses the server's own network (host mode) and listens only on its PRIVATE address or
+#   127.0.0.1. Public traffic comes only from the OVHcloud load balancer: 80 -> 8080, 443 -> 8443.
+# - Every setting comes from the Environment tab / .env, the same on all three; never git.
+# - Never `down -v` and never delete the volumes without the owner's word.
+x-common: &common
+  restart: unless-stopped
+  network_mode: ${NODE_NETWORK:-host}
+  logging: {driver: json-file, options: {max-size: "20m", max-file: "5"}}
+
+x-nodes: &nodes
+  NODE_NAME: ${NODE_NAME:?node1, node2 or node3}
+  NODE_IP: ${NODE_IP:?this server's private address}
+  NODE1_IP: ${NODE1_IP:?}
+  NODE2_IP: ${NODE2_IP:?}
+  NODE3_IP: ${NODE3_IP:?}
+  PRIVATE_NET: ${PRIVATE_NET:?for example 10.0.0.0/24}
+  CLUSTER_PASSWORD: ${CLUSTER_PASSWORD:?openssl rand -hex 32}
+
+x-medusa-env: &medusa-env
+  NODE_ENV: production
+  MEDUSA_ENV: production
+  # HAProxy on this server passes these on to whichever server holds the main copy now.
+  DATABASE_URL: postgres://medusa:${POSTGRES_PASSWORD}@127.0.0.1:5000/cetech_medusa?sslmode=disable
+  REDIS_URL: redis://:${CLUSTER_PASSWORD}@127.0.0.1:6000
+  JWT_SECRET: ${JWT_SECRET}
+  COOKIE_SECRET: ${COOKIE_SECRET}
+  STORE_CORS: ${STORE_CORS}
+  ADMIN_CORS: ${ADMIN_CORS}
+  AUTH_CORS: ${AUTH_CORS}
+  MEDUSA_BACKEND_URL: ${MEDUSA_BACKEND_URL}
+  MEDUSA_DISABLE_TELEMETRY: "true"
+  # The LIVE secret key (sk_live_...). A test key is refused unless PAYSTACK_ALLOW_TEST_KEY=true,
+  # which is for the launch rehearsal only and is removed before launch.
+  PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-}
+  PAYSTACK_ALLOW_TEST_KEY: ${PAYSTACK_ALLOW_TEST_KEY:-}
+  PAYSTACK_CALLBACK_URL: ${PAYSTACK_CALLBACK_URL:-}
+  # Matlao's own paid plans (docs/handover/MATLAO-PLAN-PAYMENTS.md). Secret empty: off.
+  MATLAO_PLANS_SECRET: ${MATLAO_PLANS_SECRET:-}
+  MATLAO_PLANS_RETURN_URL: ${MATLAO_PLANS_RETURN_URL:-}
+  MATLAO_PLANS_WEBHOOK_URL: ${MATLAO_PLANS_WEBHOOK_URL:-}
+  # Manual Mobile Money (CM-033, docs/handover/MANUAL-MOMO.md). Name and number both empty: not offered.
+  MOMO_ACCOUNT_NAME: ${MOMO_ACCOUNT_NAME:-}
+  MOMO_ACCOUNT_NUMBER: ${MOMO_ACCOUNT_NUMBER:-}
+  MOMO_NETWORK: ${MOMO_NETWORK:-}
+  MOMO_CHECK_HOURS: ${MOMO_CHECK_HOURS:-}
+  # Server errors (5xx) are posted here (Slack, Discord, Google Chat or ntfy). Empty: log only.
+  ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+  MATLAO_TRACKING_URL: ${MATLAO_TRACKING_URL:-}
+  MATLAO_TRACKING_STORE_KEY: ${MATLAO_TRACKING_STORE_KEY:-}
+  MATLAO_TRACKING_TOKEN: ${MATLAO_TRACKING_TOKEN:-}
+  # Signed order messages to the Commerce Bridge (docs/handover/MEDUSA-FOR-THE-BRIDGE.md).
+  # Left empty, none are sent and the Bridge reads orders hourly as before.
+  BRIDGE_WEBHOOK_URL: ${BRIDGE_WEBHOOK_URL:-}
+  BRIDGE_WEBHOOK_SECRET: ${BRIDGE_WEBHOOK_SECRET:-}
+  # Pictures and files uploaded in Medusa Admin go to a bucket all three servers can read.
+  # S3_BUCKET empty: they stay inside one server's container and the others don't have them.
+  S3_BUCKET: ${S3_BUCKET:-}
+  S3_REGION: ${S3_REGION:-}
+  S3_ENDPOINT: ${S3_ENDPOINT:-}
+  S3_FILE_URL: ${S3_FILE_URL:-}
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+
+services:
+  # The vote: two of the three must agree before anything takes over.
+  etcd:
+    <<: *common
+    # From Quay: Google's registry, the makers' other one, refused servers in SBG5 (23 Dec 2026).
+    image: ${ETCD_IMAGE:-quay.io/coreos/etcd:v3.6.6}
+    command:
+      - etcd
+      - --name=${NODE_NAME}
+      - --data-dir=/etcd-data
+      - --listen-peer-urls=http://${NODE_IP}:2380
+      - --initial-advertise-peer-urls=http://${NODE_IP}:2380
+      - --listen-client-urls=http://${NODE_IP}:2379
+      - --advertise-client-urls=http://${NODE_IP}:2379
+      - --initial-cluster=node1=http://${NODE1_IP}:2380,node2=http://${NODE2_IP}:2380,node3=http://${NODE3_IP}:2380
+      - --initial-cluster-token=cetech-medusa
+      - --initial-cluster-state=${ETCD_STATE:-new}
+      - --auto-compaction-retention=1h
+      # Shared (d2) servers can stall for a moment: wait 2.5 s before calling a new vote.
+      - --heartbeat-interval=250
+      - --election-timeout=2500
+    volumes: [etcd:/etcd-data]
+    mem_limit: 512m
+
+  postgres:
+    <<: *common
+    image: cetech-postgres:${RELEASE_TAG:-latest}
+    build: ./cluster/postgres
+    environment:
+      <<: *nodes
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?openssl rand -hex 32}
+    volumes: [postgres:/data]
+    shm_size: 256m
+    mem_limit: 3g
+    # Time to hand over and stop cleanly.
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+
+  redis:
+    <<: *common
+    image: redis:7-bookworm
+    entrypoint: ["sh", "/ops/start-redis.sh"]
+    environment: *nodes
+    volumes:
+      - ./cluster/redis:/ops:ro
+      - redis:/data
+    mem_limit: 768m
+
+  sentinel:
+    <<: *common
+    image: redis:7-bookworm
+    entrypoint: ["sh", "/ops/start-sentinel.sh"]
+    environment: *nodes
+    volumes:
+      - ./cluster/redis:/ops:ro
+      - sentinel:/data
+    mem_limit: 128m
+
+  haproxy:
+    <<: *common
+    image: haproxy:3.2-bookworm
+    environment: *nodes
+    volumes: [./cluster/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro]
+    mem_limit: 128m
+
+  # The Store API and Admin.
+  medusa:
+    <<: *common
+    image: cetech-medusa:${RELEASE_TAG:-latest}
+    build: {context: .., dockerfile: Dockerfile}
+    init: true
+    security_opt: [no-new-privileges:true]
+    command: ["sh", "-c", "node /ops/migrate.mjs && exec /srv/node_modules/.bin/medusa start -H $$NODE_IP -p 9000"]
+    environment:
+      <<: [*medusa-env, *nodes]
+      MEDUSA_WORKER_MODE: server
+    volumes: [./cluster/migrate.mjs:/ops/migrate.mjs:ro]
+    mem_limit: 1536m
+    depends_on: [haproxy]
+    healthcheck: &health
+      test: ["CMD", "node", "-e", "fetch(`http://$${process.env.NODE_IP}:$${process.env.HEALTH_PORT||9000}/health`).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      start_period: 300s
+      timeout: 6s
+      retries: 5
+
+  # Background work: order messages, held MoMo orders, Paystack checks. One of the three takes each job.
+  medusa-worker:
+    <<: *common
+    image: cetech-medusa:${RELEASE_TAG:-latest}
+    pull_policy: never
+    init: true
+    security_opt: [no-new-privileges:true]
+    command: ["sh", "-c", "exec /srv/node_modules/.bin/medusa start -H $$NODE_IP -p 9001"]
+    environment:
+      <<: [*medusa-env, *nodes]
+      MEDUSA_WORKER_MODE: worker
+      MEDUSA_DISABLE_ADMIN: "true"
+      HEALTH_PORT: "9001"
+    mem_limit: 1g
+    depends_on:
+      medusa: {condition: service_healthy}
+    healthcheck: *health
+
+  caddy:
+    <<: *common
+    image: cetech-caddy:${RELEASE_TAG:-latest}
+    build: ./cluster/caddy
+    environment:
+      <<: *nodes
+      SHOP_DOMAIN: ${SHOP_DOMAIN:?the shop's address, without https://}
+      CADDY_EXTRA: ${CADDY_EXTRA:-}
+    volumes: [./cluster/caddy/Caddyfile:/etc/caddy/Caddyfile:ro]
+    mem_limit: 256m
+
+  # A dump of this server's own copy every 6 hours, 30 days kept. Off-site: a volume backup of
+  # `backups` to the bucket, from each server.
+  backup:
+    <<: *common
+    image: postgres:17-bookworm
+    entrypoint: ["sh", "/ops/backup.sh"]
+    environment:
+      BACKUP_PGHOST: 127.0.0.1
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_EVERY_HOURS: ${BACKUP_EVERY_HOURS:-6}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+      BACKUP_WAIT: "true"
+    volumes:
+      - ./backup.sh:/ops/backup.sh:ro
+      - backups:/backups
+    mem_limit: 256m
+
+  # Tells the owner when a server is lost, who took over and when it is back.
+  watch:
+    <<: *common
+    image: node:24-bookworm-slim
+    init: true
+    user: node
+    command: ["node", "/ops/cluster/watch.mjs"]
+    environment:
+      <<: *nodes
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      MONITOR_NAME: ${MONITOR_NAME:-CETECH Medusa production}
+      DISK_MIN_FREE_PERCENT: ${DISK_MIN_FREE_PERCENT:-20}
+      BACKUP_MAX_AGE_HOURS: ${BACKUP_MAX_AGE_HOURS:-8}
+    volumes:
+      - .:/ops:ro
+      - backups:/backups:ro
+    mem_limit: 128m
+
+volumes:
+  etcd:
+  postgres:
+  redis:
+  sentinel:
+  backups:

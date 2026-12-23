@@ -11,7 +11,7 @@ KEEP="${BACKUP_KEEP_DAYS:-14}"
 EVERY="${BACKUP_EVERY_HOURS:-24}"
 dump() {
   name="/backups/cetech_medusa-$(date -u +%Y%m%dT%H%M%SZ).dump"
-  if pg_dump -h medusa-postgres -U medusa -d cetech_medusa -Fc -f "$name.part"; then
+  if pg_dump -h "${BACKUP_PGHOST:-medusa-postgres}" -U medusa -d cetech_medusa -Fc -f "$name.part"; then
     mv "$name.part" "$name"
     echo "backup: wrote $name ($(du -h "$name" | cut -f1))"
   else
@@ -20,6 +20,8 @@ dump() {
   fi
   find /backups -name 'cetech_medusa-*.dump' -mtime +"$KEEP" -print -delete
 }
+# With BACKUP_WAIT=true (compose.cluster.yml), wait until the database exists on this server.
+while [ "${BACKUP_WAIT:-}" = "true" ] && ! psql -h "${BACKUP_PGHOST:-medusa-postgres}" -U medusa -d cetech_medusa -c 'select 1' >/dev/null 2>&1; do sleep 10; done
 # One dump at start, so a new deployment has a backup at once; then on schedule.
 dump
 while true; do

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 21:28 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 21:28.
+**Last updated: 23 Dec 2026, 21:29 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 21:28.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -42,7 +42,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | What | Where |
 |---|---|
 | Three new production servers with automatic takeover | Not created yet; that thread creates them with the owner. The set-up files are written, not merged; four losses rehearsed on three pretend servers: saving paused 6 to 30 seconds and every confirmed basket was kept (that thread's report). [PR 43](https://github.com/WB-DevWorld/CETECH_Medusa/pull/43) is open: it needs green checks and the owner's approval. The real servers are not tested. The move of the database is rehearsed on a throwaway copy (23 Dec, 20:52): 153 of 153 tables equal, every key and sign-in still works |
-| Staging tests: delivery, pickup, MoMo, refund, a plan | Staging is updated and proven: `/release` answers `3469d6b`, all delivery prices of a small basket are right, manual MoMo is offered, the plan company and plans are set up. One fault: the old delivery and pickup options have an old code, so Matlao can't offer **pickup** there. Being corrected on staging; the code fix (`e78ae39` on this branch, tested) waits for the owner's approval. By the code, production doesn't have it |
+| Staging tests: delivery, pickup, MoMo, refund, a plan | Staging is updated and proven: `/release` answers `3469d6b`, all delivery prices of a small basket are right, manual MoMo is offered, the plan company and plans are set up. The delivery check passes from outside. One fault was found and corrected there at 21:28: the old delivery and pickup options had an old code, so Matlao could not offer them. The code fix (`e78ae39` on this branch, tested) waits for the owner's approval; by the code, production doesn't have the fault. **MoMo test running:** orders 20 and 21 were placed as MoMo and hold their stock, not paid. They are ours; please leave them |
 
 ## Outstanding, ours
 
@@ -113,6 +113,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 21:29 | Staging: the delivery check passes, pickup included. MoMo test started: two test orders (20 and 21) placed, stock held, wrong proof and early extension refused |
 | 21:28 | **Staging runs the launch version and it is proven** (`/release` = `3469d6b`): new delivery choices, manual MoMo, the plan company and the plans. A fault found: old codes on the first delivery and pickup options there; fix built and tested, 95 of 95 tests. ERPNext: staging runs PIM 0.29.1 and Bridge 0.22.0; its production update takes turns with the Dokploy maintenance |
 | 21:23 | Taken off the list on the owner's word: who checks MoMo payments, and who handles returns and refunds |
 | 21:23 | Matlao: delivery choices, manual MoMo, the three-step checkout and the policy pages are merged; the owner approved the policy texts for the launch; its production release is on hold (Dokploy maintenance, sign-in change). ERPNext: rehearsal on a copy of production passed, repeated with PIM 0.29.1. Ours: plan payments now say test or real money, built and tested, not merged |

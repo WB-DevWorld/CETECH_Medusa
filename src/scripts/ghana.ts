@@ -15,9 +15,15 @@ export const GHANA = {
  * stay apart and go back to the right company. Any company added to ERPNext later is
  * added with src/scripts/add-company.ts; nothing here limits the list to two.
  */
+/**
+ * Where shoppers collect pickup orders (owner, 23 Dec 2026): CETECH Ghana's shop, the address on
+ * cetechbpa.com/gh. Consolidated Businesses still sells the order (CM-024).
+ */
+export const PICKUP_ADDRESS = "CETECH Ghana, School Junction, Ashaley Botwe"
+
 export const COMPANIES = [
   { code: "cetech", erpnextCompany: "CETECH", location: { name: "CETECH store", address: "To be confirmed", city: "Accra", erpnextWarehouse: "Stores - CETECH", erpnextCostCenter: "Main - CETECH" } },
-  { code: "cb", erpnextCompany: "Consolidated Businesses", location: { name: "Consolidated Businesses store", address: "To be confirmed", city: "Accra", erpnextWarehouse: "Stores - CB", erpnextCostCenter: "Main - CB" } },
+  { code: "cb", erpnextCompany: "Consolidated Businesses", location: { name: "Consolidated Businesses store", address: PICKUP_ADDRESS, city: "Accra", erpnextWarehouse: "Stores - CB", erpnextCostCenter: "Main - CB" } },
 ] as const
 export type CompanyCode = (typeof COMPANIES)[number]["code"]
 
@@ -38,5 +44,38 @@ export const SHOP = {
   defaultChannel: "Matlao shop",
   paystackProviderId: "pp_matlao-paystack_paystack",
   delivery: { type: "shipping", setName: "Delivery", optionName: "Delivery", code: "delivery", description: "Delivered to your address", price: 30, placeholder: true },
-  pickup: { type: "pickup", setName: "Pickup", optionName: "Pick up at the store", code: "pickup", description: "Collect it yourself, free", price: 0, placeholder: false },
+  pickup: { type: "pickup", setName: "Pickup", optionName: "Pick up at the store", code: "pickup", description: "Free. Come yourself or send your own rider once we confirm on WhatsApp that your order is ready, with the exact store or warehouse to collect from (usually CETECH Ghana, School Junction, Ashaley Botwe, Accra). Closed Sundays.", price: 0, placeholder: false },
 } as const
+
+/**
+ * More delivery services beside SHOP.delivery, from CETECH Ghana's published delivery terms
+ * (cetechbpa.com/gh/payment-and-delivery, 9 Apr 2026) and the owner's prices of 23 Dec 2026. Each is a flat-price option on
+ * the company's delivery fulfilment set, so the shopper chooses it at checkout like the GHS 30
+ * Delivery; staff confirm the address and arrange the trip, as they do today.
+ * `freeFrom`: the option costs nothing when the basket's item total (tax-inclusive) is at least
+ * this many cedis (Medusa price rule on `item_total`).
+ * The plain GHS 30 Delivery stays as it is (CM-007) until the Matlao shop moves to these.
+ */
+export const DELIVERY_SERVICES = [
+  {
+    code: "delivery-next-day",
+    optionName: "Next-day delivery in Greater Accra",
+    description: "Inside Greater Accra, delivered the next working day for orders placed by 5:00 pm. Orders after 5:00 pm go a day later. Free on orders of GHS 10,000 or more.",
+    price: 50,
+    freeFrom: 10000,
+  },
+  {
+    code: "delivery-same-day",
+    optionName: "Same-day delivery in Greater Accra",
+    description: "Inside Greater Accra, delivered today for orders paid before 3:00 pm; later orders go the next working day. Free on orders of GHS 10,000 or more paid before 1:00 pm; a free order paid later goes the next working day.",
+    price: 80,
+    freeFrom: 10000,
+  },
+  {
+    code: "delivery-station",
+    optionName: "Outside Greater Accra, by bus",
+    description: "GHS 30 takes it to the Accra station you choose (one that sends goods to your area). The station calls you with its fare to you, which you pay them. If you don't agree with the station, we refund you and take the goods back to our warehouse.",
+    price: 30,
+    freeFrom: null,
+  },
+] as const

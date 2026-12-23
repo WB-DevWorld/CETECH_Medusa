@@ -11,6 +11,7 @@ One current page: what is live, what is off, what comes next. Replace lines when
 
 **Built and switched off, or waiting for set-up**
 
+- More delivery choices and the CETECH Ghana pickup address (CM-031): built; reach staging after merge when the seed runs again (`commerce-seed`), production on the owner's word. Tell the Matlao team (contract, row 4). Once Matlao shows the new options, switch off the plain GHS 30 Delivery with `ACTION=off` `src/scripts/flat-delivery.ts` (owner, 23 Dec: yes; production on the owner's word; `ACTION=on` undoes it).
 - Manual Mobile Money (CM-033, MANUAL-MOMO.md): built. Waits for the owner's MoMo account settings, the seed run again, and the Matlao team's waiting screen. Staff check payments under MoMo payments in the admin.
 
 - Staging releases only after green checks, with rollback: waits for the owner's set-up (CONTINUOUS-DELIVERY.md).

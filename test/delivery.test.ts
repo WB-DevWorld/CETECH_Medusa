@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 // @ts-ignore: plain JavaScript run by the workflows
-import { approved, ownerFiles, readPatterns } from "../scripts/owner-gate.mjs"
+import { approvedBy, approvers, ownerFiles, readPatterns } from "../scripts/owner-gate.mjs"
 // @ts-ignore
 import { checkShop, plain, waitForCommit } from "../scripts/check-live.mjs"
 // @ts-ignore
@@ -30,15 +30,18 @@ test("owner gate: moving a guarded file out still waits", () => {
   assert.deepEqual(ownerFiles([f("docs/old.ts", "src/lib/ghana-tax.ts")], patterns), ["src/lib/ghana-tax.ts"])
 })
 
-test("owner gate: only a trusted person's approval of the exact commit counts", () => {
+test("owner gate: only an administrator's approval of the exact commit counts", async () => {
   const sha = "a".repeat(40)
-  const c = (author_association: string, body: string) => [{ author_association, body }]
-  assert.equal(approved(c("OWNER", `Yes, see the thread.\r\nApproved-SHA: ${sha}\r\n`), sha), true)
-  assert.equal(approved(c("NONE", `Approved-SHA: ${sha}`), sha), false)
-  assert.equal(approved(c("CONTRIBUTOR", `Approved-SHA: ${sha}`), sha), false)
-  assert.equal(approved(c("OWNER", `Approved-SHA: ${"b".repeat(40)}`), sha), false)
-  assert.equal(approved(c("OWNER", `> Approved-SHA: ${sha}`), sha), false)
-  assert.equal(approved([], sha), false)
+  const c = (body: string, login = "owner") => ({ user: { login }, body })
+  assert.deepEqual(approvers([c(`Yes, see the thread.\r\nApproved-SHA: ${sha}\r\n`)], sha), ["owner"])
+  assert.deepEqual(approvers([c(`Approved-SHA: ${"b".repeat(40)}`), c(`> Approved-SHA: ${sha}`), c(`Approved-SHA: ${sha.slice(0, 12)}`)], sha), [])
+  const rights: Record<string, string> = { owner: "admin", dev: "write", stranger: "read" }
+  const may = async (login: string) => rights[login] ?? "none"
+  assert.equal(await approvedBy(["owner"], may), "owner")
+  assert.equal(await approvedBy(["stranger", "owner"], may), "owner")
+  assert.equal(await approvedBy(["dev", "stranger", "nobody"], may), null)
+  assert.equal(await approvedBy([], may), null)
+  await assert.rejects(approvedBy(["owner"], async () => { throw new Error("GitHub answered 500") }))
 })
 
 test("staging branch: a release drops .github and names its commit; a rollback only moves forward", () => {

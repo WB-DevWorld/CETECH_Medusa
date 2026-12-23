@@ -21,7 +21,7 @@ Approved-SHA: <the full last commit>
 <link to the owner's message>
 ```
 
-then re-runs the failed `owner-gate` job. A new commit needs a new approval. Writing the comment without the owner's yes breaks this rule. Agents work through the owner's GitHub account, so GitHub cannot tell the two apart: the comment is a **record**, not proof.
+then re-runs the failed `owner-gate` job. Only a comment from an administrator of this repository counts. A new commit needs a new approval. Writing the comment without the owner's yes breaks this rule. Agents work through the owner's GitHub account, so GitHub cannot tell the two apart: the comment is a **record**, not proof.
 
 The rules are read from the base branch, so a pull request cannot loosen its own list. A pull request could still edit `owner-gate.yml` itself, so **always read a change under `.github/` by eye before merging it**. This has to be closed before merging becomes automatic.
 

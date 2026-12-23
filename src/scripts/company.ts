@@ -6,7 +6,7 @@ import {
   linkSalesChannelsToStockLocationWorkflow,
 } from "@medusajs/medusa/core-flows"
 import { DELIVERY_SERVICES, GHANA, SHOP } from "./ghana"
-import { type ChannelCompanies, channelIdsFor, renamedCompany } from "./channels"
+import { type ChannelCompanies, channelIdsFor, renamedCompany, renamedOptionCode } from "./channels"
 export type { ChannelCompanies }
 
 /** A company of ERPNext whose products this Medusa sells. Any number may be added. */
@@ -141,8 +141,8 @@ export async function ensureDeliveryServices(
 }
 
 /**
- * Renames a company's short word (store channel_companies, its stock location and delivery
- * options). Used once for Consolidated Businesses, `consolidated` -> `cb` (19 Dec 2026), the word
+ * Renames a company's short word (store channel_companies, its stock location, delivery options and
+ * their type codes). Used once for Consolidated Businesses, `consolidated` -> `cb` (19 Dec 2026), the word
  * ERPNext and the Bridge use. Running it again changes nothing. Products carry the word the Bridge
  * gives them; the Bridge sends `cb`.
  */
@@ -165,6 +165,13 @@ export async function renameCompany(container: MedusaContainer, from: string, to
   }
   for (const o of await fulfillment.listShippingOptions({}, { select: ["id", "metadata"], take: 1000 })) {
     if ((o.metadata as any)?.company === from) await fulfillment.updateShippingOptions(o.id, { metadata: { ...(o.metadata ?? {}), company: to } } as never)
+  }
+  // Matlao finds an option by its type code (`cb-delivery`, `cb-pickup`), so an old code hides the option.
+  for (const type of await fulfillment.listShippingOptionTypes({}, { take: 1000 })) {
+    const code = renamedOptionCode(type.code, from, to)
+    if (code === type.code) continue
+    await fulfillment.updateShippingOptionTypes(type.id, { code })
+    logger.info(`Delivery option code ${type.code} is now ${code}`)
   }
   // Products carry the short word too (the Bridge sets it; the samples were seeded with it). The tax rules
   // and Matlao's one-checkout-per-company both read it, so a product left on the old word loses both.

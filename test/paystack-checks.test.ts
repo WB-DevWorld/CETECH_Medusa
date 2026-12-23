@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { chargeMatches, safeCallback, toSubunit } from "../src/modules/matlao-paystack/checks.ts"
+import { chargeMatches, keyMode, paymentMode, safeCallback, toSubunit } from "../src/modules/matlao-paystack/checks.ts"
 
 test("amounts become whole pesewas without float drift", () => {
   assert.equal(toSubunit(19.99), 1999)
@@ -24,4 +24,16 @@ test("the return address must be https, or http on localhost", () => {
   assert.equal(safeCallback("http://evil.example/x"), undefined)
   assert.equal(safeCallback("javascript:alert(1)"), undefined)
   assert.equal(safeCallback(undefined), undefined)
+})
+
+test("a payment says whether it was test or real money, and never guesses", () => {
+  assert.equal(keyMode("sk_test_abc"), "test")
+  assert.equal(keyMode("sk_live_abc"), "live")
+  assert.equal(keyMode("pk_live_abc"), null)
+  assert.equal(keyMode(undefined), null)
+  assert.equal(paymentMode({ matlaoMode: "test" }), "test")
+  assert.equal(paymentMode({ matlaoMode: "test", paystackTxData: { domain: "live" } }), "live", "Paystack's own word wins")
+  assert.equal(paymentMode({ paystackTxRef: "abc" }), null)
+  assert.equal(paymentMode({ paystackTxData: { domain: "something else" } }), null)
+  assert.equal(paymentMode(null), null)
 })

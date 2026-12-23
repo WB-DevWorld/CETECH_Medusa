@@ -2,6 +2,8 @@
 
 How CETECH Medusa goes live on the production Dokploy server. Written 18 Dec 2026 for the launch planned on **19 Dec 2026, evening**. **State, 23 Dec:** steps 1 to 6 and 9 were done on production on 19 Dec with the Paystack test key; no products were published, so steps 7 (live), 8 and 10 to 12 are left. For the launch on **26 Dec 2026** follow [LAUNCH-26-DECEMBER.md](LAUNCH-26-DECEMBER.md), which points back here for the details.
 
+**New servers (the owner, 23 Dec, 20:47):** the launch runs on three new servers. The steps below describe today's single server; the move is LAUNCH-26-DECEMBER.md, Part 3A. On the new servers use their own steps wherever a command names `medusa-postgres` or `medusa-backup`.
+
 This repository is public: the production server's address, the Dokploy dashboard link and the production domain are in the owner's project notes, never here. Below they are `<production domain>` (the Medusa production subdomain) and `<production server>`.
 
 **Rules for the whole launch.** Production is touched only with the owner's typed approval in the current session, one approval per action (AGENTS.md rule 3). The owner types every secret and key. Never delete a volume. Staging stays as it is.

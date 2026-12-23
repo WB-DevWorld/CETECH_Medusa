@@ -59,13 +59,13 @@ check(!!delivery, `Consolidated Businesses delivery offered at GHS 30: ${names.j
 ;({ cart } = await call(`/store/carts/${cart.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: delivery.id } }))
 check(Number(cart.shipping_total) === 30 && Number(cart.total) === 330, `with delivery: shipping GHS ${cart.shipping_total}, total GHS ${cart.total} (300 + 30)`)
 const pickup = shipping_options.find((o) => o.amount === 0 && /^Pick up at the Consolidated Businesses/.test(o.name))
-// The delivery services from the published terms: Greater Accra at GHS 25 and the GHS 30 leg to an
-// Accra bus station, beside the GHS 30 Delivery, each from the basket's company.
-const accra = shipping_options.find((o) => /^Greater Accra delivery from Consolidated Businesses/.test(o.name))
+// The owner's delivery services (23 Dec): next day GHS 50 and same day GHS 80 in Greater Accra, and the
+// GHS 30 leg to an Accra bus station, beside the GHS 30 Delivery, each from the basket's company.
+const accra = shipping_options.find((o) => /^Next-day delivery in Greater Accra from Consolidated Businesses/.test(o.name))
 const station = shipping_options.find((o) => /^Outside Greater Accra, by bus from Consolidated Businesses/.test(o.name))
-check(accra?.amount === 25, `Greater Accra delivery offered at GHS 25 on a GHS 300 basket: ${names.join(", ")}`)
 check(station?.amount === 30, `bus station delivery offered at GHS 30: ${names.join(", ")}`)
-check(shipping_options.find((o) => /^Next-day delivery in Greater Accra from Consolidated/.test(o.name))?.amount === 50, `next-day delivery offered at GHS 50: ${names.join(", ")}`)
+check(!shipping_options.some((o) => /^Greater Accra delivery from/.test(o.name)), "no GHS 25 Greater Accra option (withdrawn by the owner, 23 Dec)")
+check(accra?.amount === 50, `next-day delivery offered at GHS 50: ${names.join(", ")}`)
 check(shipping_options.find((o) => /^Same-day delivery in Greater Accra from Consolidated/.test(o.name))?.amount === 80, `same-day delivery offered at GHS 80: ${names.join(", ")}`)
 ;({ cart } = await call(`/store/carts/${cart.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: pickup.id } }))
 check(Number(cart.shipping_total) === 0 && Number(cart.total) === 300 && cart.shipping_methods.length === 1, `switched to pickup: one shipping method, shipping GHS ${cart.shipping_total}, total GHS ${cart.total}`)
@@ -135,7 +135,7 @@ for (let i = 0; i < 20 && !flagged; i++) {
 check(Array.isArray(flagged) && flagged.length === 1 && /withdrawn after basket/.test(flagged[0].title), `order marked for staff (MX-002): ${JSON.stringify(flagged)}`)
 await call(`/admin/orders/${lateDone.order.id}/cancel`, { method: "POST", token })
 await call(`/admin/products/${late.id}`, { method: "DELETE", token })
-// Free Greater Accra delivery from GHS 10,000 of goods (published terms); the bus station leg stays GHS 30.
+// Free next-day Greater Accra delivery from GHS 10,000 of goods (published terms); the bus station leg stays GHS 30.
 const bigHandle = `smoke-big-${Date.now()}`
 const { product: big } = await call("/admin/products", { method: "POST", token, body: {
   title: "Smoke test, large order", handle: bigHandle, status: "published",
@@ -148,11 +148,11 @@ let { cart: fourth } = await call("/store/carts", { method: "POST", store: true,
 ;({ cart: fourth } = await call(`/store/carts/${fourth.id}`, { method: "POST", store: true, body: { email: "smoke@example.test", shipping_address: { first_name: "Smoke", last_name: "Test", address_1: "1 Test Road", city: "Accra", country_code: "gh", phone: "0200000000" } } }))
 const priced = async () => (await call(`/store/shipping-options?cart_id=${fourth.id}`, { store: true })).shipping_options
 let opts = await priced()
-check(opts.find((o) => /^Greater Accra delivery from Consolidated/.test(o.name))?.amount === 25, `GHS 5,000 of goods: Greater Accra delivery still GHS 25`)
+check(opts.find((o) => /^Next-day delivery in Greater Accra from Consolidated/.test(o.name))?.amount === 50, `GHS 5,000 of goods: next-day delivery still GHS 50`)
 ;({ cart: fourth } = await call(`/store/carts/${fourth.id}/line-items/${fourth.items[0].id}`, { method: "POST", store: true, body: { quantity: 2 } }))
 opts = await priced()
-const free = opts.find((o) => /^Greater Accra delivery from Consolidated/.test(o.name))
-check(free?.amount === 0, `GHS 10,000 of goods: Greater Accra delivery free: ${opts.map((o) => `${o.name} ${o.amount}`).join(", ")}`)
+const free = opts.find((o) => /^Next-day delivery in Greater Accra from Consolidated/.test(o.name))
+check(free?.amount === 0, `GHS 10,000 of goods: next-day delivery free: ${opts.map((o) => `${o.name} ${o.amount}`).join(", ")}`)
 check(opts.find((o) => /^Outside Greater Accra, by bus from Consolidated/.test(o.name))?.amount === 30, "GHS 10,000 of goods: bus station leg still GHS 30")
 ;({ cart: fourth } = await call(`/store/carts/${fourth.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: free.id } }))
 check(Number(fourth.shipping_total) === 0 && Number(fourth.total) === 10000, `free delivery in the total: shipping GHS ${fourth.shipping_total}, total GHS ${fourth.total}`)

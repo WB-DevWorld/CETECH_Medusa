@@ -58,18 +58,11 @@ export const SHOP = {
  */
 export const DELIVERY_SERVICES = [
   {
-    code: "delivery-accra",
-    optionName: "Greater Accra delivery",
-    description: "Inside Greater Accra, 4 to 5 working days. Free on orders of GHS 10,000 or more.",
-    price: 25,
-    freeFrom: 10000,
-  },
-  {
     code: "delivery-next-day",
     optionName: "Next-day delivery in Greater Accra",
-    description: "Inside Greater Accra, delivered the next working day for orders placed by 5:00 pm. Orders after 5:00 pm go a day later.",
+    description: "Inside Greater Accra, delivered the next working day for orders placed by 5:00 pm. Orders after 5:00 pm go a day later. Free on orders of GHS 10,000 or more.",
     price: 50,
-    freeFrom: null,
+    freeFrom: 10000,
   },
   {
     code: "delivery-same-day",

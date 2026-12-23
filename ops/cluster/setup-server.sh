@@ -1,17 +1,24 @@
 #!/bin/bash
 # First start of one of the three production servers (Ubuntu 24.04). Paste it as the instance's
 # "Customization Script" in Horizon, the same for all three, or run it once as root. Safe to run again.
-# It lets Dokploy sign in as root with the server's own SSH key only, closes everything public but
+# It lets the server's own SSH key (a person's) and Dokploy's sign in as root, closes everything public but
 # SSH, opens the private network to the other two servers and the load balancer, and adds swap.
 # Its log: /var/log/cetech-setup.log
 set -eu
 exec > >(tee -a /var/log/cetech-setup.log) 2>&1
 PRIVATE_NET=10.77.0.0/24
+# Filled in when pasting, never in this public repository: Dokploy's PUBLIC key and its server's
+# address. The key then works only from that address. Leave empty to add it later. No secrets here.
+DOKPLOY_PUBLIC_KEY=""
+DOKPLOY_ADDRESS=""
 
 # Root signs in with the same key as the image's own `ubuntu` user; nobody signs in with a password.
 [ -s /home/ubuntu/.ssh/authorized_keys ] || { echo "no SSH key found: stopping before anything is closed"; exit 1; }
 install -d -m 700 /root/.ssh
 install -m 600 /home/ubuntu/.ssh/authorized_keys /root/.ssh/authorized_keys
+if [ -n "$DOKPLOY_PUBLIC_KEY" ]; then
+  echo "from=\"${DOKPLOY_ADDRESS:?set it with the key}\" $DOKPLOY_PUBLIC_KEY" >> /root/.ssh/authorized_keys
+fi
 printf '%s\n' 'PasswordAuthentication no' 'KbdInteractiveAuthentication no' 'PermitRootLogin prohibit-password' > /etc/ssh/sshd_config.d/00-cetech.conf
 systemctl reload ssh || true
 

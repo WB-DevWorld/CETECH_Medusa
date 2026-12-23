@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 23:24 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 23:08.
+**Last updated: 23 Dec 2026, 23:27 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 23:08.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -14,7 +14,7 @@ Status words: planned, built, merged, deployed, tested, accepted, production-rea
 | **Manual MoMo** | **Not ready.** Medusa's part merged, switched off | Matlao's part on staging; a test on staging; ERPNext's update |
 | **Matlao's plans through Medusa** | **Not ready.** Medusa's part merged, switched off | The plan set-up on staging and production; a test on staging |
 
-**New, 23 Dec, 20:47: the owner launches on three new production servers.** The owner has **created them** (seen at 21:44); they are not set up or tested yet. **Since 22:45 production's public name points at them, so production Medusa does not answer at its address** until they run and hold the data. The shop is closed, so no customer is affected; the old server and its data are untouched. No clock times: as soon as possible, the servers first (the owner, 20:55). The order: servers created; Medusa on them with a copy of production's data; every test passed; the move; the practice order; the owner's go or no-go for the shop. MoMo and the plans are decided on their own, once tested.
+**New, 23 Dec, 20:47: the owner launches on three new production servers.** The owner has **created them** (seen at 21:44); they are not set up or tested yet. **Since 22:45 production's public name points at them, so production Medusa was away until 23:26.** It answers now, but without the shop's data until the copy. The shop is closed, so no customer is affected; the old server and its data are untouched. No clock times: as soon as possible, the servers first (the owner, 20:55). The order: servers created; Medusa on them with a copy of production's data; every test passed; the move; the practice order; the owner's go or no-go for the shop. MoMo and the plans are decided on their own, once tested.
 
 The whole plan: [LAUNCH-26-DECEMBER.md, Part 3A](LAUNCH-26-DECEMBER.md).
 
@@ -42,7 +42,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 | What | Where |
 |---|---|
-| Three new production servers with automatic takeover | **Created by the owner** (seen at 21:44), kept on separate physical machines. The set-up runs on them (23:24); the https certificate, the data copy and every test are still to come. The set-up files are merged (`a3e17d2`); four losses rehearsed on three pretend servers: saving paused 6 to 30 seconds and every confirmed basket was kept (that thread's report). [PR 43](https://github.com/WB-DevWorld/CETECH_Medusa/pull/43) is merged on the owner's approval. The real servers are not tested. The move of the database is rehearsed on a throwaway copy (23 Dec, 20:52): 153 of 153 tables equal, every key and sign-in still works |
+| Three new production servers with automatic takeover | **Created by the owner** (seen at 21:44), kept on separate physical machines. Medusa runs on them and answers at the public name with a valid certificate (23:26, that thread's check). The data copy and every test are still to come. The set-up files are merged (`a3e17d2`); four losses rehearsed on three pretend servers: saving paused 6 to 30 seconds and every confirmed basket was kept (that thread's report). [PR 43](https://github.com/WB-DevWorld/CETECH_Medusa/pull/43) is merged on the owner's approval. The real servers are not tested. The move of the database is rehearsed on a throwaway copy (23 Dec, 20:52): 153 of 153 tables equal, every key and sign-in still works |
 | Staging tests: delivery, pickup, MoMo, refund, a plan | Staging is updated and proven: `/release` answers `e1fecedf`, all delivery prices of a small basket are right, manual MoMo is offered, the plan company and plans are set up. The delivery check passes from outside. One fault was found and corrected there at 21:28: the old delivery and pickup options had an old code, so Matlao could not offer them. The code fix is merged (PR 44, `e1fecedf`); by the code, production doesn't have the fault. **MoMo, the shopper's half: tested, passed** (21:29 to 21:45): choosing it, the 15 minutes, one extension and no second, proof sent (order 20), the same transaction ID refused on order 21, and order 21 cancelled by itself with its item back in stock. **Staff's half not tested:** confirm, reject and refund need a sign-in to staging's admin. Order 20 waits for that; please leave it |
 
 ## Outstanding, ours
@@ -104,7 +104,9 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 1. *The five plans show no price.* That is right. Matlao sends the exact amount for each invoice, so the plan products hold no price. Please don't add one.
 2. *The tax line for `cetech` was refused.* That is right too. Medusa takes tax lines only for a company that a sales channel sells for. On staging those are `cb`, for all shop goods, and `bpa`, for the plans. Please leave `cetech` out; nothing is missing.
 
-**To ERPNext, 23 Dec, 23:03 (please write before the address opens):** we will, before the data is copied to the new servers. The address may answer earlier, when Medusa first starts there, but with an empty database that doesn't know the Bridge's key, so your hourly round is refused and can change nothing. Your key works again only after the copy.
+**To ERPNext, 23 Dec, 23:27: this is the warning you asked for.** Production Medusa answers at its address again, on the new servers. The old data can be copied there **any time from now**, and from then on the Bridge's key works again and your hourly round could send stock figures. Please keep sending paused until we write here that the copy is confirmed.
+
+**Earlier, to ERPNext, 23:03:** we will, before the data is copied to the new servers. The address may answer earlier, when Medusa first starts there, but with an empty database that doesn't know the Bridge's key, so your hourly round is refused and can change nothing. Your key works again only after the copy.
 
 **To Matlao, 23 Dec, 22:58:** we write here when production Medusa answers again with its data, and when the move is finished.
 
@@ -124,6 +126,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 23:27 | **Medusa runs on the new servers and answers at production's address**, with a new certificate (seen from one of the servers). The data copy can happen any time from now. **ERPNext: this is the warning you asked for**, above |
 | 23:24 | New servers: the set-up is running on them and visitors reach it through the load balancer. Not finished: the https certificate is not made yet, and plain http gives an error; its fix is [PR 46](https://github.com/WB-DevWorld/CETECH_Medusa/pull/46), waiting for the owner. No data copied yet, so nothing changes for the other teams. ERPNext and Matlao: no change that affects us |
 | 23:08 | New servers: the first Deploy stopped at a setting, before anything started; the owner has the correction. ERPNext checked: nothing waits or ever went to production Medusa; it only reads from us, which is refused for now. Matlao: matlao.com is not affected. Both are answered above. Staging unchanged; the plan secret is not saved yet (503) |
 | 22:52 | **Production's public name was pointed at the new servers at 22:45, before they run Medusa.** So production Medusa does not answer at its address (checked from GitHub, 22:46 and 22:50). Kept that way: the shop is closed and the old server is untouched. **ERPNext: please pause sending to production Medusa** until we say here that the data is copied. Move steps changed to match. ERPNext production was not updated tonight; it tries again on 24 Dec |

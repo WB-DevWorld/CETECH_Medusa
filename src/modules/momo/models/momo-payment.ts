@@ -1,6 +1,6 @@
 import { model } from "@medusajs/framework/utils"
 
-// One manual MoMo payment per order (CM-032). The screenshot is kept here, private to staff,
+// One manual MoMo payment per order (CM-033). The screenshot is kept here, private to staff,
 // and is never served to the shop.
 const MomoPayment = model.define("momo_payment", {
   id: model.id({ prefix: "momo" }).primaryKey(),

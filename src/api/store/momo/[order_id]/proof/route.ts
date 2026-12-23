@@ -4,7 +4,7 @@ import { accountFrom, cleanTransactionId, open, readProof, view } from "../../..
 import { ensureRecord, momoOrder, momoService } from "../../../../../lib/momo-store"
 
 // POST /store/momo/:order_id/proof {email, transaction_id, screenshot}: "I have made payment"
-// (CM-032). Both are required. The payment then waits for staff, who confirm or reject it in the
+// (CM-033). Both are required. The payment then waits for staff, who confirm or reject it in the
 // admin; the shop tells the shopper to check again within 1 hour. A transaction ID already given
 // for another order is refused. Staff are alerted (ALERT_WEBHOOK_URL), without customer details.
 export async function POST(req: MedusaRequest, res: MedusaResponse) {

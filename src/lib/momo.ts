@@ -1,4 +1,4 @@
-// Manual Mobile Money (owner, 23 Dec 2026, CM-032): the shopper sends the money from their own
+// Manual Mobile Money (owner, 23 Dec 2026, CM-033): the shopper sends the money from their own
 // phone to the shop's MoMo account, then gives the transaction ID and a screenshot. The order is
 // placed at once (so its stock is held) but its payment is only authorised; staff confirm it
 // (capture) or reject it (the order is cancelled). An order whose proof does not arrive in time

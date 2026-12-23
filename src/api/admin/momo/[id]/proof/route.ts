@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { momoService } from "../../../../../lib/momo-store"
 
-// GET /admin/momo/:id/proof: the shopper's screenshot, for staff only (CM-032).
+// GET /admin/momo/:id/proof: the shopper's screenshot, for staff only (CM-033).
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const [record] = (await momoService(req.scope).listMomoPayments({ id: req.params.id })) as any[]
   if (!record?.proof) {

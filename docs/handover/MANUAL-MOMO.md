@@ -1,4 +1,4 @@
-# Manual Mobile Money (CM-032)
+# Manual Mobile Money (CM-033)
 
 The owner asked on 23 Dec 2026 for a "pay on your phone" option, for the shop to have before 26 Dec. The shopper sends the money from their own phone (USSD or the MoMo app) to the shop's MoMo account. They then give the transaction ID and a screenshot, and staff confirm the payment. Paystack (card and Paystack Mobile Money) stays as it is.
 

@@ -6,7 +6,7 @@ import { MOMO_MODULE } from "../modules/momo"
 import type MomoModuleService from "../modules/momo/service"
 import { holdEnds, MOMO_PROVIDER_ID, type MomoRecord } from "./momo"
 
-// Reading and changing manual MoMo payments (CM-032); the rules are in ./momo.ts.
+// Reading and changing manual MoMo payments (CM-033); the rules are in ./momo.ts.
 
 export type OrderFacts = {
   id: string

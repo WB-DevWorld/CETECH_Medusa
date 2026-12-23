@@ -3,7 +3,7 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { isExpired } from "../lib/momo"
 import { cancelHeld, momoService } from "../lib/momo-store"
 
-// CM-032: every minute, an order paid by manual MoMo whose hold ran out (15 minutes, or 30 with
+// CM-033: every minute, an order paid by manual MoMo whose hold ran out (15 minutes, or 30 with
 // the one extension) without proof is cancelled, so its stock goes back on sale. A payment sent
 // for confirmation is never cancelled here: staff confirm or reject it.
 export default async function momoExpire(container: MedusaContainer) {

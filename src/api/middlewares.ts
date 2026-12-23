@@ -85,7 +85,7 @@ export function alertingErrorHandler(error: unknown, req: MedusaRequest, res: Me
 export default defineMiddlewares({
   routes: [
     { matcher: "/admin*", middlewares: [bridgeGuard] },
-    // A MoMo screenshot is up to 3 MB, sent as base64 (CM-032).
+    // A MoMo screenshot is up to 3 MB, sent as base64 (CM-033).
     { matcher: "/store/momo/:order_id/proof", methods: ["POST"], bodyParser: { sizeLimit: "5mb" } },
   ],
   errorHandler: alertingErrorHandler,

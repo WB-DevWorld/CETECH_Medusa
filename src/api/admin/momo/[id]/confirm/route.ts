@@ -4,7 +4,7 @@ import { capturePaymentWorkflow } from "@medusajs/medusa/core-flows"
 import { MOMO_PROVIDER_ID } from "../../../../../lib/momo"
 import { momoService, orderFacts } from "../../../../../lib/momo-store"
 
-// POST /admin/momo/:id/confirm: staff saw the money arrive in the MoMo account (CM-032). The
+// POST /admin/momo/:id/confirm: staff saw the money arrive in the MoMo account (CM-033). The
 // order's payment is captured, so the order counts as paid. The MoMo transaction ID becomes the
 // payment's `data.reference`, which the Commerce Bridge records as the payment reference in ERPNext.
 export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse) {

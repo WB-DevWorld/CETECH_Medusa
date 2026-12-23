@@ -3,7 +3,7 @@ import { accountFrom, canExtend, extendedEnd, view } from "../../../../../lib/mo
 import { ensureRecord, momoOrder, momoService } from "../../../../../lib/momo-store"
 
 // POST /store/momo/:order_id/extend {email}: the one extra 15 minutes, offered when 5 minutes or
-// fewer are left (CM-032). A second request, or one too early, is refused.
+// fewer are left (CM-033). A second request, or one too early, is refused.
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const body = (req.body ?? {}) as { email?: string }
   const order = await momoOrder(req, res, body.email)

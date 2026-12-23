@@ -26,7 +26,7 @@ const modules: Record<string, unknown>[] = [
   { resolve: "@medusajs/medusa/tax", options: { providers: [{ resolve: "./src/modules/ghana-tax", id: "ghana" }] } },
 ]
 
-// Manual Mobile Money (CM-032): its own table, always present so its migration runs everywhere.
+// Manual Mobile Money (CM-033): its own table, always present so its migration runs everywhere.
 modules.push({ resolve: "./src/modules/momo" })
 
 const paymentProviders: Record<string, unknown>[] = []

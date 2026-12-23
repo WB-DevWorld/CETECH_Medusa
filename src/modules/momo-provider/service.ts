@@ -2,7 +2,7 @@ import crypto from "node:crypto"
 import { AbstractPaymentProvider, PaymentActions, PaymentSessionStatus } from "@medusajs/framework/utils"
 
 /**
- * Manual Mobile Money (CM-032), provider id pp_momo_momo. Like Medusa's own manual provider, a
+ * Manual Mobile Money (CM-033), provider id pp_momo_momo. Like Medusa's own manual provider, a
  * payment is authorised at checkout so the order is placed and its stock held; no money has been
  * checked yet. Staff capture it from MoMo payments in the admin once the transfer is in the
  * account, or reject it and the order is cancelled. A refund is sent by hand from the MoMo

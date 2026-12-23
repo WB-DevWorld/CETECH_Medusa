@@ -1,4 +1,4 @@
-// End-to-end check of manual Mobile Money (CM-032) on a NON-production server: an order paid by
+// End-to-end check of manual Mobile Money (CM-033) on a NON-production server: an order paid by
 // MoMo is placed with its stock held; the waiting screen's facts; the one extension; proof
 // (transaction ID and screenshot) refused when wrong, accepted when right; a reused transaction
 // ID refused; staff see it, open the screenshot and confirm it (the payment is captured); an

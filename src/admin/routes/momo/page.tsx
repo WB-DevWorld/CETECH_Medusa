@@ -3,7 +3,7 @@ import { CreditCard } from "@medusajs/icons"
 import { Alert, Badge, Button, Container, Heading, Table, Text } from "@medusajs/ui"
 import { useCallback, useEffect, useState } from "react"
 
-// MoMo payments (CM-032): staff check each manual Mobile Money payment against the MoMo
+// MoMo payments (CM-033): staff check each manual Mobile Money payment against the MoMo
 // account's own statement (never the screenshot alone), then Confirm (the order is paid) or
 // Reject with a reason (the order is cancelled and its stock goes back on sale).
 

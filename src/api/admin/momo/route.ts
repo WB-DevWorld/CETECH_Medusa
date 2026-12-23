@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { momoService, orderFacts } from "../../../lib/momo-store"
 
-// GET /admin/momo?status=submitted: manual MoMo payments for staff (CM-032), newest first, with
+// GET /admin/momo?status=submitted: manual MoMo payments for staff (CM-033), newest first, with
 // each order's number, email and total. The screenshot is fetched separately (./[id]/proof).
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const status = typeof req.query.status === "string" && req.query.status ? req.query.status : undefined

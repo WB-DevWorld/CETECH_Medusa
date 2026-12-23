@@ -28,16 +28,21 @@ export type Gap = {
   kind: "no-order" | "no-session"
   cartId?: string | null
   refused?: string | null
+  /** A Matlao plan (CM-032), not a shop basket. */
+  plan?: boolean
 }
 
-/** True when a transaction was started by this Medusa (initiatePayment sets source "matlao-shop"). */
-export function isOurs(tx: PaystackTx): boolean {
+/** What a transaction started by this Medusa pays for (initiatePayment sets the source), or null for any other. */
+export function sourceOf(tx: PaystackTx): "matlao-shop" | "matlao-plan" | null {
   let meta = tx.metadata
   if (typeof meta === "string") {
-    try { meta = JSON.parse(meta) } catch { return false }
+    try { meta = JSON.parse(meta) } catch { return null }
   }
-  return !!meta && typeof meta === "object" && (meta as { source?: unknown }).source === "matlao-shop"
+  const source = meta && typeof meta === "object" ? (meta as { source?: unknown }).source : null
+  return source === "matlao-shop" || source === "matlao-plan" ? source : null
 }
+
+export const isOurs = (tx: PaystackTx): boolean => sourceOf(tx) !== null
 
 /**
  * The successful transactions of ours, paid more than `graceMs` ago, that have no order.
@@ -60,6 +65,7 @@ export function findGaps(txs: PaystackTx[], byRef: Map<string, SessionFacts>, no
       kind: facts ? "no-order" : "no-session",
       cartId: facts?.cart_id ?? null,
       refused: facts?.refused ?? null,
+      plan: sourceOf(tx) === "matlao-plan",
     })
   }
   return gaps
@@ -73,7 +79,7 @@ export function describeGap(g: Gap): string {
     : g.refused
       ? `Medusa refused the charge: ${g.refused}`
       : `the cart ${g.cartId ?? "(unknown)"} was not completed`
-  return `${g.reference}: ${money} paid ${g.paidAt}, no order; ${why}`
+  return `${g.reference}${g.plan ? " (Matlao plan)" : ""}: ${money} paid ${g.paidAt}, no order; ${why}`
 }
 
 export type GapState = { open: Map<string, { since: number; lastSent: number }> }

@@ -47,6 +47,10 @@ jobs:
       # The smoke test listens here for the server's signed order messages to the Bridge.
       BRIDGE_WEBHOOK_URL: http://localhost:9911/hook
       BRIDGE_WEBHOOK_SECRET: test-only-bridge-webhook-secret-0000000001
+      # Matlao's plan payments (CM-032): scripts/smoke-plans.mjs plays Matlao and Paystack.
+      MATLAO_PLANS_SECRET: test-only-matlao-plans-secret-0000000001
+      MATLAO_PLANS_RETURN_URL: http://localhost:3000/api/billing/medusa/return
+      MATLAO_PLANS_WEBHOOK_URL: http://localhost:9912/hook
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -62,6 +66,8 @@ jobs:
         run: pnpm seed
         env:
           PAYSTACK_SECRET_KEY: ""
+          # Plan payments need Paystack, so a server at this stage has them off too.
+          MATLAO_PLANS_SECRET: ""
       - name: Seed again with Paystack; it must add the provider and make nothing twice
         run: |
           pnpm seed
@@ -82,7 +88,8 @@ jobs:
           grep -q "CETECH Next.js shop now sells: cb$" /tmp/only.log
       - name: Start the server and run the checkout smoke test
         run: |
-          pnpm dev > /tmp/medusa.log 2>&1 &
+          # The server's calls to Paystack go to the pretend one in scripts/smoke-plans.mjs, never outside.
+          NODE_OPTIONS="--require $PWD/scripts/fake-paystack.cjs" pnpm dev > /tmp/medusa.log 2>&1 &
           for i in $(seq 1 90); do curl -sf http://localhost:9000/health && break; sleep 2; done
           export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-checkout.mjs
@@ -114,6 +121,15 @@ jobs:
           ACTION=off pnpm exec medusa exec ./src/scripts/flat-delivery.ts | grep -q "already off"
           ACTION=on pnpm exec medusa exec ./src/scripts/flat-delivery.ts
           test "$(sql "$q")" = 0
+      - name: Matlao's plan payments, start to refund, sold by a second company (CM-032)
+        run: |
+          export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
+          COMPANY_CODE=bpa COMPANY_NAME="BPA CETECH GLOBAL LTD" COMPANY_WAREHOUSE="Stores - BPA" COMPANY_COST_CENTER="Main - BPA" pnpm exec medusa exec ./src/scripts/add-company.ts
+          # Set up twice (safe to repeat), after a start with another company (the plans move).
+          for company in cb bpa bpa; do COMPANY_CODE=$company pnpm exec medusa exec ./src/scripts/matlao-plans.ts | tee /tmp/plans.log; done
+          grep -q "sold by bpa" /tmp/plans.log
+          if grep -q "Made \|is now sold" /tmp/plans.log; then echo "The second set-up changed something"; exit 1; fi
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-plans.mjs
       - name: The production readiness check runs (and says NOT READY on a CI database)
         run: |
           pnpm exec medusa exec ./src/scripts/launch-readiness.ts > /tmp/readiness.log 2>&1 || true

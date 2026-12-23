@@ -8,6 +8,7 @@
 //   a Paystack key is required and must be live (a test key only with PAYSTACK_ALLOW_TEST_KEY=true,
 //   for the launch rehearsal); every address is https, not localhost and not a staging address;
 //   the simulated payment provider and sample products are refused; secrets are long and differ.
+// - Everywhere: once MATLAO_PLANS_SECRET is set, the other plan payment settings must be right too.
 //
 // This file needs no Medusa, so the tests can run it directly.
 
@@ -45,6 +46,8 @@ export function launchCheck(env: Env): LaunchCheck {
   }
   if (key && !live && !test) problems.push("PAYSTACK_SECRET_KEY is not a Paystack secret key (it should start sk_live_ or sk_test_; a pk_ key is the public one)")
   if (live && !production) problems.push("PAYSTACK_SECRET_KEY is a LIVE key, but this is not production (MEDUSA_ENV is not production). Use the test key here")
+
+  problems.push(...plansProblems(env, production))
 
   if (!production) return { production, problems, warnings }
 
@@ -89,4 +92,41 @@ export function assertLaunchSettings(env: Env, log: (line: string) => void = (l)
   if (problems.length) {
     throw new Error(`Medusa will not start with these settings:\n- ${problems.join("\n- ")}`)
   }
+}
+
+// Matlao's plan payments (CM-032, ./matlao-plans.ts): on only when every setting is right.
+const MIN_PLANS_SECRET = 32
+export type PlansConfig = { secret: string; returnUrl: string; webhookUrl: string }
+
+const LOCAL = ["localhost", "127.0.0.1"]
+
+function addressProblem(name: string, value: string, production: boolean): string | null {
+  let url: URL
+  try { url = new URL(value) } catch { return `${name} must be a full address (https://...)` }
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && LOCAL.includes(url.hostname) && !production)) return `${name} must use https`
+  if (production && LOCAL.includes(url.hostname)) return `${name} points at ${url.hostname}, which is not a public address`
+  if (production && url.hostname.includes("staging")) return `${name} points at a staging address (${url.hostname})`
+  return null
+}
+
+/** What is wrong with the plan settings; empty when they are right, or when the feature is off. */
+export function plansProblems(env: Env, production = env.MEDUSA_ENV === "production"): string[] {
+  const secret = env.MATLAO_PLANS_SECRET?.trim()
+  if (!secret) return []
+  const problems: string[] = []
+  if (secret.length < MIN_PLANS_SECRET) problems.push(`MATLAO_PLANS_SECRET must be at least ${MIN_PLANS_SECRET} characters (openssl rand -hex 32)`)
+  if (!env.PAYSTACK_SECRET_KEY?.trim()) problems.push("MATLAO_PLANS_SECRET is set, but PAYSTACK_SECRET_KEY is not: plan payments need Paystack")
+  for (const name of ["MATLAO_PLANS_RETURN_URL", "MATLAO_PLANS_WEBHOOK_URL"] as const) {
+    const value = env[name]?.trim()
+    const problem = value ? addressProblem(name, value, production) : `${name} must be set when MATLAO_PLANS_SECRET is`
+    if (problem) problems.push(problem)
+  }
+  return problems
+}
+
+/** The settings, or null when plan payments are off or a setting is wrong. */
+export function plansConfig(env: Env = process.env): PlansConfig | null {
+  const secret = env.MATLAO_PLANS_SECRET?.trim()
+  if (!secret || plansProblems(env).length) return null
+  return { secret, returnUrl: env.MATLAO_PLANS_RETURN_URL!.trim(), webhookUrl: env.MATLAO_PLANS_WEBHOOK_URL!.trim() }
 }

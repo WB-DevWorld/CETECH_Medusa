@@ -8,9 +8,10 @@ import type {
   UpdatePaymentInput,
   UpdatePaymentOutput,
 } from "@medusajs/framework/types"
+import { PLAN_PURPOSE } from "../../lib/matlao-plans"
 import { CHANNELS, chargeMatches, safeCallback, toSubunit } from "./checks"
 
-type Options = { secret_key: string; callback_url?: string; disable_retries?: boolean; debug?: boolean }
+type Options = { secret_key: string; callback_url?: string; plans_callback_url?: string; disable_retries?: boolean; debug?: boolean }
 type PaystackApi = { requestPaystackAPI(request: { path: string; method: string; body?: unknown }): Promise<{ status: boolean; message?: string; data: any }> }
 
 /**
@@ -20,15 +21,19 @@ type PaystackApi = { requestPaystackAPI(request: { path: string; method: string;
  * - it records the exact pesewas and currency each session asked for, and a paid
  *   transaction for any other amount or currency is refused, not captured;
  * - the hosted page offers MoMo and card only;
- * - the shopper returns to Matlao's shop (callback_url), not to Paystack's default.
+ * - the shopper returns to Matlao's shop (callback_url), not to Paystack's default. A member
+ *   paying for a Matlao plan (CM-032) returns to Matlao's plans page (plans_callback_url). Both
+ *   addresses are server settings: a request can only say which of the two it is.
  */
 class MatlaoPaystackService extends PaystackPaymentProcessor {
   static identifier = "matlao-paystack"
   private readonly callbackUrl: string | undefined
+  private readonly plansCallbackUrl: string | undefined
 
   constructor(cradle: Record<string, unknown>, options: Options) {
     super(cradle, options)
     this.callbackUrl = safeCallback(options.callback_url)
+    this.plansCallbackUrl = safeCallback(options.plans_callback_url)
   }
 
   private api(): PaystackApi {
@@ -37,7 +42,8 @@ class MatlaoPaystackService extends PaystackPaymentProcessor {
 
   async initiatePayment(input: InitiatePaymentInput): Promise<InitiatePaymentOutput> {
     const { data, amount, currency_code } = input
-    const { email, session_id } = (data ?? {}) as { email?: string; session_id?: string }
+    const { email, session_id, purpose, matlao_invoice } = (data ?? {}) as { email?: string; session_id?: string; purpose?: string; matlao_invoice?: string }
+    const plan = purpose === PLAN_PURPOSE
     if (!email) throw new MedusaError(MedusaError.Types.INVALID_DATA, "An email address is needed to pay with Paystack")
     const subunit = toSubunit(amount)
     const currency = String(currency_code).toUpperCase()
@@ -49,8 +55,8 @@ class MatlaoPaystackService extends PaystackPaymentProcessor {
         email,
         currency,
         channels: CHANNELS,
-        callback_url: this.callbackUrl,
-        metadata: JSON.stringify({ session_id, source: "matlao-shop" }),
+        callback_url: plan ? this.plansCallbackUrl : this.callbackUrl,
+        metadata: JSON.stringify(plan ? { session_id, source: PLAN_PURPOSE, matlao_invoice } : { session_id, source: "matlao-shop" }),
       },
     })
     if (!result?.status) throw new MedusaError(MedusaError.Types.UNEXPECTED_STATE, `Paystack did not start the payment: ${result?.message ?? "no answer"}`)

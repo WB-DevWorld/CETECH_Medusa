@@ -14,6 +14,8 @@ In the commands below, `$S` is `https://medusastaging.cetechbpa.com` and `$PK` i
 
 ## A. Delivery choices (CM-031)
 
+`MEDUSA_URL=$S MEDUSA_PUBLISHABLE_KEY=$PK node scripts/check-delivery.mjs` does steps 3 to 5 by itself; with `FLAT=off` it checks step 6 while the old option is off.
+
 1. **The seed's log** says it made the next-day, same-day and station options, and set the store's address to CETECH Ghana, School Junction, Ashaley Botwe. A second seed run says neither again. Pass: both true.
 2. **Medusa Admin, Settings, Locations**: the CB location shows that address, and its shipping options list "Delivery" (GHS 30), "Next-day delivery in Greater Accra" (GHS 50), "Same-day delivery in Greater Accra" (GHS 80), "Outside Greater Accra, by bus" (GHS 30) and "Pick up at the store" (free). Pass: all five, with those prices.
 3. **A small basket.** Make a cart in the Matlao region with the product, a Greater Accra address, then `GET $S/store/shipping-options?cart_id=<cart>` with header `x-publishable-api-key: $PK`. Pass: next-day 50, same-day 80, station 30, pickup 0, each with its description.

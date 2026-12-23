@@ -67,9 +67,9 @@ export const DELIVERY_SERVICES = [
   {
     code: "delivery-same-day",
     optionName: "Same-day delivery in Greater Accra",
-    description: "Inside Greater Accra, delivered today for orders placed before 3:00 pm. Orders after 3:00 pm go the next working day.",
+    description: "Inside Greater Accra, delivered today for orders paid before 3:00 pm; later orders go the next working day. Free on orders of GHS 10,000 or more paid before 1:00 pm; a free order paid later goes the next working day.",
     price: 80,
-    freeFrom: null,
+    freeFrom: 10000,
   },
   {
     code: "delivery-station",

@@ -20,6 +20,8 @@ During checking hours, look at least every 30 minutes. The shopper was promised 
 4. All match: press **Confirm**. The order becomes paid, and the transaction ID is kept as the payment reference. ERPNext picks it up at its next read (up to an hour).
 5. Anything does not match: press **Reject** and give a short reason the shopper can read, for example "We have not received this payment" or "The amount received was GHS 200, not GHS 250". The order is cancelled and its stock goes back on sale.
 
+**Always confirm here**, not with "Capture payment" on the order: only Confirm records the transaction ID. If someone does capture it on the order, Medusa keeps the order and shows it as confirmed.
+
 **Not sure?** Don't reject yet. Call or WhatsApp the shopper with the order number. If the money comes in less than the total, reject it and send the money back (section 3).
 
 ## 2. Holds that run out

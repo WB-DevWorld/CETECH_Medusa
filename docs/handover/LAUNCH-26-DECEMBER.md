@@ -78,7 +78,7 @@ The two `channel-company` lines are CM-028 and CM-029: every online order is sol
 
 ## Part 3A. Move to the three new servers
 
-Three equal servers, each able to do everything: PostgreSQL 17 under Patroni, Redis with Sentinel, Medusa and https, with a load balancer in front. Another thread of this project builds and tests them; its guide will be `PRODUCTION-CLUSTER.md` in this folder. This part is the move itself. On those servers `127.0.0.1` port 5000 always reaches the main database, and `backup` replaces `medusa-backup`.
+Three equal servers, each able to do everything: PostgreSQL 17 under Patroni, Redis with Sentinel, Medusa and https, with a load balancer in front. Another thread of this project builds and tests them; its guide is `PRODUCTION-CLUSTER.md`, in [PR 43](https://github.com/WB-DevWorld/CETECH_Medusa/pull/43), not merged yet. This part is the move itself. On those servers `127.0.0.1` port 5000 always reaches the main database, and `backup` replaces `medusa-backup`.
 
 Not covered by the takeover: losing the whole region, or two servers at once. The way back from that is the off-site dump.
 
@@ -108,7 +108,7 @@ The servers come first. Each step starts as soon as the one before it is done.
 1. As soon as the servers exist: set the public name's DNS lifetime (TTL) to 5 minutes. Note its present value in the owner's project notes, not here.
 2. The ERPNext team pauses sending to production Medusa. The Matlao shop is still closed.
 3. In Dokploy, **Stop** today's `medusa` service (never Delete), then take the last dump. From here nothing may be written there. To be able to take the dump, `medusa-postgres` and `medusa-backup` stay running.
-4. Restore the dump on the new servers. **Do not seed a new database:** the dump carries the keys, companies, products and their numbers, which Matlao, the PIM and the Bridge hold.
+4. Stop Medusa and its worker on all three new servers, then restore the dump into the main database (port 5000). **Do not seed a new database:** the dump carries the keys, companies, products and their numbers, which Matlao, the PIM and the Bridge hold.
 5. The owner types the settings on the new servers. Secrets may be new; admins sign in again. Until this move the new servers keep the Paystack **test** key and no Bridge webhook.
 6. Compare the row counts, then point the public name at the new servers. The certificate for the public name is made only after the name points there, so https fails for a short time. Wait until `/health` answers with a valid certificate, from outside.
 7. Readiness check and delivery check on the public name. The Bridge's **Test the connection** passes. The ERPNext team resumes sending.

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 21:11 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 21:10.
+**Last updated: 23 Dec 2026, 21:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 21:10.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -41,7 +41,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 | What | Where |
 |---|---|
-| Three new production servers with automatic takeover | Not created yet; that thread creates them with the owner. The set-up files are written, not merged; on three pretend servers, losing the main one paused saving for about 17 seconds and kept 178 of 178 confirmed baskets (that thread's report); three more rehearsals are running. The move of the database is rehearsed on a throwaway copy (23 Dec, 20:52): 153 of 153 tables equal, every key and sign-in still works |
+| Three new production servers with automatic takeover | Not created yet; that thread creates them with the owner. The set-up files are written, not merged; four losses rehearsed on three pretend servers: saving paused 6 to 30 seconds and every confirmed basket was kept (that thread's report). [PR 43](https://github.com/WB-DevWorld/CETECH_Medusa/pull/43) is open: it needs green checks and the owner's approval. The real servers are not tested. The move of the database is rehearsed on a throwaway copy (23 Dec, 20:52): 153 of 153 tables equal, every key and sign-in still works |
 | Staging: Dokploy branch, seed, plan company and plans | Another thread of this project is doing it with the owner. Our staging tests follow at once |
 
 ## Outstanding, ours
@@ -112,6 +112,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 21:15 | PR 43 opened: production on three servers. Four losses rehearsed on pretend servers, every confirmed basket kept, longest pause 30 seconds. Go/no-go now lists what must still be proven on the real servers |
 | 21:10 | Maintenance of the production Dokploy is planned by the AccessLobby team. Our production and the ERPNext production update use it, so they must not overlap: rule added to the plan. PIM 0.29.1 replaces 0.29.0. First takeover rehearsal passed on pretend servers. Staging `/health` OK, `/release` still `unknown` |
 | 20:56 | On the owner's word (20:55) every proposed time is out of the plan: as soon as possible, the servers first. The settings to create them are with the owner. Bridge 0.22.0 is released and its image with PIM 0.29.0 is merged; Matlao no change. Staging `/health` OK, `/release` still `unknown` |
 | 20:54 | **The owner decided: if the new servers miss their tests, the launch waits for them**, even past 26 Dec. The shop does not open on the current server |

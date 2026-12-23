@@ -20,9 +20,16 @@ Settings and server
 - [ ] ⛔ The readiness check (`launch-readiness.js`) prints **READY**, apart from the Paystack test-mode warning before step 10. Its warnings have been read.
 
 The three new servers (LAUNCH-26-DECEMBER.md, Part 3A)
+
+Rehearsed 23 Dec on three pretend servers on one machine ([PR 43](https://github.com/WB-DevWorld/CETECH_Medusa/pull/43)): saving paused 6 to 30 seconds and every confirmed basket was kept. That ticks nothing below: each line needs the **real** servers.
+
 - [ ] ⛔ All of the lines below: the shop does not open before the new servers pass (the owner, 23 Dec, 20:53).
 - [ ] ⛔ Each server was switched off in turn; the shop came back by itself every time. Times: ____ / ____ / ____ seconds.
-- [ ] ⛔ No test order was lost, and each server rejoined by itself.
+- [ ] ⛔ No test order was lost, and each server rejoined by itself. (One that lost its whole disk needs the replacement steps in PRODUCTION-CLUSTER.md.)
+- [ ] ⛔ A Paystack **test** payment made during a takeover ends as one paid order.
+- [ ] ⛔ All of this went through the real load balancer.
+- [ ] ⛔ An off-site dump from the new servers was restored, with equal counts.
+- [ ] ⛔ Takeover and lost-server alerts reached the owner's phone.
 - [ ] ⛔ Production's data was moved with a dump, the row counts matched, and today's `medusa` service is stopped, not deleted.
 - [ ] ⛔ The public name reaches the new servers, with a valid certificate that renews by itself.
 - [ ] ⛔ Databases and Redis can't be reached from the internet.

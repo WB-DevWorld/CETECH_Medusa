@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 22:14 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 22:00.
+**Last updated: 23 Dec 2026, 22:16 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 22:16.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -119,6 +119,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 22:16 | Staging runs `dcb7cc4`; `e1fecedf` follows when its checks on `main` finish. ERPNext: production is paused and backed up since 22:05, waiting for the owner's two Deploys; we keep off the older production Dokploy. Matlao: product descriptions show code marks on staging; its fix (PR 277) waits for the owner and is needed before the shop opens, nothing to change here. Server 2 of the new ones still being looked at |
 | 22:14 | PR 44 merged as `e1fecedf` on the owner's approval, all checks green. Matlao: `payment_mode` is on `main`; staging gets it once the checks on `main` pass. PR 45 (MoMo test command) merged by its team as `dcb7cc4` |
 | 22:00 | **ERPNext is updating production now** (started 21:58): we touch nothing there. Two of the three new servers passed their first check; the second does not answer yet. Our PR 44 is open and green, waiting for the owner. Staging runs `a3e17d2`, proven. PR 45, by the Delivery Engine team: one command for the shopper's MoMo test; read, no problem found, its checks are running. That test already passed on staging, so it need not be run again; the signed-in order through Matlao can be placed now |
 | 21:46 | **The owner created the three new servers**; PR 43 (their set-up) is merged as `a3e17d2`. MoMo on staging, the shopper's half: every check passed; staff's half needs an admin sign-in. Our two held changes (test or live plan payments, old delivery codes) are up to date with `main`: 99 of 99 tests, typecheck and build pass. ERPNext's two questions are answered above |
@@ -149,7 +150,7 @@ Newest first.
 | 16:39 | No change here. Read the other repositories: PIM PR 78 (which pictures each shop shows) is merged, not released. Staging `/health` OK, `/release` still `unknown` |
 | 16:23 | No change here or in the other repositories (new Bridge and PIM work on pictures is on branches, not merged). Staging `/health` OK, `/release` still `unknown` |
 | 16:07 | No change here or in the other repositories. Staging `/health` OK, `/release` still `unknown` |
-| 15:51 | No change in our code; the uptime check of production on GitHub is green. ERPNext now waits for the costs of the counted goods from the owner. Staging `/health` OK, `/release` still `unknown` |
+| 15:51 | No change in our code; the uptime check of production on GitHub is green. Staging `/health` OK, `/release` still `unknown` |
 | 15:35 | The owner returned the launch count to ERPNext: 39 products, 26 with finished pages; nothing booked yet. No change in our code. Staging `/health` OK, `/release` still `unknown` |
 | 15:19 | No change here or in the other repositories. The owner was reminded at 15:04. Staging `/health` OK, `/release` still `unknown` |
 | 15:03 | No change here or in the other repositories. Every team waits for the owner. Staging `/health` OK, `/release` still `unknown` |

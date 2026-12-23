@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 20:24 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 20:24.
+**Last updated: 23 Dec 2026, 20:39 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 20:39.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -105,6 +105,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 20:39 | PIM 0.29.0 is released and Bridge PR 60 is merged; its 0.22.0 release is being prepared. The Medusa part of that release is the code we read at 20:24. Matlao also needs no change. Ours: nothing new; staging `/health` OK, `/release` still `unknown` |
 | 20:24 | Launch versions changed by the ERPNext team: PIM 0.29.0 and Bridge 0.22.0, aimed at tonight. Read the new Bridge code against Medusa 2.24.0: nothing it calls or sends is refused by our allow-list (read, not run). Products already sent may be sent again once. Staff guide now says which by-hand steps end with Bridge 0.22.0. Staging: `/health` OK, `/release` still `unknown` |
 | 20:07 | No change here or in the other repositories. Staging `/health` OK, `/release` still `unknown` |
 | 19:51 | No change here or in the other repositories. Staging `/health` OK, `/release` still `unknown` |

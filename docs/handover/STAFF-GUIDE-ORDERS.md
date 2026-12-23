@@ -8,7 +8,7 @@ Written 23 Dec 2026 from Medusa's own screens and code. Not yet tried by staff.
 
 Open **Orders**. Pack an order only when its payment says **Captured**. "Authorized", "Awaiting" or "Not paid" means no money has been confirmed: do not send it.
 
-Each order also becomes a draft Sales Order in ERPNext within about an hour. The stock count is ERPNext's. At launch ERPNext does not work out the promised day: read the delivery choice on the Medusa order, and use the cut-off times in the MoMo and delivery guide.
+Each order also becomes a draft Sales Order in ERPNext within about an hour. The stock count is ERPNext's. With Bridge 0.22.0 or newer, the Sales Order's Delivery Date is the promised day. With an older Bridge it is not: read the delivery choice on the Medusa order, and use the cut-off times in the MoMo and delivery guide.
 
 ## 2. Packing and sending
 
@@ -39,7 +39,7 @@ Agree with the ERPNext team first who marks an order as sent. If the Bridge send
 - An order with a live fulfilment can't be cancelled. Cancel the fulfilment first, if the goods are still here.
 - A refund can't be undone. Read the amount twice.
 - If the refund shows an error, do not press it again. Look for the refund in the Paystack dashboard first.
-- If the order already has a Sales Order in ERPNext, a person must correct that too: at launch the Bridge does not report refunds. The Bridge's own staff guide gives the steps for each stage.
+- If the order already has a Sales Order in ERPNext, a person must correct that too: the Bridge makes no correction itself. From 0.22.0 it marks the order as needing a person when Medusa refunds part of it; an older one says nothing. The Bridge's own staff guide gives the steps for each stage.
 
 **MoMo sent by hand is different.** Medusa records the refund but moves no money, and cancelling a confirmed MoMo order also only *records* it. Send the money first (the MoMo guide, section 3).
 
@@ -49,6 +49,6 @@ The alert channel says so. Find the payment in the Paystack dashboard. Tell the 
 
 ## 5. Never
 
-- Never type products, prices or stock into Medusa: they come from ERPNext and the next run overwrites them. **One exception at launch:** when a product is taken off the PIM's list, the Bridge does not take it off sale. Open the product in Medusa and set its status to **Draft**.
+- Never type products, prices or stock into Medusa: they come from ERPNext and the next run overwrites them. **One exception, only while production runs a Bridge older than 0.22.0:** when a product is taken off the PIM's list, that Bridge does not take it off sale (0.22.0 does, at its next round). Open the product in Medusa and set its status to **Draft**.
 - Never share a login. Every admin can do everything.
 - Never send customer details, keys or screenshots to a public place.

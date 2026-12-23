@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 23:55 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 23:40.
+**Last updated: 23 Dec 2026, 23:56 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 23:56.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -65,7 +65,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 |---|---|---|
 | Matlao | New delivery choices and the MoMo screen (its PR 263, M-151) | **Merged** 23 Dec (`e29f904`) and on its staging since about 12:05. The Delivery Engine team reports 29 of 29 checks passed with both teams' code on a local machine and a pretend Paystack. We read its branch against our contract before the merge: option codes, prices, the MoMo calls and "not paid until confirmed" match |
 | Matlao | Plan payments through Medusa (its PR 261, M-150) | **Merged** 23 Dec (`0702192`), off until switched on. Its calls and signature check match ours; its team reports a run against our code with a pretend Paystack |
-| Matlao | Test both on staging, then switch the production shop on, on the day | Not yet. No fixed times any more. Its release (`517dcdc`) is on hold until the AccessLobby team confirms that the Dokploy maintenance and its own sign-in change are finished or moved |
+| Matlao | Test both on staging, then switch the production shop on, on the day | Not yet. No fixed times any more. Its release (`517dcdc`) goes first: before the AccessLobby sign-in change and before the Dokploy maintenance (its page, 23:42). It waits for a signed-in check on its staging and the owner's typed approval |
 | ERPNext | Practice orders on staging | Not done; it waits for us (below) |
 | ERPNext | The launch goods, counted, with stock in the shop's store | **Count returned by the owner** at 15:27: 39 products, 26 with finished product pages. ERPNext checks the figures with the owner before it books anything |
 | Matlao | Say whether each plan payment was test or real money, so a test payment can't start a real plan | **Merged** (PR 44, `e1fecedf`), not on production: a new field `payment_mode` in the plan answers (MATLAO-PLAN-PAYMENTS.md, section 2). 94 of 94 tests and the plan smoke test passed, with a pretend Paystack. Merged on the owner's approval. Matlao's side is built too, not merged (its PR 275); its live plan checkout stays closed until our change is on production |
@@ -126,6 +126,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 23:56 | Matlao: its production release is no longer on hold; it goes before the AccessLobby sign-in change and the Dokploy maintenance, and waits for a signed-in check and the owner. Our seed has run on production, so its new delivery choices are there. ERPNext: no change. Ours: PR 46 merged as `1dfe477`; checks on `main` running |
 | 23:55 | **Production set-up done on the new servers** (23:51 to 23:53, on the owner's yes, after a fresh dump): new delivery prices, `cb` as the only seller, `bpa` and the five plans. Shop, MoMo and plan payments stay off. Readiness: not ready, because there are no products and `bpa`'s ERPNext names are unconfirmed. PR 47 (lessons learned, documents only) is open |
 | 23:48 | **The old production data is on the new servers** (23:44): 151 of 151 tables equal, 0 products, 0 orders, the old keys kept, the new version on top. Still to do there: delivery prices and plan company, takeover tests, off-site restore, practice order. PR 46 (plain http) is being merged and deployed there: short interruptions at the address. ERPNext and Matlao: answers above |
 | 23:40 | New servers: the copy of the old data has started; a fresh backup is made, not restored yet. ERPNext: sending is not paused yet (waits for the owner), but it expects nothing to send against an exact copy, so the copy can go on; **we will tell it first if we change product codes or add products**. Matlao: no change. Staging unchanged |

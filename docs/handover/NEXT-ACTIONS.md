@@ -1,6 +1,6 @@
 # Next actions
 
-One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 22 Dec 2026.
+One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 23 Dec 2026.
 
 ## Now
 
@@ -10,6 +10,8 @@ One current page: what is live, what is off, what comes next. Replace lines when
 | Production | Deployed 19 Dec at `560d7c9` on the Paystack test key. Not launched: no published products at the last readiness check (19 Dec) |
 
 **Built and switched off, or waiting for set-up**
+
+- More delivery choices and the CETECH Ghana pickup address (CM-031): built; reach staging after merge when the seed runs again (`commerce-seed`), production on the owner's word. Tell the Matlao team (contract, row 4). Once Matlao shows the new options, switch off the plain GHS 30 Delivery with `ACTION=off` `src/scripts/flat-delivery.ts` (owner, 23 Dec: yes; production on the owner's word; `ACTION=on` undoes it).
 
 - Staging releases only after green checks, with rollback: waits for the owner's set-up (CONTINUOUS-DELIVERY.md).
 - Watching production from the staging server: waits for `WATCH_PUBLIC_URL` on staging (MONITORING.md).

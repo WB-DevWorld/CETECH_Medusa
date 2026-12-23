@@ -103,7 +103,17 @@ jobs:
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-tax.mjs
           # A third seed keeps the Ghana provider, the rate and the companies' tax lines, and changes nothing.
           pnpm seed | tee /tmp/seed3.log
-          ! grep -q "Ghana tax region now uses\|Ghana default tax rate set\|is now cb" /tmp/seed3.log
+          ! grep -q "Ghana tax region now uses\|Ghana default tax rate set\|is now cb\|Made delivery option\|address to" /tmp/seed3.log
+          # CM-031: the GHS 30 Delivery switches off and back on, and only it; running it twice changes nothing.
+          q="select count(*) from shipping_option_rule r join shipping_option o on o.id=r.shipping_option_id join shipping_option_type t on t.id=o.shipping_option_type_id where r.deleted_at is null and o.deleted_at is null and r.attribute='enabled_in_store' and r.value::text='\"false\"'"
+          sql() { PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "$1"; }
+          ACTION=off pnpm exec medusa exec ./src/scripts/flat-delivery.ts | tee /tmp/flat1.log
+          grep -q 'Switched "Delivery from Consolidated Businesses" off' /tmp/flat1.log
+          test "$(sql "$q and t.code like '%-delivery'")" = 2
+          test "$(sql "$q and t.code not like '%-delivery'")" = 0
+          ACTION=off pnpm exec medusa exec ./src/scripts/flat-delivery.ts | grep -q "already off"
+          ACTION=on pnpm exec medusa exec ./src/scripts/flat-delivery.ts
+          test "$(sql "$q")" = 0
       - name: The production readiness check runs (and says NOT READY on a CI database)
         run: |
           pnpm exec medusa exec ./src/scripts/launch-readiness.ts > /tmp/readiness.log 2>&1 || true

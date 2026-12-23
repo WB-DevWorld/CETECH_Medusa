@@ -19,21 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          # The branch, not the commit, so a re-run always uses the current rules.
+          ref: ${{ github.event.pull_request.base.ref }}
           persist-credentials: false
-      - name: Temporary probe, removed before merge
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
-          get() { curl -s -H "authorization: Bearer $GITHUB_TOKEN" "$@"; }
-          echo "label seen: $(get "$api/issues/32/comments" | jq -r '.[]|[.user.login,.author_association]|@csv')"
-          echo "permission seen: $(get "$api/collaborators/wbdevworld/permission" | jq -c '{permission,role_name,message}')"
-          echo "stranger: $(get -w ' %{http_code}' "$api/collaborators/octocat/permission" | jq -c '{permission,message}?' 2>/dev/null)"
-          get "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$HEAD/scripts/owner-gate.mjs" > /tmp/new-gate.mjs
-          PR_NUMBER=32 HEAD_SHA=e4da63fc2409d66224d6fca55914dafe3c77c3f7 CHANGED_FILES=8 OWNER_PATHS_FILE=.github/owner-paths node /tmp/new-gate.mjs && echo "new gate on PR 32: pass"
-          PR_NUMBER=32 HEAD_SHA=0000000000000000000000000000000000000000 CHANGED_FILES=8 OWNER_PATHS_FILE=.github/owner-paths node /tmp/new-gate.mjs || echo "new gate on another commit: refused"
       - name: Check
         env:
           GITHUB_TOKEN: ${{ github.token }}

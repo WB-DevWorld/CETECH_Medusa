@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 23 Dec 2026, 11:51 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 11:51.
+**Last updated: 23 Dec 2026, 12:07 Ghana time (UTC).** Other teams' repositories last read, branches included: 23 Dec, 11:51.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -104,6 +104,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 12:07 | PR 41, opened by the Delivery Engine team at 12:01: our MoMo and delivery staff guide follows the Matlao delivery policy (documents only). Read against the policy; one check still running, its author merges it. Staging `/health` OK, `/release` still `unknown`: the staging update has not started. No code change since `82d68a0` |
 | 11:51 | `main` `82d68a0`: Commerce and Release to staging green. Staging `/health` OK, `/release` still `unknown`. Staff guide: three things done by hand at launch, because the Bridge's version for them comes later (Bridge PR 67, merged, not released). Read the other repositories: Matlao merged its policy pages (`04f5fc9`), but its staging is stuck on `2617dd5`; ERPNext's production update still waits for the owner's Deploy. The 11:35 update of this page failed and was not published |
 | 11:30 | PR 40 merged as `82d68a0`, all checks green. Matlao merged delivery choices and manual MoMo (`e29f904`); its staging is ready for the plan test and waits for the plan set-up on ours. The refund deadlines of its policy pages are in our staff guide. ERPNext's production update still waits for the owner's Deploy; its fixes since 11:03 change nothing for us. Staging `/release` still `unknown` |
 | 11:20 | Production update rehearsed again with today's final code, going back included. Delivery check built. `main` `e66780f`: Commerce and Release to staging green |

@@ -46,7 +46,7 @@ COMPANY_CODE=cb CHANNEL="CETECH Next.js shop" ACTION=only npx medusa exec ./src/
 
 The two `channel-company` lines are CM-028 and CM-029: every online order is sold by Consolidated Businesses. Without the first, a basket can take stock from two companies and split in ERPNext. Each line is safe to run again. Pass: the log says `Matlao shop now sells: cb` and `CETECH Next.js shop now sells: cb`.
 
-**Only when plan payments are a "go"**, after the ERPNext team gives the plan company's exact names: the two commands in MATLAO-PLAN-PAYMENTS.md section 6. The ERPNext team needs the first of them **before** it sends that company's tax lines (its production runbook, part B, step 10).
+**Only when plan payments are a "go"**, after the ERPNext team gives the plan company's exact names: the two commands in MATLAO-PLAN-PAYMENTS.md section 6. The ERPNext team needs the first of them **before** it sends that company's tax lines (its production runbook, part B, step 11).
 
 ## Part 3. Products
 

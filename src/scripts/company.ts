@@ -5,7 +5,7 @@ import {
   createStockLocationsWorkflow,
   linkSalesChannelsToStockLocationWorkflow,
 } from "@medusajs/medusa/core-flows"
-import { GHANA, SHOP } from "./ghana"
+import { DELIVERY_SERVICES, GHANA, SHOP } from "./ghana"
 import { type ChannelCompanies, channelIdsFor, renamedCompany } from "./channels"
 export type { ChannelCompanies }
 
@@ -47,6 +47,14 @@ export async function ensureCompany(
     await link.create({ [Modules.STOCK_LOCATION]: { stock_location_id: location.id }, [Modules.FULFILLMENT]: { fulfillment_provider_id: "manual_manual" } })
     logger.info(`Made stock location ${company.location.name}`)
   }
+  // A store made before its address was known gets it now; an address someone typed is kept.
+  if (company.location.address !== "To be confirmed") {
+    const [current] = await locations.listStockLocations({ id: location.id }, { relations: ["address"] })
+    if (!current.address?.address_1 || current.address.address_1 === "To be confirmed") {
+      await locations.updateStockLocations({ id: location.id }, { address: { address_1: company.location.address, city: company.location.city, country_code: GHANA.country } } as never)
+      logger.info(`Set ${company.location.name} address to ${company.location.address}`)
+    }
+  }
 
   const { data: located } = await query.graph({ entity: "stock_location", fields: ["id", "sales_channels.id", "fulfillment_sets.id", "fulfillment_sets.type"], filters: { id: location.id } })
   const linked = new Set(((located[0]?.sales_channels ?? []) as { id: string }[]).map((c) => c.id))
@@ -78,6 +86,57 @@ export async function ensureCompany(
       } as never],
     })
     logger.info(`Made ${kind.type} option "${label}" at GHS ${kind.price}${kind.placeholder ? " (placeholder)" : ""}`)
+  }
+  await ensureDeliveryServices(container, company, { regionId, profileId, locationId: location.id })
+}
+
+/** The price rows of a delivery service: its price, and nothing from `freeFrom` cedis of goods. */
+export function servicePrices(service: { price: number; freeFrom: number | null }, regionId: string) {
+  const base = [{ currency_code: GHANA.currency, amount: service.price }, { region_id: regionId, amount: service.price }]
+  if (service.freeFrom === null) return base
+  const rules = [{ attribute: "item_total", operator: "gte", value: service.freeFrom }]
+  return [...base, { currency_code: GHANA.currency, amount: 0, rules }, { region_id: regionId, amount: 0, rules }]
+}
+
+/**
+ * Adds the DELIVERY_SERVICES options to the company's delivery fulfilment set (beside its GHS 30
+ * Delivery). Safe to run again: an option whose type code exists is left alone, so a price the
+ * owner changes in the admin is kept.
+ */
+export async function ensureDeliveryServices(
+  container: MedusaContainer,
+  company: Company,
+  { regionId, profileId, locationId }: { regionId: string; profileId: string; locationId: string },
+) {
+  const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({
+    entity: "stock_location",
+    fields: ["id", "fulfillment_sets.type", "fulfillment_sets.service_zones.id", "fulfillment_sets.service_zones.shipping_options.type.code"],
+    filters: { id: locationId },
+  })
+  const sets = (data[0]?.fulfillment_sets ?? []) as { type: string; service_zones: { id: string; shipping_options: { type?: { code: string } }[] }[] }[]
+  const zone = sets.find((set) => set.type === SHOP.delivery.type)?.service_zones?.[0]
+  if (!zone) return
+  const have = new Set((zone.shipping_options ?? []).map((o) => o.type?.code))
+  for (const service of DELIVERY_SERVICES) {
+    const code = `${company.code}-${service.code}`
+    if (have.has(code)) continue
+    const label = `${service.optionName} from ${company.erpnextCompany}`
+    await createShippingOptionsWorkflow(container).run({
+      input: [{
+        name: label,
+        price_type: "flat",
+        provider_id: "manual_manual",
+        service_zone_id: zone.id,
+        shipping_profile_id: profileId,
+        type: { label, description: service.description, code },
+        prices: servicePrices(service, regionId),
+        rules: [{ attribute: "enabled_in_store", value: "true", operator: "eq" }, { attribute: "is_return", value: "false", operator: "eq" }],
+        metadata: { company: company.code, service: service.code, free_from: service.freeFrom },
+      } as never],
+    })
+    logger.info(`Made delivery option "${label}" at GHS ${service.price}${service.freeFrom ? `, free from GHS ${service.freeFrom}` : ""}`)
   }
 }
 

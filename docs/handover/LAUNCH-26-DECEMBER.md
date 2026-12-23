@@ -31,6 +31,16 @@ Run on a throwaway database, not on a server: production's version (`560d7c9`) w
 
 Not covered: production's real data, Paystack itself, and Dokploy.
 
+## One change at a time on today's production
+
+Today's production Medusa, ERPNext's production and, by its runbook, matlao.com's server are all managed or served by Dokploy. Its maintenance is planned by the AccessLobby team (23 Dec evening if the owner confirms, else 24 Dec evening). So:
+
+- No Deploy, new service or setting there while the maintenance runs, until that team says it is finished. This holds for Parts 1 to 3 below, ERPNext's production update and the release of matlao.com.
+- No maintenance while one of those is running.
+- Afterwards, before anything else: every service runs, `/health` answers with a valid certificate, and the next off-site backup arrives.
+
+The three new servers are managed from a separate, new Dokploy, so this does not hold them up.
+
 ## Part 1. Put `main` on production
 
 1. Note the running commit (`560d7c9`): it is the rollback point.

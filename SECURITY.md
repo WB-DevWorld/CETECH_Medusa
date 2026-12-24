@@ -2,7 +2,7 @@
 
 ## Report a weakness
 
-**Do not write details in a public issue, pull request or discussion.** GitHub's private reporting is not switched on for this repository yet (checked 24 Dec 2026). Until it is, open an issue titled "Security contact wanted" with no details, and the maintainers will arrange a private way.
+**Do not write details in a public issue, pull request or discussion.** Send them privately: **[Report a vulnerability](https://github.com/WB-DevWorld/CETECH_Medusa/security/advisories/new)** (GitHub's Security tab; only the maintainers see it). Say what you found, how to repeat it and what it could lead to.
 
 Only the newest `main` is supported. There are no older releases.
 
@@ -43,7 +43,7 @@ Being open about these is part of the design. Who acts is in [RISKS_AND_MITIGATI
 | Gap, 24 Dec 2026 | What closes it |
 |---|---|
 | `main` is not protected, so checks advise but do not block | The owner imports [ruleset-main.json](.github/ruleset-main.json) |
-| Secret scanning, push protection, Dependabot alerts and private reporting are off | The owner switches them on: Settings, Advanced Security |
+| Secret scanning and push protection are off. (Dependabot alerts and private reporting are on since 24 Dec) | The owner presses Enable at Secret Protection: Settings, Advanced Security |
 | Every Admin user can do everything. The free Medusa has no roles | Few users; restrict `/app` and `/admin` by address (RECOMMENDED) |
 | Staff sign in with a password alone in our set-up | Strong passwords; look at Medusa's second-factor support (RECOMMENDED, not researched) |
 | No record of who did what in Admin, except on Mobile Money decisions and Bridge keys | An audit log (RECOMMENDED) |
@@ -60,7 +60,7 @@ Being open about these is part of the design. Who acts is in [RISKS_AND_MITIGATI
 | What is held | Name, email, phone, address, orders; for manual Mobile Money a transaction ID and a screenshot; for sign-in the AccessLobby ID |
 | What is not held | Card numbers. They are typed on Paystack's own page |
 | Who sees it | Staff with an Admin sign-in; the Bridge for orders; Paystack gets the email |
-| How long | Orders: no end date set. Dumps: 30 days. Screenshots: **no end date set** |
+| How long | Orders: no end date set. Dumps: 30 days. Screenshots: 90 days after the order is closed (owner, CM-039). **The deletion is not built yet,** and a copy stays in dumps up to 30 days longer |
 | Logs and alerts | Written without customer details on purpose |
 | Asking for a copy, a correction or deletion | **No procedure exists** |
 | Test data | Made up only. Never copy production data to staging or a laptop |

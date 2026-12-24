@@ -26,7 +26,7 @@ As of 24 Dec 2026. What stops the launch is kept in [OPEN-ISSUES-AND-BLOCKERS.md
 | The three servers' watcher does not check Paystack or products | Written for takeovers | An empty shop is seen only from outside | After the launch |
 | `main` is not protected | An administrator must import the rules | A failing check can be merged | Now |
 | Uploaded files need a bucket on three servers | Local disk was enough for one | A picture uploaded in Admin exists on one server only, until `S3_*` is set | Before staff upload anything |
-| Mobile Money screenshots are kept in the database, with no deletion date | Speed of building | Personal data and size | Agree a period, then a clean-up job |
+| Mobile Money screenshots stay in the database; nothing deletes them yet | Speed of building | Personal data and size | A clean-up job after the opening: 90 days after the order is closed (CM-039) |
 | Delivery cut-off times are words | Medusa's options have no clock | Same-day chosen too late | With the later delivery service |
 | Order messages to the Bridge are off (MX-012) | Both sides wait for a secret | Orders arrive hourly | After the launch |
 | No error-tracking service (MX-009) | Not decided | Faults are found in logs | After the launch |

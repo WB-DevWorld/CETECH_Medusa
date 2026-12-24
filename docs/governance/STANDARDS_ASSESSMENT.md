@@ -10,10 +10,10 @@ How this project compares with current practice. Checked 24 Dec 2026 by the team
 
 | Standard | Why it matters here | Status | Most important gap | Priority |
 |---|---|---|---|---|
-| OWASP Top 10:2025 | A public shop that takes money | Partly | Alerts on production, GitHub's scanners off | High |
+| OWASP Top 10:2025 | A public shop that takes money | Partly | Alerts on production, secret scanning off | High |
 | OWASP ASVS 5.0.0 | A checklist for the server and sign-in | Partly, not assessed line by line | No line-by-line review | Medium |
 | PCI DSS 4.0.1 | Card payments | Card data never reaches us | Ask Paystack which form applies | Medium |
-| Ghana's Data Protection Act, 2012 (Act 843) | Customers' personal data | Weak | Registration unknown, no retention, no request procedure | High |
+| Ghana's Data Protection Act, 2012 (Act 843) | Customers' personal data | Weak | Registration unknown, deletion decided but not built, no request procedure | High |
 | ISO/IEC 27001 | Managing information security as an organisation | Weak | No management system. Not a goal today | Low |
 | ISO/IEC 25010:2023 | Words for product quality | Partly | Load and accessibility unproven | Medium |
 | ISO/IEC/IEEE 12207:2026 | The life of software, from need to retirement | Partly | Roles depend on one person | Low |
@@ -31,7 +31,7 @@ How this project compares with current practice. Checked 24 Dec 2026 by the team
 |---|---|---|
 | A01 Broken access control | Bridge allow-list; shop read from the channel; stranger can't see a Mobile Money order; order transfer closed | Free Medusa has no staff roles. Few Admin users; restrict `/admin` by address |
 | A02 Security misconfiguration | Unsafe settings stop the start ([launch-checks.ts](../../src/lib/launch-checks.ts)) | Admin is reachable from the internet |
-| A03 Software supply chain failures | Lockfile, days of waiting, pinned Actions, build scripts by list | Dependabot alerts are off. `pnpm audit` lists 25 advisories in packages Medusa brings (21 high); not studied one by one |
+| A03 Software supply chain failures | Lockfile, days of waiting, pinned Actions, build scripts by list | Dependabot alerts are on since 24 Dec. `pnpm audit` lists 25 advisories in packages Medusa brings (21 high); not studied one by one |
 | A04 Cryptographic failures | HTTPS at the edge; HMAC-SHA256 on messages; ES256 sign-in notes | Private network between the servers is not encrypted (accepted, CM-034) |
 | A05 Injection | Medusa's data layer; request bodies checked for shape; screenshot type read from its bytes | None known |
 | A06 Insecure design | Decisions and risks written down; "paid but no order" designed for | No threat model as a document |
@@ -46,7 +46,7 @@ The shopper types the card on Paystack's own page, so no card number reaches thi
 
 ## Personal data
 
-What is held, who sees it and for how long is in [SECURITY.md](../../SECURITY.md#personal-data). Gaps: registration with Ghana's Commission is **UNKNOWN**, screenshots have no end date, and nobody has a procedure when a customer asks for a copy or deletion. Selling abroad (CM-037) brings other countries' laws. This needs an adviser; it is not a question for engineers alone.
+What is held, who sees it and for how long is in [SECURITY.md](../../SECURITY.md#personal-data). Gaps: registration with Ghana's Commission is **UNKNOWN**, screenshots must go 90 days after the order is closed (CM-039) but nothing deletes them yet, and nobody has a procedure when a customer asks for a copy or deletion. Selling abroad (CM-037) brings other countries' laws. This needs an adviser; it is not a question for engineers alone.
 
 ## ISO/IEC 27001 (information security management)
 
@@ -81,13 +81,13 @@ Needs, design, building, checking, release, running and upkeep each have a docum
 | Infrastructure as code | Compose files, server set-up script, takeover rehearsal script | OVHcloud's network, firewall and load balancer are written steps, not code. Fine for three servers |
 | SOLID, DRY, KISS | Rules in plain files in [src/lib/](../../src/lib/), thin modules around them, no fork | Three outgoing messengers repeat some code. Join them when a fourth appears |
 | Commit messages, versions | Plain sentences with the decision number, pull request for every change | Not Conventional Commits, and no SemVer releases. Nobody installs this as a package, so we recommend neither. A tag for each production release would help |
-| GitHub | Template, CI, Dependabot, contribution and security pages | Licence, description, private reporting and protection are missing |
+| GitHub | Template, CI, Dependabot, contribution and security pages | Licence, description and protection are missing |
 
 ## Do these first
 
 1. Owner: set production's alert address and send a test alert.
-2. Owner: import the rules for `main`, and switch on secret scanning, push protection, Dependabot alerts and private reporting. All free for a public repository.
-3. Owner with an adviser: data protection registration, a period for keeping Mobile Money screenshots, and a procedure for customers' requests.
+2. Owner: import the rules for `main`, and switch on Secret Protection (secret scanning and push protection), free for a public repository. Dependabot alerts and private reporting are on since 24 Dec.
+3. Owner with an adviser: data protection registration, and a procedure for customers' requests. This team: the deletion of Mobile Money screenshots (CM-039).
 4. This team: restrict the Admin by address, and answer 400 where Paystack refuses an email.
 5. This team: a keyboard and screen-reader check of the staff pages.
 

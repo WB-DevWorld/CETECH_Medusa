@@ -20,7 +20,7 @@ What we think should happen next. None of this is a decision; the owner decides.
 3. ~~Give each sales channel its own return address, label and paid-without-order check.~~ Done 24 Dec (CM-035).
 4. ~~Add a test that compares settings used in code with those passed in `ops/`.~~ Done 24 Dec: `test/docs.test.ts` ([LL-031](LESSONS_LEARNED.md#ll-031)).
 5. Measure basket and checkout times after each release.
-6. Set a deletion period for payment screenshots.
+6. Build the deletion of payment screenshots. The period is decided: 90 days after the order is closed (CM-039).
 7. Merge the launch documents into the runbook and mark the rest as history.
 
 ## Later

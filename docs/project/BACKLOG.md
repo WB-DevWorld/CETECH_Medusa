@@ -33,7 +33,7 @@ Work that is known, not started or not finished, in one list. It does not replac
 | Snapshot file for the `momo` module's migration | The plan payment module has one, `momo` has not, so the next generated migration may repeat the whole table (**INFERRED**) | Before the next change to that table |
 | Smoke tests and sample products refuse production by its address too, not only by `MEDUSA_ENV` on the machine that runs them | [Development guide](../development/DEVELOPMENT_GUIDE.md#scripts); found 24 Dec | Medium |
 | Answer 400 and plain words when Paystack refuses an email address (today 500) | Launch status | Medium |
-| Retention period and clean-up for Mobile Money screenshots | R-11 | High |
+| **Delete Mobile Money screenshots 90 days after the order is closed** (CM-039): a daily job that empties `proof` and keeps the transaction ID and the decision. Settle first: "closed" is completed, cancelled or refunded, whichever comes last, and what counts when staff never complete an order. Dumps keep a copy 30 days longer | R-11. Payment code, so it needs the owner's approval of the exact commit | High, after the opening |
 | Error tracking with stack traces | MX-009 | Medium |
 | Keyboard and screen-reader check of the three Admin additions | MX-010 | Medium |
 | Speed with the real catalogue; payment steps measured | MX-008 | Medium |

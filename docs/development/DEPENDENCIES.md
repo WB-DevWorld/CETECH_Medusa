@@ -51,7 +51,7 @@ The types for Node follow the Node version on the servers, so [PR 30](https://gi
 | `semver`, `ajv` | 1 moderate each | `@medusajs/cli`, the command-line reader of the migration tool | Low: no visitor's text reaches it |
 | `cron-parser` | 1 moderate | `node-schedule` in Medusa | Low: only our own fixed schedules |
 
-**RECOMMENDED:** wait for Medusa's next release rather than force newer versions of packages it has tested, and look again at each Medusa update. Turn on Dependabot alerts, which are off, so that new ones are seen without anyone running a command.
+**RECOMMENDED:** wait for Medusa's next release rather than force newer versions of packages it has tested, and look again at each Medusa update. Dependabot alerts are on since 24 Dec, so new ones are seen without anyone running a command; the list is under the repository's Security tab, for administrators.
 
 ## Licences
 

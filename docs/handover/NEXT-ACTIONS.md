@@ -37,4 +37,4 @@ The launch on 26 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATU
 
 - Everything in LAUNCH-OWNER-TODO.md.
 - Whether the Complicated Storefront project replaces CM-009 (this team builds the CETECH storefront).
-- GitHub's own protections: secret scanning, Dependabot alerts, private reports and the rules for `main` ([SECURITY.md](../../SECURITY.md)).
+- GitHub's own protections: Secret Protection and the rules for `main` ([SECURITY.md](../../SECURITY.md)).

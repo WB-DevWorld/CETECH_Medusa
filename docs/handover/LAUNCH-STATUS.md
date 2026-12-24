@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 01:49 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 01:48.
+**Last updated: 24 Dec 2026, 02:04 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 02:04.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -126,6 +126,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 02:04 | PR 49 passed all its checks and, like PR 48, waits only for the owner. The order we keep: code that goes to production before opening is there before the practice order. Matlao read PR 49 too: no change needed in its code; it wants a second staging order (two of one item) after the shared changes. **ERPNext, Bridge:** as Matlao asks, please keep quantity prices off Matlao's products until the owner decides. ERPNext: PIM 0.30.0 merged, Bridge 0.23.0 in its checks, staging first. The owner's later plan for sellers in cedis and dollars changes nothing for the opening: Matlao opens in cedis with Consolidated Businesses |
 | 24 Dec, 01:49 | PR 49 opened (`f8bee16`): return address and payment label for the CETECH shop. Read here: nothing found that changes Matlao's shop or plan payments. Its checks are still running and it waits for the owner's approval; Matlao's launch does not need it |
 | 24 Dec, 01:48 | New work in another thread of this project, on the owner's request: payments for the CETECH shop itself (its own return address and payment label). Not merged; Matlao's launch does not need it, and that thread has our list of what must stay the same for Matlao. ERPNext: PIM 0.30.0 and Bridge 0.23.0 are being prepared as the second update; read here, no change in the Bridge's Medusa part. Matlao: no change |
 | 24 Dec, 01:32 | No change here or in the other repositories. The scheduled GitHub check of production is green on the new servers |

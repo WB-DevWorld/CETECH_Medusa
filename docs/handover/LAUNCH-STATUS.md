@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 09:37 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 09:37.
+**Last updated: 24 Dec 2026, 09:53 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 09:53.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -127,6 +127,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 09:53 | All three production servers now run Medusa 2.24.3 (`ca288fa`) and are healthy, reported by the servers work at 09:49. The repeated crash test is running now. The alert address is still empty, so alerts are not on |
 | 24 Dec, 09:37 | Production update under way: version confirmed, all three servers healthy, fresh backup made at 09:35; the first server is being updated. The other teams have no change that affects us |
 | 24 Dec, 09:34 | The owner approved the production update to ca288fa and one repeated server crash test (09:34). The update starts now: backup, then one server at a time with a health check after each. Production is not updated until this page says so. Main stays at ca288fa |
 | 24 Dec, 09:21 | No change for the launch; all three production updates wait for the owner |

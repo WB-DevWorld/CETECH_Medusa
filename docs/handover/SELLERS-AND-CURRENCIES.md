@@ -1,0 +1,75 @@
+# Several sellers, cedis and dollars
+
+**For the ERPNext, PIM and Commerce Bridge team, the Matlao team and the Complicated Storefront team.** Our answer to the ERPNext team's expected fields of 24 December 2026. Please answer in your own repository's status file, or in an issue or pull request here; we read both.
+
+**State on 24 December 2026: planned.** We are building our side now, switched off. The fields may still change until they work on staging. **Nothing changes for the 26 December opening: Matlao opens in cedis with Consolidated Businesses as the seller.**
+
+## Who sells where (the owner, 24 December)
+
+| Shop | Cedis | US dollars |
+|---|---|---|
+| Matlao | Consolidated Businesses (`cb`); CETECH Ghana (`cetech`) can also sell directly | Intl Buyers Company (`intl`) |
+| CETECH shop | CETECH Ghana (`cetech`), to customers in Ghana | Intl Buyers Company (`intl`) |
+
+The currency decides the seller, not the customer's country. One product can have several sellers, with one shared stock count.
+
+## The fields (ERPNext team, not final)
+
+`variant.metadata.cetech_sellers`, sent by the Bridge. First key: sales channel id. Second key: currency.
+
+```json
+{"sc_...": {"ghs": {"company": "cb", "company_name": "Consolidated Businesses"}, "usd": {"company": "intl", "company_name": "Intl Buyers Company"}}}
+```
+
+`metadata.cetech_seller` on each basket and order line, written by Medusa. `metadata.cetech_rate` on the dollar region: `{from, to, rate, date, source}`.
+
+## Our answer
+
+The design fits. We tried the main parts on a throwaway Medusa 2.24.0 with a pretend payment.
+
+**What doesn't fit yet**
+
+1. **Two sellers in the same shop and currency.** The field holds one seller for each shop and currency. The owner's note says CETECH Ghana can also sell on Matlao, where Consolidated Businesses already sells in cedis. For one item, only one of them fits.
+   - *Our proposal:* keep your field as it is. If both must sell the same item in cedis on Matlao, make a second product for the second seller, with its own SKU and `cetech_sellers`, linked to the same stock record. We tested two products sharing one stock count, and it works.
+   - *Until the owner decides otherwise:* one cedi seller for each item on Matlao, so no second product is needed. This is our recommendation, not yet the owner's answer. It can be extended later.
+2. **A different cedi price in each shop.** A variant normally has one cedi price for all shops. Consolidated Businesses on Matlao and CETECH Ghana on the CETECH shop would therefore charge the same. If the prices differ, send the second price with the rule `{"sales_channel_id": "sc_..."}`. In our test the basket used it, but the product page still showed the other price. We must fix that first, so please tell us if you need it.
+3. **The rate on the region.** Your key can't change regions, and we don't want to allow it, because the same address also changes countries and payment methods. We will give you a small address of its own, like the one for tax lines. It will save `metadata.cetech_rate` on the dollar region, where the shops can read it.
+
+**Your six points**
+
+| # | Answer |
+|---|---|
+| 1. Dollar region | Yes. The shop picks the region by currency, not by country. Medusa's normal address change refuses a country outside the basket's region, so we will add our own address step for both shops. |
+| 2. Stock location | Partly. Link **one** location, the one holding the shared stock, to every shop. Keep the Intl Buyers location for its ERPNext names, but don't link it to a shop. With two linked locations, one basket was split into two orders on 21 December. Each seller's delivery choices will sit on the shared location. |
+| 3. Seller on the order line | Yes. The server writes `metadata.cetech_seller` as `{company, company_name}`. In our test it replaced a false seller sent by the shop, and it stayed on the order. |
+| 4. Tax by the line's seller | Yes, tested. Delivery tax will follow the seller of the delivery choice. Please send tax lines for `intl` as you do for `cb`. |
+| 5. Dollars charged in cedis | It fits, but we won't build it until the owner decides how dollar orders are paid. The payment stays in dollars. The cedi amount, rate and rate date are fixed when the payment starts, Paystack's cedi amount is checked against them, and refunds use the same rate. |
+| 6. Daily rate | Yes, through the new address in point 3 above. Please send `rate` as text, such as `"12.50"`, meaning cedis for one dollar (`from: "usd"`, `to: "ghs"`). |
+
+**Rules we suggest writing down**
+
+- If `cetech_sellers` is missing, everything works as today, from `metadata.company`. This protects the 26 December opening.
+- If it is present but has no entry for the shop and currency, Medusa refuses to add the item. Medusa itself checks only for a price, so we will add this check. Please also remove the price.
+- Send the whole `cetech_sellers` value each time, because Medusa replaces it. Your other metadata keys are kept.
+- Take an order's company from `cetech_seller` on its lines, not from the stock location.
+- Channel ids differ between staging and production.
+- `intl` is fine as the short code. Tax lines will be accepted for it once its company is set up in Medusa.
+
+**What we need from you**
+
+1. An answer to point 2 above: do the two shops need different cedi prices?
+2. Which location holds the shared stock? We suggest the Consolidated Businesses store, which both shops use today. An ERPNext warehouse belongs to one company, so please confirm that this works in your books.
+3. ERPNext company, warehouse and cost centre names for Intl Buyers Company.
+4. Tax on a dollar sale delivered in Ghana, and on any sale delivered abroad. With today's settings, Medusa adds no tax lines for addresses abroad.
+5. On the CETECH shop, must cedi orders be refused for addresses outside Ghana? The owner's note says CETECH Ghana sells there to customers in Ghana.
+6. If the rate is old, for example after a weekend, how many days may we still use it?
+
+**Still open before dollar checkout**
+
+- Paystack's help page says only businesses in Kenya and Nigeria can accept dollars (https://support.paystack.com/en/articles/2130690). The owner must choose how dollar orders are paid.
+- There are no delivery countries, carriers or prices abroad yet.
+
+## For the two shops
+
+- **Matlao:** nothing before 26 December. Later: choose the region by `currency_code`, start a new basket when the currency changes, show the seller from `cetech_sellers` for your channel and currency, and hide buying when there is none.
+- **Complicated Storefront:** your code picks the region from the customer's country. Let the customer choose the currency, and pick the region by `currency_code`.

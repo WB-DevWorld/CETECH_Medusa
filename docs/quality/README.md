@@ -107,6 +107,8 @@ Key: **Applies** (checked in every relevant PR), **Partly** (applies to our Admi
 | Change a basket line | 600 | 154 | **1453** |
 | Delivery choices | 600 (new) | 78 | **959** |
 
+**Staging, 24 Dec 2026, 03:37** (`ca288fa`, 11 products, one shopper, 40 calls each, measured from a cloud machine through Cloudflare). Round trips at 95%, in ms: health 160, product list 372, product page 238, change a basket line 358, delivery choices 364. Half of the health calls took 147, which is mostly the way there and back. Without it the server took about 225, 91, 211 and 217: inside every budget. The network share is an estimate, not measured on the server. The list is slower here with 11 products than locally with 50, so measure again when the real catalogue is in.
+
 One shopper is well inside every budget. Ten that never pause are not: real shoppers read between clicks, so this is far more than ten customers, but it shows that one Medusa has a limit. Starting and completing a payment are not measured.
 
 Measure server time from the server's logs, and round trip from Accra on a mid-range phone network. Write each result as a dated entry in the audit.

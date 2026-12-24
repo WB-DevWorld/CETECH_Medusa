@@ -78,7 +78,9 @@ async function send(env, text) {
 
 async function main(env) {
   const every = Number(env.WATCH_EVERY_SECONDS || 20) * 1000
-  await new Promise((r) => setTimeout(r, Number(env.WATCH_FIRST_DELAY_SECONDS || 300) * 1000))
+  // Long enough for this server's own parts to start, short enough not to miss the next loss: on 24 Dec
+  // the main server had just restarted, and a 5 minute wait hid another server's 2 minute absence.
+  await new Promise((r) => setTimeout(r, Number(env.WATCH_FIRST_DELAY_SECONDS || 60) * 1000))
   let state = { failing: new Map() }
   let before = {}
   let main = null

@@ -70,6 +70,7 @@ Make each secret with `openssl rand -hex 32` (a new value for each; never stagin
 | `PAYSTACK_SECRET_KEY` | **rehearsal:** the Paystack **test** secret key; **at launch:** the **live** secret key (`sk_live_…`) |
 | `PAYSTACK_ALLOW_TEST_KEY` | `true` for the rehearsal only. **Delete this line at launch** |
 | `PAYSTACK_CALLBACK_URL` | Matlao **production**'s shop return page (`https://<matlao production>/shop/return/`) |
+| `PAYSTACK_CETECH_CALLBACK_URL` | the CETECH shop's return page, `https://cetechbpa.com/intl/payment/return` (CM-035). Empty: that shop can't take Paystack payments |
 | `ALERT_WEBHOOK_URL` | the alert channel's webhook (MONITORING.md) |
 | `MONITOR_PUBLISHABLE_KEY` | empty now; the "Matlao API" key after step 5 |
 | `BRIDGE_WEBHOOK_URL`, `BRIDGE_WEBHOOK_SECRET` | empty until the Bridge has a production receiver (MEDUSA-FOR-THE-BRIDGE.md section 2) |

@@ -138,6 +138,8 @@ jobs:
           grep -q "sold by bpa" /tmp/plans.log
           if grep -q "Made \|is now sold" /tmp/plans.log; then echo "The second set-up changed something"; exit 1; fi
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-plans.mjs
+          # Paid just as an offer ended (issue 78). After the Bridge's check, which reads the first 15 orders.
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-promotions.mjs
       - name: A shop's signed-in customers, their orders and addresses (CM-036)
         # The checks above ran with sign-in off, as Matlao's shop has it. This starts a second server with a
         # pretend shop's key, made anew for each run. Last of the order checks: its orders would hold up theirs.

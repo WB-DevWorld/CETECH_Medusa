@@ -42,6 +42,8 @@ Errors have the shape `{"type": "...", "message": "..."}`. `message` is plain En
 |---|---|---|
 | `POST /store/carts`, `.../line-items`, `.../line-items/:id` | A product that is not in the shop's channel is refused with 400 "Not sold in this shop: ..." when a basket is made or a line added or raised. Lowering and removing always work | CM-026, [sales-channel-guard.ts](../../src/workflows/hooks/sales-channel-guard.ts) |
 | `POST /store/payment-collections/:id/payment-sessions` | For Paystack, the shop is read from the basket's channel. What the request says about it is overwritten | CM-035 |
+| `POST /store/payment-collections/:id/payment-sessions` | A basket with a promotion is worked out again first. If its total changes, 400 "An offer in this basket has changed or ended": read the basket, show the new total, then start the payment again | Issue 78, [middlewares.ts](../../src/api/middlewares.ts) |
+| `POST /store/carts/:id/complete` | A promotion that ended or ran out after the payment started no longer stops the order. The use is counted, also above the limit | Issue 78, [paid-promotions.ts](../../src/lib/paid-promotions.ts) |
 | `POST /store/orders/:id/transfer/request` | Always 400 | CVE-2026-154363, CM-036 |
 | `POST /auth/customer/emailpass/register` | Refused: customers have no passwords here | CM-036 |
 | Customer accounts | Only for a person who came in through a shop's signed note | [shop-customers-only.ts](../../src/workflows/hooks/shop-customers-only.ts) |

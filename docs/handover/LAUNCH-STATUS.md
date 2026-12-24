@@ -77,6 +77,7 @@ Production deploys whatever is newest on `main`, and `ca288fa` is the server cod
 | A signed message to the CETECH shop when one of its orders is placed (issue 67) | **Built** (`363a884` on the status branch), off until its address and secret are typed. Tested on a local server: one message for its own order, none for Matlao's, and a refusal there changes neither the order nor the Bridge's message |
 | A basket with a pack and its single piece sells no more than the stock (issue 63) | **Built** (`592031f` on the status branch). Looked at when a line is added or raised, and the whole basket again when a payment starts. Must be live before the Bridge sends packs |
 | Old backups were removed even while new ones failed (issue 74) | **Repaired** (`78f6eb3` on the status branch), tested with a failing dump. It changes a server script, so it waits. Until then, the alert for a dump that is too old covers it |
+| A customer who pays just as a promotion ends or runs out gets no order (issue 78, found by the CETECH shop's team) | **Repaired** on the status branch, tested on a fresh local server: used up, switched off, ended, deleted and over budget, 21 steps. Waits because production has no promotions, so the opening doesn't need it. **Until it is live: no promotions on production** |
 | A mistyped email address at Paystack answers 500 instead of a clear message | **Built** (`7de7fa9`), tested locally with a pretend Paystack: a clear 400 for a shop basket and for a plan |
 | Deleting Mobile Money screenshots 90 days after the order closes (CM-039, the owner, 10:59) | **Built** (`d725d13` on the status branch), tested on a local database: closed orders' pictures go, open and recent ones stay, the transaction ID stays |
 | Types for Node 26 (Dependabot PR 30) | Waits until our servers change Node, not for the opening |
@@ -158,6 +159,7 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 
 ## Risks
 
+1. **No promotions in Medusa Admin on production** until the repair of issue 78 is live: a customer who pays just as one ends would pay and get no order. Production has none (checked 24 Dec, 14:58, read-only).
 1. **Alerts from the new servers work** (test alert confirmed 13:08), but a real lost-server or takeover alert has not been seen yet: the crash tests ran before the address was set.
 1. **Pictures of 25 of the 29 launch products would not show on matlao.com** (found by Matlao, confirmed by the ERPNext team, 13:24): cetechbpa.com refuses JPG and PNG pictures shown on other sites. The owner has the step to allow matlao.com. Nothing to change in Medusa.
 2. **Time.** Booking the counted goods, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.

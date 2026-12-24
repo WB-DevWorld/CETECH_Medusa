@@ -31,12 +31,14 @@ The rules are read from the base branch, so a pull request cannot loosen its own
 
 1. **Settings, Rules, Rulesets, New ruleset, Import a ruleset**: choose `.github/ruleset-main.json`, then Create. From then on nobody can push straight to `main`, and nothing merges without `commerce`, `image` and `owner-gate` green. *Done 24 Dec.*
 2. **Settings, Advanced Security**: switch on Dependabot alerts, Dependabot security updates, Secret Protection and Push protection. *Done 24 Dec, except Dependabot security updates, which are optional: Medusa's own updates bring most fixes.*
-3. **Settings, Secrets and variables, Actions**: `STAGING_MEDUSA_URL` (staging's https address, no slash at the end) and `STAGING_PUBLISHABLE_KEY` (staging's "Matlao API" key). `ALERT_WEBHOOK_URL` is already there.
+3. **Settings, Secrets and variables, Actions**: `STAGING_MEDUSA_URL` (staging's https address, no slash at the end) and `STAGING_PUBLISHABLE_KEY` (staging's "Matlao API" key). `ALERT_WEBHOOK_URL` is already there. *Done 24 Dec: the release of `5183def` was the first one checked from outside, and it passed ([run](https://github.com/WB-DevWorld/CETECH_Medusa/actions/runs/51576501615)).* A release already in the queue when a secret is saved does not see it.
 
 **Dokploy, staging's `medusa` service.** Do 4 after the first run of "Release to staging" has made the branch.
 
-4. **General, Branch**: `main` becomes `staging`. Autodeploy stays on. Until this is done, staging still follows every push to `main`, and a rollback changes nothing.
+4. **General, Branch**: `main` becomes `staging`. Autodeploy stays on. Until this is done, staging still follows every push to `main`, and a rollback changes nothing. *Done 23 Dec.*
 5. **Environment**, then Deploy: `ALERT_WEBHOOK_URL`, and to watch production from outside, `WATCH_PUBLIC_URL` (production's https address) and `WATCH_PUBLISHABLE_KEY` (production's "Matlao API" key).
+
+**Not proven yet:** that a failed release goes back by itself on the real staging server. Prove it after the opening, because it takes staging down for a few minutes.
 
 Set the two secrets in 3 after 4. In the other order, a release can be marked failed because Dokploy is not following the branch.
 

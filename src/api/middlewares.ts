@@ -96,6 +96,12 @@ export async function paystackShop(req: MedusaRequest, _res: MedusaResponse, nex
   next()
 }
 
+// Medusa 2.24.0 lets one customer ask for another's order and shows it to them (CVE-2026-154363, fixed
+// in 2.24.2). No shop moves orders between customers, so asking is closed (CM-036).
+export function noOrderTransfer(_req: MedusaRequest, res: MedusaResponse) {
+  res.status(400).json({ type: "not_allowed", message: "Orders are not moved between customers." })
+}
+
 // Medusa's own error handler answers as before; afterwards a server error (5xx) is reported to
 // ALERT_WEBHOOK_URL when it is set (../lib/alerts.ts, docs/handover/MONITORING.md).
 const medusaErrorHandler = errorHandler()
@@ -122,6 +128,7 @@ export default defineMiddlewares({
     { matcher: "/admin*", middlewares: [bridgeGuard] },
     { matcher: "/matlao*", middlewares: [matlaoGuard] },
     { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [paystackShop] },
+    { matcher: "/store/orders/:id/transfer/request", middlewares: [noOrderTransfer] },
     // A MoMo screenshot is up to 3 MB, sent as base64 (CM-033).
     { matcher: "/store/momo/:order_id/proof", methods: ["POST"], bodyParser: { sizeLimit: "5mb" } },
   ],

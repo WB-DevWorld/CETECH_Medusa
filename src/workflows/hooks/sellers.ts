@@ -1,9 +1,8 @@
 import { StepResponse } from "@medusajs/framework/workflows-sdk"
-import { createCartWorkflow, refreshCartItemsWorkflow, updateOrderTaxLinesWorkflow, updateTaxLinesWorkflow, upsertTaxLinesWorkflow } from "@medusajs/medusa/core-flows"
+import { refreshCartItemsWorkflow, updateOrderTaxLinesWorkflow, updateTaxLinesWorkflow, upsertTaxLinesWorkflow } from "@medusajs/medusa/core-flows"
 import { sellerTaxRates } from "../../lib/company-tax"
 import { stampCart } from "../../lib/cart-sellers"
 import { companyOnLine, type SellerTaxContext } from "../../lib/sellers"
-import { refuseUnsold } from "./sales-channel-guard"
 
 // CM-037: the seller of each basket line, and tax by that seller.
 //
@@ -35,10 +34,4 @@ updateOrderTaxLinesWorkflow.hooks.setTaxLineContext(async ({ items }, { containe
     if (company) companies[line.id] = company
   }
   return answer(await sellerTaxRates(container as never, companies))
-})
-
-// A basket made with its lines at once (as Matlao does) is checked too, for the seller only.
-createCartWorkflow.hooks.validate(async ({ cart }, { container }) => {
-  const made = cart as { sales_channel_id?: string | null; currency_code?: string | null; items?: { variant_id?: string | null }[] }
-  await refuseUnsold(container as Container, made.sales_channel_id, made.currency_code, (made.items ?? []).map((i) => i.variant_id ?? ""))
 })

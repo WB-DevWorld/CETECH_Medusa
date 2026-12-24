@@ -1,4 +1,4 @@
-import { addToCartWorkflow, updateLineItemInCartWorkflow } from "@medusajs/medusa/core-flows"
+import { addToCartWorkflow, createCartWorkflow, updateLineItemInCartWorkflow } from "@medusajs/medusa/core-flows"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { outsideChannelMessage, variantsOutsideChannel, type NamedVariant } from "../../lib/channel-guard"
 import { sellerOf } from "../../lib/sellers"
@@ -7,8 +7,9 @@ import { sellerOf } from "../../lib/sellers"
 // variant has stock at a location of the cart's channel, but not that its product is in the
 // channel, so a product taken out of "Matlao shop" (by the Bridge, from the PIM's "allowed on
 // Matlao") could still be bought by its variant id, e.g. from a bag saved earlier. Checked when a
-// line is added or raised; lowering or removing a line always works. Not at completion: by then
-// the customer may already have paid on Paystack's page.
+// basket is made with its lines (Matlao's checkout does this) and when a line is added or raised;
+// lowering or removing a line always works. Not at completion: by then the customer may already
+// have paid on Paystack's page.
 
 type Container = { resolve: (key: string) => any }
 
@@ -37,6 +38,13 @@ export async function refuseUnsold(container: Container, channelId: string | nul
 }
 
 type GuardedCart = { sales_channel_id?: string | null; currency_code?: string | null }
+
+createCartWorkflow.hooks.validate(async ({ cart }, { container }) => {
+  const { sales_channel_id, currency_code, items } = cart as GuardedCart & { items?: { variant_id?: string | null }[] }
+  const ids = (items ?? []).map((i) => i.variant_id ?? "")
+  await refuseOutsideChannel(container as Container, sales_channel_id, ids)
+  await refuseUnsold(container as Container, sales_channel_id, currency_code, ids)
+})
 
 addToCartWorkflow.hooks.validate(async ({ input, cart }, { container }) => {
   const ids = ((input as { items?: { variant_id?: string | null }[] }).items ?? []).map((i) => i.variant_id ?? "")

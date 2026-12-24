@@ -105,6 +105,8 @@ The servers come first. Each step starts as soon as the one before it is done.
 
 ### The move (owner's typed approval; allow one hour, before any real order exists)
 
+**Changed on 23 Dec, 22:45:** the owner already pointed the public name at the new load balancer, before the new servers run Medusa. The name does not answer until they do (checked from GitHub at 22:46 and 22:50). So step 1 is done, step 6 is only the comparison and the certificate, and steps 2 to 5 follow right after the first start on the new servers. No customer is affected: the shop is closed. Until step 7 the ERPNext team keeps sending paused. The way back is the name's old address.
+
 1. As soon as the servers exist: set the public name's DNS lifetime (TTL) to 5 minutes. Note its present value in the owner's project notes, not here.
 2. The ERPNext team pauses sending to production Medusa. The Matlao shop is still closed.
 3. In Dokploy, **Stop** today's `medusa` service (never Delete), then take the last dump. From here nothing may be written there. To be able to take the dump, `medusa-postgres` and `medusa-backup` stay running.

@@ -108,6 +108,10 @@ const { cart: second } = await call("/store/carts", { method: "POST", store: tru
 let refused = ""
 try { await call(`/store/carts/${second.id}/line-items`, { method: "POST", store: true, body: { variant_id: outside.variants[0].id, quantity: 1 } }) } catch (e) { refused = String(e.message) }
 check(/Not sold in this shop/.test(refused), `product outside the Matlao channel refused: ${refused.slice(0, 120) || "it was added"}`)
+// The same in one step: a basket made together with its lines, as from a bag saved earlier.
+let refusedWhole = ""
+try { await call("/store/carts", { method: "POST", store: true, body: { region_id: region.id, sales_channel_id: channel.id, items: [{ variant_id: outside.variants[0].id, quantity: 1 }] } }) } catch (e) { refusedWhole = String(e.message) }
+check(/Not sold in this shop/.test(refusedWhole), `and refused in a basket made with it: ${refusedWhole.slice(0, 120) || "the basket was made"}`)
 check(!/variant_/.test(refused) && /Smoke test, not in the Matlao shop/.test(refused), `the refusal names the product, not its id (MX-006): ${refused.slice(0, 160)}`)
 await call(`/admin/products/${outside.id}`, { method: "DELETE", token })
 

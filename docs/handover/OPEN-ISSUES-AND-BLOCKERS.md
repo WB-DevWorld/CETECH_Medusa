@@ -31,5 +31,5 @@
 - No returns flow. Refunds work from Medusa Admin (STAFF-GUIDE-ORDERS.md); a refund of a real shop payment has not been tried.
 - No customer accounts in Medusa (Matlao passes email only).
 - `medusa-payment-paystack` is a community plugin pinned at 2.1.1; watch for updates and re-review on upgrade.
-- Medusa pinned at 2.24.0, which is in the range of CVE-2026-154363 (fixed in 2.24.2; low for us, no customer accounts). Update to 2.24.3 after the 26 Dec launch.
+- Medusa pinned at 2.24.0, which is in the range of CVE-2026-154363 (fixed in 2.24.2; the one address it concerns is closed in `src/api/middlewares.ts`, CM-036). Update to 2.24.3 after the 26 Dec launch.
 - GitGuardian flagged `${X_PASSWORD:?…}` compose placeholders in the Matlao repo before; avoid that pattern in new compose files.

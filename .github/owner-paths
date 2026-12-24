@@ -19,6 +19,7 @@ src/lib/paystack-
 src/lib/launch-
 src/lib/momo
 src/lib/matlao-plans
+src/lib/shop-sign-in
 src/jobs/
 src/subscribers/
 # Scripts that change a shop's set-up when run

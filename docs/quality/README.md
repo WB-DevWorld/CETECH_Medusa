@@ -41,7 +41,7 @@ For every handoff, the reference states: who starts the action, who receives it,
 | Handoff | Who confirms completion | Recovery owner today |
 |---|---|---|
 | Matlao cart → Medusa order | Medusa (cart completion) | This team |
-| Paystack payment → Medusa order | Paystack verification, checked by Medusa | This team; a paid-without-order check is **missing** (MX-001) |
+| Paystack payment → Medusa order | Paystack verification, checked by Medusa | This team; checked every 15 minutes by the paid-without-order job (MX-001) |
 | Medusa order → ERPNext draft Sales Order | ERPNext (via the Bridge) | ERPNext team; their screens |
 | ERPNext dispatch → Medusa fulfilment → Matlao status | ERPNext Delivery Note | **Undecided** (MX-004) |
 | Return or refund | Nobody yet | **None** (MX-005) |

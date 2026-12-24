@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 13:19 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 13:06.
+**Last updated: 24 Dec 2026, 13:21 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 13:06.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -170,6 +170,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 13:21 | PR 73 merged at 13:19 (`7686fe0`, documents only); its staging release is in progress. Production unchanged. No news from other teams since 13:06. |
 | 24 Dec, 13:19 | New rule: check the staging server's free space before every merge, and hold below 12 GB. It had 19.2 GB free at 13:18. |
 | 24 Dec, 13:09 | **The owner confirmed at 13:08 that production's test alert arrived.** PR 73 (documents about production's version, alerts and the restore test) may merge once its checks are green; it makes one staging build. |
 | 24 Dec, 13:06 | **Production runs `b5fb68a` on all three servers since 13:04**, healthy, with alerts on (the servers' thread). Against `ca288fa` only documents, tests, check scripts and comments differ. A test alert went out at 13:05; the owner has not confirmed it yet. `main` is open again for documents and check scripts, with time left between staging builds: the shared staging server has about 18 GB free. ERPNext prepares one staging update, PIM 0.31.0 with Bridge 0.26.0; production stays as it is. Matlao found that four launch pictures are refused by the picture host, and asked the owner. Read all four repositories. |

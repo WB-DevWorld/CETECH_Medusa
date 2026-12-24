@@ -87,6 +87,7 @@ A result with a pretend Paystack is not "works with Paystack". Say which one it 
 | [smoke-bridge.mjs](../../scripts/smoke-bridge.mjs) | What the Bridge does, and what it may not | No, see below |
 | [smoke-tax.mjs](../../scripts/smoke-tax.mjs) | Tax lines from the Bridge | No, see below |
 | [smoke-plans.mjs](../../scripts/smoke-plans.mjs) | Matlao's plans, and each shop's Paystack page | No, see below |
+| [smoke-promotions.mjs](../../scripts/smoke-promotions.mjs) | Paying while an offer ends or runs out | No, see below |
 | [smoke-sign-in.mjs](../../scripts/smoke-sign-in.mjs) | Customer sign-in | No, see below |
 | [add-sample-products.mjs](../../scripts/add-sample-products.mjs) | Two sample products | No, see below |
 | [check-live.mjs](../../scripts/check-live.mjs) | The shop answers, with the version expected | Yes |

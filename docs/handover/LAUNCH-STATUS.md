@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 11:14 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 11:14.
+**Last updated: 24 Dec 2026, 11:29 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 11:29.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -52,7 +52,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Staff half of the MoMo test on staging (confirm, reject, refund) | The owner signs in to the staging admin |
 | Test of a plan payment on staging | The plan secret, typed by the owner |
 | A test alert from the new servers | The alert address, pasted by the owner |
-| Launch products on production, checked and published | The PIM: 29 products are being loaded there for approval (the owner's yes, 10:52), without prices yet; then the Bridge sends them |
+| Launch products on production, checked and published | 29 products are in the production PIM since 11:17 and wait for a second person's approval; then prices and counted stock; then the Bridge sends them |
 | Practice order, a Paystack test payment during a takeover | Products on production; Matlao's release |
 
 ## Next steps, in order
@@ -72,6 +72,7 @@ Production deploys whatever is newest on `main`, and `ca288fa` is the server cod
 | Several sellers and US dollars, switched off (PR 54) | Built, draft. Other teams' parts are off as well |
 | Two more addresses for the Bridge's key (`/shipments`, `/mark-as-delivered`) | **Built** (`7de7fa9` on the status branch), tested with the Bridge's key on a local server: shipped with a tracking number, then delivered; cancelling stays refused. The Bridge's side is merged and off |
 | A mistyped email address at Paystack answers 500 instead of a clear message | **Built** (`7de7fa9`), tested locally with a pretend Paystack: a clear 400 for a shop basket and for a plan |
+| Deleting Mobile Money screenshots 90 days after the order closes (CM-039, the owner, 10:59) | Planned; being built next |
 | Types for Node 26 (Dependabot PR 30) | Waits until our servers change Node, not for the opening |
 
 ## Decisions that steer this work
@@ -88,7 +89,8 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 
 1. Matlao's signed-in check on its staging site, then the typed approval of `27e41a1`.
 2. The alert address on the new servers.
-3. The plan secret on staging, and a sign-in to staging's admin.
+3. A yes to mark the plan company's names as confirmed on production (asked 11:14).
+4. The plan secret on staging, and a sign-in to staging's admin.
 
 [LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md) is the full list.
 
@@ -161,6 +163,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 11:29 | The first 29 launch products are in the production PIM and wait for a second person's approval (ERPNext's page, 11:18); nothing has reached us yet. The CETECH shop's test payments are switched on on staging: an unpaid test payment starts from both shops, each with its own label (11:24). PR 69 is merged (`5183def`, documents), and `main` is now protected: only by pull request with green checks |
 | 24 Dec, 11:14 | ERPNext's first hourly round to our production after its update ran at 11:00 without an error; nothing to send yet. **To ERPNext: thank you, the exact names of `bpa` are received and match ours**; we mark them as confirmed on production once the owner says yes. Matlao's release `27e41a1` is the last of the three production updates and waits for the owner. PR 68 passed its checks and is being released to staging |
 | 24 Dec, 10:59 | **ERPNext's production update is finished** (its page): PIM 0.30.0 and Bridge 0.23.0 run there since 10:44, all checks passed. The first 29 launch products are being loaded into the production PIM for approval, without prices yet; nothing reaches us from that step. Next in the order: Matlao's release, on the owner's approval. PR 68 (project knowledge base, documents) is merged (`c6a8700`) and is on its way to staging |
 | 24 Dec, 10:46 | The visitor test on staging passed (the CETECH shop team's figures): 10:45 to 10:46, up to 50 visitors, 244 pages, no errors; half within 0.19 seconds, 95% within 0.31, the slowest 0.74. Their shop keeps product answers for a short time, so our server saw fewer requests than that |

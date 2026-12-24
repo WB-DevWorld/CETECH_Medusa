@@ -39,6 +39,7 @@ if (process.env.PAYSTACK_SECRET_KEY) {
     options: {
       secret_key: process.env.PAYSTACK_SECRET_KEY,
       callback_url: process.env.PAYSTACK_CALLBACK_URL,
+      cetech_callback_url: process.env.PAYSTACK_CETECH_CALLBACK_URL,
       plans_callback_url: process.env.MATLAO_PLANS_RETURN_URL,
     },
   })

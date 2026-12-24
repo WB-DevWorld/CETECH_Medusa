@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 12:01 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 12:01.
+**Last updated: 24 Dec 2026, 12:05 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 12:01.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -71,6 +71,7 @@ Production deploys whatever is newest on `main`, and `ca288fa` is the server cod
 |---|---|
 | Several sellers and US dollars, switched off (PR 54) | Built, draft. Other teams' parts are off as well |
 | Two more addresses for the Bridge's key (`/shipments`, `/mark-as-delivered`) | **Built** (`7de7fa9` on the status branch), tested with the Bridge's key on a local server: shipped with a tracking number, then delivered; cancelling stays refused. The Bridge's side is merged and off |
+| Categories and trade prices from the Bridge (issues 53 and 64, T5): nine more addresses for its key | **Built** (`9ed0185` on the status branch), tested with the Bridge's key on a local server. The key can only use customer groups, price lists and prices the Bridge made itself. The Bridge's side is on its `main`, off |
 | A mistyped email address at Paystack answers 500 instead of a clear message | **Built** (`7de7fa9`), tested locally with a pretend Paystack: a clear 400 for a shop basket and for a plan |
 | Deleting Mobile Money screenshots 90 days after the order closes (CM-039, the owner, 10:59) | **Built** (`d725d13` on the status branch), tested on a local database: closed orders' pictures go, open and recent ones stay, the transaction ID stays |
 | Types for Node 26 (Dependabot PR 30) | Waits until our servers change Node, not for the opening |
@@ -123,6 +124,9 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 | Matlao | The code of a named delivery option uses only letters and hyphens, and each has a price | True today (`cb-delivery-next-day`, `-same-day`, `-station`); we keep it so |
 | Matlao | The promised refund and return deadlines in our staff guide | Done, on this branch: STAFF-GUIDE-ORDERS.md, section 3 |
 | Bridge | **After the launch:** two more addresses for its key, to mark a fulfilment shipped and delivered (`/shipments` and `/mark-as-delivered`; its commit `3ca21af`, on a branch, off) | Not allowed today: our allow-list would answer 403. Keep the setting off until we have added them, which we do after the opening |
+| Bridge | **After the launch:** categories and trade prices (issues 53 and 64, T5) | Built and held, see above. Staging and production answer 403 until then, so both settings stay off |
+| CETECH shop | **After the launch:** order messages to customers by sales channel (issue 67) | Medusa sends none today. Not built, no date yet |
+| CETECH shop | A basket with a pack and its single piece must not sell more than the stock (issue 63) | Not built. Must be done before the Bridge sends packs of several units, which is off |
 | ERPNext | On **production**: the plan company before it sends that company's tax lines (its runbook, part B, step 11) | Planned in LAUNCH-26-DECEMBER.md, part 2 |
 | Matlao | The seed on production before its new delivery choices go live | Planned in LAUNCH-26-DECEMBER.md, part 2 |
 
@@ -163,6 +167,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 12:05 | Built and tested locally, held until after the opening: the Bridge's key may send product categories and trade prices, only for customer groups, price lists and prices it made itself (`9ed0185`; 131 of 131 unit tests, and the Bridge check with its own key, on a local server). Answered issues 53, 63, 64 and 67. |
 | 24 Dec, 12:01 | No change for the launch. ERPNext is making Bridge 0.25.0 for staging only (categories, trade prices, pack prices, all off); production stays on 0.23.0 |
 | 24 Dec, 11:45 | Staging runs `5183def` (documents only) since about 11:44: the live check and the delivery prices pass there. The other teams: no change since 11:32; the first 29 products wait for a second person's approval, matlao.com's release for the owner's |
 | 24 Dec, 11:34 | Built ahead for after the opening: Mobile Money screenshots are deleted 90 days after the order closes. 127 of 127 unit tests, and the job run on a local database |

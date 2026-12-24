@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 04:17 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 04:17.
+**Last updated: 24 Dec 2026, 04:33 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 04:33.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -127,6 +127,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 04:33 | **ERPNext did what we asked:** Bridge 0.23.0 read our staging on Medusa 2.24.3 without errors, and one stock figure was sent, accepted and read back right. Sending a product or tax lines is not tested on this version yet; our own Bridge and tax tests pass on it. **Matlao** is rehearsing `27e41a1` (with PR 281) in place of `fdbbec5`, so that one release would be enough before the shop opens. No change here |
 | 24 Dec, 04:17 | **Matlao needs a second release before the shop opens:** its fixes for our two points and the bag amounts (PR 281) are merged but not in `fdbbec5`, so the shop stays closed on matlao.com until they are there. The practice order comes after that second release. Its team passed 29 of 29 checks of `fdbbec5` with Medusa 2.24.3. Here: customer sign-in for the CETECH shop was checked again on staging `ca288fa` and stays off on production. No other change |
 | 24 Dec, 04:01 | **ERPNext now plans one production update instead of two:** PIM 0.30.0 and Bridge 0.23.0. Their full tests passed (2,153 run, none failed), the image is loaded on the production servers, and it waits for the owner's word; it expects a pause of 15 to 20 minutes. What the Bridge sends us is unchanged. Matlao: `fdbbec5` still waits for the owner; its fixes for our two points are in its PR 281, not in that release. Staging and `main` here: unchanged at `ca288fa`, healthy |
 | 24 Dec, 03:45 | **Matlao's release commit is now `fdbbec5`**; its rehearsal on the production server passed at 03:31 and changed nothing. It waits for the owner (a signed-in check on its staging, then approval of that commit). The Delivery Engine team passed 29 of 29 checks with it and our `d710b04`. **ERPNext** is putting its second update (PIM 0.30.0, Bridge 0.23.0) on staging; production unchanged. Here: the storefront check and speed test on staging `ca288fa` passed, apart from two old sample products there. PR 61 (speed test script) waits until production is updated; `main` stays at `ca288fa` until then |

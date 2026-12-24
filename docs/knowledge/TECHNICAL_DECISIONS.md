@@ -18,7 +18,7 @@ The register is [DECISION-REGISTER.md](../handover/DECISION-REGISTER.md); it is 
 | Delivery with Medusa's own options (CM-031) | Fast, tested, no new service | A separate delivery engine now | Right for launch. Cut-off times are only words |
 | Plans paid here, plans owned by Matlao (CM-032) | One payment set-up; Matlao keeps its product | Moving plans into Medusa | Not proven with real Paystack |
 | Manual Mobile Money with staff confirmation (CM-033) | It is how many customers pay | Card and in-app payment only | Useful, and the most delicate flow here. Depends on people being on time |
-| Safeguards before merging alone (CM-030) | Money code needs a second look | Trusting every merge | Right, but unfinished: `main` is not protected |
+| Safeguards before merging alone (CM-030) | Money code needs a second look | Trusting every merge | Right. `main` is protected since 24 Dec; an automatic undo on staging is not proven yet |
 | Three equal servers with automatic takeover (CM-034) | The shop survives the loss of one | One server with backups; a managed database | Promising. Each real server was lost on purpose on 24 Dec; the longest pause was 30 seconds and no basket was lost. More parts to look after |
 
 ## Decisions that no longer agree

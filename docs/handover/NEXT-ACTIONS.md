@@ -37,4 +37,4 @@ The launch on 26 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATU
 
 - Everything in LAUNCH-OWNER-TODO.md.
 - Whether the Complicated Storefront project replaces CM-009 (this team builds the CETECH storefront).
-- The rules for `main` ([CONTINUOUS-DELIVERY.md](CONTINUOUS-DELIVERY.md), set-up step 1).
+- The rest of the safeguards' set-up: steps 3 to 5 in [CONTINUOUS-DELIVERY.md](CONTINUOUS-DELIVERY.md). Steps 1 and 2 were done on 24 Dec.

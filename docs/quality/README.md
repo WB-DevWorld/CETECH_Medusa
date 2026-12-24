@@ -97,6 +97,18 @@ Key: **Applies** (checked in every relevant PR), **Partly** (applies to our Admi
 | Start Paystack payment | under 1.5 s (includes Paystack) |
 | Complete cart after payment | under 3 s (includes the Paystack verify call) |
 
+**First measurement, 24 Dec 2026** (`scripts/measure-speed.mjs`, `main` at `6a3b246`; one Medusa, Postgres and Redis together on a local 4-core test machine; 1,702 products with 3 sizes each; not staging or production). Times are 95% of calls, in ms:
+
+| Path | Budget | 1 shopper | 10 at once, without a pause |
+|---|---|---|---|
+| `GET /health` | 100 | 3 | 76 |
+| Product list, 50 | 400 | 205 | **991** |
+| Product page | 400 (new) | 55 | **664** |
+| Change a basket line | 600 | 154 | **1453** |
+| Delivery choices | 600 (new) | 78 | **959** |
+
+One shopper is well inside every budget. Ten that never pause are not: real shoppers read between clicks, so this is far more than ten customers, but it shows that one Medusa has a limit. Starting and completing a payment are not measured.
+
 Measure server time from the server's logs, and round trip from Accra on a mid-range phone network. Write each result as a dated entry in the audit.
 
 ## Evidence levels

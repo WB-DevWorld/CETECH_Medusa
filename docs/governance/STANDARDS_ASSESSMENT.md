@@ -37,7 +37,7 @@ How this project compares with current practice. Checked 24 Dec 2026 by the team
 | A06 Insecure design | Decisions and risks written down; "paid but no order" designed for | No threat model as a document |
 | A07 Authentication failures | Customers have no passwords here; strong secrets enforced | Staff: password only; our own sign-in limits not found |
 | A08 Software or data integrity failures | Signed messages; owner approves exact commits for risky files | None known. `main` is protected since 24 Dec, so this can't be passed by |
-| A09 Security logging and alerting failures | Error, payment and takeover alerts built | **Production's alert address is not set.** No audit log of staff actions |
+| A09 Security logging and alerting failures | Error, payment and takeover alerts built | Production's alerts reach the owner since 24 Dec. No audit log of staff actions |
 | A10 Mishandling of exceptional conditions | Unclear payment answers never become orders; side work never breaks a sale; failure paths tested | A refused email at Paystack answers 500 instead of 400 ([backlog](../project/BACKLOG.md)) |
 
 ## Payment cards (PCI DSS 4.0.1)
@@ -85,7 +85,7 @@ Needs, design, building, checking, release, running and upkeep each have a docum
 
 ## Do these first
 
-1. Owner: set production's alert address and send a test alert.
+1. **Done, 24 Dec:** production's alert address is set and the owner confirmed the test alert.
 2. **Done by the owner, 24 Dec:** the rules for `main`, secret scanning, push protection, Dependabot alerts and private reporting.
 3. Owner with an adviser: data protection registration, and a procedure for customers' requests. This team: the deletion of Mobile Money screenshots (CM-039).
 4. This team: restrict the Admin by address, and answer 400 where Paystack refuses an email.

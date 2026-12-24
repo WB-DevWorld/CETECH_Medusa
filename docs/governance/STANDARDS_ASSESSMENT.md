@@ -10,7 +10,7 @@ How this project compares with current practice. Checked 24 Dec 2026 by the team
 
 | Standard | Why it matters here | Status | Most important gap | Priority |
 |---|---|---|---|---|
-| OWASP Top 10:2025 | A public shop that takes money | Partly | Alerts on production, secret scanning off | High |
+| OWASP Top 10:2025 | A public shop that takes money | Partly | Alerts on production; `main` not protected | High |
 | OWASP ASVS 5.0.0 | A checklist for the server and sign-in | Partly, not assessed line by line | No line-by-line review | Medium |
 | PCI DSS 4.0.1 | Card payments | Card data never reaches us | Ask Paystack which form applies | Medium |
 | Ghana's Data Protection Act, 2012 (Act 843) | Customers' personal data | Weak | Registration unknown, deletion decided but not built, no request procedure | High |
@@ -74,7 +74,7 @@ Needs, design, building, checking, release, running and upkeep each have a docum
 
 | Practice | Evidence | Gap |
 |---|---|---|
-| Secure development, DevSecOps | Review gate, secrets rule, tests of security behaviour, GitGuardian on pull requests | No code scanning; checks only advise until `main` is protected |
+| Secure development, DevSecOps | Review gate, secrets rule, tests of security behaviour, GitGuardian on pull requests | Secret scanning since 24 Dec, but no code scanning (CodeQL is free for a public repository); checks only advise until `main` is protected |
 | Tests | Unit tests and six whole journeys in CI | No coverage figure. We do not recommend chasing one; test each new failure instead |
 | Continuous delivery | Merge releases to staging. Production is always the owner's typed yes | The outside check after a staging release waits for its secrets |
 | Twelve-Factor | Settings from the environment, stateless server, backing services by address, same image everywhere | Uploads stay on one server until `S3_*` is set |
@@ -86,7 +86,7 @@ Needs, design, building, checking, release, running and upkeep each have a docum
 ## Do these first
 
 1. Owner: set production's alert address and send a test alert.
-2. Owner: import the rules for `main`, and switch on Secret Protection (secret scanning and push protection), free for a public repository. Dependabot alerts and private reporting are on since 24 Dec.
+2. Owner: import the rules for `main`. (Secret scanning, push protection, Dependabot alerts and private reporting are on since 24 Dec.)
 3. Owner with an adviser: data protection registration, and a procedure for customers' requests. This team: the deletion of Mobile Money screenshots (CM-039).
 4. This team: restrict the Admin by address, and answer 400 where Paystack refuses an email.
 5. This team: a keyboard and screen-reader check of the staff pages.

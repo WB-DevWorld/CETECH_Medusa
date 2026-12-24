@@ -51,7 +51,7 @@ Do not copy these as if they were general rules: one company sells everything (C
 1. One owner for each fact, in the data and in the documents.
 2. Status words used exactly: planned, built, merged, deployed, tested, accepted, production-ready.
 3. New behaviour switched off until someone turns it on.
-4. Protected main branch, secret scanning and dependency alerts **before** the first code. We did not, and they are still off.
+4. Protected main branch, secret scanning and dependency alerts **before** the first code. We did not: the alerts and scanning came six days later, and `main` is still open.
 5. A written contract with each partner system, changed in the same pull request as the code.
 6. Production only by a person's explicit yes, one action at a time.
 

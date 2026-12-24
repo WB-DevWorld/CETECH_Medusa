@@ -30,5 +30,4 @@
 - No returns flow. Refunds work from Medusa Admin (STAFF-GUIDE-ORDERS.md); a refund of a real shop payment has not been tried.
 - Customer accounts exist only through a shop's signed note (CM-036); on at staging, off on production. Matlao passes an email only.
 - `medusa-payment-paystack` is a community plugin pinned at 2.1.1; watch for updates and re-review on upgrade.
-- Secret scanning is off in GitHub (owner; [SECURITY.md](../../SECURITY.md)).
 - GitGuardian flagged `${X_PASSWORD:?…}` compose placeholders in the Matlao repo before; avoid that pattern in new compose files.

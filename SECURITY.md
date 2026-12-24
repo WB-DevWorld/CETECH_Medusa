@@ -34,6 +34,7 @@ All **VERIFIED** in code at `573801e`. "Tested" means an automatic test holds it
 | Unsafe settings | The server refuses to start | [launch-checks.ts](src/lib/launch-checks.ts) | Yes |
 | Hijacked packages | Fixed versions, days of waiting, pinned Actions, build scripts by list | [DEPENDENCIES.md](docs/development/DEPENDENCIES.md) | |
 | A risky change merged quietly | The owner approves the exact commit for risky files | [owner-paths](.github/owner-paths) | Yes |
+| A key pushed to this public repository | GitHub's secret scanning and push protection, on since 24 Dec 2026; the documentation check in the tests | GitHub settings, [check-docs.mjs](scripts/check-docs.mjs) | Partly: the check |
 | Breaking out of the container | Runs as an ordinary user, without new privileges | [Dockerfile](Dockerfile), [compose.cluster.yml](ops/compose.cluster.yml) | |
 
 ## Known gaps
@@ -43,7 +44,6 @@ Being open about these is part of the design. Who acts is in [RISKS_AND_MITIGATI
 | Gap, 24 Dec 2026 | What closes it |
 |---|---|
 | `main` is not protected, so checks advise but do not block | The owner imports [ruleset-main.json](.github/ruleset-main.json) |
-| Secret scanning and push protection are off. (Dependabot alerts and private reporting are on since 24 Dec) | The owner presses Enable at Secret Protection: Settings, Advanced Security |
 | Every Admin user can do everything. The free Medusa has no roles | Few users; restrict `/app` and `/admin` by address (RECOMMENDED) |
 | Staff sign in with a password alone in our set-up | Strong passwords; look at Medusa's second-factor support (RECOMMENDED, not researched) |
 | No record of who did what in Admin, except on Mobile Money decisions and Bridge keys | An audit log (RECOMMENDED) |

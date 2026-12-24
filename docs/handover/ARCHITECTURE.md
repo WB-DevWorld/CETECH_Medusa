@@ -80,6 +80,7 @@ Medusa's own Redis modules (events, workflows, cache, locks) are used when `REDI
 | Job | How often | What it does |
 |---|---|---|
 | `momo-expire` | Every minute | Cancels Mobile Money orders whose time ran out without proof |
+| `momo-proof-cleanup` | Daily, 03:20 UTC | Deletes a Mobile Money screenshot 90 days after its order closed (CM-039) |
 | `paystack-reconcile` | Every 15 minutes | Finds payments without an order and alerts. Never repairs by itself (MX-001) |
 
 ### In front of every request (middleware)

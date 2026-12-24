@@ -95,6 +95,28 @@ export function accountFrom(env: Record<string, string | undefined>): Account | 
   }
 }
 
+/** How long a screenshot is kept once its order is closed (CM-039, the owner, 24 Dec 2026). */
+export const PROOF_KEEP_DAYS = 90
+
+export type ClosingFacts = { status: string; canceled_at?: string | Date | null; updated_at?: string | Date | null; paid?: number; refunds?: { amount: number; created_at: string | Date }[] }
+
+/**
+ * When the order was closed: completed, cancelled or fully refunded, and nothing changed since. Null while
+ * it is open, however old: its screenshot stays. An order that no longer exists closed with staff's decision.
+ */
+export function closedAt(record: { status: string; decided_at?: string | Date | null }, order: ClosingFacts | null): Date | null {
+  if (!record.decided_at || record.status === "awaiting_payment" || record.status === "submitted") return null
+  const refunds = order?.refunds ?? []
+  const refunded = !!order?.paid && refunds.reduce((sum, r) => sum + r.amount, 0) >= order.paid - 0.005
+  if (order && !["completed", "canceled", "archived"].includes(order.status) && !refunded) return null
+  const times = [record.decided_at, order?.canceled_at, order?.updated_at, ...refunds.map((r) => r.created_at)]
+  return new Date(Math.max(...times.filter(Boolean).map((t) => new Date(t as string | Date).getTime())))
+}
+
+export function proofIsOld(closed: Date | null, now = Date.now()): boolean {
+  return !!closed && now - closed.getTime() >= PROOF_KEEP_DAYS * 24 * 60 * 60_000
+}
+
 /** What the shop shows. Never the screenshot, and the transaction ID only once sent. */
 export function view(record: MomoRecord, account: Account | null, amount: number, now = Date.now()) {
   const left = Math.max(0, Math.round((ms(record.expires_at) - now) / 1000))

@@ -72,6 +72,20 @@ The servers are equal, not one job each, because then losing any one is the same
 
 etcd came from Google's registry in the rehearsal and comes from Quay (same version) on the servers.
 
+### Docker alone crashes
+
+24 Dec 2026, after Docker crashed on the staging server and its containers stayed stopped. Three pretend servers, each with its own Docker 28.5.0 and containerd 2.4.3 as on the real ones. Docker was killed while the server itself stayed up, and it started again after 2 seconds.
+
+| Restart setting | Failed tries of the shopper | The server that crashed |
+|---|---|---|
+| `unless-stopped` (before) | for 10 to 11 s, never longer than 1 s in a row | **All ten services stayed stopped**, also after a normal restart of Docker. They came back only when started by hand |
+| `always` (now in the file) | for 5 to 8 s, never longer than 1 s in a row | All ten were running again when first checked, 30 s later, and the database rejoined by itself |
+
+- Both times the crashed server held the main database, and another took over by itself. Alerts went out 12 to 18 seconds after the crash, to a stand-in for the alert channel. With `unless-stopped` a second alert said the server did not answer.
+- The first deploy with the changed setting makes all ten services on that server anew, the database included, and keeps the data. On the pretend servers that took 33 s each; the longest pause was 10 s, in saving, on the server with the main database.
+- With `always`, a container stopped by hand starts again when Docker or the server restarts. For a longer stop, as in step 8 of the set-up, check that it is still stopped.
+- **Never run `docker buildx history` on these servers.** It crashed Docker on staging.
+
 ## Volumes
 
 None now: each server keeps its own full copy on its own 50 GB disk, and the copies are the protection. Add one block storage volume **per server** (never one shared) when:

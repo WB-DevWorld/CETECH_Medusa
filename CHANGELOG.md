@@ -2,9 +2,9 @@
 
 What changed for people who use, run or connect to CETECH Medusa. Newest first. There are no numbered releases yet: staging and production run a commit of `main`, so entries are by date and pull request. The form follows [Keep a Changelog](https://keepachangelog.com). Rebuilt on 24 Dec 2026 from the commit history. "Off" means merged but waiting for a setting.
 
-**On production since 24 Dec 2026:** `ca288fa`, everything up to and including PR 60. The shop is not open yet.
+**On production since 24 Dec 2026:** `b5fb68a`, everything up to and including PR 70. Production's alerts reach the owner since the same day. The shop is not open yet.
 
-## Unreleased (on `main`, not on production)
+## On production since 24 Dec, 13:04 (documents and checks only)
 
 - One place to start for every document, rules that keep documents true, and an automatic check. The tests also fail when a new setting reaches no server.
 - `main` is protected: nothing merges without green checks. GitHub's secret scanning, push protection, Dependabot alerts and private vulnerability reports are on.

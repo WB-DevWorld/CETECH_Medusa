@@ -2,7 +2,7 @@
 
 **For the ERPNext, PIM and Commerce Bridge team, the Matlao team and the Complicated Storefront team.** Our answer to the ERPNext team's expected fields of 24 December 2026. Please answer in your own repository's status file, or in an issue or pull request here; we read both.
 
-**State on 24 December 2026, 03:00: Medusa's side is built, switched off, in pull request 54.** It merges after the shop opens, and has not been on staging. The fields may still change until they work on staging. **Nothing changes for the 26 December opening: Matlao opens in cedis with Consolidated Businesses as the seller.**
+**State on 24 December 2026, 02:45: Medusa's side is built, switched off, in pull request 54.** It merges after the shop opens, and has not been on staging. The fields may still change until they work on staging. **Nothing changes for the 26 December opening: Matlao opens in cedis with Consolidated Businesses as the seller.**
 
 ## Who sells where (the owner, 24 December)
 
@@ -23,7 +23,7 @@ The currency decides the seller, not the customer's country. On the CETECH shop 
 
 `metadata.cetech_seller` on each basket and order line, written by Medusa. `metadata.cetech_rate` on the dollar region: `{from, to, rate, date, valid_until, source}`.
 
-## Settled with the teams (24 December, 02:21 to 03:00)
+## Settled with the teams (24 December, 02:21 to 02:45)
 
 Where this differs from "Our answer" below, this is the newer word. Tested means on a local Medusa with a pretend payment.
 

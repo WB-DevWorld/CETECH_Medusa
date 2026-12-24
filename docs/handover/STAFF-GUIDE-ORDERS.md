@@ -45,7 +45,7 @@ Agree with the ERPNext team first who marks an order as sent. If the Bridge send
 
 ## 4. Paid, but no order
 
-The alert channel says so. Find the payment in the Paystack dashboard. Tell the owner: either the order is finished by hand, or the payment is refunded **in the Paystack dashboard**, because Medusa has no order to refund.
+The alert channel says so. Find the payment in the Paystack dashboard. Tell the owner: either the order is finished by hand, or the payment is refunded **in the Paystack dashboard**, because Medusa has no order to refund. In CETECH's own shop the page itself asks such a customer to contact us with the reference on the payment receipt, so you may hear from them before the alert comes. Search the Paystack dashboard for that reference.
 
 ## 5. Never
 

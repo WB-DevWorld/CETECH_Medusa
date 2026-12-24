@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 19:37 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 19:21.
+**Last updated: 24 Dec 2026, 19:53 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 19:53.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 19:53 | All four repositories read. **The CETECH shop's signed-in test order on staging passed** (order 27: placed 19:31 with manual Mobile Money, cancelled itself unpaid, stock free again); staging may change again. ERPNext merged the repair of the Bridge's send list; it goes to staging first, then into the update before the opening. **Tried on a local server with a pretend Paystack:** if stock runs out, or the basket changes, while a payment page is open and the customer still pays, there is no order and no automatic refund. Our 15-minute check alerts staff, who refund it in Paystack's dashboard (staff guide, section 4). Known limits, and no change for Monday. Production waits for the owner's yes to `1e249a5`. |
 | 24 Dec, 19:37 | The CETECH shop's team placed its signed-in test order on staging (order 27, 19:31); staging stays unchanged until it says the test is over. **Stock of packs and single pieces (issue 63):** production holds no shop goods yet, so nothing shares stock there (read at 19:31); its Bridge leaves out packs of several units. ERPNext is asked whether any opening product is a pack. New from a trial with baskets on staging: the same product choice sent as two separate lines also passes the stock check, so a shop should send one line for each choice; Matlao does, by its code. The held repair counts such lines together. |
 | 24 Dec, 19:21 | All four repositories read. **ERPNext found a fault in the Bridge's send list:** fifty waiting changes stop the sending to every store. Its repair is in tests and goes into the update before the opening; until then, products sent early to production could get stuck, so we check that all of them arrive. PIM 0.33.0 and Bridge 0.27.1 are released for staging and still need their full test run. Longer sign-ins are on at matlao.com since 18:56 with the owner's yes. The shared staging server had 8.7 GB free at 18:52 (Matlao's reading), so the teams wait with merges. Staging Medusa is healthy on `1e249a5`; production waits for the owner's yes to it. |
 | 24 Dec, 19:05 | The older Dokploy's security update finished at 18:49 (AccessLobby's report), so that hold is over. Staging is healthy on `1e249a5`. Still no merges: production's update waits for the owner's yes, and from 19:20 the CETECH shop's team runs its signed-in test order on staging. |

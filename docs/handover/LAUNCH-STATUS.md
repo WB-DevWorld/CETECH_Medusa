@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 04:49 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 04:49.
+**Last updated: 24 Dec 2026, 05:05 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 05:05.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -127,6 +127,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 05:05 | Read the others: nothing that changes our work. The Matlao, ERPNext and Medusa production updates still wait for the owner |
 | 24 Dec, 04:49 | **Matlao's release commit is now `27e41a1`**, with PR 281; its rehearsal on the production server passed at 04:33. So one matlao.com release is enough before the shop opens. All three production updates (Matlao, ERPNext, Medusa `ca288fa`) are ready and wait for the owner. No change here |
 | 24 Dec, 04:33 | **ERPNext did what we asked:** Bridge 0.23.0 read our staging on Medusa 2.24.3 without errors, and one stock figure was sent, accepted and read back right. Sending a product or tax lines is not tested on this version yet; our own Bridge and tax tests pass on it. **Matlao** is rehearsing `27e41a1` (with PR 281) in place of `fdbbec5`, so that one release would be enough before the shop opens. No change here |
 | 24 Dec, 04:17 | **Matlao needs a second release before the shop opens:** its fixes for our two points and the bag amounts (PR 281) are merged but not in `fdbbec5`, so the shop stays closed on matlao.com until they are there. The practice order comes after that second release. Its team passed 29 of 29 checks of `fdbbec5` with Medusa 2.24.3. Here: customer sign-in for the CETECH shop was checked again on staging `ca288fa` and stays off on production. No other change |

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 01:16 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 01:16.
+**Last updated: 24 Dec 2026, 01:32 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 01:32.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -126,6 +126,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 01:32 | No change here or in the other repositories. The scheduled GitHub check of production is green on the new servers |
 | 24 Dec, 01:16 | No change here or in the other repositories. Staging runs `6a3b246` |
 | 24 Dec, 01:00 | No change here or in the other repositories. All teams wait for the owner. The agreed order: the Matlao release, the ERPNext production update, products and stock, then the practice order |
 | 24 Dec, 00:44 | ERPNext: the full tests of both apps passed on the launch image (2,030 tests, none failed); its production update waits for the owner. PR 48 (a lost server is reported sooner after a restart) is open and waits for the owner, as does the alert address. Staging runs `6a3b246`, checks on `main` green. Matlao: no change |

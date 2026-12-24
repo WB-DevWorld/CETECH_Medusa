@@ -3,10 +3,12 @@ import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusaj
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { refreshCartItemsWorkflow } from "@medusajs/medusa/core-flows"
 import { bridgeMayCall, isBridgeKey, isBridgeUser } from "../lib/bridge-access"
+import { lineSellers } from "../lib/cart-sellers"
 import { plansConfig } from "../lib/launch-checks"
 import { isMatlao } from "../lib/matlao-plans"
 import { shopOfChannel } from "../lib/paystack-reconcile"
 import { SHOP } from "../scripts/ghana"
+import { refuseUnsold } from "../workflows/hooks/sales-channel-guard"
 import { AlertLimiter, errorText, routeShape, sendAlert } from "../lib/alerts"
 
 // Holds the Commerce Bridge's admin access to its allow-list (see ../lib/bridge-access.ts).
@@ -98,6 +100,26 @@ export async function paystackShop(req: MedusaRequest, _res: MedusaResponse, nex
 }
 
 /**
+ * The last look at a basket's sellers before the customer pays (CM-037). The Bridge can change a
+ * variant's `cetech_sellers` while a basket is open. An item nobody sells here any more is refused.
+ * If only the seller changed, the basket is brought up to date and the payment is refused once, so
+ * that the shop shows it before asking again. Not at completion: by then the customer has paid.
+ */
+export async function sellersBeforePayment(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { data: [collection] } = await query.graph({ entity: "payment_collection", fields: ["id", "cart.id", "cart.completed_at"], filters: { id: req.params.id } })
+  const cart = (collection as { cart?: { id: string; completed_at?: unknown } | null } | undefined)?.cart
+  if (!cart || cart.completed_at) return next()
+  const { sales_channel_id, currency_code, lines } = await lineSellers(cart.id, req.scope)
+  if (lines.some((l) => l.seller === null)) await refuseUnsold(req.scope, sales_channel_id, currency_code, lines.map((l) => l.variant_id ?? ""))
+  if (lines.some((l) => l.metadata)) {
+    await refreshCartItemsWorkflow(req.scope).run({ input: { cart_id: cart.id, force_refresh: true } })
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "The seller of an item in this basket has changed. Read the basket again, then start the payment.")
+  }
+  next()
+}
+
+/**
  * Works out a basket with a promotion once more when a payment starts (issue 78). If the total
  * changes, because the offer ended or ran out, this payment is refused once, so that the shop shows
  * the new total first. After this the price stands: see ../lib/paid-promotions.ts.
@@ -158,7 +180,7 @@ export default defineMiddlewares({
   routes: [
     { matcher: "/admin*", middlewares: [bridgeGuard] },
     { matcher: "/matlao*", middlewares: [matlaoGuard] },
-    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [offersStillStand, paystackShop] },
+    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [sellersBeforePayment, offersStillStand, paystackShop] },
     { matcher: "/store/orders/:id/transfer/request", middlewares: [noOrderTransfer] },
     // A MoMo screenshot is up to 3 MB, sent as base64 (CM-033).
     { matcher: "/store/momo/:order_id/proof", methods: ["POST"], bodyParser: { sizeLimit: "5mb" } },

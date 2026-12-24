@@ -67,3 +67,10 @@ test("a renamed company's delivery option codes follow, and nobody else's", asyn
   assert.equal(renamedOptionCode("cetech-delivery", "consolidated", "cb"), "cetech-delivery")
   assert.equal(renamedOptionCode("consolidatedx-delivery", "consolidated", "cb"), "consolidatedx-delivery")
 })
+
+test("a company that sells without its location is not linked there (CM-037)", () => {
+  const setting = { matlao: ["cb", "cetech"], nextjs: ["cetech"] }
+  assert.deepEqual(channelIdsFor("cetech", setting, { matlao: ["cetech"] }), ["nextjs"])
+  assert.deepEqual(channelIdsFor("cb", setting, { matlao: ["cetech"] }), ["matlao"])
+  assert.deepEqual(channelIdsFor("cetech", setting), ["matlao", "nextjs"])
+})

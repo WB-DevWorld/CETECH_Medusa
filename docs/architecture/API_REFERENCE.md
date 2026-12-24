@@ -30,6 +30,7 @@ Errors have the shape `{"type": "...", "message": "..."}`. `message` is plain En
 | Method | Address | What it does | Refusals |
 |---|---|---|---|
 | GET | `/store/carts/:id/tax-split` | Net, VAT, NHIL and GETFund of a basket, adding up to the total. `?lines=true` adds each line | |
+| POST | `/store/carts/:id/delivery-address` | Sets the whole delivery address of a basket, in any country ([details](../handover/SELLERS-AND-CURRENCIES.md#what-medusa-does-built-off)) | 404 while the store has no dollar region; the basket of an order is refused |
 | GET | `/store/orders/:id/tax-split` | The same for an order | |
 | GET | `/store/momo/:order_id?email=` | The waiting screen: amount, account to pay, time left, status. The email must match the order | |
 | POST | `/store/momo/:order_id/extend` | Body `{email}`. The one extra 15 minutes, offered with 5 minutes or fewer left | 409 |
@@ -44,6 +45,7 @@ Errors have the shape `{"type": "...", "message": "..."}`. `message` is plain En
 | `POST /store/payment-collections/:id/payment-sessions` | For Paystack, the shop is read from the basket's channel. What the request says about it is overwritten | CM-035 |
 | `POST /store/payment-collections/:id/payment-sessions` | A basket with a promotion is worked out again first. If its total changes, 400 "An offer in this basket has changed or ended": read the basket, show the new total, then start the payment again | Issue 78, [middlewares.ts](../../src/api/middlewares.ts) |
 | `POST /store/carts/:id/complete` | A promotion that ended or ran out after the payment started no longer stops the order. The use is counted, also above the limit | Issue 78, [paid-promotions.ts](../../src/lib/paid-promotions.ts) |
+| `POST /store/payment-collections/:id/payment-sessions` | When a variant's `cetech_sellers` changed while the basket was open, the payment is refused with 400: once if only the seller changed, always if nobody sells the item here any more. Without that field nothing changes | CM-037, [cart-sellers.ts](../../src/lib/cart-sellers.ts) |
 | `POST /store/orders/:id/transfer/request` | Always 400 | CVE-2026-154363, CM-036 |
 | `POST /auth/customer/emailpass/register` | Refused: customers have no passwords here | CM-036 |
 | Customer accounts | Only for a person who came in through a shop's signed note | [shop-customers-only.ts](../../src/workflows/hooks/shop-customers-only.ts) |
@@ -67,6 +69,7 @@ Errors have the shape `{"type": "...", "message": "..."}`. `message` is plain En
 |---|---|---|
 | GET | `/admin/bridge/tax-lines?company=` | The tax lines Medusa holds for each company |
 | POST | `/admin/bridge/tax-lines` | Sets one company's lines from ERPNext ([fields and answers](../handover/GHANA-TAX.md)) |
+| GET, POST | `/admin/bridge/exchange-rate` | The day's dollar rate, kept on the dollar region. 404 while the store has no dollar region ([fields and answers](../handover/SELLERS-AND-CURRENCIES.md#what-medusa-does-built-off)) |
 
 ## For Matlao's plan payments
 

@@ -137,7 +137,7 @@ try {
   const shop = async (path, body, key = pk) => { const r = await call(path, { method: "POST", body, headers: { "x-publishable-api-key": key } }); if (r.status !== 200) throw new Error(`${path} -> ${r.status} ${JSON.stringify(r.body)}`); return r.body }
   const { body: { sales_channels: [channel] } } = await admin("/admin/sales-channels?name=Matlao%20shop")
   const { body: { sales_channels: [cetech] } } = await admin("/admin/sales-channels?name=CETECH%20Next.js%20shop")
-  const { body: { regions: [region] } } = await call("/store/regions", { headers: { "x-publishable-api-key": pk } })
+  const region = (await call("/store/regions", { headers: { "x-publishable-api-key": pk } })).body.regions.find((r) => r.currency_code === "ghs")
   const handle = `smoke-plans-${Date.now()}`
   const { body: { product: goods } } = await admin("/admin/products", { method: "POST", body: {
     title: "Smoke test goods", handle, status: "published", options: [{ title: "Size", values: ["One"] }],

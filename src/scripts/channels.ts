@@ -3,9 +3,12 @@
 /** The channels setting: channel id -> codes of the companies whose products it sells. */
 export type ChannelCompanies = Record<string, string[]>
 
-/** Channel ids whose setting lists the company (pure; tested). */
-export function channelIdsFor(code: string, setting: ChannelCompanies): string[] {
-  return Object.entries(setting).filter(([, codes]) => codes.includes(code)).map(([id]) => id)
+/** Store metadata: channel id -> companies that sell there without their stock location being linked (CM-037). */
+export const UNLINKED_KEY = "unlinked_companies"
+
+/** Channel ids whose setting lists the company, without those where it sells unlinked (pure; tested). */
+export function channelIdsFor(code: string, setting: ChannelCompanies, unlinked: ChannelCompanies = {}): string[] {
+  return Object.entries(setting).filter(([id, codes]) => codes.includes(code) && !unlinked[id]?.includes(code)).map(([id]) => id)
 }
 
 /** Adds a company to the channels named, unless the channel is fixed (pure; tested). */

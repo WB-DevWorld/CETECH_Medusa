@@ -101,7 +101,7 @@ for (const [method, path, body] of refused) {
 }
 
 // 4. A shop order, read and fulfilled by the Bridge.
-const { regions: [region] } = await call("/store/regions", { store: true })
+const region = (await call("/store/regions", { store: true })).regions.find((r) => r.currency_code === "ghs")
 let { cart } = await call("/store/carts", { method: "POST", store: true, body: { region_id: region.id, sales_channel_id: channel.id } })
 ;({ cart } = await call(`/store/carts/${cart.id}/line-items`, { method: "POST", store: true, body: { variant_id: variant.id, quantity: 3 } }))
 ;({ cart } = await call(`/store/carts/${cart.id}`, { method: "POST", store: true, body: { email: "bridge-smoke@example.test", shipping_address: { first_name: "Bridge", last_name: "Smoke", address_1: "1 Test Road", city: "Accra", country_code: "gh", phone: "0200000000" } } }))

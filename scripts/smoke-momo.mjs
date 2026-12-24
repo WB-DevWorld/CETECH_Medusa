@@ -31,7 +31,7 @@ const { token } = await call("/auth/user/emailpass", { method: "POST", body: { e
 const { stock_locations: [location] } = await call("/admin/stock-locations?name=Consolidated%20Businesses%20store", { token })
 const { sales_channels: [channel] } = await call("/admin/sales-channels?name=Matlao%20shop", { token })
 const { shipping_profiles: [profile] } = await call("/admin/shipping-profiles?type=default", { token })
-const { regions: [region] } = await call("/store/regions", { store: true })
+const region = (await call("/store/regions", { store: true })).regions.find((r) => r.currency_code === "ghs")
 const { payment_providers } = await call(`/store/payment-providers?region_id=${region.id}`, { store: true })
 check(payment_providers.some((p) => p.id === "pp_momo_momo"), `manual MoMo offered in the Ghana region: ${payment_providers.map((p) => p.id).join(", ")}`)
 

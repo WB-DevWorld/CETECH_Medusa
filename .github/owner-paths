@@ -10,6 +10,10 @@ src/lib/bridge-
 src/lib/channel-guard
 src/lib/company-tax
 src/lib/ghana-tax
+src/lib/sellers
+src/lib/daily-rate
+src/lib/delivery-address
+src/lib/dollar-region
 src/lib/tax-split
 src/lib/paid-promotions
 src/lib/paystack-

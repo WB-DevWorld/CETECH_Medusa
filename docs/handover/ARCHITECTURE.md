@@ -64,6 +64,7 @@ Medusa's own Redis modules (events, workflows, cache, locks) are used when `REDI
 | `sales-channel-guard` | Refuses a product outside the shop's channel when a basket is made or a line added or raised (CM-026). It does not run at completion: the shopper may already have paid |
 | `shop-customers-only` | A customer account is made only for a person a shop signed for (CM-036) |
 | `paid-promotions` | A promotion that ended or ran out after the payment started no longer stops the order; the use is counted, also above the limit (issue 78). Leans on private parts of the promotion module, so run `scripts/smoke-promotions.mjs` after each Medusa update |
+| `sellers` | Writes the seller on each basket line and works out tax by that seller, for a variant that has `cetech_sellers` (CM-037). Without the field nothing changes |
 
 ### After an event (subscribers)
 

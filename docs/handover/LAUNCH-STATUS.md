@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 06:09 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 06:09.
+**Last updated: 24 Dec 2026, 06:25 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 06:25.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -127,6 +127,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 06:25 | No change for the launch. Matlao can now read the field for several sellers on staging, switched off; it asks that several sellers stay off on production until matlao.com reads it. We agree: our side is off too |
 | 24 Dec, 06:09 | No change for the launch. Matlao's newest staging version passed the Delivery Engine team's 29 checks. Bridge 0.24.0 and PIM 0.31.0 are for staging only |
 | 24 Dec, 05:53 | No change for the launch. All three production updates still wait for the owner; ERPNext keeps the launch versions PIM 0.30.0 and Bridge 0.23.0 |
 | 24 Dec, 05:37 | No change for the launch. The Bridge merged several sellers and dollar orders, switched off and not on staging yet; our side (PR 54) waits until after the opening |

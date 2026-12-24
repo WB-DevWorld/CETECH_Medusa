@@ -2,8 +2,9 @@
 // and local servers only: it refuses any other address. Usage:
 //   MEDUSA_URL=https://<staging> MEDUSA_PUBLISHABLE_KEY=pk_... [ROUNDS=40] [SHOPPERS=1] node scripts/measure-speed.mjs
 // SHOPPERS shoppers work at the same time (at most 20), each doing ROUNDS rounds. It makes one unpaid
-// basket for each shopper and no order. Times are round trips from where it runs: /health, which does
-// almost no work, shows how much of them is the network.
+// basket for each shopper and no order. The budgets are server time, and it can only see round trips from
+// where it runs. So it takes off the usual time of /health, which does almost no work and is mostly the way
+// there and back. /health itself is shown without a verdict.
 import { pathToFileURL } from "node:url"
 import { plain } from "./check-live.mjs"
 import { PRODUCT_FIELDS } from "./check-storefront.mjs"
@@ -21,6 +22,15 @@ export function mayMeasure(address) {
 export function percentile(times, share) {
   const sorted = [...times].sort((a, b) => a - b)
   return sorted[Math.max(0, Math.ceil(sorted.length * share) - 1)]
+}
+
+/** Each path's round trips, and its server time at p95: the round trip less the usual one of /health. */
+export function report(times) {
+  const way = percentile(times.health, 0.5)
+  return Object.entries(times).map(([name, t]) => {
+    const p95 = percentile(t, 0.95), server = Math.max(0, Math.round(p95 - way))
+    return { name, calls: t.length, p50: Math.round(percentile(t, 0.5)), p95: Math.round(p95), server, budget: BUDGETS[name], slow: name !== "health" && server > BUDGETS[name] }
+  })
 }
 
 export async function measure({ base, pk, rounds = 40, shoppers = 1, fetchFn = fetch, now = () => performance.now() }) {
@@ -62,10 +72,7 @@ export async function measure({ base, pk, rounds = 40, shoppers = 1, fetchFn = f
     }
   }
   await Promise.all(Array.from({ length: shoppers }, shopper))
-  return {
-    products: count,
-    rows: Object.entries(times).map(([name, t]) => ({ name, calls: t.length, p50: Math.round(percentile(t, 0.5)), p95: Math.round(percentile(t, 0.95)), budget: BUDGETS[name] })),
-  }
+  return { products: count, rows: report(times) }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
@@ -77,8 +84,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     if (!(shoppers >= 1 && shoppers <= 20 && rounds >= 1)) throw new Error("SHOPPERS must be 1 to 20, and ROUNDS at least 1")
     const { products, rows } = await measure({ base, pk, rounds, shoppers })
     console.log(`${products} products, ${shoppers} at the same time`)
-    for (const r of rows) console.log(`${r.p95 <= r.budget ? "ok    " : "SLOW  "} ${r.name}: half within ${r.p50} ms, 95% within ${r.p95} ms (budget ${r.budget}), ${r.calls} calls`)
-    if (rows.some((r) => r.p95 > r.budget)) process.exitCode = 1
+    for (const r of rows) {
+      const trip = `half within ${r.p50} ms, 95% within ${r.p95} ms there and back, ${r.calls} calls`
+      console.log(r.name === "health" ? `       health: ${trip}` : `${r.slow ? "SLOW  " : "ok    "} ${r.name}: about ${r.server} ms on the server (budget ${r.budget}); ${trip}`)
+    }
+    if (rows.some((r) => r.slow)) process.exitCode = 1
   } catch (e) {
     console.error(`FAILED: ${plain(e)}`)
     process.exit(1)

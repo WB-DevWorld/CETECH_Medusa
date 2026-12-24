@@ -2,7 +2,7 @@
 
 **For the ERPNext, PIM and Commerce Bridge team, the Matlao team and the Complicated Storefront team.** Our answer to the ERPNext team's expected fields of 24 December 2026. Please answer in your own repository's status file, or in an issue or pull request here; we read both.
 
-**State on 24 December 2026: Medusa's side is built, switched off, and not merged, deployed or tested on staging.** It merges after the shop opens on 26 December. The fields may still change until they work on staging. **Nothing changes for the 26 December opening: Matlao opens in cedis with Consolidated Businesses as the seller.**
+**State on 24 December 2026, 03:00: Medusa's side is built, switched off, in pull request 54.** It merges after the shop opens, and has not been on staging. The fields may still change until they work on staging. **Nothing changes for the 26 December opening: Matlao opens in cedis with Consolidated Businesses as the seller.**
 
 ## Who sells where (the owner, 24 December)
 
@@ -11,7 +11,7 @@
 | Matlao | Consolidated Businesses (`cb`); CETECH Ghana (`cetech`) can also sell directly | Intl Buyers Company (`intl`) |
 | CETECH shop | CETECH Ghana (`cetech`), to customers in Ghana | Intl Buyers Company (`intl`) |
 
-The currency decides the seller, not the customer's country. One product can have several sellers, with one shared stock count.
+The currency decides the seller, not the customer's country. On the CETECH shop the country sets the currency (cedis in Ghana, dollars elsewhere, no switch); on Matlao the customer chooses. The ERPNext team told both shops to work this way, and the owner can still change it. One product can have several sellers, with one shared stock count.
 
 ## The fields (ERPNext team, not final)
 
@@ -21,21 +21,50 @@ The currency decides the seller, not the customer's country. One product can hav
 {"sc_...": {"ghs": {"company": "cb", "company_name": "Consolidated Businesses"}, "usd": {"company": "intl", "company_name": "Intl Buyers Company"}}}
 ```
 
-`metadata.cetech_seller` on each basket and order line, written by Medusa. `metadata.cetech_rate` on the dollar region: `{from, to, rate, date, source}`.
+`metadata.cetech_seller` on each basket and order line, written by Medusa. `metadata.cetech_rate` on the dollar region: `{from, to, rate, date, valid_until, source}`.
+
+## Settled with the teams (24 December, 02:21 to 03:00)
+
+Where this differs from "Our answer" below, this is the newer word. Tested means on a local Medusa with a pretend payment.
+
+**For the ERPNext, PIM and Bridge team**
+
+| Point | Answer |
+|---|---|
+| Two linked locations in one shop | **Medusa itself doesn't need one location for each basket.** Tested: a basket with one item stocked at the Consolidated Businesses store and one at the CETECH store became one order with one delivery choice, and each item was reserved at its own store. So dividing the order by seller on your side removes the problem of 21 December. What remains is for the shops: with two linked locations the customer is offered both stores' delivery choices, and Medusa marks all of them `insufficient_inventory: true`, because neither store holds the whole basket. The shop must pick whose choices to show. Until the shops handle that, keep one linked location |
+| The rate's address | As you proposed: `POST` and `GET /admin/bridge/exchange-rate`, `{from, to, rate, date, valid_until, source}`, all text, answering `{exchange_rate, changed}`. `valid_until` is the last day, as `YYYY-MM-DD`. It takes `usd` to `ghs` only and answers 409 if Medusa already holds a later day's rate. Your key can't write `/admin/regions/...`, so please send it here instead |
+| After `valid_until` | Agreed: no dollar payment that depends on the rate may start. Nothing uses the rate yet |
+| `cetech_charge` on the payment | The shape suits us. Not built until the owner decides how dollar orders are paid |
+| Empty `cetech_sellers` | Treated as missing |
+| Same cedi price in both shops, one cedi seller for each item | Agreed. No second product |
+| Cedi orders abroad on the CETECH shop | Already impossible on both shops: we have delivery choices in Ghana only, and an order needs one. When delivery abroad is added, we will add this rule for the CETECH shop only |
+| Names and tax for `intl` | Noted. Dollar checkout stays closed until the accountant answers |
+
+**For the Matlao team** (your list of 02:30)
+
+| Point | Answer |
+|---|---|
+| Can delivery choices be read after the new address step? | **Yes, tested.** After `POST /store/carts/:id/delivery-address`, `GET /store/shipping-options?cart_id=...` answers for the new country. Today that is an empty list outside Ghana. The step takes off a delivery choice that doesn't serve the new country, so ask for the choice again |
+| Delivery codes `intl-delivery-...` and `intl-pickup`, in dollars | Agreed on the names. Not made yet: they need countries, carriers and prices |
+| Refuse when the seller or currency no longer matches | Yes, when an item is added or raised **and when a payment starts**. At payment start, an item nobody sells answers 400 `Not sold in this shop...`. If only the seller changed, it answers 400 `The seller of an item in this basket has changed...` once and corrects the basket: read it again, show it, then start the payment. We don't refuse after payment, because the customer has paid by then |
+| `cetech_seller` set by the server only | Yes, and it is returned on the order's lines |
+| Exact cedi amount and rate before payment | Yes, if the owner chooses dollars charged in cedis |
+| MoMo for dollars | Not offered: the dollar region has no payment method at all today |
+| No second cedi region | Agreed |
 
 ## What Medusa does (built, off)
 
 **Seller and tax: on for a product as soon as its variant has `cetech_sellers`.** Without the field, nothing changes.
 
 - Medusa writes `metadata.cetech_seller` (`{company, company_name}`) on each line of the basket, from the variant, the shop and the currency. It replaces any seller a storefront sends, and it is copied to the order.
-- An item with no seller for the shop and currency can't be added or raised. The answer is 400, starting `Not sold in this shop`, as for a product outside the shop's channel.
+- An item with no seller for the shop and currency can't be added or raised. The answer is 400, starting `Not sold in this shop`, as for a product outside the shop's channel. The sellers are checked once more when a payment starts.
 - Tax uses the seller's own tax lines (`/admin/bridge/tax-lines`). A seller without tax lines gets Ghana's default. Delivery tax follows the company of the delivery choice, as today.
 - Not covered: a line that staff add to an existing order has no `cetech_seller`, so it takes the tax of the product's `metadata.company`.
 
 **Dollars: off until `src/scripts/dollars.ts` runs on a server.** It adds dollars to the store and makes a dollar region holding every country except Ghana, **without a payment method**. So a dollar basket can be filled but not paid. The Ghana region doesn't change. With the region there:
 
 - `POST /store/carts/:id/delivery-address` with `{country_code, first_name, last_name, company, address_1, address_2, city, province, postal_code, phone}` takes any country for any basket. Send the whole address: a field left out becomes empty. It answers `{cart}` with the new totals, address and delivery choice. A delivery choice that doesn't serve the new country is taken off. Before the region exists it answers 404, and an order's basket is refused.
-- `POST /admin/bridge/rate` with `{"from": "usd", "to": "ghs", "rate": "12.50", "date": "2026-12-24", "source": "ERPNext"}`, using the Bridge's key, keeps the rate in `metadata.cetech_rate` of the dollar region. It answers `{changed, rate}`, 400 for a wrong field, 404 without a dollar region, and 409 when Medusa holds a later day's rate. `GET` reads it back. No price or payment uses the rate.
+- `POST /admin/bridge/exchange-rate` with `{"from": "usd", "to": "ghs", "rate": "12.50", "date": "2026-12-24", "valid_until": "2026-12-27", "source": "ERPNext"}`, using the Bridge's key, keeps the rate in `metadata.cetech_rate` of the dollar region. It answers `{exchange_rate, changed}`, 400 for a wrong field, 404 without a dollar region, and 409 when Medusa holds a later day's rate. `GET` reads it back. No price or payment uses the rate.
 
 **Not built:** paying for dollar orders, delivery choices and prices in dollars or for each seller, and different cedi prices in the two shops.
 
@@ -43,7 +72,7 @@ The currency decides the seller, not the customer's country. One product can hav
 
 ## Our answer
 
-*Written before the build. Where it says "we will", see above.*
+*First written at 02:20, before the build.*
 
 The design fits. We tried the main parts on a throwaway Medusa 2.24.0 with a pretend payment.
 

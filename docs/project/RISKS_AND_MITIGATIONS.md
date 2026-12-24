@@ -4,8 +4,8 @@ Reviewed 24 Dec 2026, before the shop opened. Likelihood and impact are our judg
 
 | Id | Risk | Likelihood | Impact | What protects us today | What is still needed | Who |
 |---|---|---|---|---|---|---|
-| R-01 | A shopper pays and has no order | Low | High | Exact-amount check; a job compares Paystack with orders every 15 minutes (MX-001) | The alert address on production. Without it the job only writes to the log | Owner |
-| R-02 | Nobody hears that production is in trouble | High until set | High | Watchers run on all three servers | `ALERT_WEBHOOK_URL` and a test alert ([MONITORING.md](../handover/MONITORING.md)) | Owner |
+| R-01 | A shopper pays and has no order | Low | High | Exact-amount check; a job compares Paystack with orders every 15 minutes (MX-001) | A real payment on production has not tested it yet. Alerts reach the owner since 24 Dec | This team |
+| R-02 | Nobody hears that production is in trouble | Low | High | Watchers run on all three servers; alerts reach the owner since 24 Dec ([MONITORING.md](../handover/MONITORING.md)) | A check from outside the provider (layer 3) | Owner |
 | R-03 | A change with failing checks is merged | Low | High | GitHub refuses it: `main` is protected since 24 Dec ([rules](../../.github/ruleset-main.json)) | Nobody loosens the rules in a hurry | Owner |
 | R-04 | A secret is committed to this public repository | Low | High | Rules, reviews, the documentation check, and GitHub's secret scanning and push protection (on since 24 Dec) | Someone reads the alerts and replaces a key at once | Owner, this team |
 | R-05 | A return or refund goes wrong between systems | Medium | High | Staff guide; refunds in Medusa Admin | A returns flow agreed by all teams (MX-005). No real refund has been tried | All teams |

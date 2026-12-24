@@ -2,7 +2,7 @@
 
 Owner, 23 Dec 2026: the shop launches on three new servers in one OVHcloud region, taking over from each other by themselves. The launch waits until they pass every test. This page is the design, the set-up and the drills. Server addresses, keys and dashboard links are not written here (public repository).
 
-**State:** running on the three real servers since 23 Dec, behind the real load balancer, deployed by Dokploy, holding the old production's data. Each server was crashed in turn on 24 Dec and the shop came back by itself every time (results below). Not open for shopping yet. Still to do: the alert address and a test alert.
+**State:** running on the three real servers since 23 Dec, behind the real load balancer, deployed by Dokploy, holding the old production's data. Each server was crashed in turn on 24 Dec and the shop came back by itself every time (results below). Alerts reach the owner since 24 Dec (test alert confirmed). Not open for shopping yet.
 
 ## The shape
 
@@ -48,11 +48,11 @@ The servers are equal, not one job each, because then losing any one is the same
 | After the update to Medusa 2.24.3 (ca288fa): server with the main database crashed and stayed away about 2 minutes; another took over | 25 s | 30 s | 441 of 441 |
 
 - Every server rejoined without help. Afterwards all ten services ran on each, and all three databases held the same baskets (1,628 test baskets after the last test; they are still there).
-- A volume backup was fetched back from the off-site bucket and restored into a throwaway database: all 153 tables.
+- A volume backup was fetched back from the off-site bucket and restored into a throwaway database: all 153 tables. Repeated on 24 Dec with an encrypted copy: all 153 tables (4,210 rows) had the same contents as the live database.
 - **Found:** the watcher waited 5 minutes after a restart before its first look, and only the main server's watcher speaks, so the third loss was not reported. It now waits 1 minute, and the last test's loss, takeover and return were all in its log.
 - **Found:** after a crash `docker logs --since` can stop at the damaged line. Use `docker logs --tail 50`.
 
-**Not covered:** a real alert channel; the private network cut, or a wiped disk, on the real servers (both only rehearsed, below); a real Paystack payment during a takeover; uploads to a real bucket; heavy traffic; a shopper outside the provider's network.
+**Not covered:** a real loss reported through the alert channel (only a test message was sent, from the first server); the private network cut, or a wiped disk, on the real servers (both only rehearsed, below); a real Paystack payment during a takeover; uploads to a real bucket; heavy traffic; a shopper outside the provider's network.
 
 ## Rehearsed on one machine
 

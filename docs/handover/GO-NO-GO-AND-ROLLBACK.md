@@ -28,7 +28,7 @@ Rehearsed 23 Dec on three pretend servers on one machine ([PR 43](https://github
 - [x] ⛔ No test order was lost, and each server rejoined by itself. (One that lost its whole disk needs the replacement steps in PRODUCTION-CLUSTER.md.) **Every confirmed basket kept (393, 539 and 462) and the three databases equal. Baskets, not orders; the wiped disk was only rehearsed.**
 - [ ] ⛔ A Paystack **test** payment made during a takeover ends as one paid order.
 - [ ] ⛔ All of this went through the real load balancer.
-- [x] ⛔ An off-site dump from the new servers was restored, with equal counts. **24 Dec, 00:02: 153 tables.**
+- [x] ⛔ An off-site dump from the new servers was restored, with equal counts. **24 Dec, 00:02: 153 tables. Repeated 12:42 with an encrypted copy from the first server: 153 tables, the same contents as the live database.**
 - [ ] ⛔ Takeover and lost-server alerts reached the owner's phone.
 - [x] ⛔ Production's data was moved with a dump, the row counts matched, and today's `medusa` service is stopped, not deleted. **23 Dec, 23:44: 151 of 151 tables; the old service stopped 23:57.**
 - [ ] ⛔ The public name reaches the new servers, with a valid certificate that renews by itself.
@@ -54,7 +54,7 @@ Products, companies and orders
 Backups and monitoring
 - [ ] ⛔ On the servers that will be live: a dump was written after the move, on each of them; the off-site volume backup ran once and the file is in the bucket.
 - [x] ⛔ A restore of a production dump into a scratch database matched counts. **24 Dec, 00:02.**
-- [ ] ⛔ The alert channel received the monitor's start line; a test alert reached the owner's phone.
+- [x] ⛔ A test alert from the new servers reached the owner. **24 Dec, sent 13:05, confirmed by the owner 13:08. The new servers' watcher sends no start line.**
 - [ ] ⚠ The external uptime check (GitHub workflow or uptime service) is green.
 
 People

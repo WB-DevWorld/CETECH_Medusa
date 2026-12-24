@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 20:41 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 20:25.
+**Last updated: 24 Dec 2026, 20:57 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 20:57.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 20:57 | All four repositories read. ERPNext released the version for its update before the opening (PIM 0.33.1, Bridge 0.27.2, with both repairs); it goes to staging on 25 December, 06:00 to 09:00, if 10 GB are free. ERPNext reports all teams' staging apps running again. Our staging is healthy; no code changed on our side (tests: 144 of 144 at 20:42). Production waits for the owner's yes to `1e249a5`. |
 | 24 Dec, 20:41 | Staging Medusa healthy. Matlao's and AccessLobby's staging sites are back; the CETECH shop's is still down. New image builds on shared staging are on hold for all teams (too little free disk space), so nothing merges to `main` until there is room; its daily clean-up is switched off for now, with the owner's yes. The production update needs neither. The CETECH shop's team keeps one basket line for each product choice now, and its page asks a customer who paid without getting an order to contact us; the staff guide says so (on this branch). |
 | 24 Dec, 20:25 | All four repositories read. Staging Medusa healthy, same version. On the shared staging server Matlao's, AccessLobby's and the CETECH shop's staging sites are still down; their own teams start them. ERPNext is making the version for its update before the opening, with both repairs in it; it goes to staging tomorrow morning if there is enough disk space. Tests: 144 of 144 passed at 20:11, and only this page changed since. Production waits for the owner's yes to `1e249a5`. |
 | 24 Dec, 20:16 | **Staging Medusa is back since 20:15** (down since 20:02). Cause: another team's command crashed Docker on the shared staging server, and many projects' containers stayed stopped. Our five existing containers were started again without a new build; same version `1e249a5`; health, six products, prices, delivery and the last test order checked; the database had shut down cleanly. **Production was checked at 20:14 and is healthy on all three servers.** ERPNext answered: no opening product has packs, so the held stock check can wait until after Monday. |

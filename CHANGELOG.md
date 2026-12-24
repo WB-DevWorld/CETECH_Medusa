@@ -19,6 +19,7 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 - What this project learned, for other teams ([#47](https://github.com/WB-DevWorld/CETECH_Medusa/pull/47)).
 
 ### Changed
+- Same-day and next-day delivery are refused when the address names a region other than Greater Accra (CM-042) ([#84](https://github.com/WB-DevWorld/CETECH_Medusa/pull/84)).
 - Medusa 2.24.3 and vite 8 ([#60](https://github.com/WB-DevWorld/CETECH_Medusa/pull/60)).
 - A basket made with a product that left the shop is refused, not only an added line ([#58](https://github.com/WB-DevWorld/CETECH_Medusa/pull/58)).
 

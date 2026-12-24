@@ -54,7 +54,7 @@ Medusa shows the shopper the price and the rule. It **does not check the clock**
 
 The old "Delivery" at GHS 30 stays on until the Matlao shop shows the new choices. If an order still uses it, treat it as next-day in Greater Accra.
 
-If a shopper picks a Greater Accra choice for an address outside Greater Accra, call them before sending: offer the bus option and refund the difference, or cancel and refund.
+Medusa refuses a Greater Accra choice when the address names another region (CM-042), but Matlao's orders carry no region, so keep looking. If a shopper picks a Greater Accra choice for an address outside Greater Accra, call them before sending: offer the bus option and refund the difference, or cancel and refund.
 
 **Matlao's delivery policy is in force from 26 December** (ContentDomains `docs/legal/matlao/shop-delivery.md`). It is what customers were promised, so follow it when this guide says less. In short:
 - a full refund for any reason before the order is sent;

@@ -9,6 +9,7 @@ src/api/
 src/lib/bridge-
 src/lib/channel-guard
 src/lib/company-tax
+src/lib/delivery-area
 src/lib/ghana-tax
 src/lib/tax-split
 src/lib/paid-promotions

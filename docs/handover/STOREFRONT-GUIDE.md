@@ -48,6 +48,8 @@ Keep the cart id in a cookie the page's scripts can't read. Whoever has it can r
 4. **After every change of the basket, read the choices and the cart again.** Delivery is free from GHS 10,000 of goods for some choices.
 5. `GET /store/carts/:id/tax-split` gives `net`, `taxes[]` and `total`, which add up to the pesewa. Show whatever lines come; the list can be empty.
 
+**Send the region as `shipping_address.province`,** for example `Greater Accra`. With another region, Medusa refuses same-day and next-day delivery (400 "Same-day and next-day delivery are only for Greater Accra...", a sentence you can show), when they are chosen and again when the payment starts (CM-042). Without a region Medusa can't tell and lets them through, so a shop that sends none must check the area itself. The list in step 2 still names them for every address: hide what doesn't fit.
+
 Never write a delivery price or a tax rate into the shop.
 
 ## 5. Payment and order

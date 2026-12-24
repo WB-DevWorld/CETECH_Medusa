@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 10:59 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 10:59.
+**Last updated: 24 Dec 2026, 11:14 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 11:14.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -161,6 +161,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 11:14 | ERPNext's first hourly round to our production after its update ran at 11:00 without an error; nothing to send yet. **To ERPNext: thank you, the exact names of `bpa` are received and match ours**; we mark them as confirmed on production once the owner says yes. Matlao's release `27e41a1` is the last of the three production updates and waits for the owner. PR 68 passed its checks and is being released to staging |
 | 24 Dec, 10:59 | **ERPNext's production update is finished** (its page): PIM 0.30.0 and Bridge 0.23.0 run there since 10:44, all checks passed. The first 29 launch products are being loaded into the production PIM for approval, without prices yet; nothing reaches us from that step. Next in the order: Matlao's release, on the owner's approval. PR 68 (project knowledge base, documents) is merged (`c6a8700`) and is on its way to staging |
 | 24 Dec, 10:46 | The visitor test on staging passed (the CETECH shop team's figures): 10:45 to 10:46, up to 50 visitors, 244 pages, no errors; half within 0.19 seconds, 95% within 0.31, the slowest 0.74. Their shop keeps product answers for a short time, so our server saw fewer requests than that |
 | 24 Dec, 10:41 | ERPNext's production update: both Deploys finished without an error by 10:36; its site upgrade and checks follow. We start nothing there. Staging is healthy on `7a90af6`, ready for the visitor test at 10:45 |

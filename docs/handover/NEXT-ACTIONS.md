@@ -2,7 +2,7 @@
 
 One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 24 Dec 2026. Everything else is in the [index](../../PROJECT_KNOWLEDGE_INDEX.md).
 
-The launch on 26 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
+**Matlao's shop opens on Monday 28 December 2026** (the owner, 24 Dec; CM-041). The launch has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
 
 ## Now
 
@@ -18,7 +18,7 @@ The launch on 26 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATU
 - Manual Mobile Money (CM-033, MANUAL-MOMO.md): merged. Waits for the staff half of the staging test (confirm, reject, refund) and Matlao's release. Staff check payments under MoMo payments in the admin. 23 Dec review fixes: the compose files pass the MOMO_ settings; checking hours 8:30 am to 5:00 pm, Monday to Saturday, with proof after 4:00 pm promised by 9:30 am the next checking day. Matlao must treat a MoMo order as paid only once confirmed.
 
 - Customer sign-in for the CETECH shop (CM-036, SHOP-SIGN-IN.md): on at staging since 24 Dec; on production the code is there, switched off. Waits for a full sign-in and order on staging by the shop's team, then the shop's production key and the owner's typed yes.
-- Several sellers and US dollars (CM-037, SELLERS-AND-CURRENCIES.md): planned; Medusa's side is being built switched off. Waits for the ERPNext team's final fields and answers, and for the owner's choice of how dollar orders are paid. Not part of 26 December.
+- Several sellers and US dollars (CM-037, SELLERS-AND-CURRENCIES.md): planned; Medusa's side is being built switched off. Waits for the ERPNext team's final fields and answers, and for the owner's choice of how dollar orders are paid. Not part of the opening.
 - Staging releases only after green checks, and each is checked from outside since 24 Dec. Going back by itself after a failed release is built, and not proven on the real server.
 - Watching production from the staging server: waits for `WATCH_PUBLIC_URL` on staging (MONITORING.md).
 - Signed order messages to the Bridge: wait for `BRIDGE_WEBHOOK_URL` and `BRIDGE_WEBHOOK_SECRET`. The Bridge has a receiver since 0.15.2. Until then it reads orders hourly.
@@ -29,7 +29,7 @@ The launch on 26 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATU
 
 ## Next, in order
 
-1. **The launch on 26 December** (LAUNCH-26-DECEMBER.md; live state in LAUNCH-STATUS.md; the owner's list in LAUNCH-OWNER-TODO.md).
+1. **The opening on Monday 28 December** (LAUNCH-26-DECEMBER.md, which keeps its first name; live state in LAUNCH-STATUS.md; the owner's list in LAUNCH-OWNER-TODO.md).
 2. **After the opening: prove that a failed staging release goes back** (CONTINUOUS-DELIVERY.md). A change with failed checks can't merge since 24 Dec: GitHub marks it as blocked.
 3. **After the launch:** the held pull requests ([54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54), [30](https://github.com/WB-DevWorld/CETECH_Medusa/pull/30)), then the [backlog](../project/BACKLOG.md).
 

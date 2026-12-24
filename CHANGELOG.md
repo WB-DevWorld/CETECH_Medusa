@@ -4,6 +4,11 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 
 **On production since 24 Dec 2026:** `b5fb68a`, everything up to and including PR 70. Production's alerts reach the owner since the same day. The shop is not open yet.
 
+## Unreleased (on `main`, not on production)
+
+### Fixed
+- A basket that was paid while its promotion ended still becomes an order ([#81](https://github.com/WB-DevWorld/CETECH_Medusa/pull/81)).
+
 ## On production since 24 Dec, 13:04 (documents and checks only)
 
 - One place to start for every document, rules that keep documents true, and an automatic check. The tests also fail when a new setting reaches no server.

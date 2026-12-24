@@ -9,7 +9,7 @@ As of 24 Dec 2026. What stops the launch is kept in [OPEN-ISSUES-AND-BLOCKERS.md
 | A real payment | Never taken. Paystack was used in test mode only |
 | A refund of a real shop payment | Never tried. Refunding from Medusa Admin exists |
 | On the real servers: a cut private network, a wiped disk, a payment during a takeover | Rehearsed on pretend servers only. Losing each server was tested 24 Dec ([results](../handover/PRODUCTION-CLUSTER.md)), and an off-site copy was restored |
-| Alerts from production reaching a person | The address is not set yet |
+| A real loss reported to a person's phone | The alert address is set and a test message arrived (24 Dec). No real loss since |
 | Mobile Money: staff confirm, reject, refund | *In progress* on staging. Passed in automatic tests |
 | A plan paid with Paystack | Tested against a pretend Paystack only |
 | Undoing a bad staging release | Tested against a scratch repository only |

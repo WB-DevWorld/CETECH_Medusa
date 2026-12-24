@@ -12,6 +12,7 @@ src/lib/channel-guard
 src/lib/company-tax
 src/lib/ghana-tax
 src/lib/tax-split
+src/lib/order-lookup
 src/lib/paid-promotions
 src/lib/paystack-
 src/lib/launch-

@@ -30,6 +30,7 @@ Errors have the shape `{"type": "...", "message": "..."}`. `message` is plain En
 | Method | Address | What it does | Refusals |
 |---|---|---|---|
 | GET | `/store/carts/:id/tax-split` | Net, VAT, NHIL and GETFund of a basket, adding up to the total. `?lines=true` adds each line | |
+| POST | `/store/orders/lookup` | A guest's order by its number and phone, for a shop's server only: [SHOP-SIGN-IN.md](../handover/SHOP-SIGN-IN.md) | Issue 76 |
 | GET | `/store/orders/:id/tax-split` | The same for an order | |
 | GET | `/store/momo/:order_id?email=` | The waiting screen: amount, account to pay, time left, status. The email must match the order | |
 | POST | `/store/momo/:order_id/extend` | Body `{email}`. The one extra 15 minutes, offered with 5 minutes or fewer left | 409 |

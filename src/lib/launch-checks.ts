@@ -71,6 +71,11 @@ export function launchCheck(env: Env): LaunchCheck {
     }
   }
 
+  // CETECH's own shop (CM-035): empty means its Paystack payments are refused, so only a wrong address is a problem.
+  const cetechReturn = env.PAYSTACK_CETECH_CALLBACK_URL?.trim()
+  const cetechProblem = cetechReturn ? urlProblem("PAYSTACK_CETECH_CALLBACK_URL", cetechReturn) : undefined
+  if (cetechProblem) problems.push(cetechProblem)
+
   for (const name of ["JWT_SECRET", "COOKIE_SECRET"] as const) {
     if ((env[name] ?? "").length < 32) problems.push(`${name} must be at least 32 characters on production (openssl rand -hex 32)`)
   }

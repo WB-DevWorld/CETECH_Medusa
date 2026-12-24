@@ -43,6 +43,7 @@ jobs:
       MEDUSA_ALLOW_MANUAL_PAYMENT: "true"
       PAYSTACK_SECRET_KEY: sk_test_ci_never_charges
       PAYSTACK_CALLBACK_URL: http://localhost:3000/shop/return/
+      PAYSTACK_CETECH_CALLBACK_URL: http://localhost:3000/intl/payment/return
       NODE_ENV: development
       # The smoke test listens here for the server's signed order messages to the Bridge.
       BRIDGE_WEBHOOK_URL: http://localhost:9911/hook

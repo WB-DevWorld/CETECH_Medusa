@@ -1,9 +1,11 @@
 import { defineMiddlewares, errorHandler } from "@medusajs/framework/http"
 import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
-import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { bridgeMayCall, isBridgeKey, isBridgeUser } from "../lib/bridge-access"
 import { plansConfig } from "../lib/launch-checks"
 import { isMatlao } from "../lib/matlao-plans"
+import { shopOfChannel } from "../lib/paystack-reconcile"
+import { SHOP } from "../scripts/ghana"
 import { AlertLimiter, errorText, routeShape, sendAlert } from "../lib/alerts"
 
 // Holds the Commerce Bridge's admin access to its allow-list (see ../lib/bridge-access.ts).
@@ -71,6 +73,29 @@ export function matlaoGuard(req: MedusaRequest, res: MedusaResponse, next: Medus
   next()
 }
 
+/**
+ * Which shop a Paystack payment is for (CM-035): read from the basket's sales channel, and written
+ * over anything the request says. It decides the page the shopper returns to and the payment's
+ * label. A plan payment (CM-032) never starts here, so its marks are taken off too.
+ */
+export async function paystackShop(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+  const body = req.body as { provider_id?: unknown; data?: Record<string, unknown> } | undefined
+  if (body?.provider_id !== SHOP.paystackProviderId) return next()
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { data: [collection] } = await query.graph({
+    entity: "payment_collection",
+    fields: ["id", "cart.sales_channel_id", "order.sales_channel_id"],
+    filters: { id: req.params.id },
+  })
+  const found = collection as { cart?: { sales_channel_id?: string | null } | null; order?: { sales_channel_id?: string | null } | null } | undefined
+  const channelId = found?.cart?.sales_channel_id ?? found?.order?.sales_channel_id
+  const [channel] = channelId ? await req.scope.resolve(Modules.SALES_CHANNEL).listSalesChannels({ id: channelId }) : []
+  const [store] = await req.scope.resolve(Modules.STORE).listStores()
+  const { purpose: _purpose, matlao_invoice: _invoice, ...data } = body.data ?? {}
+  body.data = { ...data, shop: shopOfChannel(channel, store?.default_sales_channel_id) }
+  next()
+}
+
 // Medusa's own error handler answers as before; afterwards a server error (5xx) is reported to
 // ALERT_WEBHOOK_URL when it is set (../lib/alerts.ts, docs/handover/MONITORING.md).
 const medusaErrorHandler = errorHandler()
@@ -96,6 +121,7 @@ export default defineMiddlewares({
   routes: [
     { matcher: "/admin*", middlewares: [bridgeGuard] },
     { matcher: "/matlao*", middlewares: [matlaoGuard] },
+    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [paystackShop] },
     // A MoMo screenshot is up to 3 MB, sent as base64 (CM-033).
     { matcher: "/store/momo/:order_id/proof", methods: ["POST"], bodyParser: { sizeLimit: "5mb" } },
   ],

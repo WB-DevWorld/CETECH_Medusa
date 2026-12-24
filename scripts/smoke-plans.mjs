@@ -133,21 +133,59 @@ try {
   check(refunds === 2 && (await eventFor(upgrade.invoice_id, "plan.refunded")).genuine, "Paystack made both refunds, and Matlao is told")
   check(!events.some((e) => e.invoice_id === short.invoice_id), "no message for the refused payment")
 
-  // A shop basket keeps its own return page and label.
-  const shop = async (path, body) => { const r = await call(path, { method: "POST", body, headers: { "x-publishable-api-key": pk } }); if (r.status !== 200) throw new Error(`${path} -> ${r.status} ${JSON.stringify(r.body)}`); return r.body }
+  // Each shop's basket keeps its own return page and label (CM-035), whatever the request says.
+  const shop = async (path, body, key = pk) => { const r = await call(path, { method: "POST", body, headers: { "x-publishable-api-key": key } }); if (r.status !== 200) throw new Error(`${path} -> ${r.status} ${JSON.stringify(r.body)}`); return r.body }
   const { body: { sales_channels: [channel] } } = await admin("/admin/sales-channels?name=Matlao%20shop")
+  const { body: { sales_channels: [cetech] } } = await admin("/admin/sales-channels?name=CETECH%20Next.js%20shop")
   const region = (await call("/store/regions", { headers: { "x-publishable-api-key": pk } })).body.regions.find((r) => r.currency_code === "ghs")
   const handle = `smoke-plans-${Date.now()}`
   const { body: { product: goods } } = await admin("/admin/products", { method: "POST", body: {
     title: "Smoke test goods", handle, status: "published", options: [{ title: "Size", values: ["One"] }],
     variants: [{ title: "One", sku: handle, options: { Size: "One" }, manage_inventory: false, prices: [{ currency_code: "ghs", amount: 50 }] }],
-    sales_channels: [{ id: channel.id }], metadata: { smoke_test: true, company: "cb" },
+    sales_channels: [{ id: channel.id }, { id: cetech.id }], metadata: { smoke_test: true, company: "cb" },
   } })
-  const { cart } = await shop("/store/carts", { region_id: region.id, email: "member@example.test", items: [{ variant_id: goods.variants[0].id, quantity: 1 }] })
-  const { payment_collection } = await shop("/store/payment-collections", { cart_id: cart.id })
-  await shop(`/store/payment-collections/${payment_collection.id}/payment-sessions`, { provider_id: "pp_matlao-paystack_paystack", data: { email: "member@example.test" } })
-  const shopTx = [...txs.values()].pop()
+  const basket = async (key, extra = {}) => {
+    const { cart } = await shop("/store/carts", { region_id: region.id, email: "member@example.test", items: [{ variant_id: goods.variants[0].id, quantity: 1 }] }, key)
+    const { payment_collection } = await shop("/store/payment-collections", { cart_id: cart.id }, key)
+    const pay = () => call(`/store/payment-collections/${payment_collection.id}/payment-sessions`, { method: "POST", body: { provider_id: "pp_matlao-paystack_paystack", data: { email: "member@example.test", ...extra } }, headers: { "x-publishable-api-key": key } })
+    return { cart, pay }
+  }
+  const pays = async (key, extra) => { const { pay } = await basket(key, extra); const r = await pay(); if (r.status !== 200) throw new Error(`payment -> ${r.status} ${JSON.stringify(r.body)}`); return [...txs.values()].pop() }
+  const shopTx = await pays(pk)
   check(shopTx.amount === 5000 && shopTx.callback_url === process.env.PAYSTACK_CALLBACK_URL && shopTx.metadata.source === "matlao-shop", "a shop basket still returns to the shop page, labelled a shop payment")
+  const keyOf = async (title) => (await admin(`/admin/api-keys?type=publishable&title=${encodeURIComponent(title)}`)).body.api_keys[0].token
+  const cetechPk = await keyOf("CETECH Next.js API")
+  const cetechReturn = process.env.PAYSTACK_CETECH_CALLBACK_URL
+  const isCetech = (t) => t.callback_url === cetechReturn && t.metadata.source === "cetech-shop"
+  check(cetechReturn && cetechReturn !== process.env.PAYSTACK_CALLBACK_URL && isCetech(await pays(cetechPk)), "a CETECH basket returns to CETECH's page, labelled CETECH")
+  check(isCetech(await pays(cetechPk, { shop: "matlao-shop", purpose: "matlao-plan", callback_url: "https://elsewhere.example", source: "matlao-shop" })), "a CETECH basket's request cannot choose another page or label")
+  const kept = await pays(pk, { shop: "cetech-shop", purpose: "matlao-plan" })
+  check(kept.callback_url === process.env.PAYSTACK_CALLBACK_URL && kept.metadata.source === "matlao-shop", "nor can a Matlao basket's")
+
+  // A CETECH basket all the way: paid at Paystack, then an order in CETECH's own channel.
+  const bought = await basket(cetechPk)
+  const address = { first_name: "Smoke", last_name: "Test", address_1: "Test street", city: "Accra", country_code: "gh" }
+  await shop(`/store/carts/${bought.cart.id}`, { shipping_address: address, billing_address: address }, cetechPk)
+  const { body: { shipping_options } } = await call(`/store/shipping-options?cart_id=${bought.cart.id}`, { headers: { "x-publishable-api-key": cetechPk } })
+  await shop(`/store/carts/${bought.cart.id}/shipping-methods`, { option_id: shipping_options.find((o) => o.amount === 0).id }, cetechPk)
+  const started = await bought.pay()
+  const boughtTx = [...txs.values()].pop()
+  check(started.status === 200 && isCetech(boughtTx) && boughtTx.amount === 5000, "a CETECH basket with pickup starts its payment")
+  boughtTx.status = "success"
+  const done = await shop(`/store/carts/${bought.cart.id}/complete`, undefined, cetechPk)
+  const { body: { order: sold } } = await admin(`/admin/orders/${done.order?.id}?fields=id,total,payment_status,sales_channel.name`)
+  check(done.type === "order" && sold.sales_channel.name === "CETECH Next.js shop" && Number(sold.total) === 50 && sold.payment_status === "captured", "paid: one captured order in the CETECH channel")
+
+  // A channel that is no known shop is refused, never sent to another shop's page.
+  const { body: { sales_channel: other } } = await admin("/admin/sales-channels", { method: "POST", body: { name: `Smoke channel ${Date.now()}` } })
+  const { body: { api_key: otherKey } } = await admin("/admin/api-keys", { method: "POST", body: { title: other.name, type: "publishable" } })
+  await admin(`/admin/api-keys/${otherKey.id}/sales-channels`, { method: "POST", body: { add: [other.id] } })
+  await admin(`/admin/products/${goods.id}`, { method: "POST", body: { sales_channels: [{ id: channel.id }, { id: cetech.id }, { id: other.id }] } })
+  const before = txs.size
+  const refusedShop = await (await basket(otherKey.token)).pay()
+  check(refusedShop.status === 400 && /not set up for this shop/.test(refusedShop.body.message) && txs.size === before, "a channel that is no known shop is refused before Paystack is asked")
+  await admin(`/admin/api-keys/${otherKey.id}/revoke`, { method: "POST", body: {} })
+  await admin(`/admin/sales-channels/${other.id}`, { method: "DELETE" })
   await admin(`/admin/products/${goods.id}`, { method: "DELETE" })
   console.log("smoke plans passed")
 } finally {

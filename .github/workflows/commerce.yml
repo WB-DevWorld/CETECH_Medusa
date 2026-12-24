@@ -56,8 +56,8 @@ jobs:
       MOMO_ACCOUNT_NAME: CI Test Shop
       MOMO_ACCOUNT_NUMBER: "0200000000"
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
       - run: corepack enable
@@ -136,6 +136,18 @@ jobs:
           grep -q "sold by bpa" /tmp/plans.log
           if grep -q "Made \|is now sold" /tmp/plans.log; then echo "The second set-up changed something"; exit 1; fi
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-plans.mjs
+      - name: A shop's signed-in customers, their orders and addresses (CM-036)
+        # The checks above ran with sign-in off, as Matlao's shop has it. This starts a second server with a
+        # pretend shop's key, made anew for each run. Last of the order checks: its orders would hold up theirs.
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{"note":"x"}' http://localhost:9000/auth/customer/shop)
+          test "$code" = 400
+          export SHOP_SIGN_IN_KEYS=$(node scripts/smoke-sign-in.mjs keys ci-shop /tmp/shop-key.pem)
+          PORT=9001 NODE_OPTIONS="--require $PWD/scripts/fake-paystack.cjs" pnpm start > /tmp/medusa-sign-in.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:9001/health && break; sleep 1; done
+          export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
+          MEDUSA_URL=http://localhost:9001 MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 SHOP_ID=ci-shop SHOP_KEY_FILE=/tmp/shop-key.pem node scripts/smoke-sign-in.mjs || { tail -n 100 /tmp/medusa-sign-in.log; exit 1; }
+          kill %1
       - name: The production readiness check runs (and says NOT READY on a CI database)
         run: |
           pnpm exec medusa exec ./src/scripts/launch-readiness.ts > /tmp/readiness.log 2>&1 || true
@@ -167,7 +179,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check the staging compose file
         run: |
           docker network create matlao_internal
@@ -178,6 +190,10 @@ jobs:
           printf '%s\n' POSTGRES_PASSWORD=ci JWT_SECRET=ci COOKIE_SECRET=ci STORE_CORS=https://example.test \
             ADMIN_CORS=https://example.test AUTH_CORS=https://example.test MEDUSA_BACKEND_URL=https://example.test > /tmp/dokploy.env
           docker compose --env-file /tmp/dokploy.env -f ops/compose.dokploy.yml config -q
+          # The shops' sign-in keys are JSON in one setting: they must reach Medusa unchanged (CM-036).
+          keys='{"ci":{"kty":"EC","crv":"P-256","x":"a-b_c","y":"d"}}'
+          printf "SHOP_SIGN_IN_KEYS='%s'\n" "$keys" | cat /tmp/dokploy.env - > /tmp/keys.env
+          test "$(docker compose --env-file /tmp/keys.env -f ops/compose.dokploy.yml config --format json | jq -r .services.medusa.environment.SHOP_SIGN_IN_KEYS)" = "$keys"
       - name: Check the production compose file
         run: |
           docker compose --env-file /tmp/dokploy.env -f ops/compose.production.yml config -q

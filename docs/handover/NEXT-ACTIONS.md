@@ -17,6 +17,7 @@ The launch on 26 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATU
 - Staff guide for manual MoMo and the delivery cut-offs (STAFF-GUIDE-MOMO-AND-DELIVERY.md) and the staging test for both (STAGING-TEST-DELIVERY-AND-MOMO.md): written 23 Dec, not yet run.
 - Manual Mobile Money (CM-033, MANUAL-MOMO.md): built. Waits for the owner's MoMo account settings, the seed run again, and the Matlao team's waiting screen. Staff check payments under MoMo payments in the admin. 23 Dec review fixes: the compose files pass the MOMO_ settings; checking hours 8:30 am to 5:00 pm, Monday to Saturday, with proof after 4:00 pm promised by 9:30 am the next checking day. Matlao must treat a MoMo order as paid only once confirmed.
 
+- Customer sign-in for the CETECH shop (CM-036, SHOP-SIGN-IN.md): built, off until `SHOP_SIGN_IN_KEYS` is set. Waits for the owner's yes, then a real sign-in on staging with the shop's team.
 - Several sellers and US dollars (CM-037, SELLERS-AND-CURRENCIES.md): planned; Medusa's side is being built switched off. Waits for the ERPNext team's final fields and answers, and for the owner's choice of how dollar orders are paid. Not part of 26 December.
 - Staging releases only after green checks, with rollback: waits for the owner's set-up (CONTINUOUS-DELIVERY.md).
 - Watching production from the staging server: waits for `WATCH_PUBLIC_URL` on staging (MONITORING.md).
@@ -31,7 +32,7 @@ The launch on 26 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATU
 
 1. **The launch on 26 December** (LAUNCH-26-DECEMBER.md; live state in LAUNCH-STATUS.md; the owner's list in LAUNCH-OWNER-TODO.md).
 2. **The safeguards' set-up** by the owner (CONTINUOUS-DELIVERY.md), then prove that a broken change cannot merge and that a failed staging release goes back.
-3. **After the launch: update Medusa to 2.24.3.** Held until then, because production is deployed from `main`. 2.24.0 is in the range of CVE-2026-154363 (fixed in 2.24.2; low for us, because no shop uses customer accounts yet).
+3. **After the launch: update Medusa to 2.24.3.** Held until then, because production is deployed from `main`. 2.24.0 is in the range of CVE-2026-154363 (fixed in 2.24.2; the one address it concerns is closed in `src/api/middlewares.ts`, CM-036).
 
 ## Waiting for the owner
 

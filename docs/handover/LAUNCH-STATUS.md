@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 16:57 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 16:41.
+**Last updated: 24 Dec 2026, 17:14 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 17:14.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -179,6 +179,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 17:14 | All four repositories read. **ERPNext updates its production once more, just before the opening** (the owner, 17:07), and asks for the opening day at least one day ahead (issue 52). We answered: the target is still 26 December, not confirmed; its update must come before the practice order; and we asked whether products can be sent earlier. The owner is asked to confirm the day. No order on production Medusa until that update is done. Bridge 0.26.1's full test run passed (2,347 tests, none failed, 16 skipped). Staging is healthy on `1e249a5`; production waits for the owner's yes to it. |
 | 24 Dec, 16:57 | Status run. Staging is healthy on `1e249a5`. Production still waits for the owner's yes to that version. Delivery paid to the rider (PR 79): ERPNext's Bridge takes such orders as it is; one order on staging comes before production, once the CETECH shop's new version can show the choice. |
 | 24 Dec, 16:41 | All four repositories read. **Production waits for the owner's yes to `1e249a5`** (the promotion repair, asked at 16:28); staging runs it and is healthy. ERPNext has Bridge 0.26.1 on staging since 16:36. AccessLobby's sign-in change on production is finished (16:04) and the owner's sign-in on matlao.com works after it. The CETECH shop now records the customer's language with the order, for the order messages we build after the opening (issue 67). Two product page parts for that shop are built and switched off (`d534b6d`); after the opening they follow our held code and come before PR 54. |
 | 24 Dec, 16:27 | **The promotion repair is live on staging** (`1e249a5`, 16:26). Checked from outside: health, delivery prices, a Mobile Money order (26), and the start of a Paystack test payment of GHS 120. Not tried on staging: the repair itself, because a test promotion needs a Medusa Admin sign-in there; it is proved on local servers, by GitHub's checks and by the CETECH shop's team. The owner has been asked to approve exactly this version for production. No merges to main until that update ends. |

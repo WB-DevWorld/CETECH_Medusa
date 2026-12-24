@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 00:28 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 00:12.
+**Last updated: 24 Dec 2026, 00:44 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 00:44.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -126,6 +126,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 00:44 | ERPNext: the full tests of both apps passed on the launch image (2,030 tests, none failed); its production update waits for the owner. PR 48 (a lost server is reported sooner after a restart) is open and waits for the owner, as does the alert address. Staging runs `6a3b246`, checks on `main` green. Matlao: no change |
 | 24 Dec, 00:28 | **The new servers passed their crash tests** (00:16 to 00:26): each was crashed in turn, the shop came back by itself, longest pause 30 seconds, no confirmed basket lost. The go/no-go list has its first ticks. Next: the alert address, then products (after the ERPNext production update), then the practice order |
 | 24 Dec, 00:12 | New servers: a backup from off-site was restored in full and the old Medusa is stopped, its data kept. The failure tests wait for the owner. ERPNext: its midnight round reached the new servers, was accepted and changed nothing; sending stays on. PR 47 (lessons learned) merged as `6a3b246`; staging runs `1dfe477`. Matlao: no change that affects us |
 | 23:56 | Matlao: its production release is no longer on hold; it goes before the AccessLobby sign-in change and the Dokploy maintenance, and waits for a signed-in check and the owner. Our seed has run on production, so its new delivery choices are there. ERPNext: no change. Ours: PR 46 merged as `1dfe477`; checks on `main` running |

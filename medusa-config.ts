@@ -52,6 +52,20 @@ if (paymentProviders.length) {
   modules.push({ resolve: "@medusajs/medusa/payment", options: { providers: paymentProviders } })
 }
 
+// Customers who signed in to one of our shops with AccessLobby (CM-036); see src/lib/shop-sign-in.ts.
+const shopSignInKeys = process.env.SHOP_SIGN_IN_KEYS?.trim()
+if (shopSignInKeys) {
+  modules.push({
+    resolve: "@medusajs/medusa/auth",
+    options: {
+      providers: [
+        { resolve: "@medusajs/medusa/auth-emailpass", id: "emailpass" },
+        { resolve: "./src/modules/shop-sign-in", id: "shop", options: { keys: shopSignInKeys } },
+      ],
+    },
+  })
+}
+
 // Uploaded pictures and files in a bucket (S3-compatible), needed once Medusa runs on more than one
 // server (CM-034). Without S3_BUCKET, Medusa's own default: a folder on this server.
 if (process.env.S3_BUCKET) {
@@ -96,8 +110,9 @@ module.exports = defineConfig({
       authCors: process.env.AUTH_CORS || "http://localhost:9000",
       jwtSecret: required("JWT_SECRET"),
       cookieSecret: required("COOKIE_SECRET"),
-      // Which ways of signing in each kind of user has. Keep both entries, also when one is empty.
-      authMethodsPerActor: { user: ["emailpass"], customer: [] },
+      // Which ways of signing in each kind of user has: staff by password, customers through a shop with a
+      // key (CM-036). Keep both entries, also when one is empty.
+      authMethodsPerActor: { user: ["emailpass"], customer: shopSignInKeys ? ["shop"] : [] },
     },
   },
   admin: {

@@ -9,8 +9,11 @@
 //   for the launch rehearsal); every address is https, not localhost and not a staging address;
 //   the simulated payment provider and sample products are refused; secrets are long and differ.
 // - Everywhere: once MATLAO_PLANS_SECRET is set, the other plan payment settings must be right too.
+// - Everywhere: SHOP_SIGN_IN_KEYS, when set, holds only public keys; a private one is refused.
 //
 // This file needs no Medusa, so the tests can run it directly.
+
+import { createPublicKey, type JsonWebKey } from "node:crypto"
 
 export type Env = Record<string, string | undefined>
 export type LaunchCheck = { production: boolean; problems: string[]; warnings: string[] }
@@ -48,6 +51,7 @@ export function launchCheck(env: Env): LaunchCheck {
   if (live && !production) problems.push("PAYSTACK_SECRET_KEY is a LIVE key, but this is not production (MEDUSA_ENV is not production). Use the test key here")
 
   problems.push(...plansProblems(env, production))
+  problems.push(...signInProblems(env))
 
   if (!production) return { production, problems, warnings }
 
@@ -134,4 +138,26 @@ export function plansConfig(env: Env = process.env): PlansConfig | null {
   const secret = env.MATLAO_PLANS_SECRET?.trim()
   if (!secret || plansProblems(env).length) return null
   return { secret, returnUrl: env.MATLAO_PLANS_RETURN_URL!.trim(), webhookUrl: env.MATLAO_PLANS_WEBHOOK_URL!.trim() }
+}
+
+/** What is wrong with the shops' sign-in keys (CM-036, ./shop-sign-in.ts); empty when right, or when off. Never repeats a key. */
+export function signInProblems(env: Env): string[] {
+  const text = env.SHOP_SIGN_IN_KEYS?.trim()
+  if (!text) return []
+  let keys: unknown
+  try { keys = JSON.parse(text) } catch { keys = null }
+  if (!keys || typeof keys !== "object" || Array.isArray(keys) || !Object.keys(keys).length) {
+    return ['SHOP_SIGN_IN_KEYS must be one line of JSON: {"<shop id>":{"kty":"EC","crv":"P-256","x":"...","y":"..."}}']
+  }
+  return Object.entries(keys as Record<string, JsonWebKey | null>).flatMap(([shop, key]) => {
+    if (!/^[a-z0-9-]+$/.test(shop)) return ["SHOP_SIGN_IN_KEYS has a shop id that is not small letters, digits and dashes"]
+    if (key?.d) return [`SHOP_SIGN_IN_KEYS has the PRIVATE key of ${shop}. Only the public half belongs here; make a new pair, because this one has been shown`]
+    try {
+      if (key?.kty !== "EC" || key.crv !== "P-256") throw new Error()
+      createPublicKey({ key, format: "jwk" })
+      return []
+    } catch {
+      return [`SHOP_SIGN_IN_KEYS: the key of ${shop} is not a public P-256 key`]
+    }
+  })
 }

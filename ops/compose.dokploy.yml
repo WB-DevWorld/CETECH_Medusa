@@ -48,6 +48,8 @@ services:
       MOMO_ACCOUNT_NUMBER: ${MOMO_ACCOUNT_NUMBER:-}
       MOMO_NETWORK: ${MOMO_NETWORK:-}
       MOMO_CHECK_HOURS: ${MOMO_CHECK_HOURS:-}
+      # Shops whose signed-in customers Medusa trusts (docs/handover/SHOP-SIGN-IN.md): public keys, in single quotes. Empty: off.
+      SHOP_SIGN_IN_KEYS: ${SHOP_SIGN_IN_KEYS:-}
       MATLAO_TRACKING_URL: ${MATLAO_TRACKING_URL:-}
       MATLAO_TRACKING_STORE_KEY: ${MATLAO_TRACKING_STORE_KEY:-}
       MATLAO_TRACKING_TOKEN: ${MATLAO_TRACKING_TOKEN:-}

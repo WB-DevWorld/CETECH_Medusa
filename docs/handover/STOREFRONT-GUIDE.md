@@ -1,0 +1,107 @@
+# Building a shop on CETECH Medusa
+
+For any team whose shop sells through this Medusa. It is the general promise; the Matlao shop also has its own [contract](MATLAO-STOREFRONT-CONTRACT.md), which wins for Matlao where the two differ.
+
+Tried on 24 Dec 2026 against `main` at `6a3b246` on a local server and a pretend Paystack, with the "Matlao shop" and "CETECH Next.js shop" keys. `scripts/check-storefront.mjs` repeats most of it on any server (section 8). What was not tried is marked. No real Paystack payment was part of it.
+
+## 1. Connecting
+
+- Call Medusa **from your server**, never from the browser. The owner puts the address and your shop's publishable key on that server.
+- Send the key as `x-publishable-api-key` on every `/store` call. It decides the sales channel, so it decides which products you see. One shop, one key. Take the shop from the address the visitor used, never from what the browser sends.
+- Without a key, or with a wrong one, the answer is 400 `not_allowed`.
+- Give each call 15 seconds. In production one lost server can pause saving for 6 to 30 seconds (rehearsed, PRODUCTION-CLUSTER.md).
+
+## 2. Market and catalogue
+
+| Call | Rely on |
+|---|---|
+| `GET /store/regions?fields=id,currency_code,*countries` | One region today: Ghana, `ghs`. A country that is in no region can't be sold to |
+| `GET /store/products?region_id=…&limit=…&offset=…&fields=…` | `products` and the full `count`. **Without `region_id` there are no prices** |
+| the same with `&handle=…` | One product, or an empty list for an unknown handle (not 404) |
+| `GET /store/product-categories`, `GET /store/collections` | They answer. The Bridge does not send categories yet, so expect them empty |
+
+The fields we test with are `PRODUCT_FIELDS` in `scripts/check-storefront.mjs`.
+
+- Prices are in cedis, not pesewas, and include tax. Show `variants[].calculated_price.calculated_amount`.
+- **Quantity prices:** `variants[].prices` lists the steps (`amount`, `min_quantity`, `max_quantity`). Medusa charges the right step by itself: at a step from 10 pieces, 9 cost the single price, 10 the lower one, and going back to 5 the single price again. The Bridge sends one price per variant today.
+- A variant can be bought when `manage_inventory` is false, `allow_backorder` is true, or `inventory_quantity` is above 0.
+- `metadata.company` is the seller, `metadata.owner_name` the business that owns the goods.
+- Ids stay the same; titles and handles can change. Keep ids in baskets and saved lists.
+- Read every page until you have `count` products. Don't stop at a fixed number.
+
+## 3. Basket
+
+| Call | Rely on |
+|---|---|
+| `POST /store/carts` `{region_id, email?, metadata?, items?, shipping_address?}` | The channel comes from your key |
+| `POST /store/carts/:id/line-items` `{variant_id, quantity, metadata?}` | Line `metadata` is kept on the order |
+| `POST /store/carts/:id/line-items/:line` `{quantity}` | Prices follow the new quantity |
+| `DELETE /store/carts/:id/line-items/:line` | Always works |
+
+Keep the cart id in a cookie the page's scripts can't read. Whoever has it can read the basket, with the customer's address.
+
+## 4. Delivery, tax and total
+
+1. Set `email` and `shipping_address` (`first_name`, `last_name`, `address_1`, `city`, `phone`, `country_code`).
+2. `GET /store/shipping-options?cart_id=…`. Show `name`, `amount` and `type.description`, which carries the timing. `type.code` starts with the seller's short word, for example `cb-pickup`.
+3. `POST /store/carts/:id/shipping-methods` `{option_id}`. Choosing again replaces the first choice.
+4. **After every change of the basket, read the choices and the cart again.** Delivery is free from GHS 10,000 of goods for some choices.
+5. `GET /store/carts/:id/tax-split` gives `net`, `taxes[]` and `total`, which add up to the pesewa. Show whatever lines come; the list can be empty.
+
+Never write a delivery price or a tax rate into the shop.
+
+## 5. Payment and order
+
+1. `GET /store/payment-providers?region_id=…` says what can be paid with now. Offer only what is in it and what your shop has built. Never offer `pp_system_default` to customers: it is the pretend payment on test servers.
+2. `POST /store/payment-collections` `{cart_id}`, then `POST /store/payment-collections/:id/payment-sessions` `{provider_id, data: {email}}`. Changing the basket removes the payment session, so do both again for the new amount.
+   **Once a customer has been sent to a payment page, leave that basket alone.** The page may still be open, and money paid there for the old amount belongs to no order. Let the customer go on with a copy, and still ask about the first basket (step 6).
+3. **Paystack** (`pp_matlao-paystack_paystack`): send the customer to the session's `data.paystackTxAuthorizationUrl`. The address they return to is a server setting for each shop. In a shop whose address is not set, Medusa refuses Paystack (CM-035, [PAYMENTS-AND-PAYSTACK.md](PAYMENTS-AND-PAYSTACK.md)).
+4. When they return, `POST /store/carts/:id/complete`. **Coming back proves nothing; this answer does:**
+
+| Answer | Meaning | Tell the customer |
+|---|---|---|
+| 200, `type: "order"` | The order exists | The order number, `order.display_id` |
+| 400, `not_allowed`, "Session: … was not authorized with the provider." | **Not paid (yet).** The usual answer for a payment that was left, failed or is still on its way | "Payment not confirmed yet", with a way to try again |
+| 200, `type: "cart"`, with `error` | Not paid, or the payment needs another step. Medusa's code allows it; we have not seen it with Paystack | The same |
+| 400, `invalid_data` | Something is missing, for example the delivery choice or a payment | What to do next, in your words |
+| No answer, or 5xx | **Unknown.** The payment may have gone through | "We are checking your payment." Never "nothing was charged" |
+
+5. Calling `complete` again is safe. Two at the same moment, and a third later, all gave the same order.
+6. Also call it from your server for baskets whose payment was started and never finished: some customers pay and close the page. Medusa's team is alerted to a payment without an order, but only your shop can finish it quickly.
+7. **MoMo by hand** (`pp_momo_momo`) gives an order **before** any money arrives. See [MANUAL-MOMO.md](MANUAL-MOMO.md), and keep the order as "waiting for payment" until it is `confirmed`.
+
+`GET /store/orders/:id` answers anyone with your key and the id. **You** must check that the visitor may see the order, for example by the basket cookie. Don't put a bare order id in a link and trust it.
+
+## 6. Refusals
+
+A refusal is `{type, message}`, sometimes with `code`. Decide by `type` and `code`, never by the words.
+
+| When | Status, `type` | What to do |
+|---|---|---|
+| More than is in stock | 400 `not_allowed`, `code: insufficient_inventory` | The message is not written for customers. Say how many are left; the basket has not changed |
+| Not sold in this shop | 400 `not_allowed`, "Not sold in this shop: …" | Can be shown as it is. Offer to remove the item |
+| Basket is already an order | 400 `invalid_data` on a change | Start a new basket |
+| Unknown basket, product or order | 404 `not_found` | Start a new basket, or a "not found" page |
+
+## 7. Not there yet
+
+| What | State |
+|---|---|
+| Other countries, dollars | One region today. Waits for prices, the seller and delivery abroad |
+| Customer accounts and order history | Not offered. Customers order as guests. Don't call `/auth` or `/store/customers` |
+| Returns and refunds from the shop | No flow. Staff refund in the admin (STAFF-GUIDE-ORDERS.md) |
+| Sent and delivered status | Only once the Bridge sends ERPNext's deliveries |
+
+## 8. Prove your shop's side works
+
+```
+MEDUSA_URL=https://<server> MEDUSA_PUBLISHABLE_KEY=<your key> SELLER=cb node scripts/check-storefront.mjs
+```
+
+It checks the key, market, first 100 products, one basket, delivery, tax and total. It makes one basket that nobody pays and no order, so it is safe on production. It does not check a payment. `SELLER` is the company that sells in your shop. Run it when your key arrives, and after each Medusa update.
+
+**Speed.** One Medusa on a small test machine, with 1,700 products, was well inside our budgets for one customer and over them for ten working without a pause (docs/quality/README.md). So keep the catalogue for about a minute on your server instead of asking on every page view. Never keep a basket, a delivery price or a payment answer. Put the shop and the region in the key of everything you keep.
+
+## 9. Changes
+
+We may add fields and choices at any time, so ignore what you don't know. Renaming or removing anything here is agreed with every shop first. To ask for something, open an issue in this repository or write it in your status file.

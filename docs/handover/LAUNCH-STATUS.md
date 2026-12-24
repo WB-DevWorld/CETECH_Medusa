@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 21:13 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 20:57.
+**Last updated: 24 Dec 2026, 21:29 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 21:29.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 21:29 | All four repositories read. ERPNext's version for the opening is fixed (PIM 0.33.1, Bridge 0.27.2): its full test run is going, staging takes it on 25 December, 06:00 to 09:00. Matlao makes the same restart change for its own servers (its PR 299). Shared staging had about 12 GB free at 21:02 (ERPNext's reading). For free-delivery tests one staging item's stock was raised and put back to 13. PR 83 still waits for the owner's yes, and does not merge before 00:15. Tests: no code changed since 144 of 144 passed at 20:42. |
 | 24 Dec, 21:13 | **Plan for production changed:** one update before Monday with the promotion repair and PR 83 (the three servers' programs start again by themselves after Docker alone crashes; one setting and documents, no server code). The earlier question for `1e249a5` alone is withdrawn. PR 83 at `f34897f`: test and image checks passed; it waits for the owner's yes, and then merges after 00:15 on 25 December, if shared staging has 12 GB free. Then a staging check, then one question for production. On staging, CETECH Ghana sells in the CETECH shop's channel since 20:58 and delivery paid to the rider is on since 21:01; orders with them are not tried yet. Nothing changed on production. |
 | 24 Dec, 20:57 | All four repositories read. ERPNext released the version for its update before the opening (PIM 0.33.1, Bridge 0.27.2, with both repairs); it goes to staging on 25 December, 06:00 to 09:00, if 10 GB are free. ERPNext reports all teams' staging apps running again. Our staging is healthy; no code changed on our side (tests: 144 of 144 at 20:42). Production waits for the owner's yes to `1e249a5`. |
 | 24 Dec, 20:41 | Staging Medusa healthy. Matlao's and AccessLobby's staging sites are back; the CETECH shop's is still down. New image builds on shared staging are on hold for all teams (too little free disk space), so nothing merges to `main` until there is room; its daily clean-up is switched off for now, with the owner's yes. The production update needs neither. The CETECH shop's team keeps one basket line for each product choice now, and its page asks a customer who paid without getting an order to contact us; the staff guide says so (on this branch). |

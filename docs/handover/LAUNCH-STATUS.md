@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 11:34 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 11:29.
+**Last updated: 24 Dec 2026, 11:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 11:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -163,6 +163,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 11:45 | Staging runs `5183def` (documents only) since about 11:44: the live check and the delivery prices pass there. The other teams: no change since 11:32; the first 29 products wait for a second person's approval, matlao.com's release for the owner's |
 | 24 Dec, 11:34 | Built ahead for after the opening: Mobile Money screenshots are deleted 90 days after the order closes. 127 of 127 unit tests, and the job run on a local database |
 | 24 Dec, 11:29 | The first 29 launch products are in the production PIM and wait for a second person's approval (ERPNext's page, 11:18); nothing has reached us yet. The CETECH shop's test payments are switched on on staging: an unpaid test payment starts from both shops, each with its own label (11:24). PR 69 is merged (`5183def`, documents), and `main` is now protected: only by pull request with green checks |
 | 24 Dec, 11:14 | ERPNext's first hourly round to our production after its update ran at 11:00 without an error; nothing to send yet. **To ERPNext: thank you, the exact names of `bpa` are received and match ours**; we mark them as confirmed on production once the owner says yes. Matlao's release `27e41a1` is the last of the three production updates and waits for the owner. PR 68 passed its checks and is being released to staging |

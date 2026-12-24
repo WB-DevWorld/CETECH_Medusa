@@ -18,6 +18,7 @@ Work that is known, not started or not finished, in one list. It does not replac
 | One calculated delivery option from the central delivery service | [Issue 56](https://github.com/WB-DevWorld/CETECH_Medusa/issues/56) |
 | Part deliveries refused when the rest of the stock is promised (Medusa's own behaviour) | [Issue 59](https://github.com/WB-DevWorld/CETECH_Medusa/issues/59) |
 | A basket with a pack and its single piece can sell more than the stock. **Must be fixed before packs are switched on** | [Issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63) |
+| A customer who pays as a promotion ends gets no order. **Repaired; no promotions on production until the repair is live there** | [Issue 78](https://github.com/WB-DevWorld/CETECH_Medusa/issues/78) |
 | Trade prices for business customers | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
 | Mark a fulfilment shipped and delivered with the Bridge's key | Launch status, "What other teams need from us" |
 

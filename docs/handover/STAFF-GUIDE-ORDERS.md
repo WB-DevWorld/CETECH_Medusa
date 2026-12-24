@@ -49,6 +49,7 @@ The alert channel says so. Find the payment in the Paystack dashboard. Tell the 
 
 ## 5. Never
 
+- **Never make, change or switch off a promotion** until the owner says the repair is live (issue 78). A customer who pays just as a promotion ends or runs out would get no order.
 - Never type products, prices or stock into Medusa: they come from ERPNext and the next run overwrites them. **One exception, only while production runs a Bridge older than 0.22.0:** when a product is taken off the PIM's list, that Bridge does not take it off sale (0.22.0 does, at its next round). Open the product in Medusa and set its status to **Draft**.
 - Never share a login. Every admin can do everything.
 - Never send customer details, keys or screenshots to a public place.

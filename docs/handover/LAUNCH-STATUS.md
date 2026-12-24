@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 12:58 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 12:33.
+**Last updated: 24 Dec 2026, 13:06 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 13:06.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -10,7 +10,7 @@ Status words: planned, built, merged, deployed, tested, accepted, production-rea
 
 | Part | State | What decides it |
 |---|---|---|
-| **Shop goods, paid with Paystack** | **Not ready.** Medusa's part is on production: `ca288fa` (Medusa 2.24.3) on all three new servers since 24 Dec, 09:49, still on a Paystack test key and with no published products | The launch goods with prices and counted stock; Matlao's release; a practice order; the live key; the owner's GO |
+| **Shop goods, paid with Paystack** | **Not ready.** Medusa's part is on production: `b5fb68a` (Medusa 2.24.3) on all three new servers since 24 Dec, 13:04, the same server code as the crash-tested `ca288fa`, still on a Paystack test key and with no published products | The launch goods with prices and counted stock; Matlao's release; a practice order; the live key; the owner's GO |
 | **Manual MoMo** | **Not ready.** Medusa's part merged, switched off | Matlao's part on staging; a test on staging; ERPNext's update |
 | **Matlao's plans through Medusa** | **Not ready.** Medusa's part merged, switched off | The plan set-up on staging and production; a test on staging |
 
@@ -51,7 +51,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 |---|---|
 | Staff half of the MoMo test on staging (confirm, reject, refund) | The owner signs in to the staging admin |
 | Test of a plan payment on staging | The plan secret, typed by the owner |
-| A test alert from the new servers | The alert address, pasted by the owner |
+| A test alert from the new servers | **Sent 24 Dec, 13:05**, and accepted by the alert service. The owner confirms that it arrived |
 | Launch products on production, checked and published | 29 products are in the production PIM since 11:17 and wait for a second person's approval; then prices and counted stock; then the Bridge sends them |
 | Practice order, a Paystack test payment during a takeover | Products on production; Matlao's release |
 
@@ -65,7 +65,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 ## Finished or planned work that waits until the opening, and why
 
-Production deploys whatever is newest on `main`, and `ca288fa` is the server code that passed the crash tests. So until the shop opens, `main` takes documents and check scripts at once, and server code waits.
+Production deploys whatever is newest on `main`, and `ca288fa` is the server code that passed the crash tests (`b5fb68a`, on production now, changes none of it). So until the shop opens, `main` takes documents and check scripts at once, and server code waits.
 
 | What | State |
 |---|---|
@@ -90,7 +90,7 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 ## Blocked: needs the owner
 
 1. Matlao's signed-in check on its staging site, then the typed approval of `27e41a1`.
-2. The alert address on the new servers.
+2. To confirm that the production test alert of 13:05 arrived.
 3. A yes to mark the plan company's names as confirmed on production (asked 11:14).
 4. The plan secret on staging, and a sign-in to staging's admin.
 
@@ -154,7 +154,8 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 
 ## Risks
 
-1. **Nobody is told yet when a new server is lost:** the alert address is not set there. The owner has the steps.
+1. **Alerts from the new servers are on since 13:04**, but nobody has confirmed yet that the test alert arrived.
+1. **Pictures of 4 of the 6 launch products don't show in Matlao's shop** (its team's finding, 13:04): cetechbpa.com refuses JPG and PNG pictures to visitors who come from Matlao. The owner is asked to allow Matlao there, before the shop opens. Nothing to change in Medusa.
 2. **Time.** Booking the counted goods, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.
 3. **The shop at launch may show only the old GHS 30 Delivery**, if Matlao's new version is not released to production in time.
 4. **Nothing has been ordered from end to end on the launch versions** of all the systems together.
@@ -168,6 +169,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 13:06 | **Production runs `b5fb68a` on all three servers since 13:04**, healthy, with alerts on (the servers' thread). Against `ca288fa` only documents, tests, check scripts and comments differ. A test alert went out at 13:05; the owner has not confirmed it yet. `main` is open again for documents and check scripts, with time left between staging builds: the shared staging server has about 18 GB free. ERPNext prepares one staging update, PIM 0.31.0 with Bridge 0.26.0; production stays as it is. Matlao found that four launch pictures are refused by the picture host, and asked the owner. Read all four repositories. |
 | 24 Dec, 12:58 | The CETECH shop's test ended early, no order placed; staging tests may run again. The servers' thread is updating the three production servers from the newest `main` (`b5fb68a`) with the owner's yes, to switch on the alerts. `main` stays closed to merges until all three run the same commit. |
 | 24 Dec, 12:52 | Built for the CETECH shop at its request, tested locally and held until after the opening: a signed message for each of its new orders (`363a884`; 132 of 132 unit tests, 45 of 45 steps of the Bridge check). Production's backups were restored into a separate copy between 12:39 and 12:46: all 153 tables matched, live data unchanged (the servers' thread). Staging has the shop's new sign-in key since 12:37 and is healthy; still held for its test, 12:55 to 13:25. |
 | 24 Dec, 12:34 | **Staging and `main` are held still** for the CETECH shop's sign-in test, planned 12:55 to 13:25: no merges, releases or staging tests of ours until its team says it has ended. It places one Mobile Money order marked TEST that cancels itself. |

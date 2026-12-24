@@ -71,6 +71,7 @@ CI runs all of them on every pull request ([commerce.yml](../../.github/workflow
 ### How testing is arranged
 
 1. **Unit tests** for rules in `src/lib/`. No database, no Medusa. Most mistakes should be caught here.
+   - [test/storage-docker.test.ts](../../test/storage-docker.test.ts) runs only with `STORAGE_DOCKER_TEST=1`: it builds and removes its own small images in this machine's Docker (about half a minute).
 2. **Smoke tests** on a real server and database, with a pretend Paystack ([fake-paystack.cjs](../../scripts/fake-paystack.cjs)). Each walks one journey as its real user would.
 3. **Outside checks** on staging or production, safe to run at any time.
 4. **By hand:** a Paystack test card on staging, and staff steps. Nothing automatic proves these.

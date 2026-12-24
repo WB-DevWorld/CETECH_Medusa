@@ -64,7 +64,7 @@ export const BRIDGE_RULES: readonly Rule[] = [
   // Trade prices (issue 64): only groups and price lists the Bridge made itself (bridgeOwned below).
   rule("POST", "customer-groups", "make a customer group for a trade group in ERPNext"),
   rule("POST", `customer-groups/${id("cusgroup")}/customers`, "put a customer in a group it made, or take them out"),
-  rule("POST", "price-lists", "make the price list of a group it made"),
+  rule("POST", "price-lists", "make the price list of a group it made, or a sale for one shop"),
   rule("GET", `price-lists/${id("plist")}`, "the prices a list it made holds"),
   rule("POST", `price-lists/${id("plist")}/prices/batch`, "add, change and take off prices of a list it made"),
 ]
@@ -74,6 +74,7 @@ const CATEGORY_UPDATE = new RegExp(`^/admin/product-categories/${id("pcat")}$`)
 const GROUP_MEMBERS = new RegExp(`^/admin/customer-groups/(${id("cusgroup")})/customers$`)
 const PRICE_LIST = new RegExp(`^/admin/price-lists/(${id("plist")})(/prices/batch)?$`)
 const GROUP_RULE = "customer.groups.id"
+const CHANNEL_RULE = "sales_channel_id"
 
 export type Verdict = { allowed: true } | { allowed: false; reason: string }
 
@@ -113,13 +114,17 @@ export function bridgeMayCall(method: string, url: string, body?: unknown): Verd
       return { allowed: false, reason: `The Commerce Bridge's key may not change a category's ${extra.join(" or ")}.` }
     }
   }
-  // A price list without a customer group would change the price everyone pays.
+  // A price list without one of these rules would change the price in every shop.
   if (verb === "POST" && path === "/admin/price-lists") {
-    const rules = fieldsOf(fieldsOf(body).rules)
-    const groups = rules[GROUP_RULE]
-    const forGroups = Array.isArray(groups) && groups.length > 0 && groups.every((g) => typeof g === "string" && g)
-    if (!forGroups || Object.keys(rules).length !== 1) {
-      return { allowed: false, reason: "The Commerce Bridge's key may only make a price list for customer groups." }
+    const { type, rules: given, starts_at, ends_at } = fieldsOf(body)
+    const rules = fieldsOf(given)
+    const only = (name: string) => {
+      const values = rules[name]
+      return Object.keys(rules).length === 1 && Array.isArray(values) && values.length > 0 && values.every((v) => typeof v === "string" && v)
+    }
+    const dated = [starts_at, ends_at].every((date) => typeof date === "string" && date)
+    if (!only(GROUP_RULE) && !(only(CHANNEL_RULE) && type === "sale" && dated)) {
+      return { allowed: false, reason: "The Commerce Bridge's key may only make a price list for customer groups, or a sale with a start and an end date for sales channels." }
     }
   }
   return { allowed: true }
@@ -141,7 +146,8 @@ export function bridgeOwned(method: string, url: string, body?: unknown): Owned 
   if (group) return { entity: "customer_group", ids: [group[1]], priceIds: [] }
   if (String(method).toUpperCase() === "POST" && path === "/admin/price-lists") {
     const ids = fieldsOf(fieldsOf(body).rules)[GROUP_RULE]
-    return { entity: "customer_group", ids: Array.isArray(ids) ? [...new Set(ids.map(String))] : [], priceIds: [] }
+    if (!Array.isArray(ids)) return null // a sale for a sales channel
+    return { entity: "customer_group", ids: [...new Set(ids.map(String))], priceIds: [] }
   }
   const list = PRICE_LIST.exec(path)
   if (!list) return null

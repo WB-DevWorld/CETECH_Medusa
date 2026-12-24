@@ -20,7 +20,7 @@ Work that is known, not started or not finished, in one list. It does not replac
 | A basket with a pack and its single piece can sell more than the stock. **Built, held until after the opening; must be live before packs are switched on** | [Issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63) |
 | Find a guest's order by its number and phone. **Built, held until after the opening** | [Issue 76](https://github.com/WB-DevWorld/CETECH_Medusa/issues/76) |
 | A customer who pays as a promotion ends gets no order. **Built, held until after the opening; no promotions on production before it is live** | [Issue 78](https://github.com/WB-DevWorld/CETECH_Medusa/issues/78) |
-| Sale prices for one shop only: Medusa's price lists don't look at the sales channel. Product pages and baskets would have to pass it on, and the Bridge's key be allowed to make such a list | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
+| Sale prices for one shop only. **Built, held until after the opening** | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
 | Trade prices for business customers | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
 | Mark a fulfilment shipped and delivered with the Bridge's key | Launch status, "What other teams need from us" |
 

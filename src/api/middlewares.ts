@@ -138,6 +138,21 @@ export async function startsWithinStock(req: MedusaRequest, _res: MedusaResponse
 }
 
 /**
+ * Product pages show the price of their own shop (issue 64). The basket already looks at a price
+ * list's rule on `sales_channel_id`; the product addresses give Medusa only the region, currency and
+ * customer groups. Runs after Medusa's own middlewares. A key of several channels has no one price.
+ */
+export function shopPrices(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+  const { pricingContext, publishable_key_context } = req as unknown as {
+    pricingContext?: Record<string, unknown>
+    publishable_key_context?: { sales_channel_ids?: string[] }
+  }
+  const channels = publishable_key_context?.sales_channel_ids ?? []
+  if (pricingContext && channels.length === 1) pricingContext.sales_channel_id = channels[0]
+  next()
+}
+
+/**
  * Works out a basket with a promotion once more when a payment starts (issue 78). If the total
  * changes, because the offer ended or ran out, this payment is refused once, so that the shop shows
  * the new total first. After this the price stands: see ../lib/paid-promotions.ts.
@@ -199,6 +214,9 @@ export default defineMiddlewares({
     { matcher: "/admin*", middlewares: [bridgeGuard] },
     { matcher: "/matlao*", middlewares: [matlaoGuard] },
     { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [startsWithinStock, offersStillStand, paystackShop] },
+    ...["/store/products", "/store/products/:id", "/store/product-variants", "/store/product-variants/:id"].map((matcher) => (
+      { matcher, methods: ["GET" as const], middlewares: [shopPrices] }
+    )),
     { matcher: "/store/orders/:id/transfer/request", middlewares: [noOrderTransfer] },
     // A MoMo screenshot is up to 3 MB, sent as base64 (CM-033).
     { matcher: "/store/momo/:order_id/proof", methods: ["POST"], bodyParser: { sizeLimit: "5mb" } },

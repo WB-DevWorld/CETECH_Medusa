@@ -121,7 +121,7 @@ test("categories: read, make and change, but never show, hide or re-address one 
   no("POST", "/admin/product-categories/pcat_01A/products", { add: [] })
 })
 
-test("trade prices: a price list is always for customer groups (issue 64)", () => {
+test("trade prices: a trade price list is always for customer groups (issue 64)", () => {
   const list = (rules?: unknown) => ({ title: "Trade", description: "x", type: "override", rules })
   ok("POST", "/admin/customer-groups", { name: "Trade" })
   ok("POST", "/admin/customer-groups/cusgroup_01A/customers", { add: ["cus_1"], remove: [] })
@@ -139,6 +139,17 @@ test("trade prices: a price list is always for customer groups (issue 64)", () =
   no("POST", "/admin/price-lists/plist_01A", { status: "draft" })
   no("POST", "/admin/price-lists/plist_01A/products", { remove: [] })
   no("DELETE", "/admin/price-lists/plist_01A")
+})
+
+test("sale prices: a list for sales channels, with a start and an end (issue 64)", () => {
+  const sale = { title: "Sale", description: "x", type: "sale", status: "active", starts_at: "2027-01-02T08:00:00Z", ends_at: "2027-01-09T08:00:00Z", rules: { sales_channel_id: ["sc_1"] } }
+  ok("POST", "/admin/price-lists", sale)
+  assert.equal(bridgeOwned("POST", "/admin/price-lists", sale), null, "no customer group to check")
+  for (const change of [
+    { rules: undefined }, { rules: {} }, { rules: { sales_channel_id: [] } }, { rules: { sales_channel_id: "sc_1" } }, { rules: { sales_channel_id: [""] } },
+    { rules: { sales_channel_id: ["sc_1"], region_id: ["reg_1"] } }, { rules: { sales_channel_id: ["sc_1"], "customer.groups.id": ["cusgroup_1"] } },
+    { type: "override" }, { starts_at: undefined }, { ends_at: null },
+  ]) no("POST", "/admin/price-lists", { ...sale, ...change })
 })
 
 test("which groups, lists and prices must be the Bridge's own", () => {

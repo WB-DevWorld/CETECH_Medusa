@@ -52,8 +52,8 @@ The key is sent as HTTP Basic, the key as the user name and an empty password (a
 | POST | `product-categories`, `product-categories/pcat_…` | make a category, or change its name, words or place in the tree. **A change never carries `is_active`, `is_internal` or `handle`** (403): a person decides what shoppers see |
 | POST | `customer-groups` | make a group for a trade group in ERPNext |
 | POST | `customer-groups/cusgroup_…/customers` | put a customer in a group it made, or take them out |
-| POST | `price-lists` | make a price list. Its only rule must be `customer.groups.id`, with groups the Bridge made (403 otherwise) |
-| GET | `price-lists/plist_…` | the prices of a list it made |
+| POST | `price-lists` | make a price list with exactly one rule: `customer.groups.id`, with groups the Bridge made; or `sales_channel_id`, for a list of type `sale` with `starts_at` and `ends_at` (403 otherwise). The basket may take up to a minute to follow a new list |
+| GET | `price-lists/plist_…` | the prices of a list it made. `fields=id,*prices,prices.price_set.variant.id` answers each price's variant as `variant_id` |
 | POST | `price-lists/plist_…/prices/batch` | add, change and take off prices of a list it made |
 
 Medusa marks each group and list the Bridge makes (`metadata.commerce_bridge`). One without the mark, such as one a person made, is closed to the key, and so are prices of another list. A group or list that already exists needs the mark added by a person before the Bridge can use it.

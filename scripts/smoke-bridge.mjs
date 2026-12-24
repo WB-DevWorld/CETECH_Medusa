@@ -179,7 +179,46 @@ const closed = [
   await batch(list.id, { delete: [staffRead.prices[0].id] }),
 ]
 check(closed.every((r) => r.status === 403), `groups, lists and prices the Bridge did not make are refused (${closed.map((r) => r.status).join(", ")})`)
+// The Bridge matches its prices by variant.
+const { price_list: named } = await asBridge(`/admin/price-lists/${list.id}?fields=id,*prices,prices.price_set.variant.id`)
+const matched = named.prices[0]?.variant_id ?? named.prices[0]?.price_set?.variant?.id
+check(named.prices.length === 1 && matched === variant.id, `Bridge key reads which variant a price in its list is for: ${Object.keys(named.prices[0]).filter((k) => /variant|price_set/.test(k)).join(", ")}`)
 check((await batch(list.id, { delete: [own.id] })).status === 200 && (await pricesOf(list.id)).length === 0, "Bridge key takes its price off")
+
+// A sale in one shop shows the same price on the product's page and in the basket, and none in another shop.
+const day = (n) => new Date(Date.now() + n * 86400_000).toISOString()
+const sale = (channelId, more = {}) => ({ title: `Bridge smoke sale ${stamp}`, description: "Smoke test", type: "sale", status: "active", starts_at: day(-1), ends_at: day(1), rules: { sales_channel_id: [channelId] }, ...more })
+const { sales_channel: otherShop } = await call("/admin/sales-channels", { method: "POST", token, body: { name: `Bridge smoke shop ${stamp}` } })
+const { api_key: otherKey } = await call("/admin/api-keys", { method: "POST", token, body: { title: `Bridge smoke ${stamp}`, type: "publishable" } })
+await call(`/admin/api-keys/${otherKey.id}/sales-channels`, { method: "POST", token, body: { add: [otherShop.id] } })
+await call(`/admin/products/${product.id}`, { method: "POST", token, body: { sales_channels: [{ id: channel.id }, { id: otherShop.id }] } })
+const shown = async (key) => {
+  const ask = async (path) => (await (await fetch(`${base}${path}`, { headers: { "x-publishable-api-key": key } })).json())
+  const fields = `region_id=${region.id}&fields=id,*variants.calculated_price`
+  const { products } = await ask(`/store/products?id=${product.id}&${fields}`)
+  const { product: page } = await ask(`/store/products/${product.id}?${fields}`)
+  return [products[0], page].map((p) => Number(p.variants[0].calculated_price.calculated_amount)).join(", ")
+}
+const inBasket = async () => {
+  const { cart: made } = await call("/store/carts", { method: "POST", store: true, body: { region_id: region.id, sales_channel_id: channel.id, items: [{ variant_id: variant.id, quantity: 1 }] } })
+  // Two ways to fill a basket: in one step, and line by line.
+  const { cart: empty } = await call("/store/carts", { method: "POST", store: true, body: { region_id: region.id, sales_channel_id: channel.id } })
+  const { cart: filled } = await call(`/store/carts/${empty.id}/line-items`, { method: "POST", store: true, body: { variant_id: variant.id, quantity: 1 } })
+  return [made, filled].map((c) => Number(c.items[0].unit_price)).join(", ")
+}
+check((await shown(pk)) === "60, 60" && (await inBasket()) === "60, 60", "before the sale: 60 in the shop and in the basket")
+const { price_list: elsewhere } = await asBridge("/admin/price-lists", { method: "POST", body: sale(otherShop.id) })
+await batch(elsewhere.id, { create: [{ variant_id: variant.id, currency_code: "ghs", amount: 40 }] })
+check((await shown(otherKey.token)) === "40, 40", "a sale in another shop shows on that shop's product pages: 40")
+check((await shown(pk)) === "60, 60" && (await inBasket()) === "60, 60", "and changes nothing in this one")
+const { price_list: here } = await asBridge("/admin/price-lists", { method: "POST", body: sale(channel.id) })
+await batch(here.id, { create: [{ variant_id: variant.id, currency_code: "ghs", amount: 52 }] })
+const [seen, charged] = [await shown(pk), await inBasket()]
+check(seen === "52, 52" && charged === "52, 52", `a sale in this shop: ${seen} in the list and on the product's page, ${charged} in baskets filled in one step and line by line`)
+const wide = await Promise.all([sale(channel.id, { rules: {} }), sale(channel.id, { ends_at: null })].map((body) => raw("/admin/price-lists", { method: "POST", bridge: true, body })))
+check(wide.every((r) => r.status === 403), "a sale for every shop, or without an end, is refused")
+await raw(`/admin/api-keys/${otherKey.id}/revoke`, { method: "POST", token })
+for (const path of [`price-lists/${here.id}`, `price-lists/${elsewhere.id}`, `sales-channels/${otherShop.id}`]) await call(`/admin/${path}`, { method: "DELETE", token })
 for (const path of [`price-lists/${list.id}`, `price-lists/${staffList.id}`, `customer-groups/${group.id}`, `customer-groups/${staffGroup.id}`, `customers/${customer.id}`, `product-categories/${category.id}`]) await call(`/admin/${path}`, { method: "DELETE", token })
 
 // 6. Settings, Commerce Bridge: a person makes and revokes the Bridge's key from the dashboard.

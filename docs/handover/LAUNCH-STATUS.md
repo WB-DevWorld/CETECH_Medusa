@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 09:53 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 09:53.
+**Last updated: 24 Dec 2026, 09:56 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 09:53.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -10,11 +10,11 @@ Status words: planned, built, merged, deployed, tested, accepted, production-rea
 
 | Part | State | What decides it |
 |---|---|---|
-| **Shop goods, paid with Paystack** | **Not ready.** Medusa's code is merged; production still runs the 19 Dec version on a test key, with no products at the last check (19 Dec) | Launch goods in ERPNext and on production; the production update; a practice order; the owner's GO |
+| **Shop goods, paid with Paystack** | **Not ready.** Medusa's part is on production: `ca288fa` (Medusa 2.24.3) on all three new servers since 24 Dec, 09:49, still on a Paystack test key and with no published products | ERPNext's production update, then the launch goods; Matlao's release; a practice order; the live key; the owner's GO |
 | **Manual MoMo** | **Not ready.** Medusa's part merged, switched off | Matlao's part on staging; a test on staging; ERPNext's update |
 | **Matlao's plans through Medusa** | **Not ready.** Medusa's part merged, switched off | The plan set-up on staging and production; a test on staging |
 
-**New, 23 Dec, 20:47: the owner launches on three new production servers.** The owner has **created them** (seen at 21:44). They are set up, hold the data and passed their crash tests (24 Dec, 00:26). **Since 22:45 production's public name points at them, so production Medusa was away until 23:26.** The old data is on them since 23:44. The shop is closed, so no customer is affected; the old server and its data are untouched. No clock times: as soon as possible, the servers first (the owner, 20:55). The order: servers created; Medusa on them with a copy of production's data; every test passed; the move; the practice order; the owner's go or no-go for the shop. MoMo and the plans are decided on their own, once tested.
+**New, 23 Dec, 20:47: the owner launches on three new production servers.** The owner has **created them** (seen at 21:44). They are set up, hold the data and passed their crash tests (24 Dec, 00:26). **Updated to `ca288fa` on 24 Dec, 09:49, and the crash test was repeated on it:** the server with the main database was off for about 2 minutes, another took over by itself, the longest pause was 25 seconds for reading and 30 for saving, and all 441 confirmed baskets were kept (the servers work's own test). Alerts do not reach anyone yet: the alert address is not set. **Since 22:45 production's public name points at them, so production Medusa was away until 23:26.** The old data is on them since 23:44. The shop is closed, so no customer is affected; the old server and its data are untouched. No clock times: as soon as possible, the servers first (the owner, 20:55). The order: servers created; Medusa on them with a copy of production's data; every test passed; the move; the practice order; the owner's go or no-go for the shop. MoMo and the plans are decided on their own, once tested.
 
 The whole plan: [LAUNCH-26-DECEMBER.md, Part 3A](LAUNCH-26-DECEMBER.md).
 
@@ -127,6 +127,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 09:56 | **Medusa production is updated and tested:** `ca288fa` on all three servers since 09:49, on the owner's yes. Repeated crash test passed: longest pause 30 seconds, 441 of 441 confirmed baskets kept. 0 orders. Not tested there: a paid checkout. `main` can move again; until the opening we merge only documents and check scripts. **For ERPNext and Matlao: Medusa is ready for your production updates**, one at a time, on the owner's word |
 | 24 Dec, 09:53 | All three production servers now run Medusa 2.24.3 (`ca288fa`) and are healthy, reported by the servers work at 09:49. The repeated crash test is running now. The alert address is still empty, so alerts are not on |
 | 24 Dec, 09:37 | Production update under way: version confirmed, all three servers healthy, fresh backup made at 09:35; the first server is being updated. The other teams have no change that affects us |
 | 24 Dec, 09:34 | The owner approved the production update to ca288fa and one repeated server crash test (09:34). The update starts now: backup, then one server at a time with a health check after each. Production is not updated until this page says so. Main stays at ca288fa |

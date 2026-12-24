@@ -3,6 +3,7 @@ import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusaj
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { refreshCartItemsWorkflow } from "@medusajs/medusa/core-flows"
 import { bridgeMayCall, isBridgeKey, isBridgeUser } from "../lib/bridge-access"
+import { outsideAreaMessage } from "../lib/delivery-area"
 import { plansConfig } from "../lib/launch-checks"
 import { isMatlao } from "../lib/matlao-plans"
 import { shopOfChannel } from "../lib/paystack-reconcile"
@@ -98,6 +99,33 @@ export async function paystackShop(req: MedusaRequest, _res: MedusaResponse, nex
 }
 
 /**
+ * Looks at the delivery choice once more when a payment starts (CM-042): the address may have moved out
+ * of Greater Accra after same-day or next-day delivery was chosen (../workflows/hooks/delivery-area.ts).
+ */
+export async function deliveryStillFits(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+  try {
+    const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+    const { data: [collection] } = await query.graph({
+      entity: "payment_collection",
+      fields: ["id", "cart.id", "cart.completed_at", "cart.shipping_address.province", "cart.shipping_methods.shipping_option_id"],
+      filters: { id: req.params.id },
+    })
+    const cart = (collection as { cart?: { completed_at?: unknown; shipping_address?: { province?: string | null } | null; shipping_methods?: ({ shipping_option_id?: string | null } | null)[] | null } | null } | undefined)?.cart
+    const region = cart?.shipping_address?.province
+    const ids = (cart?.shipping_methods ?? []).map((m) => m?.shipping_option_id).filter((id): id is string => !!id)
+    if (!cart || cart.completed_at || !region || !ids.length) return next()
+    const { data: options } = await query.graph({ entity: "shipping_option", fields: ["id", "type.code"], filters: { id: ids } })
+    for (const option of options as { type?: { code?: string } | null }[]) {
+      const message = outsideAreaMessage(option.type?.code, region)
+      if (message) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, message)
+    }
+    next()
+  } catch (error) {
+    next(error)
+  }
+}
+
+/**
  * Works out a basket with a promotion once more when a payment starts (issue 78). If the total
  * changes, because the offer ended or ran out, this payment is refused once, so that the shop shows
  * the new total first. After this the price stands: see ../lib/paid-promotions.ts.
@@ -158,7 +186,7 @@ export default defineMiddlewares({
   routes: [
     { matcher: "/admin*", middlewares: [bridgeGuard] },
     { matcher: "/matlao*", middlewares: [matlaoGuard] },
-    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [offersStillStand, paystackShop] },
+    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [deliveryStillFits, offersStillStand, paystackShop] },
     { matcher: "/store/orders/:id/transfer/request", middlewares: [noOrderTransfer] },
     // A MoMo screenshot is up to 3 MB, sent as base64 (CM-033).
     { matcher: "/store/momo/:order_id/proof", methods: ["POST"], bodyParser: { sizeLimit: "5mb" } },

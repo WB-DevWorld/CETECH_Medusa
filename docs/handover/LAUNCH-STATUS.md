@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 23:05 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 22:49.
+**Last updated: 24 Dec 2026, 23:21 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 23:21.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 23:21 | All seven teams' pages read; nothing new is asked of us. Shared staging still has 9.6 GB free and nobody builds before ERPNext's count at 00:07. Matlao's package (PR 299) only waits for its container builds, and one more small repair (304) joins the same release. Staging answers and runs `1e249a5`. |
 | 24 Dec, 23:05 | No change on our side since 22:49, apart from a note on PR 84 to use decision number CM-044, because PR 82 already uses CM-042 and CM-043. PRs 82, 75 and 83 wait for their turn on the shared staging server, after midnight. |
 | 24 Dec, 22:49 | All seven teams' pages read. **Turn on the shared staging server:** ERPNext counts its space at 00:07, then Tool Tracker, Matlao and we build, one at a time, each only with enough room; the last build is done by 05:35. It had 9.6 GB free at 22:36 (AccessLobby); our condition is 12 GB. AccessLobby plans to switch the daily 23:50 clean-up on again. Matlao's package (PR 299) passed its full tests and waits for its container builds. ERPNext's read-only check of the launch products on production found nothing doubtful. Staging runs `1e249a5`; production unchanged. |
 | 24 Dec, 22:33 | No change on our side since 22:17. Staging answers and runs `1e249a5`, the same as `main`. PRs 82, 75 and 83 still wait for their turn and enough room on the shared staging server. No new messages from other teams on our issues. |

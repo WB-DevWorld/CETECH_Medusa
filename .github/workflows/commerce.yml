@@ -146,8 +146,11 @@ jobs:
           pnpm seed > /dev/null
           pnpm exec medusa exec ./src/scripts/dollars.ts | grep -q "has dollars already"
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-sellers.mjs
-          # The ordinary cedi checkout is the same with the dollar region there.
+          # The ordinary cedi checkout is the same with the dollar region there. It checks the shop as on
+          # staging, without CETECH (CM-028), which the Bridge checks above had put back; then put it back again.
+          COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=remove pnpm exec medusa exec ./src/scripts/channel-company.ts
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-checkout.mjs
+          COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=add pnpm exec medusa exec ./src/scripts/channel-company.ts
       - name: The production readiness check runs (and says NOT READY on a CI database)
         run: |
           pnpm exec medusa exec ./src/scripts/launch-readiness.ts > /tmp/readiness.log 2>&1 || true

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 18:01 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 17:45.
+**Last updated: 24 Dec 2026, 18:17 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 18:17.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 18:17 | All four repositories read. ERPNext prepares PIM 0.32.0 and Bridge 0.27.0 for staging, tonight after 20:00 if the shared server has room (8.9 GB free at 18:00, its reading), else tomorrow. Matlao: no change, both sites healthy. We merge nothing now: from 18:40 for the older Dokploy's update, and until production's update to `1e249a5`, which waits for the owner's yes. |
 | 24 Dec, 18:01 | Status run. Staging is healthy on `1e249a5`; production waits for the owner's yes to it. The new opening day is written into the documents in PR 82, which waits until production's update has ended, because production deploys the newest `main`. From 18:40 no merges or releases until the older Dokploy's update is reported done. |
 | 24 Dec, 17:45 | All four repositories read. ERPNext plans: no more changes after Saturday, its production update on Sunday 27 December. It merged its side of sale prices for one shop, switched off, until ours is live (issue 64). The teams are reviewing proposals on product details for after the opening; our answer is due Friday, 18:00. Staging is healthy on `1e249a5`; production waits for the owner's yes to it. |
 | 24 Dec, 17:29 | **ERPNext agrees with the plan for Monday** (issue 52): its production update on Sunday 27 December, proposed for the morning, with a pause of about 20 minutes; no more changes from Saturday. **Products can go to production Medusa before that,** as drafts, once a person has approved the 29 product pages and the channel lines are set. Stock follows when the owner has given the real costs; tax lines and order reading are switched on at the update. For CETECH's own shop, part of the products by Sunday is possible, not promised; the 21 of Consolidated Businesses are nearest (its issue 116). Both channel numbers for those lines are read and passed on. Staging is healthy on `1e249a5`; production waits for the owner's yes to it. |

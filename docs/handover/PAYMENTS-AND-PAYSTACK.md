@@ -14,8 +14,8 @@
 
 ## Not done
 
-1. **A real Paystack test charge** has never run. Needs a Paystack test secret key from the owner (staging only).
-2. **Webhook URL** in the Paystack dashboard for the new staging host.
+1. ~~A real Paystack test charge~~ **Done on staging, 18 Dec:** Matlao's staging orders 2, 3, 10 and 13 were paid with Paystack test cards and captured. No live charge has ever run.
+2. ~~Webhook URL for the new staging host~~ **Done, 18 Dec** (test mode). The live one is set at launch ([PRODUCTION-LAUNCH-RUNBOOK.md](PRODUCTION-LAUNCH-RUNBOOK.md)).
 3. ~~Split payments to company subaccounts~~ **Not needed (CM-024, 20 Dec):** Consolidated Businesses sells every online order, so one Paystack account takes every payment, unsplit. Do not build subaccount splits. The owner confirmed (21 Dec) one account for both storefronts; whose account it is and its details are to follow.
 4. **Live keys**: only with the owner's typed approval, after staging passes end to end.
 5. **Refunds** through Paystack when a return is accepted.

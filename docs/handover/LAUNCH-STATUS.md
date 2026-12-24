@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 14:33 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 14:33.
+**Last updated: 24 Dec 2026, 14:41 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 14:33.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -163,7 +163,7 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 2. **Time.** Booking the counted goods, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.
 3. **The shop at launch may show only the old GHS 30 Delivery**, if Matlao's new version is not released to production in time.
 4. **Nothing has been ordered from end to end on the launch versions** of all the systems together.
-5. **The shared staging server fills up quickly.** It was almost full at midday; 11.4 GB was free again at 13:07, on the owner's yes (reported by the ERPNext team). To save space we merge to `main` only when it is needed: each merge makes staging build again.
+5. **The shared staging server fills up quickly.** 9.6 GB was free at 14:36, against about 18 GB at 13:03 (reported by the ERPNext team). **Merges to `main` are on hold until at least 12 GB is free**, because each merge makes staging build again. All teams are agreeing how to keep it clear in AccessLobby's issue 367, today; our part is with the storage work (issue 77, PR 75).
 6. Matlao's staging releases can stop by chance; the repair (its PR 270) waits for the owner. The slow shop list there came from another store's server, not from Medusa (0.1 to 0.2 seconds, measured by Matlao).
 7. No real money has been taken or refunded through Medusa yet. The first live order is the test.
 
@@ -173,6 +173,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 14:41 | **Merges to `main` are on hold again:** the staging server had 9.6 GB free at 14:36 (reported by the ERPNext team), below our limit of 12 GB. Nothing for the opening needs a merge. Staging answers and runs 7686fe0; production is not on that server. The teams are agreeing on one way to keep it clear. |
 | 24 Dec, 14:33 | Read the other repositories: nothing changes for the launch. Two requests from the CETECH shop's team. **Issue 74**, old backups removed even while new ones fail: repaired and tested (`78f6eb3`), held until after the opening. **Issue 76**, finding a guest's order by number and phone: answered with a safer design, because as asked anyone could have read the whole order; waits for their answer. |
 | 24 Dec, 14:25 | Status run. Staging healthy on 7686fe0; no merge and no new server code. The order after the opening is agreed: our held code first, then PR 54 (now at 9cb8c5e) takes main in, then the owner's approval of its exact commit. ERPNext got its answer on PR 54. Until PR 54 is merged, nobody adds `cetech` to the Matlao shop's company list by hand: a later set-up run would link its stock location and could split baskets. |
 | 24 Dec, 14:10 | Read all four repositories. ERPNext put PIM 0.31.0 and Bridge 0.26.0 on **staging** at 13:43; 4 of its 1,407 Bridge tests ended in an error that it is looking into. Production stays on the versions whose tests all passed. Its request for several sellers on staging (PR 54) is for after the opening; a trial merge shows that PR 54 needs our held code first, then its own update. PR 75 (storage report) waits for the owner's yes. Matlao: the owner's sign-in check and the step for the pictures are still open. No change to Medusa staging or production. |

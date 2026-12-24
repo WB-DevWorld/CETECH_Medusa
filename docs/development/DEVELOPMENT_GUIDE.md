@@ -83,6 +83,7 @@ A result with a pretend Paystack is not "works with Paystack". Say which one it 
 |---|---|---|
 | [smoke-checkout.mjs](../../scripts/smoke-checkout.mjs) | Basket, delivery, order, stock, prices | No, see below |
 | [smoke-momo.mjs](../../scripts/smoke-momo.mjs) | Manual Mobile Money, start to end | No, see below |
+| [smoke-rider.mjs](../../scripts/smoke-rider.mjs) | Delivery paid to the rider, from the list of choices to the sent order (CM-040) | No, see below |
 | [smoke-bridge.mjs](../../scripts/smoke-bridge.mjs) | What the Bridge does, and what it may not | No, see below |
 | [smoke-tax.mjs](../../scripts/smoke-tax.mjs) | Tax lines from the Bridge | No, see below |
 | [smoke-plans.mjs](../../scripts/smoke-plans.mjs) | Matlao's plans, and each shop's Paystack page | No, see below |
@@ -109,6 +110,7 @@ Locally: `pnpm exec medusa exec ./src/scripts/<name>.ts`. On a server, in the `m
 | [channel-company.ts](../../src/scripts/channel-company.ts) | Which company a shop sells |
 | [set-location-erpnext.ts](../../src/scripts/set-location-erpnext.ts) | A location's real ERPNext names |
 | [flat-delivery.ts](../../src/scripts/flat-delivery.ts) | The old GHS 30 delivery, off or on |
+| [rider-delivery.ts](../../src/scripts/rider-delivery.ts) | Delivery paid to the rider in CETECH's own shop (CM-040): show, on or off |
 | [matlao-plans.ts](../../src/scripts/matlao-plans.ts) | Matlao's plans as products |
 | [bridge-access.ts](../../src/scripts/bridge-access.ts) | The Bridge's user and key |
 | [launch-readiness.ts](../../src/scripts/launch-readiness.ts) | READY or NOT READY. Reads only |

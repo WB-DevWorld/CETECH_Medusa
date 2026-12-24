@@ -87,7 +87,7 @@ Every setting, what it does and which servers receive it. Taken from the code an
 | `PROOF`, `WAIT_EXPIRY` | `check-momo.mjs` |
 | `SELLER` | `check-storefront.mjs` |
 | `ROUNDS`, `SHOPPERS` | `measure-speed.mjs` |
-| `ACTION`, `CHANNEL`, `COMPANY_CODE`, `COMPANY_NAME`, `COMPANY_WAREHOUSE`, `COMPANY_COST_CENTER`, `SELL_ON`, `PLANS` | Set-up scripts in `src/scripts/` |
+| `ACTION`, `CHANNEL`, `COMPANY_CODE`, `COMPANY_CODES`, `COMPANY_NAME`, `COMPANY_WAREHOUSE`, `COMPANY_COST_CENTER`, `SELL_ON`, `PLANS` | Set-up scripts in `src/scripts/` |
 | `LOCATION_COMPANY`, `ERPNEXT_COMPANY`, `ERPNEXT_WAREHOUSE`, `ERPNEXT_COST_CENTER`, `ERPNEXT_TAX_ACCOUNT`, `ERPNEXT_DELIVERY_ACCOUNT`, `CONFIRMED` | `set-location-erpnext.ts` |
 | `BRIDGE_NEW_KEY` | `bridge-access.ts` |
 

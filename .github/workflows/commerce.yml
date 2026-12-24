@@ -99,6 +99,12 @@ jobs:
           export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-checkout.mjs
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-momo.mjs
+          # CM-040: delivery paid to the rider, for the CETECH shop only. Off and on again, then left on, so every
+          # check below also shows that the other choices did not change.
+          for a in on off on; do ACTION=$a pnpm exec medusa exec ./src/scripts/rider-delivery.ts | tee /tmp/rider-$a.log; done
+          grep -q "Switched cb-delivery-rider on" /tmp/rider-on.log
+          key() { PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='$1' and deleted_at is null limit 1"; }
+          MATLAO_KEY=$(key "Matlao API") CETECH_KEY=$(key "CETECH Next.js API") MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-rider.mjs
           # The older Bridge and tax checks sell CETECH on the Matlao shop: put it back (the add direction of CM-028).
           COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=add pnpm exec medusa exec ./src/scripts/channel-company.ts
           # The Commerce Bridge's own user and key (a disposable CI key), then what the Bridge does with it.

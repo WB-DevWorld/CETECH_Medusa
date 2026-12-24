@@ -40,25 +40,14 @@ The key is sent as HTTP Basic, the key as the user name and an empty password (a
 | POST | `inventory-items/iitem_…/location-levels/sloc_…` | set `stocked_quantity` |
 | POST | `inventory-items/iitem_…/location-levels` | a nought stock level for a variant it made |
 | POST | `orders/order_…/fulfillments` | what ERPNext delivered (see 3) |
-| POST | `orders/order_…/fulfillments/ful_…/shipments` | mark that fulfilment shipped, with its tracking number |
-| POST | `orders/order_…/fulfillments/ful_…/mark-as-delivered` | mark that fulfilment delivered |
 | POST | `products` | make a product (draft or published) |
 | POST | `products/prod_…` | change words, pictures, channels, metadata. **Never `variants` or `status`** (403) |
 | POST | `products/prod_…/variants`, `…/variants/variant_…` | make or change a variant and its price |
 | POST | `products/prod_…/options/opt_…` | add a value to a product's choice |
 | GET | `bridge/tax-lines` | read back each company's tax lines (GHANA-TAX.md) |
 | POST | `bridge/tax-lines` | set one company's tax lines and on/off state from ERPNext (GHANA-TAX.md) |
-| GET | `product-categories`, `product-categories/pcat_…` | categories it already sent |
-| POST | `product-categories`, `product-categories/pcat_…` | make a category, or change its name, words or place in the tree. **A change never carries `is_active`, `is_internal` or `handle`** (403): a person decides what shoppers see |
-| POST | `customer-groups` | make a group for a trade group in ERPNext |
-| POST | `customer-groups/cusgroup_…/customers` | put a customer in a group it made, or take them out |
-| POST | `price-lists` | make a price list with exactly one rule: `customer.groups.id`, with groups the Bridge made; or `sales_channel_id`, for a list of type `sale` with `starts_at` and `ends_at` (403 otherwise). The basket may take up to a minute to follow a new list |
-| GET | `price-lists/plist_…` | the prices of a list it made. `fields=id,*prices,prices.price_set.variant.id` answers each price's variant as `variant_id` |
-| POST | `price-lists/plist_…/prices/batch` | add, change and take off prices of a list it made |
 
-Medusa marks each group and list the Bridge makes (`metadata.commerce_bridge`). One without the mark, such as one a person made, is closed to the key, and so are prices of another list. A group or list that already exists needs the mark added by a person before the Bridge can use it.
-
-Refused, for example: any DELETE, `products/batch`, order cancel or archive, payments (capture, refund), customers, users, API keys, stores, stock locations, lists of customer groups or price lists. If the Bridge needs another address, ask this team: it is added to `BRIDGE_RULES` with a test.
+Refused, for example: any DELETE, `products/batch`, order cancel or archive, payments (capture, refund), customers, users, API keys, stores, stock locations, price lists. If the Bridge needs another address, ask this team: it is added to `BRIDGE_RULES` with a test.
 
 ## 2. Signed order messages (webhooks)
 
@@ -100,7 +89,7 @@ Medusa tells the Bridge at once when an order changes, so it need not wait for i
 
 Nothing extra was needed. Bridge PR 34/36 calls Medusa's own `POST /admin/orders/:id/fulfillments` with the order lines, the stock location and `metadata.erpnext_delivery_note`. CI checks this end to end with the Bridge's key (`scripts/smoke-bridge.mjs`): a shop order of 3, fulfilled at the CETECH store, leaves the level at stocked 7, reserved 0, and the Delivery Note is on the fulfilment. Medusa then sends `order.fulfillment_created` (2).
 
-Notes: the Bridge can also mark a fulfilment shipped, with its tracking number, and delivered (`…/shipments`, `…/mark-as-delivered`; its PR 79, switched off there). CI checks both with the Bridge's key. It cannot cancel a fulfilment.
+Notes: tracking numbers and "shipped"/"delivered" marks are not sent by the Bridge today (Medusa's `…/fulfillments/:id/shipments` and `…/mark-as-delivered` would be added to the allow-list when they ask).
 
 ## 4. Conventions the Bridge relies on
 

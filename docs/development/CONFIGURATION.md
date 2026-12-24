@@ -40,7 +40,6 @@ Every setting, what it does and which servers receive it. Taken from the code an
 | Setting | What it does | Staging | Single | Cluster |
 |---|---|---|---|---|
 | `BRIDGE_WEBHOOK_URL`, `BRIDGE_WEBHOOK_SECRET` | Signed order messages to the Bridge. Both needed; 32 characters or more | yes | yes | yes |
-| `CETECH_ORDER_WEBHOOK_URL`, `CETECH_ORDER_WEBHOOK_SECRET` | The same signed message to CETECH's own shop, for its new orders only. Both needed; a secret of its own | yes | yes | yes |
 | `MATLAO_PLANS_SECRET` | Switches on Matlao's plan payments; then the two below are required | yes | yes | yes |
 | `MATLAO_PLANS_RETURN_URL`, `MATLAO_PLANS_WEBHOOK_URL` | Where the member returns; where our messages go | yes | yes | yes |
 | `MATLAO_TRACKING_URL`, `MATLAO_TRACKING_STORE_KEY`, `MATLAO_TRACKING_TOKEN` | Report sales Matlao sent here. All three needed | yes | yes | yes |

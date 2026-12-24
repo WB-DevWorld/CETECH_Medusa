@@ -62,7 +62,6 @@ Medusa's own Redis modules (events, workflows, cache, locks) are used when `REDI
 | Hook | What it does |
 |---|---|
 | `sales-channel-guard` | Refuses a product outside the shop's channel when a basket is made or a line added or raised (CM-026). It does not run at completion: the shopper may already have paid |
-| `shop-prices` | A price list for one sales channel counts in every basket, and a new list for a shop or a customer group reaches every server within a minute, not only the one it was made on (issue 64) |
 | `shop-customers-only` | A customer account is made only for a person a shop signed for (CM-036) |
 | `paid-promotions` | A promotion that ended or ran out after the payment started no longer stops the order; the use is counted, also above the limit (issue 78). Leans on private parts of the promotion module, so run `scripts/smoke-promotions.mjs` after each Medusa update |
 
@@ -71,7 +70,6 @@ Medusa's own Redis modules (events, workflows, cache, locks) are used when `REDI
 | Subscriber | What it does |
 |---|---|
 | `bridge-order-webhooks` | Signed messages to the Bridge. Off until set |
-| `shop-order-webhook` | The same signed message to CETECH's own shop when one of its orders is placed. Off until set |
 | `company-tax-rules` | Puts a new or changed product on its company's tax lines |
 | `matlao-plan-payments` | Tells Matlao a plan was paid, refunded or cancelled |
 | `matlao-tracking` | Reports sales Matlao sent here. Off until set |
@@ -83,7 +81,6 @@ Medusa's own Redis modules (events, workflows, cache, locks) are used when `REDI
 | Job | How often | What it does |
 |---|---|---|
 | `momo-expire` | Every minute | Cancels Mobile Money orders whose time ran out without proof |
-| `momo-proof-cleanup` | Daily, 03:20 UTC | Deletes a Mobile Money screenshot 90 days after its order closed (CM-039) |
 | `paystack-reconcile` | Every 15 minutes | Finds payments without an order and alerts. Never repairs by itself (MX-001) |
 
 ### In front of every request (middleware)
@@ -135,4 +132,4 @@ flowchart TB
 - One Medusa answers one shopper well inside the speed budgets, but went over them with ten who never pause, on a small test machine (MX-008). Production has three servers and has not been measured.
 - The free edition has no roles for staff and no limited keys; the Bridge's limits are ours.
 - Returns exist in no system (MX-005).
-- Two lines for the same stock (a pack and its single piece) are added up when a basket is made or a line is added or raised, and the whole basket is looked at again when a payment starts ([issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63)). A basket holds no stock, so two shoppers paying in the same minutes for the last pieces is still possible.
+- Two lines for the same stock (a pack and its single piece) can sell more than there is ([issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63)).

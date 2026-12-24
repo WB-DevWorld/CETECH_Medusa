@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 15:18 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 14:57.
+**Last updated: 24 Dec 2026, 15:53 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 15:29.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -67,6 +67,8 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 Production deploys whatever is newest on `main`, and `ca288fa` is the server code that passed the crash tests (`b5fb68a`, on production now, changes none of it). So until the shop opens, `main` takes documents and check scripts at once, and server code waits.
 
+**One exception, by the owner (24 Dec, 15:47):** the repair for orders lost when a promotion ends (issue 78) goes live **before** the opening, alone, without the code below. Tested on a fresh local server, also with a pretend Paystack: the customer closes the page after paying and still gets the order. Next: its pull request, staging, then production, each server step on the owner's yes.
+
 **Rule for every merge until 26 December:** each merge to `main` builds on the shared staging server. Look at its free disk space first, and hold the merge when less than 12 GB is free.
 
 | What | State |
@@ -76,8 +78,8 @@ Production deploys whatever is newest on `main`, and `ca288fa` is the server cod
 | Categories and trade prices from the Bridge (issues 53 and 64, T5): nine more addresses for its key | **Built** (`9ed0185` on the status branch), tested with the Bridge's key on a local server. The key can only use customer groups, price lists and prices the Bridge made itself. The Bridge's side is on its `main`, off |
 | A signed message to the CETECH shop when one of its orders is placed (issue 67) | **Built** (`363a884` on the status branch), off until its address and secret are typed. Tested on a local server: one message for its own order, none for Matlao's, and a refusal there changes neither the order nor the Bridge's message |
 | A basket with a pack and its single piece sells no more than the stock (issue 63) | **Built** (`592031f` on the status branch). Looked at when a line is added or raised, and the whole basket again when a payment starts. Must be live before the Bridge sends packs |
+| Sale prices for one shop only (issue 64) | **Built** (`8798cbf` on the status branch): product pages and baskets show the same price, and a new list reaches every server within a minute. Tested with two local servers |
 | Old backups were removed even while new ones failed (issue 74) | **Repaired** (`78f6eb3` on the status branch), tested with a failing dump. It changes a server script, so it waits. Until then, the alert for a dump that is too old covers it |
-| A customer who pays just as a promotion ends or runs out gets no order (issue 78, found by the CETECH shop's team) | **Repaired** (`a3a80df` on the status branch), tested on a fresh local server: used up, switched off, ended, deleted and over budget, 21 steps. Waits because production has no promotions, so the opening doesn't need it. **Until it is live: no promotions on production** |
 | A mistyped email address at Paystack answers 500 instead of a clear message | **Built** (`7de7fa9`), tested locally with a pretend Paystack: a clear 400 for a shop basket and for a plan |
 | Deleting Mobile Money screenshots 90 days after the order closes (CM-039, the owner, 10:59) | **Built** (`d725d13` on the status branch), tested on a local database: closed orders' pictures go, open and recent ones stay, the transaction ID stays |
 | Types for Node 26 (Dependabot PR 30) | Waits until our servers change Node, not for the opening |
@@ -87,6 +89,7 @@ Production deploys whatever is newest on `main`, and `ca288fa` is the server cod
 The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 
 - The shop opens on the three new servers, with no fixed times (the owner, 23 Dec).
+- The promotion repair goes live before the opening (the owner, 24 Dec, 15:47). For the CETECH shop, Consolidated Businesses and CETECH Ghana are both ready to sell the first orders (the owner, 24 Dec, 15:45); settings and records are enough, by a local test.
 - Finished work is merged piece by piece as soon as it is ready, tested and safe (the owner, 24 Dec, 02:16 and 10:10). Production changes need the owner's yes each time.
 - Production moved to `ca288fa` on the owner's yes (24 Dec, 09:34).
 - Several sellers stays off on production until Matlao says matlao.com reads the new field (all teams, 24 Dec, 06:25).
@@ -133,7 +136,7 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 | CETECH shop | **After the launch:** order messages to customers by sales channel (issue 67) | Medusa sends none today. Not built, no date yet. The shop has its own order email, off; it needs our signed message, which is built and held |
 | CETECH shop | A basket with a pack and its single piece must not sell more than the stock (issue 63) | Built and held, see above. Packs of several units stay off until it is live |
 | CETECH shop | **After the launch:** find a guest's order by its number and phone (issue 76) | **Built and held** (`b445622`), agreed with the shop's team: only the shop's server can ask, with a signed note |
-| Bridge, CETECH shop | **After the launch:** sale prices for one shop only (issue 64) | Not built. Medusa's price lists would lower the price in every shop, so no sale list until we have built the limit to one shop. Asked who needs it first |
+| Bridge, CETECH shop | **After the launch:** sale prices for one shop only (issue 64) | **Built and held** (`8798cbf`). No sale list until it is live |
 | ERPNext | On **production**: the plan company before it sends that company's tax lines (its runbook, part B, step 11) | Planned in LAUNCH-26-DECEMBER.md, part 2 |
 | Matlao | The seed on production before its new delivery choices go live | Planned in LAUNCH-26-DECEMBER.md, part 2 |
 
@@ -176,6 +179,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 15:53 | **The owner wants the promotion repair live before the opening** (issue 78). It is now a change of its own, without the other held code, and passed on a fresh local server: checkout 29, Mobile Money 29, Bridge 32, tax 20, plans 42 (with Paystack's message for an order on offer), promotions 21, sign-in 30 steps. Two other pieces for the opening need no server code: both sellers in the CETECH shop, and its delivery payment choices. ERPNext released Bridge 0.26.1 for staging: one refused order no longer stops the others. No merges between 18:40 and about 19:20 tonight: the older deployment tool gets a security update. |
 | 24 Dec, 15:18 | The CETECH shop's team agreed to our design for finding a guest's order, so it is built and held (`b445622`). **All held server code tested together again** on a fresh local server: checkout 36, Mobile Money 29, Bridge 45, tax 20, plans 39, promotions 21 and customer sign-in 42 steps, all passed. Sale prices (issue 64): answered; no sale list until it can be limited to one shop. Staging healthy on 7686fe0, production unchanged, merges still on hold for staging's disk space. |
 | 24 Dec, 15:10 | **New launch rule: no promotions on production** (issue 78, found by the CETECH shop's team). A customer who pays just as a promotion ends or runs out would pay and get no order. Production has none (checked 14:58), so nothing is wrong today. The repair is built and held (`a3a80df`). All held server code was tested together on a fresh local server: checkout 36, Mobile Money 29, Bridge 45, tax 20, plans 39 and promotions 21 steps, all passed, with a pretend Paystack. ERPNext is repairing its order reading (off on production today); its earlier test errors came from the test run itself. Merges to `main` stay on hold: staging still had 9.6 GB free at 15:00. |
 | 24 Dec, 14:41 | **Merges to `main` are on hold again:** the staging server had 9.6 GB free at 14:36 (reported by the ERPNext team), below our limit of 12 GB. Nothing for the opening needs a merge. Staging answers and runs 7686fe0; production is not on that server. The teams are agreeing on one way to keep it clear. |

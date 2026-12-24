@@ -74,7 +74,6 @@ Make each secret with `openssl rand -hex 32` (a new value for each; never stagin
 | `ALERT_WEBHOOK_URL` | the alert channel's webhook (MONITORING.md) |
 | `MONITOR_PUBLISHABLE_KEY` | empty now; the "Matlao API" key after step 5 |
 | `BRIDGE_WEBHOOK_URL`, `BRIDGE_WEBHOOK_SECRET` | empty until the Bridge has a production receiver (MEDUSA-FOR-THE-BRIDGE.md section 2) |
-| `CETECH_ORDER_WEBHOOK_URL`, `CETECH_ORDER_WEBHOOK_SECRET` | empty until the CETECH shop's team asks for it: the shop's public address plus `/order-placed`, https, and a secret typed on both sides |
 | `MATLAO_TRACKING_URL`, `MATLAO_TRACKING_STORE_KEY`, `MATLAO_TRACKING_TOKEN` | the Matlao production values if the Matlao team gives them; else empty |
 
 Leave out `MEDUSA_ALLOW_MANUAL_PAYMENT` and `MEDUSA_ALLOW_SAMPLES` entirely.

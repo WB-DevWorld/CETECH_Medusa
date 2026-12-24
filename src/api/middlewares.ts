@@ -2,9 +2,7 @@ import { defineMiddlewares, errorHandler } from "@medusajs/framework/http"
 import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { refreshCartItemsWorkflow } from "@medusajs/medusa/core-flows"
-import { bridgeMayCall, bridgeOwned, isBridgeKey, isBridgeUser, markBridgeMade } from "../lib/bridge-access"
-import type { BasketLine } from "../lib/basket-stock"
-import { refuseMoreThanStock } from "../lib/basket-stock-check"
+import { bridgeMayCall, isBridgeKey, isBridgeUser } from "../lib/bridge-access"
 import { plansConfig } from "../lib/launch-checks"
 import { isMatlao } from "../lib/matlao-plans"
 import { shopOfChannel } from "../lib/paystack-reconcile"
@@ -64,25 +62,8 @@ export async function bridgeGuard(req: MedusaRequest, res: MedusaResponse, next:
   }
   if (!bridge) return next()
   const verdict = bridgeMayCall(req.method, req.originalUrl, req.body)
-  if (!verdict.allowed) return void res.status(403).json({ type: "not_allowed", message: verdict.reason })
-  if (!(await madeByBridge(req))) {
-    return void res.status(403).json({ type: "not_allowed", message: "The Commerce Bridge's key may only use customer groups, price lists and prices it made itself." })
-  }
-  markBridgeMade(req.method, req.originalUrl, req.body)
-  next()
-}
-
-/** Whether the Bridge made every customer group, price list and price this request touches. */
-async function madeByBridge(req: MedusaRequest): Promise<boolean> {
-  const owned = bridgeOwned(req.method, req.originalUrl, req.body)
-  if (!owned) return true
-  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-  const { data } = await query.graph({ entity: owned.entity, fields: ["id", "metadata"], filters: { id: owned.ids } })
-  if (data.length !== owned.ids.length || !data.every((row) => isBridgeUser(row))) return false
-  if (!owned.priceIds.length) return true
-  const prices = await req.scope.resolve(Modules.PRICING).listPrices({ price_list_id: owned.ids }, { select: ["id"], take: null })
-  const own = new Set(prices.map((price) => price.id))
-  return owned.priceIds.every((priceId) => own.has(priceId))
+  if (verdict.allowed) return next()
+  res.status(403).json({ type: "not_allowed", message: verdict.reason })
 }
 
 // Matlao's plan payments (CM-032): only Matlao's server, with the shared secret, may call them.
@@ -113,42 +94,6 @@ export async function paystackShop(req: MedusaRequest, _res: MedusaResponse, nex
   const [store] = await req.scope.resolve(Modules.STORE).listStores()
   const { purpose: _purpose, matlao_invoice: _invoice, ...data } = body.data ?? {}
   body.data = { ...data, shop: shopOfChannel(channel, store?.default_sales_channel_id) }
-  next()
-}
-
-/**
- * Looks at the whole basket's stock once more when a payment starts (issue 63): goods can sell out,
- * or a pack and its single piece can share too little stock, after the lines were added. Refused
- * here, before the shopper pays, because afterwards there is money without goods.
- */
-export async function startsWithinStock(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
-  try {
-    const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-    const { data: [collection] } = await query.graph({
-      entity: "payment_collection",
-      fields: ["id", "cart.sales_channel_id", "cart.items.variant_id", "cart.items.quantity"],
-      filters: { id: req.params.id },
-    })
-    const cart = (collection as { cart?: { sales_channel_id?: string | null; items?: BasketLine[] } | null } | undefined)?.cart
-    if (cart) await refuseMoreThanStock(req.scope, cart.sales_channel_id, cart.items ?? [])
-    next()
-  } catch (error) {
-    next(error)
-  }
-}
-
-/**
- * Product pages show the price of their own shop (issue 64). The basket already looks at a price
- * list's rule on `sales_channel_id`; the product addresses give Medusa only the region, currency and
- * customer groups. Runs after Medusa's own middlewares. A key of several channels has no one price.
- */
-export function shopPrices(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
-  const { pricingContext, publishable_key_context } = req as unknown as {
-    pricingContext?: Record<string, unknown>
-    publishable_key_context?: { sales_channel_ids?: string[] }
-  }
-  const channels = publishable_key_context?.sales_channel_ids ?? []
-  if (pricingContext && channels.length === 1) pricingContext.sales_channel_id = channels[0]
   next()
 }
 
@@ -213,10 +158,7 @@ export default defineMiddlewares({
   routes: [
     { matcher: "/admin*", middlewares: [bridgeGuard] },
     { matcher: "/matlao*", middlewares: [matlaoGuard] },
-    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [startsWithinStock, offersStillStand, paystackShop] },
-    ...["/store/products", "/store/products/:id", "/store/product-variants", "/store/product-variants/:id"].map((matcher) => (
-      { matcher, methods: ["GET" as const], middlewares: [shopPrices] }
-    )),
+    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [offersStillStand, paystackShop] },
     { matcher: "/store/orders/:id/transfer/request", middlewares: [noOrderTransfer] },
     // A MoMo screenshot is up to 3 MB, sent as base64 (CM-033).
     { matcher: "/store/momo/:order_id/proof", methods: ["POST"], bodyParser: { sizeLimit: "5mb" } },

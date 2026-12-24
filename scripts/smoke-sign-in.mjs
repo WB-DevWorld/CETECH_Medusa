@@ -135,29 +135,6 @@ for (const [whose, id] of [["another customer's", mine.id], ["a guest's", guest.
   check(move.status === 400 && !move.text.includes(email("ama")), `${whose} order can't be asked for, and nothing of it is shown (${move.status})`)
 }
 
-// A guest's order by its number and phone (issue 76). Only the shop's server may ask.
-const find = (display_id, phone, { note: signed = note(ama, { aud: "medusa-order-lookup" }), key = pk } = {}) => fetch(`${base}/store/orders/lookup`, {
-  method: "POST", headers: { "content-type": "application/json", "x-publishable-api-key": key }, body: JSON.stringify({ note: signed, display_id, phone }),
-}).then(async (res) => ({ status: res.status, text: await res.text() }))
-for (const typed of ["020 000 0000", "+233 20 000 0000", "233200000000"]) {
-  const found = await find(guest.display_id, typed)
-  check(found.status === 200 && found.text === JSON.stringify({ order_id: guest.id }), `the number and ${typed} give the order's id and nothing else (${found.status})`)
-}
-for (const [why, signed] of [["no note", undefined], ["a sign-in note", note(ama)], ["a stranger's note", note(ama, { aud: "medusa-order-lookup", key: strangerKey })]]) {
-  check((await find(guest.display_id, "0200000000", { note: signed ?? "" })).status === 401, `${why} is refused, so nobody can ask from a browser`)
-}
-check((await signIn(ama, { aud: "medusa-order-lookup" })).status === 401, "a note for finding an order signs nobody in")
-const { api_keys: shopKeys } = await call("/admin/api-keys?type=publishable&fields=token,title,sales_channels.id&limit=50", { token: admin })
-const elsewhere = shopKeys.find((k) => k.sales_channels?.length && !k.sales_channels.some((c) => c.id === channel.id))
-check(!!elsewhere, `another shop's key exists: ${elsewhere?.title}`)
-const wrong = [await find(guest.display_id, "0200000001"), await find(2_000_000_000, "0200000000"), await find(guest.display_id, "0200000000", { key: elsewhere.token })]
-check(wrong.every((r) => r.status === 404) && new Set(wrong.map((r) => r.text)).size === 1, "a wrong phone, a number that doesn't exist and another shop's order give one answer (404)")
-// One wrong try is counted above. Six more at once: four are answered, two must wait.
-const many = (await Promise.all(Array.from({ length: 6 }, () => find(guest.display_id, "0200000001")))).map((r) => r.status).sort().join(" ")
-check(many === "404 404 404 404 429 429", `five wrong tries for one order, also when sent together: ${many}`)
-check((await find(guest.display_id, "0200000000")).status === 429, "then the right phone has to wait too")
-check((await find(mine.display_id, "0200000000")).status === 200, "another order can still be found")
-
 for (const id of [mine.id, guest.id]) await call(`/admin/orders/${id}/cancel`, { method: "POST", token: admin })
 await call(`/admin/products/${product.id}`, { method: "DELETE", token: admin })
 console.log("Shop sign-in works.")

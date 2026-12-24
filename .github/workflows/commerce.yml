@@ -48,8 +48,6 @@ jobs:
       # The smoke test listens here for the server's signed order messages to the Bridge.
       BRIDGE_WEBHOOK_URL: http://localhost:9911/hook
       BRIDGE_WEBHOOK_SECRET: test-only-bridge-webhook-secret-0000000001
-      CETECH_ORDER_WEBHOOK_URL: http://localhost:9911/shop
-      CETECH_ORDER_WEBHOOK_SECRET: test-only-shop-webhook-secret-000000000002
       # Matlao's plan payments (CM-032): scripts/smoke-plans.mjs plays Matlao and Paystack.
       MATLAO_PLANS_SECRET: test-only-matlao-plans-secret-0000000001
       MATLAO_PLANS_RETURN_URL: http://localhost:3000/api/billing/medusa/return

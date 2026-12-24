@@ -29,28 +29,6 @@ The note is a JWT signed with ES256. Header: `alg` `ES256`, `kid` the shop's id.
 | 400 on `/auth/customer/shop` | No shop key is set, so customer sign-in is off |
 | 422 on `/store/customers` | Another customer already has this email. The shop asks the person to get in touch |
 
-## Finding a guest's order again (issue 76)
-
-A guest who lost the link to an order types its number and the phone number given at checkout. The shop's server asks:
-
-```
-POST /store/orders/lookup     with the shop's publishable key
-{ "note": "...", "display_id": 1234, "phone": "024 000 0000" }
-```
-
-The note is the one above with two differences: `aud` is `medusa-order-lookup`, and `sub` is not needed. Neither note works in the other's place. **Without the note, anyone could ask from a browser** and then read the whole order with its id, because the publishable key is public.
-
-| Answer | When |
-|---|---|
-| 200 with `order_id`, nothing else | The order is in a sales channel of the publishable key, and the phone is the one of the delivery address. `024 000 0000`, `+233 24 000 0000` and `233240000000` are the same; otherwise the whole number must match |
-| 404 | A wrong phone, a number that doesn't exist, or another shop's order: always the same words |
-| 429 | Five wrong tries for that order number in an hour, or 100 for the key. The right phone waits too |
-| 400 | The number or the phone is missing |
-| 401 | The note is missing, wrong or old |
-| 503 | No shop key is set |
-
-The tries are counted in Redis, so all copies of Medusa share the count. The shop limits each visitor itself, because Medusa sees only the shop's server. A shop's private key opens this for every sales channel whose publishable key it uses, so it stays as secret as for sign-in.
-
 ## Setting
 
 `SHOP_SIGN_IN_KEYS`: each shop server's **public** key, by shop id, on one line. In Dokploy, keep the single quotes:
@@ -80,4 +58,4 @@ The address, the note, the setting's name and its form are as they wrote them, s
 
 ## Tests
 
-`test/shop-sign-in.test.ts` covers notes and keys, `test/order-lookup.test.ts` phone numbers and tries. `scripts/smoke-sign-in.mjs` plays the shop against a running Medusa, in CI: refused notes, first visits, two people, addresses, orders, a guest order and finding it again. A real AccessLobby sign-in is not part of either.
+`test/shop-sign-in.test.ts` covers notes and keys. `scripts/smoke-sign-in.mjs` plays the shop against a running Medusa, in CI: refused notes, first visits, two people, addresses, orders and a guest order. A real AccessLobby sign-in is not part of either.

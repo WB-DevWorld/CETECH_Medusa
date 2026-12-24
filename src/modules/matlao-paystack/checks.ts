@@ -47,14 +47,6 @@ export function chargeMatches(expected: ExpectedCharge, tx: PaystackTransaction)
   return { ok: true }
 }
 
-/**
- * Whether Paystack refused to start a payment because of the shopper's email address. The provider's
- * client throws a plain Error with Paystack's status code and words; only a 400 about the email counts.
- */
-export function emailRefused(error: unknown): boolean {
-  return /status code 400:.*\bemail\b/i.test(error instanceof Error ? error.message : "")
-}
-
 /** Only these Paystack channels are offered: MoMo and card (M-117 default). */
 export const CHANNELS = ["mobile_money", "card"] as const
 

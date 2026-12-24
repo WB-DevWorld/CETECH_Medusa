@@ -14,12 +14,11 @@ dump() {
   if pg_dump -h "${BACKUP_PGHOST:-medusa-postgres}" -U medusa -d cetech_medusa -Fc -f "$name.part"; then
     mv "$name.part" "$name"
     echo "backup: wrote $name ($(du -h "$name" | cut -f1))"
-    # Only after a good dump: while dumps fail, the last good ones stay, however old.
-    find /backups -name 'cetech_medusa-*.dump' -mtime +"$KEEP" -print -delete
   else
     rm -f "$name.part"
     echo "backup: FAILED at $(date -u)" >&2
   fi
+  find /backups -name 'cetech_medusa-*.dump' -mtime +"$KEEP" -print -delete
 }
 # With BACKUP_WAIT=true (compose.cluster.yml), wait until the database exists on this server.
 while [ "${BACKUP_WAIT:-}" = "true" ] && ! psql -h "${BACKUP_PGHOST:-medusa-postgres}" -U medusa -d cetech_medusa -c 'select 1' >/dev/null 2>&1; do sleep 10; done

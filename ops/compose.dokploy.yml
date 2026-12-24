@@ -57,8 +57,6 @@ services:
       # Left empty, none are sent and the Bridge reads orders hourly as before.
       BRIDGE_WEBHOOK_URL: ${BRIDGE_WEBHOOK_URL:-}
       BRIDGE_WEBHOOK_SECRET: ${BRIDGE_WEBHOOK_SECRET:-}
-      CETECH_ORDER_WEBHOOK_URL: ${CETECH_ORDER_WEBHOOK_URL:-}
-      CETECH_ORDER_WEBHOOK_SECRET: ${CETECH_ORDER_WEBHOOK_SECRET:-}
       # Server errors (5xx) are posted here (an ntfy topic, Slack, Discord or Google Chat webhook).
       # Empty: log only. docs/handover/MONITORING.md.
       ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}

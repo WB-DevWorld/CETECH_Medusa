@@ -54,13 +54,10 @@ export const MIN_SECRET_LENGTH = 32
 
 const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1|host\.docker\.internal)(:\d+)?(\/|$)/
 
-/**
- * Off unless BRIDGE_WEBHOOK_URL (https) and BRIDGE_WEBHOOK_SECRET (32 characters or more) are set.
- * CETECH's own shop has the same two settings under its own name (../subscribers/shop-order-webhook.ts).
- */
-export function webhookConfig(env: Record<string, string | undefined> = process.env, receiver: "BRIDGE" | "CETECH_ORDER" = "BRIDGE"): WebhookConfig | null {
-  const url = env[`${receiver}_WEBHOOK_URL`]?.trim()
-  const secret = env[`${receiver}_WEBHOOK_SECRET`]?.trim()
+/** Off unless BRIDGE_WEBHOOK_URL (https) and BRIDGE_WEBHOOK_SECRET (32 characters or more) are set. */
+export function webhookConfig(env: Record<string, string | undefined> = process.env): WebhookConfig | null {
+  const url = env.BRIDGE_WEBHOOK_URL?.trim()
+  const secret = env.BRIDGE_WEBHOOK_SECRET?.trim()
   if (!url || !secret || secret.length < MIN_SECRET_LENGTH) return null
   if (!url.startsWith("https://") && !LOCAL.test(url)) return null
   return { url, secret }

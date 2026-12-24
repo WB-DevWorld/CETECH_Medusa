@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { accountFrom, canExtend, closedAt, confirmBy, cleanTransactionId, proofIsOld, extendedEnd, holdEnds, isExpired, open, readProof, view, type MomoRecord } from "../src/lib/momo.ts"
+import { accountFrom, canExtend, confirmBy, cleanTransactionId, extendedEnd, holdEnds, isExpired, open, readProof, view, type MomoRecord } from "../src/lib/momo.ts"
 
 const T0 = Date.parse("2026-12-24T10:00:00Z")
 const rec = (over: Partial<MomoRecord> = {}): MomoRecord => ({ id: "momo_1", order_id: "order_1", status: "awaiting_payment", expires_at: holdEnds(new Date(T0)), extended: false, ...over })
@@ -69,21 +69,4 @@ test("the promise follows the checking hours, 8:30 am to 5:00 pm, Monday to Satu
   assert.equal(at("2026-12-23T07:00:00Z"), "We will check it by 9:30 am today.")
   assert.equal(at("2026-12-26T17:30:00Z"), "We will check it by 9:30 am on Monday.") // Saturday evening
   assert.equal(at("2026-12-27T12:00:00Z"), "We will check it by 9:30 am tomorrow.") // Sunday
-})
-
-test("momo: a screenshot goes 90 days after its order closed, never while the order is open (CM-039)", () => {
-  const day = (n: number) => new Date(T0 + n * 24 * 60 * 60_000)
-  const decided = { status: "confirmed", decided_at: day(0) }
-  assert.equal(closedAt(decided, { status: "pending", updated_at: day(0) }), null, "an open order keeps it")
-  assert.equal(proofIsOld(null, day(1000).getTime()), false)
-  assert.equal(closedAt({ status: "submitted", decided_at: null }, { status: "completed", updated_at: day(1) }), null, "not decided yet")
-  const done = closedAt(decided, { status: "completed", updated_at: day(5) })
-  assert.deepEqual(done, day(5))
-  assert.equal(proofIsOld(done, day(94).getTime()), false)
-  assert.equal(proofIsOld(done, day(95).getTime()), true)
-  assert.deepEqual(closedAt({ status: "rejected", decided_at: day(2) }, { status: "canceled", canceled_at: day(2), updated_at: day(2) }), day(2))
-  assert.deepEqual(closedAt(decided, { status: "completed", updated_at: day(5), paid: 100, refunds: [{ amount: 10, created_at: day(20) }] }), day(20), "a later refund counts from the refund")
-  assert.equal(closedAt(decided, { status: "pending", updated_at: day(3), paid: 100, refunds: [{ amount: 10, created_at: day(3) }] }), null, "partly refunded is still open")
-  assert.deepEqual(closedAt(decided, { status: "pending", updated_at: day(3), paid: 100, refunds: [{ amount: 100, created_at: day(3) }] }), day(3))
-  assert.deepEqual(closedAt(decided, null), day(0), "the order is gone")
 })

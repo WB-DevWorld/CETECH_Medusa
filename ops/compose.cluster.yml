@@ -62,8 +62,6 @@ x-medusa-env: &medusa-env
   # Left empty, none are sent and the Bridge reads orders hourly as before.
   BRIDGE_WEBHOOK_URL: ${BRIDGE_WEBHOOK_URL:-}
   BRIDGE_WEBHOOK_SECRET: ${BRIDGE_WEBHOOK_SECRET:-}
-  CETECH_ORDER_WEBHOOK_URL: ${CETECH_ORDER_WEBHOOK_URL:-}
-  CETECH_ORDER_WEBHOOK_SECRET: ${CETECH_ORDER_WEBHOOK_SECRET:-}
   # Pictures and files uploaded in Medusa Admin go to a bucket all three servers can read.
   # S3_BUCKET empty: they stay inside one server's container and the others don't have them.
   S3_BUCKET: ${S3_BUCKET:-}

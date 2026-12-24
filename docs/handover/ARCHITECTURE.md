@@ -133,4 +133,4 @@ flowchart TB
 - One Medusa answers one shopper well inside the speed budgets, but went over them with ten who never pause, on a small test machine (MX-008). Production has three servers and has not been measured.
 - The free edition has no roles for staff and no limited keys; the Bridge's limits are ours.
 - Returns exist in no system (MX-005).
-- Two lines for the same stock (a pack and its single piece) can sell more than there is ([issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63)).
+- Two lines for the same stock (a pack and its single piece) are added up when a basket is made or a line is added or raised, and the whole basket is looked at again when a payment starts ([issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63)). A basket holds no stock, so two shoppers paying in the same minutes for the last pieces is still possible.

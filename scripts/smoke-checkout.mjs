@@ -167,4 +167,39 @@ check(opts.find((o) => /^Same-day delivery in Greater Accra from Consolidated/.t
 ;({ cart: fourth } = await call(`/store/carts/${fourth.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: free.id } }))
 check(Number(fourth.shipping_total) === 0 && Number(fourth.total) === 10000, `free delivery in the total: shipping GHS ${fourth.shipping_total}, total GHS ${fourth.total}`)
 await call(`/admin/products/${big.id}`, { method: "DELETE", token })
+// Issue 63: a pack and its single piece draw on one stock. Together they never sell more than there is,
+// and a basket is looked at once more when its payment starts.
+const packHandle = `smoke-pack-${Date.now()}`
+const { product: hinge } = await call("/admin/products", { method: "POST", token, body: {
+  title: "Smoke test hinge", handle: packHandle, status: "published",
+  options: [{ title: "Pack", values: ["Single", "Box of 50"] }],
+  variants: [{ title: "Single", sku: packHandle, options: { Pack: "Single" }, manage_inventory: true, prices: [{ currency_code: "ghs", amount: 2 }] }],
+  shipping_profile_id: profile.id, sales_channels: [{ id: channel.id }], metadata: { smoke_test: true, company: "cb" },
+} })
+const single = hinge.variants[0]
+const { variants: [hingeInv] } = await call(`/admin/products/${hinge.id}/variants?fields=id,inventory_items.inventory_item_id`, { token })
+const hingeItem = hingeInv.inventory_items[0].inventory_item_id
+await call(`/admin/inventory-items/${hingeItem}/location-levels`, { method: "POST", token, body: { location_id: location.id, stocked_quantity: 120 } })
+const { product: withBox } = await call(`/admin/products/${hinge.id}/variants?fields=id,*variants`, { method: "POST", token, body: {
+  title: "Box of 50", sku: `${packHandle}-box`, options: { Pack: "Box of 50" }, manage_inventory: true, prices: [{ currency_code: "ghs", amount: 90 }], inventory_items: [{ inventory_item_id: hingeItem, required_quantity: 50 }],
+} })
+const box = withBox.variants.find((v) => v.title === "Box of 50")
+const refusal = async (path, body) => { try { await call(path, { method: "POST", store: true, body }); return "" } catch (e) { return String(e.message) } }
+const short = /Not enough in stock for your basket: .*Smoke test hinge/
+let { cart: fifth } = await call("/store/carts", { method: "POST", store: true, body: { region_id: region.id, sales_channel_id: channel.id, items: [{ variant_id: box.id, quantity: 2 }] } })
+const tooMany = await refusal(`/store/carts/${fifth.id}/line-items`, { variant_id: single.id, quantity: 30 })
+check(short.test(tooMany), `2 boxes of 50 and 30 single pieces of 120 are refused: ${tooMany.slice(0, 220) || "they were added"}`)
+;({ cart: fifth } = await call(`/store/carts/${fifth.id}/line-items`, { method: "POST", store: true, body: { variant_id: single.id, quantity: 20 } }))
+check(fifth.items.length === 2, "2 boxes and 20 single pieces, exactly the 120 there are, are taken")
+const singleLine = fifth.items.find((i) => i.variant_id === single.id)
+check(short.test(await refusal(`/store/carts/${fifth.id}/line-items/${singleLine.id}`, { quantity: 21 })), "raising the single pieces by one is refused")
+check(short.test(await refusal("/store/carts", { region_id: region.id, sales_channel_id: channel.id, items: [{ variant_id: box.id, quantity: 2 }, { variant_id: single.id, quantity: 21 }] })), "and refused in a basket made in one step")
+const { payment_collection: fifthPc } = await call("/store/payment-collections", { method: "POST", store: true, body: { cart_id: fifth.id } })
+const pay = `/store/payment-collections/${fifthPc.id}/payment-sessions`
+check(!(await refusal(pay, { provider_id: "pp_system_default" })), "a payment starts while there is enough")
+await call(`/admin/inventory-items/${hingeItem}/location-levels/${location.id}`, { method: "POST", token, body: { stocked_quantity: 119 } })
+check(short.test(await refusal(pay, { provider_id: "pp_system_default" })), "one piece sold meanwhile: the payment is refused before it starts")
+await call(`/store/carts/${fifth.id}/line-items/${singleLine.id}`, { method: "POST", store: true, body: { quantity: 19 } })
+check(!(await refusal(pay, { provider_id: "pp_system_default" })), "with one piece less in the basket the payment starts")
+await call(`/admin/products/${hinge.id}`, { method: "DELETE", token })
 console.log("smoke checkout passed")

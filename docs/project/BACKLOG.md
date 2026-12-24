@@ -17,7 +17,7 @@ Work that is known, not started or not finished, in one list. It does not replac
 | Product categories from the PIM: four more addresses for the Bridge's key. Delivery choices by seller | [Issue 53](https://github.com/WB-DevWorld/CETECH_Medusa/issues/53) |
 | One calculated delivery option from the central delivery service | [Issue 56](https://github.com/WB-DevWorld/CETECH_Medusa/issues/56) |
 | Part deliveries refused when the rest of the stock is promised (Medusa's own behaviour) | [Issue 59](https://github.com/WB-DevWorld/CETECH_Medusa/issues/59) |
-| A basket with a pack and its single piece can sell more than the stock. **Must be fixed before packs are switched on** | [Issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63) |
+| A basket with a pack and its single piece can sell more than the stock. **Built, held until after the opening; must be live before packs are switched on** | [Issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63) |
 | Trade prices for business customers | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
 | Mark a fulfilment shipped and delivered with the Bridge's key | Launch status, "What other teams need from us" |
 

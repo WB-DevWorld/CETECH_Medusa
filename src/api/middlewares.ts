@@ -2,6 +2,8 @@ import { defineMiddlewares, errorHandler } from "@medusajs/framework/http"
 import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { bridgeMayCall, bridgeOwned, isBridgeKey, isBridgeUser, markBridgeMade } from "../lib/bridge-access"
+import type { BasketLine } from "../lib/basket-stock"
+import { refuseMoreThanStock } from "../lib/basket-stock-check"
 import { plansConfig } from "../lib/launch-checks"
 import { isMatlao } from "../lib/matlao-plans"
 import { shopOfChannel } from "../lib/paystack-reconcile"
@@ -113,6 +115,27 @@ export async function paystackShop(req: MedusaRequest, _res: MedusaResponse, nex
   next()
 }
 
+/**
+ * Looks at the whole basket's stock once more when a payment starts (issue 63): goods can sell out,
+ * or a pack and its single piece can share too little stock, after the lines were added. Refused
+ * here, before the shopper pays, because afterwards there is money without goods.
+ */
+export async function startsWithinStock(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+  try {
+    const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+    const { data: [collection] } = await query.graph({
+      entity: "payment_collection",
+      fields: ["id", "cart.sales_channel_id", "cart.items.variant_id", "cart.items.quantity"],
+      filters: { id: req.params.id },
+    })
+    const cart = (collection as { cart?: { sales_channel_id?: string | null; items?: BasketLine[] } | null } | undefined)?.cart
+    if (cart) await refuseMoreThanStock(req.scope, cart.sales_channel_id, cart.items ?? [])
+    next()
+  } catch (error) {
+    next(error)
+  }
+}
+
 // Medusa 2.24.0 lets one customer ask for another's order and shows it to them (CVE-2026-154363, fixed
 // in 2.24.2). No shop moves orders between customers, so asking is closed (CM-036).
 export function noOrderTransfer(_req: MedusaRequest, res: MedusaResponse) {
@@ -144,7 +167,7 @@ export default defineMiddlewares({
   routes: [
     { matcher: "/admin*", middlewares: [bridgeGuard] },
     { matcher: "/matlao*", middlewares: [matlaoGuard] },
-    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [paystackShop] },
+    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [startsWithinStock, paystackShop] },
     { matcher: "/store/orders/:id/transfer/request", middlewares: [noOrderTransfer] },
     // A MoMo screenshot is up to 3 MB, sent as base64 (CM-033).
     { matcher: "/store/momo/:order_id/proof", methods: ["POST"], bodyParser: { sizeLimit: "5mb" } },

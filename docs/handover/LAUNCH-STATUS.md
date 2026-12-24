@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 10:46 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 10:41.
+**Last updated: 24 Dec 2026, 10:59 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 10:59.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -10,7 +10,7 @@ Status words: planned, built, merged, deployed, tested, accepted, production-rea
 
 | Part | State | What decides it |
 |---|---|---|
-| **Shop goods, paid with Paystack** | **Not ready.** Medusa's part is on production: `ca288fa` (Medusa 2.24.3) on all three new servers since 24 Dec, 09:49, still on a Paystack test key and with no published products | ERPNext's production update, then the launch goods; Matlao's release; a practice order; the live key; the owner's GO |
+| **Shop goods, paid with Paystack** | **Not ready.** Medusa's part is on production: `ca288fa` (Medusa 2.24.3) on all three new servers since 24 Dec, 09:49, still on a Paystack test key and with no published products | The launch goods with prices and counted stock; Matlao's release; a practice order; the live key; the owner's GO |
 | **Manual MoMo** | **Not ready.** Medusa's part merged, switched off | Matlao's part on staging; a test on staging; ERPNext's update |
 | **Matlao's plans through Medusa** | **Not ready.** Medusa's part merged, switched off | The plan set-up on staging and production; a test on staging |
 
@@ -52,12 +52,12 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Staff half of the MoMo test on staging (confirm, reject, refund) | The owner signs in to the staging admin |
 | Test of a plan payment on staging | The plan secret, typed by the owner |
 | A test alert from the new servers | The alert address, pasted by the owner |
-| Launch products on production, checked and published | ERPNext's production update |
+| Launch products on production, checked and published | The PIM: 29 products are being loaded there for approval (the owner's yes, 10:52), without prices yet; then the Bridge sends them |
 | Practice order, a Paystack test payment during a takeover | Products on production; Matlao's release |
 
 ## Next steps, in order
 
-1. The owner's word for Matlao's release (`27e41a1`) and for ERPNext's production update (PIM 0.30.0, Bridge 0.23.0), one at a time. Neither may overlap with the hosting maintenance.
+1. ~~ERPNext's production update (PIM 0.30.0, Bridge 0.23.0)~~ done 24 Dec, 10:44. The owner's word for Matlao's release (`27e41a1`), not at the same time as the hosting maintenance.
 2. We confirm the plan company's names on production and check the delivery prices from outside.
 3. The launch goods arrive as drafts; they are checked and published.
 4. A practice order from the shop to ERPNext, with a refund.
@@ -87,9 +87,8 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 ## Blocked: needs the owner
 
 1. Matlao's signed-in check on its staging site, then the typed approval of `27e41a1`.
-2. ERPNext's production update has the owner's word (10:23) and is running.
-3. The alert address on the new servers.
-4. The plan secret on staging, and a sign-in to staging's admin.
+2. The alert address on the new servers.
+3. The plan secret on staging, and a sign-in to staging's admin.
 
 [LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md) is the full list.
 
@@ -108,7 +107,7 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 | Matlao | **Two answers of ours to know, 24 Dec:** 1. A basket made with a product that has left the Matlao shop is now refused with 400 "Not sold in this shop: …", the same words as for an added line. It was accepted before. 2. Completing an unpaid Paystack basket answers 400 `not_allowed`, "Session: … was not authorized with the provider.", not `{type: "cart"}` as our contract said. By your code on `4c40f91`, that can put an unpaid order on the staff list as a refused payment; treat that message as *not paid* | New. Both are how staging and production work now |
 | ERPNext, Bridge, PIM, Matlao, Storefront | **After the launch:** read and answer our reply on several sellers, cedis and dollars: [SELLERS-AND-CURRENCIES.md](https://github.com/WB-DevWorld/CETECH_Medusa/blob/main/docs/handover/SELLERS-AND-CURRENCIES.md)  | New, 24 Dec, 02:19. Planned only: nothing changes for the opening |
 | Matlao | Someone reachable for the move and the practice order, once the servers have passed their tests | New, 23 Dec. The address and key stay the same; its release does not wait for the move |
-| ERPNext, Bridge, PIM | Production update, now planned as PIM 0.30.0 and Bridge 0.23.0 | **Not done:** started at 21:58, but the two Deploys did not come, so the old versions went back on at 22:44 (its page). Next try planned for 24 Dec, before the Dokploy maintenance. Nobody deploys through the older production Dokploy until it says finished; we don't. A second update, screens and wording only, is planned for 25 Dec. **Must not overlap with the Dokploy maintenance** (LAUNCH-26-DECEMBER.md, "One change at a time"). Its page says the picture work goes in first, on the owner's word: release, staging, rehearsal, backup, then the owner's Deploy, aimed at tonight. PIM 0.28.0 with Bridge 0.21.0 is the fallback. We read the new Bridge code against Medusa: every address it calls is on our allow-list and it never sends a product's status; read only, not run |
+| ERPNext, Bridge, PIM | Production update, PIM 0.30.0 and Bridge 0.23.0 | **Done 24 Dec, 10:44** (its page): all checks passed. Not proved yet: sending to Medusa, an order. Before that, on 23 Dec: started at 21:58, but the two Deploys did not come, so the old versions went back on at 22:44 (its page). Next try planned for 24 Dec, before the Dokploy maintenance. Nobody deploys through the older production Dokploy until it says finished; we don't. A second update, screens and wording only, is planned for 25 Dec. **Must not overlap with the Dokploy maintenance** (LAUNCH-26-DECEMBER.md, "One change at a time"). Its page says the picture work goes in first, on the owner's word: release, staging, rehearsal, backup, then the owner's Deploy, aimed at tonight. PIM 0.28.0 with Bridge 0.21.0 is the fallback. We read the new Bridge code against Medusa: every address it calls is on our allow-list and it never sends a product's status; read only, not run |
 
 ## What other teams need from us
 
@@ -162,6 +161,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 10:59 | **ERPNext's production update is finished** (its page): PIM 0.30.0 and Bridge 0.23.0 run there since 10:44, all checks passed. The first 29 launch products are being loaded into the production PIM for approval, without prices yet; nothing reaches us from that step. Next in the order: Matlao's release, on the owner's approval. PR 68 (project knowledge base, documents) is merged (`c6a8700`) and is on its way to staging |
 | 24 Dec, 10:46 | The visitor test on staging passed (the CETECH shop team's figures): 10:45 to 10:46, up to 50 visitors, 244 pages, no errors; half within 0.19 seconds, 95% within 0.31, the slowest 0.74. Their shop keeps product answers for a short time, so our server saw fewer requests than that |
 | 24 Dec, 10:41 | ERPNext's production update: both Deploys finished without an error by 10:36; its site upgrade and checks follow. We start nothing there. Staging is healthy on `7a90af6`, ready for the visitor test at 10:45 |
 | 24 Dec, 10:25 | **ERPNext's production update started at 10:24 on the owner's word** (its page; 30 to 40 minutes). We start nothing on the older production Dokploy until its page says finished. Next for us: confirm the plan company's names, then receive the launch goods. **On staging, 10:45: a one-minute test with about 50 pretend visitors** from the CETECH shop's team, browsing only; no merges to `main` before 11:00. **To ERPNext: please write on your page the exact company, warehouse and cost centre names of `bpa` once they exist on production** |

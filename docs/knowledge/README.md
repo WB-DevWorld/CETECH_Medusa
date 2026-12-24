@@ -1,5 +1,7 @@
 # What this project learned
 
+Every other document: [PROJECT_KNOWLEDGE_INDEX.md](../../PROJECT_KNOWLEDGE_INDEX.md).
+
 For other teams, new contributors and AI agents. It says what was done here, why, what went wrong, and what we would do differently. You do not need to have worked on this project to use it.
 
 **State described:** 23 Dec 2026, 23:50 Ghana time (UTC). The shop is **not launched**. Some work was still running when this was written, and is marked *in progress*. For today's state read the [launch status](../handover/LAUNCH-STATUS.md) and [NEXT-ACTIONS.md](../handover/NEXT-ACTIONS.md).
@@ -25,6 +27,7 @@ For other teams, new contributors and AI agents. It says what was done here, why
 | [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) | Why the main choices were made and how they turned out | The full list: [DECISION-REGISTER.md](../handover/DECISION-REGISTER.md) (CM-xxx) |
 | [KNOWN_ISSUES_AND_TECHNICAL_DEBT.md](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md) | One list of what is open, with links | Findings in detail: [EXPERIENCE-AUDIT.md](../quality/EXPERIENCE-AUDIT.md) (MX-xxx) |
 | [RECOMMENDATIONS.md](RECOMMENDATIONS.md) | What to do, in order, and when it counts as done | |
+| [KNOWLEDGE_TRANSFER.md](KNOWLEDGE_TRANSFER.md) | For another team: what to learn, reuse, avoid and adopt | Each lesson and pattern in full |
 | [AI_AGENT_GUIDE.md](AI_AGENT_GUIDE.md) | How to work well here as an agent | The rules themselves: [AGENTS.md](../../AGENTS.md) |
 
 Where two documents disagree, the one in `docs/handover/` that owns the fact is right. Correct the other.
@@ -40,7 +43,7 @@ Where two documents disagree, the one in `docs/handover/` that owns the fact is 
 
 | Source | Covered |
 |---|---|
-| This repository | Every commit on `main` up to `1dfe477`, all pull requests up to 46, the handover and quality documents, and the code named in these files. There are no GitHub issues |
+| This repository | Every commit on `main` up to `1dfe477`, all pull requests up to 46, the handover and quality documents, and the code named in these files. There were no GitHub issues then |
 | This project's 13 earlier work threads | All read: handover check and staging; Bridge access; production launch; Ghana tax; Paystack keys in Admin (research); the ecosystem audit; "the shop sells everything"; the quality standard; the full review and safeguards; the 26 December plan; Matlao plan payments; the staging update; the three servers |
 | The project's main chat | Read from 18 to 23 Dec. The longest pasted messages were shortened by the tool that reads them, so parts of other teams' pasted reports were not seen |
 | The Complicated Storefront repository | Its `main` branch and live status page |
@@ -68,3 +71,4 @@ Rules for whoever does it, person or agent:
 | Date | Reviewed up to | What was added |
 |---|---|---|
 | 23 Dec 2026 | `1dfe477` ([PR 46](https://github.com/WB-DevWorld/CETECH_Medusa/pull/46)) | First version: the whole project from 14 Dec |
+| 24 Dec 2026 | corrections only | Statements made out of date by PRs 49, 57, 58 and 60; LL-061 to LL-064; [KNOWLEDGE_TRANSFER.md](KNOWLEDGE_TRANSFER.md) |

@@ -14,7 +14,7 @@ CETECH Medusa is the online selling core behind the owner's shops: catalogue for
 | Staff | [Orders and refunds](docs/handover/STAFF-GUIDE-ORDERS.md), [Mobile Money and delivery](docs/handover/STAFF-GUIDE-MOMO-AND-DELIVERY.md) |
 | Building a shop on this Medusa | [Storefront guide](docs/handover/STOREFRONT-GUIDE.md), [API reference](docs/architecture/API_REFERENCE.md) |
 | Architect or auditor | [Architecture](docs/handover/ARCHITECTURE.md), [decisions](docs/handover/DECISION-REGISTER.md), [security](SECURITY.md), [risks](docs/project/RISKS_AND_MITIGATIONS.md) |
-| Another project that wants to learn | [Lessons](docs/knowledge/LESSONS_LEARNED.md), [what we would do differently](docs/knowledge/WHAT_WE_WOULD_DO_DIFFERENTLY.md) |
+| Another project that wants to learn | [Knowledge transfer](docs/knowledge/KNOWLEDGE_TRANSFER.md), [lessons](docs/knowledge/LESSONS_LEARNED.md), [what we would do differently](docs/knowledge/WHAT_WE_WOULD_DO_DIFFERENTLY.md) |
 
 ## What is true right now
 
@@ -92,6 +92,7 @@ CETECH Medusa is the online selling core behind the owner's shops: catalogue for
 
 | Subject | Document |
 |---|---|
+| How we compare with OWASP, ISO, WCAG and others | [STANDARDS_ASSESSMENT.md](docs/governance/STANDARDS_ASSESSMENT.md) |
 | Security, reporting a weakness, personal data | [SECURITY.md](SECURITY.md) |
 | The quality standard and service promises | [docs/quality/README.md](docs/quality/README.md) (CM-027) |
 | The gate for each pull request | [QUALITY-GATE.md](docs/quality/QUALITY-GATE.md) |
@@ -103,6 +104,7 @@ CETECH Medusa is the online selling core behind the owner's shops: catalogue for
 | Subject | Document |
 |---|---|
 | **Lessons (LL-xxx).** The one lessons file, updated every 3 days | [LESSONS_LEARNED.md](docs/knowledge/LESSONS_LEARNED.md) |
+| What another team should learn, reuse, avoid and adopt | [KNOWLEDGE_TRANSFER.md](docs/knowledge/KNOWLEDGE_TRANSFER.md) |
 | How the lessons are kept, and what was reviewed | [docs/knowledge/README.md](docs/knowledge/README.md) |
 | An honest judgement of the work | [PROJECT_RETROSPECTIVE.md](docs/knowledge/PROJECT_RETROSPECTIVE.md) |
 | What we would do differently | [WHAT_WE_WOULD_DO_DIFFERENTLY.md](docs/knowledge/WHAT_WE_WOULD_DO_DIFFERENTLY.md) |

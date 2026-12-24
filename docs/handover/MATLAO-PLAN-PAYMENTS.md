@@ -2,7 +2,7 @@
 
 **Decided by the owner, 23 Dec 2026.** A member who buys, renews or upgrades a Matlao plan pays through Medusa. BPA CETECH GLOBAL LTD sells the plans; Consolidated Businesses still sells the shop's goods. Plan money goes into the same Paystack account as the shop's, so Paystack's payouts mix the two, and ERPNext tells them apart by order.
 
-**Status:** the Medusa side is built and switched off. The Matlao and ERPNext parts below are requests to those teams and are not built.
+**Status:** the Medusa side is built and switched off. Matlao merged its part, also off (its PR 261). The ERPNext part below is a request to that team; its state is theirs to report.
 
 | Matlao decides | Medusa does | ERPNext does |
 |---|---|---|

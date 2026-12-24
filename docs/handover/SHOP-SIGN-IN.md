@@ -51,7 +51,7 @@ Orders made as a guest are not added to an account, even with the same email. Th
 
 1. Two first visits at the same moment make one record, and both work.
 2. A customer account can only be made by someone a shop signed in (`src/workflows/hooks/shop-customers-only.ts`).
-3. Asking for an order to be moved to another customer (`POST /store/orders/:id/transfer/request`) is closed. Medusa 2.24.0 shows the order to whoever asks (CVE-2026-154363). No shop uses it.
+3. Asking for an order to be moved to another customer (`POST /store/orders/:id/transfer/request`) is closed. Medusa 2.24.0 showed the order to whoever asked (CVE-2026-154363). We run 2.24.3, which fixes that; the address stays closed because no shop uses it.
 4. The keys are checked when Medusa starts, with the other settings, and a private key is refused.
 
 The address, the note, the setting's name and its form are as they wrote them, so the shop's side needs no change.

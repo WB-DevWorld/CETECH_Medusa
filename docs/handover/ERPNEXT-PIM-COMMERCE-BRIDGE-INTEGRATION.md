@@ -34,7 +34,7 @@ Medusa's own paid orders, once they are mirrored into ERPNext as Sales Orders, m
 
 ## What you owe the Bridge team
 
-**Built 18 Dec (merged, not deployed): 1, 3 and 4. See `MEDUSA-FOR-THE-BRIDGE.md`.** 2 is documented there; 5 waits for staging.
+**Built 18 Dec and deployed: 1, 3 and 4 (3's messages are switched off). See `MEDUSA-FOR-THE-BRIDGE.md`.** 2 is documented there; staging for 5 exists since 18 Dec.
 
 1. **A limited admin API key** for the Bridge (owner types it into the Bridge), on staging first. Built: own user, key script, route allow-list.
 2. **Stable conventions**, documented here and in `MULTI-COMPANY-AND-SALES-CHANNELS.md`: `metadata.company`, `metadata.company_name`, location metadata keys, channel names, and `store.metadata.channel_companies`.

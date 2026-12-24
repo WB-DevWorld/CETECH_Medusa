@@ -6,7 +6,7 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 
 ## Unreleased (on `main`, not on production)
 
-- One place to start for every document, rules that keep documents true, and an automatic check.
+- One place to start for every document, rules that keep documents true, and an automatic check. The tests also fail when a new setting reaches no server.
 - The speed test judges the server and not the network ([#61](https://github.com/WB-DevWorld/CETECH_Medusa/pull/61)).
 
 ## 24 Dec 2026

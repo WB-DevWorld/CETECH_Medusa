@@ -1,6 +1,6 @@
 # CETECH's Medusa shop backend (M-117)
 
-> Moved here from `WB-DevWorld/ContentDomains` (`services/commerce`) on 18 Dec 2026. Paths below are this repository's: the Medusa project is at the root, `Dockerfile` was `ops/Dockerfile.commerce`, and `ops/compose.matlao-staging.yml` was `ops/compose.commerce.yml`. "Matlao" files such as `docs/API-CONTRACT.md` are still in ContentDomains. Start with `AGENTS.md` and `docs/handover/`.
+> Moved here from `WB-DevWorld/ContentDomains` (`services/commerce`) on 18 Dec 2026. Paths below are this repository's: the Medusa project is at the root, `Dockerfile` was `ops/Dockerfile.commerce`, and `ops/compose.matlao-staging.yml` was `ops/compose.commerce.yml`. "Matlao" files such as `docs/API-CONTRACT.md` are still in ContentDomains. Start with the [index](../PROJECT_KNOWLEDGE_INDEX.md). This was the first guide; where a newer page exists it is linked.
 
 Medusa v2 is the commerce core behind the Matlao shop for CETECH's own goods
 (M-113, revised 14 December 2026). Matlao keeps the screens and the member's account;
@@ -20,8 +20,8 @@ companies' products to this one Medusa (and to separate WooCommerce stores). In 
   centre** in metadata (the Bridge puts that cost centre on the company's Sales Orders and
   payments), and its own delivery and pickup options named after the company;
 - both channels, **Matlao shop** (CM-028) and **CETECH Next.js shop** (CM-029), sell from the
-  Consolidated Businesses store only (`src/scripts/channel-company.ts`; run on staging 21 Dec, not
-  yet on production). The setting is the store's
+  Consolidated Businesses store only (`src/scripts/channel-company.ts`; run on staging 21 Dec and on
+  production 23 Dec). The setting is the store's
   `metadata.channel_companies` (channel id to list of companies; default both). The Bridge
   puts a product in a channel only when its company is listed, and takes it out when it is not.
   A later seed never overwrites the setting;
@@ -62,8 +62,7 @@ then a real checkout against the running server).
   `MEDUSA_ALLOW_MANUAL_PAYMENT=true`; it is how tests and staging place orders without money.
 - **Ghana**: one region in cedis; prices include tax. Tax shows as three lines (VAT 15%, NHIL 2.5%,
   GETFund 2.5%), which ERPNext sets for each company through the Bridge (`docs/handover/GHANA-TAX.md`).
-- **Delivery GHS 30 flat (placeholder)** and **free pickup**. Both are
-  shown and priced before payment (Act 772). Real zones and prices come from the owner.
+- **Delivery choices** (CM-031) and **free pickup** are shown and priced before payment (Act 772).
 - **One stock location for each company**, tagged with its ERPNext company, warehouse and cost centre.
   The Bridge sets the quantity Medusa may sell (allocation), never a raw copy.
 - Medusa reserves stock when an order is placed and releases it when the order is cancelled
@@ -160,5 +159,4 @@ Tested locally on 14 Dec 2026, with the same compose file and a local `matlao_in
 
 ## Still waiting for the owner
 
-The real warehouse and cost centre names of each company, live Paystack keys and account, real delivery zones and prices, the CETECH store's address,
-the ERPNext warehouse names, tax advice, and anything that touches production or the live ERPNext.
+See [NEXT-ACTIONS.md](handover/NEXT-ACTIONS.md) and [LAUNCH-OWNER-TODO.md](handover/LAUNCH-OWNER-TODO.md).

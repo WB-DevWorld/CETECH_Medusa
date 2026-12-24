@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -8,8 +8,10 @@ import { addressOf, anchorOf, anchorsIn, checkDocs, definedTwice, filesNamed, fo
 
 // The rules are in DOCUMENTATION_MAINTENANCE.md. If this fails, `node scripts/check-docs.mjs` lists every problem.
 
+const repository = join(dirname(fileURLToPath(import.meta.url)), "..")
+
 test("the documents match the repository", () => {
-  const { problems } = checkDocs(join(dirname(fileURLToPath(import.meta.url)), ".."))
+  const { problems } = checkDocs(repository)
   assert.deepEqual(problems, [])
 })
 
@@ -60,4 +62,24 @@ test("a page that drifts from the code is reported", () => {
   put("src/api/store/new/[id]/route.ts", "export const x = process.env.NEW_SETTING")
   const found = checkDocs(root).problems.join("\n")
   for (const part of ["no such heading", "lost.md", "src/lib/lost.ts", "docs/b.md: not in", "NEW_SETTING", "/store/new/:id"]) assert.ok(found.includes(part), part)
+})
+
+// LL-031, LL-061: a setting that compose does not pass on never reaches the program, and nothing complains.
+test("every setting the server reads is passed on by the compose files", () => {
+  const read = (path: string) => readFileSync(join(repository, path), "utf8")
+  const server = readdirSync(join(repository, "src"), { recursive: true }).map(String)
+    .filter((f) => /\.ts$/.test(f) && !/^(?:scripts|admin)\//.test(f)).map((f) => `src/${f}`).concat("medusa-config.ts")
+  const used = new Set(server.flatMap((f) => [...settingsRead(read(f))]))
+  // Not passed on purpose. Give the reason with each new line.
+  const typedForOneRun = ["MEDUSA_ALLOW_MANUAL_PAYMENT", "MEDUSA_ALLOW_SAMPLES", "CONFIRMED"]
+  const knownIssue = ["PAYSTACK_RECONCILE"] // docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md
+  const threeServersOnly = ["MEDUSA_WORKER_MODE", "MEDUSA_DISABLE_ADMIN", "S3_BUCKET", "S3_REGION", "S3_ENDPOINT", "S3_FILE_URL", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"]
+  const notOnStaging = ["MEDUSA_ENV", "PAYSTACK_ALLOW_TEST_KEY"]
+  const missing = (file: string, fine: string[]) => {
+    const compose = read(file)
+    return [...used].filter((name) => !fine.includes(name) && !new RegExp(`^\\s+${name}:`, "m").test(compose))
+  }
+  assert.ok(used.has("DATABASE_URL"))
+  assert.deepEqual(missing("ops/compose.cluster.yml", [...typedForOneRun, ...knownIssue]), [])
+  assert.deepEqual(missing("ops/compose.dokploy.yml", [...typedForOneRun, ...knownIssue, ...threeServersOnly, ...notOnStaging]), [])
 })

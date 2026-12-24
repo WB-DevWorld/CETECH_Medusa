@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 13:21 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 13:06.
+**Last updated: 24 Dec 2026, 13:32 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 13:06.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -75,6 +75,7 @@ Production deploys whatever is newest on `main`, and `ca288fa` is the server cod
 | Two more addresses for the Bridge's key (`/shipments`, `/mark-as-delivered`) | **Built** (`7de7fa9` on the status branch), tested with the Bridge's key on a local server: shipped with a tracking number, then delivered; cancelling stays refused. The Bridge's side is merged and off |
 | Categories and trade prices from the Bridge (issues 53 and 64, T5): nine more addresses for its key | **Built** (`9ed0185` on the status branch), tested with the Bridge's key on a local server. The key can only use customer groups, price lists and prices the Bridge made itself. The Bridge's side is on its `main`, off |
 | A signed message to the CETECH shop when one of its orders is placed (issue 67) | **Built** (`363a884` on the status branch), off until its address and secret are typed. Tested on a local server: one message for its own order, none for Matlao's, and a refusal there changes neither the order nor the Bridge's message |
+| A basket with a pack and its single piece sells no more than the stock (issue 63) | **Built** (`592031f` on the status branch). Looked at when a line is added or raised, and the whole basket again when a payment starts. Must be live before the Bridge sends packs |
 | A mistyped email address at Paystack answers 500 instead of a clear message | **Built** (`7de7fa9`), tested locally with a pretend Paystack: a clear 400 for a shop basket and for a plan |
 | Deleting Mobile Money screenshots 90 days after the order closes (CM-039, the owner, 10:59) | **Built** (`d725d13` on the status branch), tested on a local database: closed orders' pictures go, open and recent ones stay, the transaction ID stays |
 | Types for Node 26 (Dependabot PR 30) | Waits until our servers change Node, not for the opening |
@@ -128,7 +129,7 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 | Bridge | **After the launch:** two more addresses for its key, to mark a fulfilment shipped and delivered (`/shipments` and `/mark-as-delivered`; its commit `3ca21af`, on a branch, off) | Not allowed today: our allow-list would answer 403. Keep the setting off until we have added them, which we do after the opening |
 | Bridge | **After the launch:** categories and trade prices (issues 53 and 64, T5) | Built and held, see above. Staging and production answer 403 until then, so both settings stay off |
 | CETECH shop | **After the launch:** order messages to customers by sales channel (issue 67) | Medusa sends none today. Not built, no date yet. The shop has its own order email, off; it needs our signed message, which is built and held |
-| CETECH shop | A basket with a pack and its single piece must not sell more than the stock (issue 63) | Not built. Must be done before the Bridge sends packs of several units, which is off |
+| CETECH shop | A basket with a pack and its single piece must not sell more than the stock (issue 63) | Built and held, see above. Packs of several units stay off until it is live |
 | ERPNext | On **production**: the plan company before it sends that company's tax lines (its runbook, part B, step 11) | Planned in LAUNCH-26-DECEMBER.md, part 2 |
 | Matlao | The seed on production before its new delivery choices go live | Planned in LAUNCH-26-DECEMBER.md, part 2 |
 
@@ -170,6 +171,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 13:32 | Built and held until after the opening: a pack and its single piece can no longer sell more than the stock they share, and every basket's stock is looked at again when a payment starts (`592031f`). **All held server code was tested together on a fresh local database, the way GitHub does it:** checkout 36, Mobile Money 29, Bridge 45, tax 20 and plans 39 steps, all passed, and 136 of 136 unit tests. Paystack was a pretend one. |
 | 24 Dec, 13:21 | PR 73 merged at 13:19 (`7686fe0`, documents only); its staging release is in progress. Production unchanged. No news from other teams since 13:06. |
 | 24 Dec, 13:19 | New rule: check the staging server's free space before every merge, and hold below 12 GB. It had 19.2 GB free at 13:18. |
 | 24 Dec, 13:09 | **The owner confirmed at 13:08 that production's test alert arrived.** PR 73 (documents about production's version, alerts and the restore test) may merge once its checks are green; it makes one staging build. |

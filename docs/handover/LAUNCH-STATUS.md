@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 00:12 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 00:12.
+**Last updated: 24 Dec 2026, 00:28 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 00:12.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -14,7 +14,7 @@ Status words: planned, built, merged, deployed, tested, accepted, production-rea
 | **Manual MoMo** | **Not ready.** Medusa's part merged, switched off | Matlao's part on staging; a test on staging; ERPNext's update |
 | **Matlao's plans through Medusa** | **Not ready.** Medusa's part merged, switched off | The plan set-up on staging and production; a test on staging |
 
-**New, 23 Dec, 20:47: the owner launches on three new production servers.** The owner has **created them** (seen at 21:44); they are not set up or tested yet. **Since 22:45 production's public name points at them, so production Medusa was away until 23:26.** The old data is on them since 23:44. The shop is closed, so no customer is affected; the old server and its data are untouched. No clock times: as soon as possible, the servers first (the owner, 20:55). The order: servers created; Medusa on them with a copy of production's data; every test passed; the move; the practice order; the owner's go or no-go for the shop. MoMo and the plans are decided on their own, once tested.
+**New, 23 Dec, 20:47: the owner launches on three new production servers.** The owner has **created them** (seen at 21:44). They are set up, hold the data and passed their crash tests (24 Dec, 00:26). **Since 22:45 production's public name points at them, so production Medusa was away until 23:26.** The old data is on them since 23:44. The shop is closed, so no customer is affected; the old server and its data are untouched. No clock times: as soon as possible, the servers first (the owner, 20:55). The order: servers created; Medusa on them with a copy of production's data; every test passed; the move; the practice order; the owner's go or no-go for the shop. MoMo and the plans are decided on their own, once tested.
 
 The whole plan: [LAUNCH-26-DECEMBER.md, Part 3A](LAUNCH-26-DECEMBER.md).
 
@@ -42,7 +42,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 | What | Where |
 |---|---|
-| Three new production servers with automatic takeover | **Created by the owner** (seen at 21:44), kept on separate physical machines. Medusa runs on them and answers at the public name with a valid certificate (23:28, checked from GitHub: 89 days left). **The data is copied** (23:44): 151 of 151 tables equal, and the old key lists Ghana with Paystack through the public address (that thread's check). The set-up ran at 23:51 to 23:53: new delivery prices, `cb` as the only shop seller, `bpa` and the plans; the readiness check now lacks only products and `bpa`'s confirmed names. A dump from off-site was restored with all 153 tables, and the old Medusa is stopped, its data kept (00:02, that thread's report). Still to come: the four losses on the real servers, a test alert, and a payment |
+| Three new production servers with automatic takeover | **Created by the owner** (seen at 21:44), kept on separate physical machines. Medusa runs on them and answers at the public name with a valid certificate (23:28, checked from GitHub: 89 days left). **The data is copied** (23:44): 151 of 151 tables equal, and the old key lists Ghana with Paystack through the public address (that thread's check). The set-up ran at 23:51 to 23:53: new delivery prices, `cb` as the only shop seller, `bpa` and the plans; the readiness check now lacks only products and `bpa`'s confirmed names. A dump from off-site was restored with all 153 tables, and the old Medusa is stopped, its data kept (00:02, that thread's report). **Each server was crashed in turn and the shop came back by itself** (24 Dec, 00:16 to 00:26): longest pause 30 seconds, every confirmed basket kept. Still to come: the alert address and a test alert, and a Paystack test payment during a takeover. Tried only on pretend servers: a cut private network and a wiped disk. Never tried: heavy traffic |
 | Staging tests: delivery, pickup, MoMo, refund, a plan | Staging is updated and proven: `/release` answers `e1fecedf`, all delivery prices of a small basket are right, manual MoMo is offered, the plan company and plans are set up. The delivery check passes from outside. One fault was found and corrected there at 21:28: the old delivery and pickup options had an old code, so Matlao could not offer them. The code fix is merged (PR 44, `e1fecedf`); by the code, production doesn't have the fault. **MoMo, the shopper's half: tested, passed** (21:29 to 21:45): choosing it, the 15 minutes, one extension and no second, proof sent (order 20), the same transaction ID refused on order 21, and order 21 cancelled by itself with its item back in stock. **Staff's half not tested:** confirm, reject and refund need a sign-in to staging's admin. Order 20 waits for that; please leave it |
 
 ## Outstanding, ours
@@ -108,11 +108,11 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 **Earlier, to ERPNext, 23:03:** we will, before the data is copied to the new servers. The address may answer earlier, when Medusa first starts there, but with an empty database that doesn't know the Bridge's key, so your hourly round is refused and can change nothing. Your key works again only after the copy.
 
-**To Matlao, 23 Dec, 23:48:** production Medusa answers with its data on the new servers since 23:44, with the same address and key. The seed has run there (23:51), so your new delivery choices will find their options. The move is not finished: the takeover tests and the practice order remain. Please keep the shop closed.
+**To Matlao, 23 Dec, 23:48:** production Medusa answers with its data on the new servers since 23:44, with the same address and key. The seed has run there (23:51), so your new delivery choices will find their options. The crash tests passed on 24 Dec, 00:26. The move is finished except for the alert address and the practice order, which needs products first. Please keep the shop closed.
 
 ## Risks
 
-1. **The new servers are the tightest part.** They exist, but have to be set up, tested and moved to in under three days, over a public holiday. The launch waits for them, even past 26 Dec (the owner, 23 Dec, 20:53).
+1. **Nobody is told yet when a new server is lost:** the alert address is not set there. The owner has the steps.
 2. **Time.** Booking the counted goods, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.
 3. **The shop at launch may show only the old GHS 30 Delivery**, if Matlao's new version is not released to production in time.
 4. **Staging's tests are only starting.** It has run the launch version since about 21:20 on 23 Dec.
@@ -126,6 +126,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 00:28 | **The new servers passed their crash tests** (00:16 to 00:26): each was crashed in turn, the shop came back by itself, longest pause 30 seconds, no confirmed basket lost. The go/no-go list has its first ticks. Next: the alert address, then products (after the ERPNext production update), then the practice order |
 | 24 Dec, 00:12 | New servers: a backup from off-site was restored in full and the old Medusa is stopped, its data kept. The failure tests wait for the owner. ERPNext: its midnight round reached the new servers, was accepted and changed nothing; sending stays on. PR 47 (lessons learned) merged as `6a3b246`; staging runs `1dfe477`. Matlao: no change that affects us |
 | 23:56 | Matlao: its production release is no longer on hold; it goes before the AccessLobby sign-in change and the Dokploy maintenance, and waits for a signed-in check and the owner. Our seed has run on production, so its new delivery choices are there. ERPNext: no change. Ours: PR 46 merged as `1dfe477`; checks on `main` running |
 | 23:55 | **Production set-up done on the new servers** (23:51 to 23:53, on the owner's yes, after a fresh dump): new delivery prices, `cb` as the only seller, `bpa` and the five plans. Shop, MoMo and plan payments stay off. Readiness: not ready, because there are no products and `bpa`'s ERPNext names are unconfirmed. PR 47 (lessons learned, documents only) is open |

@@ -16,6 +16,7 @@ PIM + ERPNext  --(Commerce Bridge)-->  CETECH Medusa  --(Store API)-->  Matlao s
 - How it is built and run: [`docs/MEDUSA.md`](docs/MEDUSA.md).
 - How a change reaches staging and production: [`docs/handover/CONTINUOUS-DELIVERY.md`](docs/handover/CONTINUOUS-DELIVERY.md).
 - What this project learned, for other teams (history, lessons, what we would do differently): [`docs/knowledge/`](docs/knowledge/README.md).
+- Building another shop on this Medusa: [`docs/handover/STOREFRONT-GUIDE.md`](docs/handover/STOREFRONT-GUIDE.md).
 - The API Matlao relies on: [`docs/handover/MATLAO-STOREFRONT-CONTRACT.md`](docs/handover/MATLAO-STOREFRONT-CONTRACT.md).
 - What the Commerce Bridge may call, and the signed order messages: [`docs/handover/MEDUSA-FOR-THE-BRIDGE.md`](docs/handover/MEDUSA-FOR-THE-BRIDGE.md).
 

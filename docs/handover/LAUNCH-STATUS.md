@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 02:32 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 02:32.
+**Last updated: 24 Dec 2026, 02:54 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 02:32.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -127,6 +127,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 02:54 | **Merged:** PR 58 (`fb97b4d`: a withdrawn product can no longer be bought from an old bag; Dependabot 26 and 29), and PR 57 (`0ceef02`: customer sign-in for the CETECH shop, off until its key is set; Matlao's guest checkout as before). Staging runs `342e7e5` and takes the newer ones as GitHub's checks finish; they are slow now. Next, as its own change: Medusa 2.24.3 (28) and vite 8.3.8 (31). On production the new servers were crash-tested with 2.24.0, so after that update one server loss must be repeated there before the practice order. For after the launch: Medusa works through its events one at a time, so if the Bridge does not answer, follow-up work on new orders waits up to about 36 seconds for each; no order or payment is lost |
 | 24 Dec, 02:32 | **PR 49 is merged** (`76cb4ba`) with PR 48 and a settings change, on the owner's yes at 02:20 for all pending pull requests, for 8 hours; PR 50 too (`342e7e5`). Staging is taking them. **Fault found and fixed here:** a basket made together with its lines, as Matlao's checkout does, did not check that each product is still in the Matlao shop; adding a line did. It is in our next change, with Dependabot 26 and 29. Then come Medusa 2.24.3 and the admin build tool (28, 31), tried together on a database upgraded from 2.24.0: all order, MoMo and plan tests pass. PR 30 stays open. Matlao will choose a newer release commit after its own merges |
 | 24 Dec, 02:19 | **Free delivery from GHS 10,000 passes on staging** (`6a3b246`, 02:19, by the staging work): a small basket, one of GHS 10,080, and the same basket made small again. The sample stock raised for it is back at 23. A repeated seed changed nothing |
 | 24 Dec, 02:18 | Our answer to the ERPNext team on several sellers, cedis and dollars is written (documents only, not merged yet) and linked under "What we need from other teams" |

@@ -101,7 +101,7 @@ Notes: tracking numbers and "shipped"/"delivered" marks are not sent by the Brid
 
 Unchanged; see `MULTI-COMPANY-AND-SALES-CHANNELS.md` and `ERPNEXT-PIM-COMMERCE-BRIDGE-INTEGRATION.md`: location metadata (`company`, `erpnext_company`, `erpnext_warehouse`, `erpnext_cost_center`, optional `erpnext_tax_account`, `erpnext_delivery_account`), product `metadata.company`/`company_name`, `external_id` = PIM code, variant SKU = ERPNext Item code, `store.metadata.channel_companies`.
 
-**Delivery paid to the rider (CM-040; built, not on any server yet).** An order from CETECH's own shop can carry a delivery line of 0 whose option has `type.code` `<company>-delivery-rider` and `metadata.paid_to: "rider"`. The option belongs to the same stock location as the seller's other choices. Nothing is owed to the shop for delivery; the customer pays the rider. The line's name ends in "paid to the rider".
+**Delivery paid to the rider (CM-040; built, not on any server yet).** An order from CETECH's own shop can carry a delivery line of 0 whose option has `type.code` `<company>-delivery-rider` and `metadata.paid_to: "rider"`. The option belongs to the same stock location as the seller's other choices. Nothing is owed to the shop for delivery; the customer pays the rider. The line's name ends in "paid to the rider"; the Bridge puts it on the Sales Order as a comment, so those words stay (issue 80).
 
 ### Setting a location's ERPNext names
 

@@ -53,7 +53,7 @@ Keep the cart id in a cookie the page's scripts can't read. Whoever has it can r
 - Never show "Free" or "GHS 0" for it, at the choice, in the summary or on the order. Show "Paid to the rider". A pickup, or a fee that is 0 from GHS 10,000, is free.
 - It is listed only when `shipping_address.province` is exactly `Greater Accra`. So let the customer pick the region from a list; a typed "Accra" will not match.
 - When the address leaves Greater Accra, Medusa takes the choice off the basket. Ask for a delivery choice again before payment. Choosing it for another region is refused with 400.
-- The order keeps the words in `shipping_methods[].name`. It has no code there: the option's id is in `shipping_option_id`.
+- The basket and the order keep only the name, in `shipping_methods[].name`, not the code. The name always contains `paid to the rider`; the shop and the Bridge rely on those words, so they don't change without asking both.
 
 Never write a delivery price or a tax rate into the shop.
 

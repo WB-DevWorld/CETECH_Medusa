@@ -18,6 +18,8 @@ import { createShippingOptionsWorkflow } from "@medusajs/medusa/core-flows"
  * first zone of the location's "shipping" set and must keep finding the zone it made. Medusa Admin's
  * location page shows only "shipping" and "pickup" sets, so switch this choice here, not there.
  *
+ * The name must keep the words "paid to the rider": the shop and the Bridge know such an order by them.
+ *
  * It imports nothing from this repository, so one server can run this file before a release carries it.
  */
 const CODE = "delivery-rider"

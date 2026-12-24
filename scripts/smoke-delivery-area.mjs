@@ -92,5 +92,47 @@ for (const provider of ["pp_system_default", "pp_momo_momo"]) check(refused(awai
 await choose(moved, "cb-delivery-station")
 check((await startPaying(moved)).status === 200, "with the bus instead, the payment starts")
 
+// Delivery replaced by pickup before the address moves: nothing is left to refuse.
+const swapped = await basket("Accra", "Greater Accra")
+await choose(swapped, "cb-delivery-same-day")
+const { data: { cart: withPickup } } = await choose(swapped, "cb-pickup")
+check(withPickup.shipping_methods.length === 1 && Number(withPickup.total) === 100, "pickup replaces same-day: one method, total GHS 100")
+await call(`/store/carts/${swapped.id}`, { shipping_address: address("Kumasi", "Ashanti") })
+check((await startPaying(swapped)).status === 200, "then moved to Ashanti, the payment starts")
+
+// Delivery and pickup in one basket. Medusa keeps one method for each shipping profile, so the second
+// product and its pickup get a profile of their own.
+const { shipping_profile: second } = await call("/admin/shipping-profiles", { name: `Smoke ${sku}`, type: `smoke-${sku}` })
+const { shipping_option: pickup } = await call(`/admin/shipping-options/${swapped.option["cb-pickup"]}?fields=id,service_zone_id,provider_id`)
+const { shipping_option: ownPickup } = await call("/admin/shipping-options", {
+  name: `Smoke pickup ${sku}`, service_zone_id: pickup.service_zone_id, shipping_profile_id: second.id, provider_id: pickup.provider_id, price_type: "flat",
+  type: { label: "Smoke pickup", description: "Test", code: `smoke-${sku}-pickup` }, prices: [{ currency_code: "ghs", amount: 0 }],
+  rules: [{ attribute: "enabled_in_store", value: "true", operator: "eq" }, { attribute: "is_return", value: "false", operator: "eq" }],
+})
+const { product: other } = await call("/admin/products", {
+  title: "Smoke test, delivery area, picked up (not for sale)", handle: `${sku}-2`, status: "published",
+  options: [{ title: "Size", values: ["One"] }],
+  variants: [{ title: "One", sku: `${sku}-2`, options: { Size: "One" }, manage_inventory: false, prices: [{ currency_code: "ghs", amount: 100 }] }],
+  shipping_profile_id: second.id, sales_channels: [{ id: channel.id }], metadata: { smoke_test: true, company: "cb" },
+})
+try {
+  for (const pickupFirst of [false, true]) {
+    const both = await basket("Accra", "Greater Accra")
+    await call(`/store/carts/${both.id}/line-items`, { variant_id: other.variants[0].id, quantity: 1 })
+    both.option.own = ownPickup.id
+    for (const code of pickupFirst ? ["own", "cb-delivery-next-day"] : ["cb-delivery-next-day", "own"]) await choose(both, code)
+    const { cart } = await call(`/store/carts/${both.id}`)
+    const order = pickupFirst ? "pickup, then next-day" : "next-day, then pickup"
+    check(cart.shipping_methods.length === 2 && Number(cart.total) === 250, `${order}: both in the basket, total GHS ${cart.total}`)
+    check((await startPaying(both)).status === 200, `${order}: Greater Accra, the payment starts`)
+    await call(`/store/carts/${both.id}`, { shipping_address: address("Kumasi", "Ashanti") })
+    check(refused(await startPaying(both)), `${order}: moved to Ashanti, the payment is refused`)
+  }
+} finally {
+  await call(`/admin/products/${other.id}`, undefined, "DELETE")
+  await call(`/admin/shipping-options/${ownPickup.id}`, undefined, "DELETE")
+  await call(`/admin/shipping-profiles/${second.id}`, undefined, "DELETE")
+}
+
 await call(`/admin/products/${product.id}`, undefined, "DELETE")
 console.log("delivery area check passed")

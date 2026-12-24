@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 13:38 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 13:38.
+**Last updated: 24 Dec 2026, 13:53 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 13:38.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -171,6 +171,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 13:53 | No change to production or staging; staging is healthy on `7686fe0`. PR 75 is open: a read-only storage report with safety tests, no clean-up in it. |
 | 24 Dec, 13:38 | **Matlao's production release is done:** matlao.com runs `27e41a1` since 13:23, shop closed and payments off (its page). So all three systems now have their launch version on production. ERPNext: PIM 0.31.0 and Bridge 0.26.0 are for staging only. The CETECH shop's checkout is open on its staging shop since 13:26 and started one unpaid test payment on our staging. PR 73's staging release passed. **To Matlao, about tonight's clean-up on the older server (your 13:35 note):** thank you, please let it run. The old service can be built again from GitHub by a Deploy, its other images are public ones, and its data volumes stay. _Corrected 13:40: that Deploy builds the newest `main`, takes several minutes and has not been rehearsed; "Start" alone no longer works after 23:50. It is a way back only until the first real order._ Read all four repositories. |
 | 24 Dec, 13:32 | Built and held until after the opening: a pack and its single piece can no longer sell more than the stock they share, and every basket's stock is looked at again when a payment starts (`592031f`). **All held server code was tested together on a fresh local database, the way GitHub does it:** checkout 36, Mobile Money 29, Bridge 45, tax 20 and plans 39 steps, all passed, and 136 of 136 unit tests. Paystack was a pretend one. |
 | 24 Dec, 13:21 | PR 73 merged at 13:19 (`7686fe0`, documents only); its staging release is in progress. Production unchanged. No news from other teams since 13:06. |

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 12:33 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 12:33.
+**Last updated: 24 Dec 2026, 12:34 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 12:33.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -167,6 +167,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 12:34 | **Staging and `main` are held still** for the CETECH shop's sign-in test, planned 12:55 to 13:25: no merges, releases or staging tests of ours until its team says it has ended. It places one Mobile Money order marked TEST that cancels itself. |
 | 24 Dec, 12:33 | PR 70 merged at 12:22 (`b5fb68a`, documents only); staging runs it. Read all four repositories. The Bridge team read its code against our new limits for categories and trade prices: it fits, not yet run together; both settings and packs stay off. Bridge 0.25.0 is merged for staging only and calls no address we had not seen. The CETECH shop's team reports its real sign-in on staging passed at 12:31 with a stand-in for Medusa; the order part waits for a setting on its side. Matlao: no sign-in on its staging finished yet, the owner has been asked what the page showed; its `main` is closed to merges until then. Production unchanged. |
 | 24 Dec, 12:17 | Staging releases are now checked from outside by themselves: the release of `5183def` passed at 11:43 (prices, delivery, total, Paystack offered; no order placed). Whether a bad release goes back by itself is not proved; that test waits until after the opening. PR 70 (documents) is open. The CETECH shop's real sign-in test on staging waits for its registration, test accounts and new public key; no merges to `main` while it runs. |
 | 24 Dec, 12:05 | Built and tested locally, held until after the opening: the Bridge's key may send product categories and trade prices, only for customer groups, price lists and prices it made itself (`9ed0185`; 131 of 131 unit tests, and the Bridge check with its own key, on a local server). Answered issues 53, 63, 64 and 67. |

@@ -7,7 +7,7 @@
 // is held to the list below by `src/api/middlewares.ts`. Anything else answers 403.
 //
 // The list is exactly what the Bridge's Medusa client (`cetech_commerce_bridge/medusa/client.py`,
-// read 18 Dec 2026 on PR 36's branch) reads and writes. If the Bridge needs a new address, it is
+// read 18 Dec 2026 on PR 36's branch, again 24 Dec 2026 on its `main`) reads and writes. If the Bridge needs a new address, it is
 // added here, with a test, in this repository.
 //
 // This file needs no Medusa, so the tests can run it directly.
@@ -46,6 +46,8 @@ export const BRIDGE_RULES: readonly Rule[] = [
   rule("POST", `inventory-items/${id("iitem")}/location-levels/${id("sloc")}`, "set stocked_quantity"),
   rule("POST", `inventory-items/${id("iitem")}/location-levels`, "a nought stock level for a variant it made"),
   rule("POST", `orders/${id("order")}/fulfillments`, "what ERPNext delivered, as a fulfilment"),
+  rule("POST", `orders/${id("order")}/fulfillments/${id("ful")}/shipments`, "a fulfilment has left, with its tracking number"),
+  rule("POST", `orders/${id("order")}/fulfillments/${id("ful")}/mark-as-delivered`, "a fulfilment has arrived"),
   rule("POST", "products", "make a product from the PIM"),
   rule("POST", `products/${id("prod")}`, "change a product's words, pictures, channels, metadata"),
   rule("POST", `products/${id("prod")}/variants`, "make a variant"),
@@ -54,9 +56,25 @@ export const BRIDGE_RULES: readonly Rule[] = [
   // Tax (ERPNext is the only source): one company's VAT, NHIL and GETFund lines and its on/off state.
   rule("GET", "bridge/tax-lines", "read back the tax lines Medusa holds for each company"),
   rule("POST", "bridge/tax-lines", "set one company's tax lines from ERPNext"),
+  // Categories from the PIM (issue 53). Never deleted; a person decides whether shoppers see one.
+  rule("GET", "product-categories", "the categories it already sent"),
+  rule("GET", `product-categories/${id("pcat")}`, "one category"),
+  rule("POST", "product-categories", "make a category from the PIM"),
+  rule("POST", `product-categories/${id("pcat")}`, "change a category's name, words or place in the tree"),
+  // Trade prices (issue 64): only groups and price lists the Bridge made itself (bridgeOwned below).
+  rule("POST", "customer-groups", "make a customer group for a trade group in ERPNext"),
+  rule("POST", `customer-groups/${id("cusgroup")}/customers`, "put a customer in a group it made, or take them out"),
+  rule("POST", "price-lists", "make the price list of a group it made, or a sale for one shop"),
+  rule("GET", `price-lists/${id("plist")}`, "the prices a list it made holds"),
+  rule("POST", `price-lists/${id("plist")}/prices/batch`, "add, change and take off prices of a list it made"),
 ]
 
 const PRODUCT_UPDATE = new RegExp(`^/admin/products/${id("prod")}$`)
+const CATEGORY_UPDATE = new RegExp(`^/admin/product-categories/${id("pcat")}$`)
+const GROUP_MEMBERS = new RegExp(`^/admin/customer-groups/(${id("cusgroup")})/customers$`)
+const PRICE_LIST = new RegExp(`^/admin/price-lists/(${id("plist")})(/prices/batch)?$`)
+const GROUP_RULE = "customer.groups.id"
+const CHANNEL_RULE = "sales_channel_id"
 
 export type Verdict = { allowed: true } | { allowed: false; reason: string }
 
@@ -90,10 +108,70 @@ export function bridgeMayCall(method: string, url: string, body?: unknown): Verd
       return { allowed: false, reason: `The Commerce Bridge's key may not change a product's ${extra.join(" or ")}.` }
     }
   }
+  if (verb === "POST" && CATEGORY_UPDATE.test(path)) {
+    const extra = ["is_active", "is_internal", "handle"].filter((k) => k in fieldsOf(body))
+    if (extra.length) {
+      return { allowed: false, reason: `The Commerce Bridge's key may not change a category's ${extra.join(" or ")}.` }
+    }
+  }
+  // A price list without one of these rules would change the price in every shop.
+  if (verb === "POST" && path === "/admin/price-lists") {
+    const { type, rules: given, starts_at, ends_at } = fieldsOf(body)
+    const rules = fieldsOf(given)
+    const only = (name: string) => {
+      const values = rules[name]
+      return Object.keys(rules).length === 1 && Array.isArray(values) && values.length > 0 && values.every((v) => typeof v === "string" && v)
+    }
+    const dated = [starts_at, ends_at].every((date) => typeof date === "string" && date)
+    if (!only(GROUP_RULE) && !(only(CHANNEL_RULE) && type === "sale" && dated)) {
+      return { allowed: false, reason: "The Commerce Bridge's key may only make a price list for customer groups, or a sale with a start and an end date for sales channels." }
+    }
+  }
   return { allowed: true }
 }
 
-/** True for the Bridge's own admin user (its metadata carries the flag). */
+const fieldsOf = (value: unknown): Record<string, unknown> =>
+  value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
+
+export type Owned = { entity: "customer_group" | "price_list"; ids: string[]; priceIds: string[] }
+
+/**
+ * The customer groups or price list an allowed request touches, which the Bridge must have made
+ * itself. `priceIds` are prices the request changes or takes off: they must be that list's own,
+ * because Medusa takes a price off by its number alone, whichever list holds it.
+ */
+export function bridgeOwned(method: string, url: string, body?: unknown): Owned | null {
+  const path = pathOf(url)
+  const group = GROUP_MEMBERS.exec(path)
+  if (group) return { entity: "customer_group", ids: [group[1]], priceIds: [] }
+  if (String(method).toUpperCase() === "POST" && path === "/admin/price-lists") {
+    const ids = fieldsOf(fieldsOf(body).rules)[GROUP_RULE]
+    if (!Array.isArray(ids)) return null // a sale for a sales channel
+    return { entity: "customer_group", ids: [...new Set(ids.map(String))], priceIds: [] }
+  }
+  const list = PRICE_LIST.exec(path)
+  if (!list) return null
+  const { update, delete: removed } = fieldsOf(body)
+  return {
+    entity: "price_list",
+    ids: [list[1]],
+    priceIds: [
+      ...(Array.isArray(update) ? update.map((row) => String(fieldsOf(row).id)) : []),
+      ...(Array.isArray(removed) ? removed.map(String) : []),
+    ],
+  }
+}
+
+/** Marks a customer group or price list the Bridge makes, so that `bridgeOwned` can be checked later. */
+export function markBridgeMade(method: string, url: string, body?: unknown): void {
+  const path = pathOf(url)
+  if (String(method).toUpperCase() !== "POST" || (path !== "/admin/customer-groups" && path !== "/admin/price-lists")) return
+  if (!body || typeof body !== "object") return
+  const fields = body as Record<string, unknown>
+  fields.metadata = { ...fieldsOf(fields.metadata), [BRIDGE_METADATA_FLAG]: true }
+}
+
+/** True for the Bridge's own admin user, and for a group or list it made (the metadata carries the flag). */
 export function isBridgeUser(user: { metadata?: unknown } | null | undefined): boolean {
   const metadata = user?.metadata
   return !!metadata && typeof metadata === "object" && (metadata as Record<string, unknown>)[BRIDGE_METADATA_FLAG] === true

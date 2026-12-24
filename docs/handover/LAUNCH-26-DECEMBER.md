@@ -144,6 +144,8 @@ Not covered: automatic takeover, real servers, production's real data, Dokploy, 
 
 ## Part 4. Practice order (test money)
 
+**First, all of these are on production** (24 Dec, 04:18), so that the order proves what customers will use: Medusa `ca288fa` or newer, ERPNext's update (PIM 0.30.0, Bridge 0.23.0), and a Matlao release with its PR 281 (`27e41a1` or newer; `fdbbec5` doesn't have it).
+
 Place, pay with a Paystack test card, check, then cancel (PRODUCTION-LAUNCH-RUNBOOK.md step 8). Keep the Bridge's hourly order reading **off** until this order is cancelled. The ERPNext team then sets "Only Orders Placed From" to the launch day, so practice orders never reach the books.
 
 **Cancelling a paid order also refunds it** (read in Medusa 2.24.0's code; 2.24.3 runs now). For the first real order this is the refund test: see part 5.

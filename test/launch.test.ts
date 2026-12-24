@@ -63,6 +63,8 @@ test("production refuses http, localhost and staging addresses", () => {
 test("the CETECH shop's return address may be empty, but not wrong (CM-035)", () => {
   assert.deepEqual(launchCheck({ ...prod, PAYSTACK_CETECH_CALLBACK_URL: "https://cetechbpa.com/intl/payment/return" }).problems, [])
   assert.match(launchCheck({ ...prod, PAYSTACK_CETECH_CALLBACK_URL: "https://staging.example.com/x" }).problems[0], /PAYSTACK_CETECH_CALLBACK_URL points at a staging/)
+  assert.deepEqual(launchCheck({ ...prod, CETECH_ORDER_WEBHOOK_URL: "https://cetechbpa.com/intl/order-placed" }).problems, [])
+  assert.match(launchCheck({ ...prod, CETECH_ORDER_WEBHOOK_URL: "http://shop.example.com/x" }).problems[0], /CETECH_ORDER_WEBHOOK_URL/)
 })
 
 test("production refuses weak or equal secrets, manual payment and samples", () => {

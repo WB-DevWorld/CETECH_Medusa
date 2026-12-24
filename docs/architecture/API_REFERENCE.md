@@ -30,6 +30,7 @@ Errors have the shape `{"type": "...", "message": "..."}`. `message` is plain En
 | Method | Address | What it does | Refusals |
 |---|---|---|---|
 | GET | `/store/carts/:id/tax-split` | Net, VAT, NHIL and GETFund of a basket, adding up to the total. `?lines=true` adds each line | |
+| POST | `/store/orders/lookup` | A guest's order by its number and phone, for a shop's server only: [SHOP-SIGN-IN.md](../handover/SHOP-SIGN-IN.md) | Issue 76 |
 | GET | `/store/orders/:id/tax-split` | The same for an order | |
 | GET | `/store/momo/:order_id?email=` | The waiting screen: amount, account to pay, time left, status. The email must match the order | |
 | POST | `/store/momo/:order_id/extend` | Body `{email}`. The one extra 15 minutes, offered with 5 minutes or fewer left | 409 |
@@ -42,6 +43,7 @@ Errors have the shape `{"type": "...", "message": "..."}`. `message` is plain En
 |---|---|---|
 | `POST /store/carts`, `.../line-items`, `.../line-items/:id` | A product that is not in the shop's channel is refused with 400 "Not sold in this shop: ..." when a basket is made or a line added or raised. Lowering and removing always work | CM-026, [sales-channel-guard.ts](../../src/workflows/hooks/sales-channel-guard.ts) |
 | `POST /store/payment-collections/:id/payment-sessions` | For Paystack, the shop is read from the basket's channel. What the request says about it is overwritten | CM-035 |
+| `GET /store/products`, `/store/products/:id`, `/store/product-variants`, `/store/product-variants/:id` | The price also follows a price list for the shop of the publishable key, as the basket does. Not for a key of several shops | Issue 64, [middlewares.ts](../../src/api/middlewares.ts) |
 | `POST /store/payment-collections/:id/payment-sessions` | A basket with a promotion is worked out again first. If its total changes, 400 "An offer in this basket has changed or ended": read the basket, show the new total, then start the payment again | Issue 78, [middlewares.ts](../../src/api/middlewares.ts) |
 | `POST /store/carts/:id/complete` | A promotion that ended or ran out after the payment started no longer stops the order. The use is counted, also above the limit | Issue 78, [paid-promotions.ts](../../src/lib/paid-promotions.ts) |
 | `POST /store/orders/:id/transfer/request` | Always 400 | CVE-2026-154363, CM-036 |
@@ -89,6 +91,7 @@ Off until `MATLAO_PLANS_SECRET` is set. [Fields, states and answers](../handover
 | To | Setting | When | Safety |
 |---|---|---|---|
 | Commerce Bridge | `BRIDGE_WEBHOOK_URL` | An order is placed, cancelled, completed or archived; a fulfilment is made or cancelled; a payment is captured or refunded | HMAC-SHA256 over time and body, base64; 5-minute limit; 3 tries; no customer details |
+| CETECH's own shop | `CETECH_ORDER_WEBHOOK_URL` | An order is placed in its channel ([issue 67](https://github.com/WB-DevWorld/CETECH_Medusa/issues/67)) | As the Bridge's, with a secret of its own; no customer details |
 | Matlao, plans | `MATLAO_PLANS_WEBHOOK_URL` | A plan is paid, refunded or cancelled | The same signing; names only the invoice |
 | Matlao, tracking | `MATLAO_TRACKING_URL` | A buyer Matlao sent here orders, or is refunded | Bearer token |
 | Alert channel | `ALERT_WEBHOOK_URL` | Server errors, payments without an order, MoMo to check, a lost server | No customer details; the same error at most every 15 minutes |

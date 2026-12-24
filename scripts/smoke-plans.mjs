@@ -29,6 +29,7 @@ const paystack = createServer(async (req, res) => {
   if (req.headers.authorization !== `Bearer ${paystackKey}`) return answer(401, null)
   if (req.method === "POST" && path === "/transaction/initialize") {
     const b = JSON.parse(await bodyOf(req))
+    if (b.email.startsWith("refused@")) { res.writeHead(400, { "content-type": "application/json" }); return res.end(JSON.stringify({ status: false, message: "Invalid Email Address Passed" })) }
     const tx = { id: txs.size + 1, reference: `ref${randomUUID().slice(0, 8)}`, status: "abandoned", amount: b.amount, currency: b.currency, email: b.email, callback_url: b.callback_url, metadata: JSON.parse(b.metadata) }
     txs.set(tx.reference, tx)
     return answer(200, { reference: tx.reference, access_code: "code", authorization_url: `https://checkout.paystack.com/${tx.reference}` })
@@ -77,6 +78,8 @@ try {
   check(shelf.status === 200 && !shelf.body.products.some((p) => p.handle.startsWith("matlao-plan")), "the shop's shelf does not show the plans")
   check((await call(plans, { method: "POST", body: ask({ plan: "Nope" }) })).status === 404, "a plan that is not set up is refused")
   check((await call(plans, { method: "POST", body: ask({ amount_minor: 1.5 }) })).status === 400, "an amount that is not whole pesewas is refused")
+  const badEmail = await call(plans, { method: "POST", body: ask({ email: "refused@example.test" }) })
+  check(badEmail.status === 400 && /email/.test(badEmail.body.message), `an email address that Paystack refuses is a clear 400: "${badEmail.body.message}"`)
 
   // A part-way upgrade: an odd amount, asked twice at once, paid, confirmed by Paystack's webhook.
   const upgrade = ask({ kind: "upgrade", amount_minor: 3317 })
@@ -161,6 +164,8 @@ try {
   check(isCetech(await pays(cetechPk, { shop: "matlao-shop", purpose: "matlao-plan", callback_url: "https://elsewhere.example", source: "matlao-shop" })), "a CETECH basket's request cannot choose another page or label")
   const kept = await pays(pk, { shop: "cetech-shop", purpose: "matlao-plan" })
   check(kept.callback_url === process.env.PAYSTACK_CALLBACK_URL && kept.metadata.source === "matlao-shop", "nor can a Matlao basket's")
+  const refusedEmail = await (await basket(pk, { email: "refused@example.test" })).pay()
+  check(refusedEmail.status === 400 && /email/.test(refusedEmail.body.message), "a shop email address that Paystack refuses is a clear 400, not a server error")
 
   // A CETECH basket all the way: paid at Paystack, then an order in CETECH's own channel.
   const bought = await basket(cetechPk)

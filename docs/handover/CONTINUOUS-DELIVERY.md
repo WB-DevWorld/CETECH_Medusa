@@ -29,8 +29,8 @@ The rules are read from the base branch, so a pull request cannot loosen its own
 
 **GitHub** (agents cannot change these settings through their connection). Do 1 after this is merged.
 
-1. **Settings, Rules, Rulesets, New ruleset, Import a ruleset**: choose `.github/ruleset-main.json`, then Create. From then on nobody can push straight to `main`, and nothing merges without `commerce`, `image` and `owner-gate` green.
-2. **Settings, Advanced Security**: switch on Dependabot alerts, Dependabot security updates, Secret Protection and Push protection.
+1. **Settings, Rules, Rulesets, New ruleset, Import a ruleset**: choose `.github/ruleset-main.json`, then Create. From then on nobody can push straight to `main`, and nothing merges without `commerce`, `image` and `owner-gate` green. *Done 24 Dec.*
+2. **Settings, Advanced Security**: switch on Dependabot alerts, Dependabot security updates, Secret Protection and Push protection. *Done 24 Dec, except Dependabot security updates, which are optional: Medusa's own updates bring most fixes.*
 3. **Settings, Secrets and variables, Actions**: `STAGING_MEDUSA_URL` (staging's https address, no slash at the end) and `STAGING_PUBLISHABLE_KEY` (staging's "Matlao API" key). `ALERT_WEBHOOK_URL` is already there.
 
 **Dokploy, staging's `medusa` service.** Do 4 after the first run of "Release to staging" has made the branch.

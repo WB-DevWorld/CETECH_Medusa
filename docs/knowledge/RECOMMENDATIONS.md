@@ -9,7 +9,7 @@ What we think should happen next. None of this is a decision; the owner decides.
 | 1 | Send **one** real product through the whole chain on production, before the rest | It proves another team's update and our set-up together ([LL-060](LESSONS_LEARNED.md#ll-060)) | Bought with test money, seen as a sales order, cancelled |
 | 2 | **Done 24 Dec** ([results](../handover/PRODUCTION-CLUSTER.md)); three rarer losses are left. Break each real server on purpose while the shop is empty | It is free now and costly later ([LL-035](LESSONS_LEARNED.md#ll-035)) | All four rehearsed losses repeated, times written down, no order lost |
 | 3 | **Done 23 Dec.** Restore a backup made by the **new** servers | A copy is not a backup ([LL-039](LESSONS_LEARNED.md#ll-039)) | Every table's count equal |
-| 4 | Import the protection rules for `main` | Checks bind nobody without it ([LL-025](LESSONS_LEARNED.md#ll-025)) | GitHub answers `protected: true` |
+| 4 | **Done 24 Dec.** Import the protection rules for `main` | Checks bind nobody without it ([LL-025](LESSONS_LEARNED.md#ll-025)) | GitHub answers `protected: true` |
 | 5 | Finish the staff half of Mobile Money, including Medusa's own buttons | It is the most delicate flow ([LL-016](LESSONS_LEARNED.md#ll-016)) | Confirm, reject and refund pass on staging |
 | 6 | Add nothing new until the first real sale | Each addition brings unknowns | The first order is refunded and checked everywhere |
 
@@ -20,7 +20,7 @@ What we think should happen next. None of this is a decision; the owner decides.
 3. ~~Give each sales channel its own return address, label and paid-without-order check.~~ Done 24 Dec (CM-035).
 4. ~~Add a test that compares settings used in code with those passed in `ops/`.~~ Done 24 Dec: `test/docs.test.ts` ([LL-031](LESSONS_LEARNED.md#ll-031)).
 5. Measure basket and checkout times after each release.
-6. Set a deletion period for payment screenshots.
+6. Build the deletion of payment screenshots. The period is decided: 90 days after the order is closed (CM-039).
 7. Merge the launch documents into the runbook and mark the rest as history.
 
 ## Later

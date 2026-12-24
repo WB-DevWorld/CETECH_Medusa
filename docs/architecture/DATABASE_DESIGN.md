@@ -58,7 +58,7 @@ stateDiagram-v2
   submitted --> rejected: staff, with a reason, order cancelled
 ```
 
-`proof` holds the screenshot itself as base64 text (PNG, JPEG or WebP, at most 3 MB). It is **personal data with no deletion date yet** ([R-11](../project/RISKS_AND_MITIGATIONS.md)).
+`proof` holds the screenshot itself as base64 text (PNG, JPEG or WebP, at most 3 MB). It is **personal data**, to be deleted 90 days after the order is closed (CM-039); the job that does it is not built yet ([R-11](../project/RISKS_AND_MITIGATIONS.md)).
 
 ### `matlao_plan_payment` ([model](../../src/modules/matlao-plan-payment/models/plan-payment.ts))
 

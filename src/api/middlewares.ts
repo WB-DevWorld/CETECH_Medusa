@@ -1,7 +1,7 @@
 import { defineMiddlewares, errorHandler } from "@medusajs/framework/http"
 import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
-import { bridgeMayCall, isBridgeKey, isBridgeUser } from "../lib/bridge-access"
+import { bridgeMayCall, bridgeOwned, isBridgeKey, isBridgeUser, markBridgeMade } from "../lib/bridge-access"
 import { plansConfig } from "../lib/launch-checks"
 import { isMatlao } from "../lib/matlao-plans"
 import { shopOfChannel } from "../lib/paystack-reconcile"
@@ -61,8 +61,25 @@ export async function bridgeGuard(req: MedusaRequest, res: MedusaResponse, next:
   }
   if (!bridge) return next()
   const verdict = bridgeMayCall(req.method, req.originalUrl, req.body)
-  if (verdict.allowed) return next()
-  res.status(403).json({ type: "not_allowed", message: verdict.reason })
+  if (!verdict.allowed) return void res.status(403).json({ type: "not_allowed", message: verdict.reason })
+  if (!(await madeByBridge(req))) {
+    return void res.status(403).json({ type: "not_allowed", message: "The Commerce Bridge's key may only use customer groups, price lists and prices it made itself." })
+  }
+  markBridgeMade(req.method, req.originalUrl, req.body)
+  next()
+}
+
+/** Whether the Bridge made every customer group, price list and price this request touches. */
+async function madeByBridge(req: MedusaRequest): Promise<boolean> {
+  const owned = bridgeOwned(req.method, req.originalUrl, req.body)
+  if (!owned) return true
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({ entity: owned.entity, fields: ["id", "metadata"], filters: { id: owned.ids } })
+  if (data.length !== owned.ids.length || !data.every((row) => isBridgeUser(row))) return false
+  if (!owned.priceIds.length) return true
+  const prices = await req.scope.resolve(Modules.PRICING).listPrices({ price_list_id: owned.ids }, { select: ["id"], take: null })
+  const own = new Set(prices.map((price) => price.id))
+  return owned.priceIds.every((priceId) => own.has(priceId))
 }
 
 // Matlao's plan payments (CM-032): only Matlao's server, with the shared secret, may call them.

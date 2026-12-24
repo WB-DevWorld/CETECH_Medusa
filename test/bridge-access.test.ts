@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { BRIDGE_RULES, bridgeMayCall, isBridgeKey, isBridgeUser, pathOf } from "../src/lib/bridge-access.ts"
+import { BRIDGE_RULES, bridgeMayCall, bridgeOwned, isBridgeKey, isBridgeUser, markBridgeMade, pathOf } from "../src/lib/bridge-access.ts"
 
 const ok = (method: string, url: string, body?: unknown) => assert.deepEqual(bridgeMayCall(method, url, body), { allowed: true }, `${method} ${url}`)
 const no = (method: string, url: string, body?: unknown) => assert.equal(bridgeMayCall(method, url, body).allowed, false, `${method} ${url}`)
@@ -109,4 +109,55 @@ test("tax: the Bridge may read and set company tax lines, and nothing else of ta
   no("GET", "/admin/bridge-access")
   const tax = BRIDGE_RULES.filter((r) => /tax/.test(r.path.source))
   assert.deepEqual(tax.map((r) => `${r.method} ${r.path.source.replace(/\\\//g, "/")}`), ["GET ^/admin/bridge/tax-lines$", "POST ^/admin/bridge/tax-lines$"])
+})
+
+test("categories: read, make and change, but never show, hide or re-address one (issue 53)", () => {
+  ok("GET", "/admin/product-categories?external_id=PIM-1&fields=id")
+  ok("GET", "/admin/product-categories/pcat_01A")
+  ok("POST", "/admin/product-categories", { name: "Drills", handle: "drills", is_active: true, is_internal: false })
+  ok("POST", "/admin/product-categories/pcat_01A", { name: "Drills", parent_category_id: "pcat_01B" })
+  for (const field of ["is_active", "is_internal", "handle"]) no("POST", "/admin/product-categories/pcat_01A", { [field]: "x" })
+  no("DELETE", "/admin/product-categories/pcat_01A")
+  no("POST", "/admin/product-categories/pcat_01A/products", { add: [] })
+})
+
+test("trade prices: a price list is always for customer groups (issue 64)", () => {
+  const list = (rules?: unknown) => ({ title: "Trade", description: "x", type: "override", rules })
+  ok("POST", "/admin/customer-groups", { name: "Trade" })
+  ok("POST", "/admin/customer-groups/cusgroup_01A/customers", { add: ["cus_1"], remove: [] })
+  ok("POST", "/admin/price-lists", list({ "customer.groups.id": ["cusgroup_01A"] }))
+  ok("GET", "/admin/price-lists/plist_01A?fields=id,*prices")
+  ok("POST", "/admin/price-lists/plist_01A/prices/batch", { create: [], update: [], delete: [] })
+  for (const rules of [undefined, {}, { "customer.groups.id": [] }, { region_id: ["reg_1"] }, { "customer.groups.id": ["cusgroup_1"], region_id: ["reg_1"] }]) {
+    no("POST", "/admin/price-lists", list(rules))
+  }
+  no("GET", "/admin/price-lists")
+  no("GET", "/admin/customer-groups")
+  no("GET", "/admin/customer-groups/cusgroup_01A")
+  no("POST", "/admin/customer-groups/cusgroup_01A", { name: "x" })
+  no("DELETE", "/admin/customer-groups/cusgroup_01A")
+  no("POST", "/admin/price-lists/plist_01A", { status: "draft" })
+  no("POST", "/admin/price-lists/plist_01A/products", { remove: [] })
+  no("DELETE", "/admin/price-lists/plist_01A")
+})
+
+test("which groups, lists and prices must be the Bridge's own", () => {
+  assert.deepEqual(bridgeOwned("POST", "/admin/customer-groups/cusgroup_1/customers", { add: ["cus_1"] }), { entity: "customer_group", ids: ["cusgroup_1"], priceIds: [] })
+  assert.deepEqual(bridgeOwned("POST", "/admin/price-lists", { rules: { "customer.groups.id": ["cusgroup_1", "cusgroup_1"] } }), { entity: "customer_group", ids: ["cusgroup_1"], priceIds: [] })
+  assert.deepEqual(bridgeOwned("GET", "/admin/price-lists/plist_1?fields=id"), { entity: "price_list", ids: ["plist_1"], priceIds: [] })
+  assert.deepEqual(
+    bridgeOwned("POST", "/admin/price-lists/plist_1/prices/batch", { create: [{ variant_id: "variant_1" }], update: [{ id: "price_1" }], delete: ["price_2"] }),
+    { entity: "price_list", ids: ["plist_1"], priceIds: ["price_1", "price_2"] },
+  )
+  assert.equal(bridgeOwned("POST", "/admin/customer-groups", { name: "Trade" }), null)
+  assert.equal(bridgeOwned("GET", "/admin/products"), null)
+})
+
+test("what the Bridge makes is marked as its own, whatever the request says", () => {
+  const body = { name: "Trade", metadata: { erpnext: "Trade", commerce_bridge: false } }
+  markBridgeMade("POST", "/admin/customer-groups", body)
+  assert.deepEqual(body.metadata, { erpnext: "Trade", commerce_bridge: true })
+  const product = { title: "x" }
+  markBridgeMade("POST", "/admin/products", product)
+  assert.deepEqual(product, { title: "x" })
 })

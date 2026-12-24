@@ -145,6 +145,39 @@ const { token } = await call("/auth/user/emailpass", { method: "POST", body: { e
 const users = await raw("/admin/users", { token })
 check(users.status === 200, "an admin person still reads users")
 
+// 5b. Categories from the PIM, and trade prices for a customer group (issues 53 and 64).
+const stamp = Date.now()
+const { product_category: category } = await asBridge("/admin/product-categories", { method: "POST", body: { name: `Bridge smoke ${stamp}`, external_id: `PIM-CAT-${stamp}`, is_active: false, is_internal: false } })
+await asBridge(`/admin/product-categories/${category.id}`, { method: "POST", body: { description: "Changed by the Bridge smoke test" } })
+const { product_categories } = await asBridge(`/admin/product-categories?external_id=PIM-CAT-${stamp}&fields=id,description`)
+check(product_categories.length === 1 && product_categories[0].description === "Changed by the Bridge smoke test", "Bridge key makes, changes and finds a category")
+check((await raw(`/admin/product-categories/${category.id}`, { method: "POST", bridge: true, body: { is_active: true } })).status === 403, "Bridge key cannot show or hide a category")
+const { customer_group: group } = await asBridge("/admin/customer-groups", { method: "POST", body: { name: `Bridge smoke ${stamp}` } })
+const { customer } = await call("/admin/customers", { method: "POST", token, body: { email: `bridge-smoke-${stamp}@example.test` } })
+await asBridge(`/admin/customer-groups/${group.id}/customers`, { method: "POST", body: { add: [customer.id], remove: [] } })
+const listBody = (id) => ({ title: `Bridge smoke ${stamp}`, description: "Smoke test", type: "override", status: "active", rules: { "customer.groups.id": [id] } })
+const { price_list: list } = await asBridge("/admin/price-lists", { method: "POST", body: listBody(group.id) })
+const batch = (id, body) => raw(`/admin/price-lists/${id}/prices/batch`, { method: "POST", bridge: true, body: { create: [], update: [], delete: [], ...body } })
+check((await batch(list.id, { create: [{ variant_id: variant.id, currency_code: "ghs", amount: 45 }] })).status === 200, "Bridge key makes a group, puts a customer in it, and gives it a price list with a price")
+const pricesOf = async (id) => (await asBridge(`/admin/price-lists/${id}?fields=id,*prices`)).price_list.prices
+const [own] = await pricesOf(list.id)
+check((await batch(list.id, { update: [{ id: own.id, variant_id: variant.id, currency_code: "ghs", amount: 44 }] })).status === 200 && Number((await pricesOf(list.id))[0].amount) === 44, "Bridge key changes that price")
+// A group and a list a person made stay closed to the key, and so do prices of another list.
+const { customer_group: staffGroup } = await call("/admin/customer-groups", { method: "POST", token, body: { name: `Staff smoke ${stamp}` } })
+const { price_list: staffList } = await call("/admin/price-lists", { method: "POST", token, body: { ...listBody(staffGroup.id), prices: [{ variant_id: variant.id, currency_code: "ghs", amount: 30 }] } })
+const { price_list: staffRead } = await call(`/admin/price-lists/${staffList.id}?fields=id,*prices`, { token })
+const closed = [
+  await raw(`/admin/customer-groups/${staffGroup.id}/customers`, { method: "POST", bridge: true, body: { add: [customer.id] } }),
+  await raw("/admin/price-lists", { method: "POST", bridge: true, body: listBody(staffGroup.id) }),
+  await raw("/admin/price-lists", { method: "POST", bridge: true, body: { ...listBody(group.id), rules: {} } }),
+  await raw(`/admin/price-lists/${staffList.id}`, { bridge: true }),
+  await batch(staffList.id, { create: [{ variant_id: variant.id, currency_code: "ghs", amount: 1 }] }),
+  await batch(list.id, { delete: [staffRead.prices[0].id] }),
+]
+check(closed.every((r) => r.status === 403), `groups, lists and prices the Bridge did not make are refused (${closed.map((r) => r.status).join(", ")})`)
+check((await batch(list.id, { delete: [own.id] })).status === 200 && (await pricesOf(list.id)).length === 0, "Bridge key takes its price off")
+for (const path of [`price-lists/${list.id}`, `price-lists/${staffList.id}`, `customer-groups/${group.id}`, `customer-groups/${staffGroup.id}`, `customers/${customer.id}`, `product-categories/${category.id}`]) await call(`/admin/${path}`, { method: "DELETE", token })
+
 // 6. Settings, Commerce Bridge: a person makes and revokes the Bridge's key from the dashboard.
 const page = await call("/admin/bridge-access", { token })
 check(page.user?.email === "commerce-bridge@bridge.invalid" && page.keys.length >= 1, `the page shows the Bridge's user and ${page.keys.length} live key(s)`)

@@ -48,8 +48,17 @@ The key is sent as HTTP Basic, the key as the user name and an empty password (a
 | POST | `products/prod_…/options/opt_…` | add a value to a product's choice |
 | GET | `bridge/tax-lines` | read back each company's tax lines (GHANA-TAX.md) |
 | POST | `bridge/tax-lines` | set one company's tax lines and on/off state from ERPNext (GHANA-TAX.md) |
+| GET | `product-categories`, `product-categories/pcat_…` | categories it already sent |
+| POST | `product-categories`, `product-categories/pcat_…` | make a category, or change its name, words or place in the tree. **A change never carries `is_active`, `is_internal` or `handle`** (403): a person decides what shoppers see |
+| POST | `customer-groups` | make a group for a trade group in ERPNext |
+| POST | `customer-groups/cusgroup_…/customers` | put a customer in a group it made, or take them out |
+| POST | `price-lists` | make a price list. Its only rule must be `customer.groups.id`, with groups the Bridge made (403 otherwise) |
+| GET | `price-lists/plist_…` | the prices of a list it made |
+| POST | `price-lists/plist_…/prices/batch` | add, change and take off prices of a list it made |
 
-Refused, for example: any DELETE, `products/batch`, order cancel or archive, payments (capture, refund), customers, users, API keys, stores, stock locations, price lists. If the Bridge needs another address, ask this team: it is added to `BRIDGE_RULES` with a test.
+Medusa marks each group and list the Bridge makes (`metadata.commerce_bridge`). One without the mark, such as one a person made, is closed to the key, and so are prices of another list. A group or list that already exists needs the mark added by a person before the Bridge can use it.
+
+Refused, for example: any DELETE, `products/batch`, order cancel or archive, payments (capture, refund), customers, users, API keys, stores, stock locations, lists of customer groups or price lists. If the Bridge needs another address, ask this team: it is added to `BRIDGE_RULES` with a test.
 
 ## 2. Signed order messages (webhooks)
 

@@ -135,6 +135,19 @@ jobs:
           grep -q "sold by bpa" /tmp/plans.log
           if grep -q "Made \|is now sold" /tmp/plans.log; then echo "The second set-up changed something"; exit 1; fi
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-plans.mjs
+      - name: Several sellers and dollars, start to order (CM-036)
+        run: |
+          export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
+          export BRIDGE_SECRET_KEY=$(sed -n 's/^BRIDGE_SECRET_KEY=//p' /tmp/bridge-access.log)
+          COMPANY_CODE=intl COMPANY_NAME="Intl Buyers Company" COMPANY_WAREHOUSE="Stores - INTL" COMPANY_COST_CENTER="Main - INTL" pnpm exec medusa exec ./src/scripts/add-company.ts
+          # Twice: the second run makes nothing. A seed afterwards keeps the dollars.
+          for i in 1 2; do pnpm exec medusa exec ./src/scripts/dollars.ts | tee /tmp/dollars.log; done
+          ! grep -q "Made region\|Added dollars" /tmp/dollars.log
+          pnpm seed > /dev/null
+          pnpm exec medusa exec ./src/scripts/dollars.ts | grep -q "has dollars already"
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-sellers.mjs
+          # The ordinary cedi checkout is the same with the dollar region there.
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-checkout.mjs
       - name: The production readiness check runs (and says NOT READY on a CI database)
         run: |
           pnpm exec medusa exec ./src/scripts/launch-readiness.ts > /tmp/readiness.log 2>&1 || true

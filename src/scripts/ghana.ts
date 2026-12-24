@@ -8,6 +8,9 @@ export const GHANA = {
   taxProviderId: "tp_ghana_ghana",
 } as const
 
+/** The dollar region (CM-036), made only by src/scripts/dollars.ts. The shop picks a region by its currency. */
+export const DOLLARS = { regionName: "US dollars", currency: "usd" } as const
+
 /**
  * The ERPNext companies this Medusa starts with (owner, 14 Dec 2026 20:31 UTC).
  * Every product carries metadata.company = code; the Commerce Bridge sets it. Each company

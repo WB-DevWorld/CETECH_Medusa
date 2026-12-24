@@ -1,6 +1,7 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { GHANA_TAX } from "./ghana-tax"
+import type { SellerTaxRate } from "./sellers"
 import {
   companyOf, companyOfRateCode, companyRateCode, planRules, sameStored, storedOf, totalRate,
   type TaxLinesBody, type Wanted,
@@ -25,6 +26,28 @@ export async function companyRates(container: MedusaContainer) {
     if (company) byCompany.set(company, r)
   }
   return { region, byCompany }
+}
+
+/**
+ * The tax rate of each basket or order line that has its own seller (CM-036), by line id. A seller
+ * the Bridge has not sent lines for gets the Ghana default, as a product of such a company does.
+ */
+export async function sellerTaxRates(container: MedusaContainer, companyByLine: Record<string, string>): Promise<Record<string, SellerTaxRate>> {
+  const lines = Object.entries(companyByLine)
+  if (!lines.length) return {}
+  const { region, byCompany } = await companyRates(container)
+  const pick = (r: any): SellerTaxRate => ({ id: r.id, code: r.code, name: r.name, rate: Number(r.rate), metadata: r.metadata ?? null })
+  let fallback: SellerTaxRate | null = null
+  if (lines.some(([, company]) => !byCompany.has(company))) {
+    const [rate] = await container.resolve(Modules.TAX).listTaxRates({ tax_region_id: region.id, is_default: true } as never)
+    if (rate) fallback = pick(rate)
+  }
+  const out: Record<string, SellerTaxRate> = {}
+  for (const [line, company] of lines) {
+    const rate = byCompany.has(company) ? pick(byCompany.get(company)) : fallback
+    if (rate) out[line] = rate
+  }
+  return out
 }
 
 /** Products and delivery options of one company (metadata.company), as tax rule targets. */

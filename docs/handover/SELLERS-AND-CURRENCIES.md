@@ -2,7 +2,7 @@
 
 **For the ERPNext, PIM and Commerce Bridge team, the Matlao team and the Complicated Storefront team.** Our answer to the ERPNext team's expected fields of 24 December 2026. Please answer in your own repository's status file, or in an issue or pull request here; we read both.
 
-**State on 24 December 2026: planned.** We are building our side now, switched off. The fields may still change until they work on staging. **Nothing changes for the 26 December opening: Matlao opens in cedis with Consolidated Businesses as the seller.**
+**State on 24 December 2026: Medusa's side is built, switched off, and not merged, deployed or tested on staging.** It merges after the shop opens on 26 December. The fields may still change until they work on staging. **Nothing changes for the 26 December opening: Matlao opens in cedis with Consolidated Businesses as the seller.**
 
 ## Who sells where (the owner, 24 December)
 
@@ -23,7 +23,27 @@ The currency decides the seller, not the customer's country. One product can hav
 
 `metadata.cetech_seller` on each basket and order line, written by Medusa. `metadata.cetech_rate` on the dollar region: `{from, to, rate, date, source}`.
 
+## What Medusa does (built, off)
+
+**Seller and tax: on for a product as soon as its variant has `cetech_sellers`.** Without the field, nothing changes.
+
+- Medusa writes `metadata.cetech_seller` (`{company, company_name}`) on each line of the basket, from the variant, the shop and the currency. It replaces any seller a storefront sends, and it is copied to the order.
+- An item with no seller for the shop and currency can't be added or raised. The answer is 400, starting `Not sold in this shop`, as for a product outside the shop's channel.
+- Tax uses the seller's own tax lines (`/admin/bridge/tax-lines`). A seller without tax lines gets Ghana's default. Delivery tax follows the company of the delivery choice, as today.
+- Not covered: a line that staff add to an existing order has no `cetech_seller`, so it takes the tax of the product's `metadata.company`.
+
+**Dollars: off until `src/scripts/dollars.ts` runs on a server.** It adds dollars to the store and makes a dollar region holding every country except Ghana, **without a payment method**. So a dollar basket can be filled but not paid. The Ghana region doesn't change. With the region there:
+
+- `POST /store/carts/:id/delivery-address` with `{country_code, first_name, last_name, company, address_1, address_2, city, province, postal_code, phone}` takes any country for any basket. Send the whole address: a field left out becomes empty. It answers `{cart}` with the new totals, address and delivery choice. A delivery choice that doesn't serve the new country is taken off. Before the region exists it answers 404, and an order's basket is refused.
+- `POST /admin/bridge/rate` with `{"from": "usd", "to": "ghs", "rate": "12.50", "date": "2026-12-24", "source": "ERPNext"}`, using the Bridge's key, keeps the rate in `metadata.cetech_rate` of the dollar region. It answers `{changed, rate}`, 400 for a wrong field, 404 without a dollar region, and 409 when Medusa holds a later day's rate. `GET` reads it back. No price or payment uses the rate.
+
+**Not built:** paying for dollar orders, delivery choices and prices in dollars or for each seller, and different cedi prices in the two shops.
+
+**To switch on, on staging first:** the ERPNext team confirms the fields and that the Bridge accepts two regions; `add-company.ts` for `intl` without `SELL_ON`; `dollars.ts`; `intl`'s tax lines; then `cetech_sellers` on one product.
+
 ## Our answer
+
+*Written before the build. Where it says "we will", see above.*
 
 The design fits. We tried the main parts on a throwaway Medusa 2.24.0 with a pretend payment.
 

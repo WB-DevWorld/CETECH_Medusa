@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 11:29 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 11:29.
+**Last updated: 24 Dec 2026, 11:34 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 11:29.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -72,7 +72,7 @@ Production deploys whatever is newest on `main`, and `ca288fa` is the server cod
 | Several sellers and US dollars, switched off (PR 54) | Built, draft. Other teams' parts are off as well |
 | Two more addresses for the Bridge's key (`/shipments`, `/mark-as-delivered`) | **Built** (`7de7fa9` on the status branch), tested with the Bridge's key on a local server: shipped with a tracking number, then delivered; cancelling stays refused. The Bridge's side is merged and off |
 | A mistyped email address at Paystack answers 500 instead of a clear message | **Built** (`7de7fa9`), tested locally with a pretend Paystack: a clear 400 for a shop basket and for a plan |
-| Deleting Mobile Money screenshots 90 days after the order closes (CM-039, the owner, 10:59) | Planned; being built next |
+| Deleting Mobile Money screenshots 90 days after the order closes (CM-039, the owner, 10:59) | **Built** (`d725d13` on the status branch), tested on a local database: closed orders' pictures go, open and recent ones stay, the transaction ID stays |
 | Types for Node 26 (Dependabot PR 30) | Waits until our servers change Node, not for the opening |
 
 ## Decisions that steer this work
@@ -163,6 +163,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 11:34 | Built ahead for after the opening: Mobile Money screenshots are deleted 90 days after the order closes. 127 of 127 unit tests, and the job run on a local database |
 | 24 Dec, 11:29 | The first 29 launch products are in the production PIM and wait for a second person's approval (ERPNext's page, 11:18); nothing has reached us yet. The CETECH shop's test payments are switched on on staging: an unpaid test payment starts from both shops, each with its own label (11:24). PR 69 is merged (`5183def`, documents), and `main` is now protected: only by pull request with green checks |
 | 24 Dec, 11:14 | ERPNext's first hourly round to our production after its update ran at 11:00 without an error; nothing to send yet. **To ERPNext: thank you, the exact names of `bpa` are received and match ours**; we mark them as confirmed on production once the owner says yes. Matlao's release `27e41a1` is the last of the three production updates and waits for the owner. PR 68 passed its checks and is being released to staging |
 | 24 Dec, 10:59 | **ERPNext's production update is finished** (its page): PIM 0.30.0 and Bridge 0.23.0 run there since 10:44, all checks passed. The first 29 launch products are being loaded into the production PIM for approval, without prices yet; nothing reaches us from that step. Next in the order: Matlao's release, on the owner's approval. PR 68 (project knowledge base, documents) is merged (`c6a8700`) and is on its way to staging |

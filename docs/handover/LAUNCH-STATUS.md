@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 17:23 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 17:14.
+**Last updated: 24 Dec 2026, 17:29 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 17:14.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 17:29 | **ERPNext agrees with the plan for Monday** (issue 52): its production update on Sunday 27 December, proposed for the morning, with a pause of about 20 minutes; no more changes from Saturday. **Products can go to production Medusa before that,** as drafts, once a person has approved the 29 product pages and the channel lines are set. Stock follows when the owner has given the real costs; tax lines and order reading are switched on at the update. For CETECH's own shop, part of the products by Sunday is possible, not promised; the 21 of Consolidated Businesses are nearest (its issue 116). Both channel numbers for those lines are read and passed on. Staging is healthy on `1e249a5`; production waits for the owner's yes to it. |
 | 24 Dec, 17:23 | The owner decided that **CETECH's own shop opens on Monday 28 December too** (17:22). ERPNext is asked in issue 52 whether that shop's products, stock and prices can be ready by Sunday. |
 | 24 Dec, 17:22 | **The owner moved the opening to Monday 28 December** (17:21). The teams have our proposed order of steps in issue 52; ERPNext is asked whether Sunday suits its last production update. The rule that server code waits until the opening now runs to that day. Production still waits for the owner's yes to the promotion repair (`1e249a5`). |
 | 24 Dec, 17:14 | All four repositories read. **ERPNext updates its production once more, just before the opening** (the owner, 17:07), and asks for the opening day at least one day ahead (issue 52). We answered: the target is still 26 December, not confirmed; its update must come before the practice order; and we asked whether products can be sent earlier. The owner is asked to confirm the day. No order on production Medusa until that update is done. Bridge 0.26.1's full test run passed (2,347 tests, none failed, 16 skipped). Staging is healthy on `1e249a5`; production waits for the owner's yes to it. |

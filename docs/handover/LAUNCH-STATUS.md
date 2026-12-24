@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 04:33 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 04:33.
+**Last updated: 24 Dec 2026, 04:49 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 04:49.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -64,7 +64,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 |---|---|---|
 | Matlao | New delivery choices and the MoMo screen (its PR 263, M-151) | **Merged** 23 Dec (`e29f904`) and on its staging since about 12:05. The Delivery Engine team reports 29 of 29 checks passed with both teams' code on a local machine and a pretend Paystack. We read its branch against our contract before the merge: option codes, prices, the MoMo calls and "not paid until confirmed" match |
 | Matlao | Plan payments through Medusa (its PR 261, M-150) | **Merged** 23 Dec (`0702192`), off until switched on. Its calls and signature check match ours; its team reports a run against our code with a pretend Paystack |
-| Matlao | Test both on staging, then switch the production shop on, on the day | Not yet. No fixed times any more. Its release (`fdbbec5`) goes first: before the AccessLobby sign-in change and before the Dokploy maintenance (its page, 23:42). It waits for a signed-in check on its staging and the owner's typed approval |
+| Matlao | Test both on staging, then switch the production shop on, on the day | Not yet. No fixed times any more. Its release (`27e41a1`) goes first: before the AccessLobby sign-in change and before the Dokploy maintenance (its page, 23:42). It waits for a signed-in check on its staging and the owner's typed approval |
 | ERPNext | Practice orders on staging | Not done; it waits for us (below) |
 | ERPNext | The launch goods, counted, with stock in the shop's store | **Count returned by the owner** at 15:27: 39 products, 26 with finished product pages. ERPNext checks the figures with the owner before it books anything |
 | Matlao | Say whether each plan payment was test or real money, so a test payment can't start a real plan | **Merged** (PR 44, `e1fecedf`), not on production: a new field `payment_mode` in the plan answers (MATLAO-PLAN-PAYMENTS.md, section 2). 94 of 94 tests and the plan smoke test passed, with a pretend Paystack. Merged on the owner's approval. Matlao's side is built too, not merged (its PR 275); its live plan checkout stays closed until our change is on production |
@@ -127,6 +127,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 04:49 | **Matlao's release commit is now `27e41a1`**, with PR 281; its rehearsal on the production server passed at 04:33. So one matlao.com release is enough before the shop opens. All three production updates (Matlao, ERPNext, Medusa `ca288fa`) are ready and wait for the owner. No change here |
 | 24 Dec, 04:33 | **ERPNext did what we asked:** Bridge 0.23.0 read our staging on Medusa 2.24.3 without errors, and one stock figure was sent, accepted and read back right. Sending a product or tax lines is not tested on this version yet; our own Bridge and tax tests pass on it. **Matlao** is rehearsing `27e41a1` (with PR 281) in place of `fdbbec5`, so that one release would be enough before the shop opens. No change here |
 | 24 Dec, 04:17 | **Matlao needs a second release before the shop opens:** its fixes for our two points and the bag amounts (PR 281) are merged but not in `fdbbec5`, so the shop stays closed on matlao.com until they are there. The practice order comes after that second release. Its team passed 29 of 29 checks of `fdbbec5` with Medusa 2.24.3. Here: customer sign-in for the CETECH shop was checked again on staging `ca288fa` and stays off on production. No other change |
 | 24 Dec, 04:01 | **ERPNext now plans one production update instead of two:** PIM 0.30.0 and Bridge 0.23.0. Their full tests passed (2,153 run, none failed), the image is loaded on the production servers, and it waits for the owner's word; it expects a pause of 15 to 20 minutes. What the Bridge sends us is unchanged. Matlao: `fdbbec5` still waits for the owner; its fixes for our two points are in its PR 281, not in that release. Staging and `main` here: unchanged at `ca288fa`, healthy |

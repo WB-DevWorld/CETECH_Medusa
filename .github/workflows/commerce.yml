@@ -153,7 +153,9 @@ jobs:
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-sellers.mjs
           # The ordinary cedi checkout is the same with the dollar region there. It checks the shop as on
           # staging, without CETECH (CM-028), which the Bridge checks above had put back; then put it back again.
-          COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=remove pnpm exec medusa exec ./src/scripts/channel-company.ts
+          # It sells there without its location, and a seed doesn't link it: the check wants cb's choices only.
+          COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=seller pnpm exec medusa exec ./src/scripts/channel-company.ts
+          pnpm seed > /dev/null
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-checkout.mjs
           COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=add pnpm exec medusa exec ./src/scripts/channel-company.ts
       - name: A shop's signed-in customers, their orders and addresses (CM-036)

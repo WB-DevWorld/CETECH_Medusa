@@ -70,6 +70,8 @@ Where this differs from "Our answer" below, this is the newer word. Tested means
 
 **To switch on, on staging first:** the ERPNext team confirms the fields and that the Bridge accepts two regions; `add-company.ts` for `intl` without `SELL_ON`; `dollars.ts`; `intl`'s tax lines; then `cetech_sellers` on one product.
 
+**Several sellers in cedis on Matlao, on staging:** `COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=seller` with `channel-company.ts`. It adds CETECH Ghana to the channel's `channel_companies` and leaves its stock location linked to no channel. Don't type it into the store's metadata by hand: the next seed would then link the location, and baskets could be split again. `ACTION=remove` undoes it.
+
 ## Our answer
 
 *First written at 02:20, before the build.*

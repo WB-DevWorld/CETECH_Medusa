@@ -6,7 +6,7 @@ import {
   linkSalesChannelsToStockLocationWorkflow,
 } from "@medusajs/medusa/core-flows"
 import { DELIVERY_SERVICES, GHANA, SHOP } from "./ghana"
-import { type ChannelCompanies, channelIdsFor, renamedCompany, renamedOptionCode } from "./channels"
+import { type ChannelCompanies, channelIdsFor, UNLINKED_KEY, renamedCompany, renamedOptionCode } from "./channels"
 export type { ChannelCompanies }
 
 /** A company of ERPNext whose products this Medusa sells. Any number may be added. */
@@ -24,7 +24,7 @@ export async function channelCompanies(container: MedusaContainer): Promise<Chan
 /**
  * Makes the company's stock location (its ERPNext warehouse and cost centre in metadata, which
  * the Bridge puts on that company's Sales Orders and payments), links it to the
- * channels whose setting lists the company, and gives it delivery and pickup. Safe to run
+ * channels whose setting lists the company (not where it sells unlinked, CM-037), and gives it delivery and pickup. Safe to run
  * again: nothing is made twice.
  */
 export async function ensureCompany(
@@ -58,7 +58,9 @@ export async function ensureCompany(
 
   const { data: located } = await query.graph({ entity: "stock_location", fields: ["id", "sales_channels.id", "fulfillment_sets.id", "fulfillment_sets.type"], filters: { id: location.id } })
   const linked = new Set(((located[0]?.sales_channels ?? []) as { id: string }[]).map((c) => c.id))
-  const add = channelIdsFor(company.code, setting).filter((id) => !linked.has(id))
+  const [store] = await container.resolve(Modules.STORE).listStores()
+  const unlinked = (store.metadata?.[UNLINKED_KEY] as ChannelCompanies | undefined) ?? {}
+  const add = channelIdsFor(company.code, setting, unlinked).filter((id) => !linked.has(id))
   if (add.length) await linkSalesChannelsToStockLocationWorkflow(container).run({ input: { id: location.id, add } })
 
   // Option names carry the company, so Matlao can show only the options of the companies in a basket.

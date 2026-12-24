@@ -17,7 +17,7 @@ The launch on 26 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATU
 - Staff guide for manual MoMo and the delivery cut-offs (STAFF-GUIDE-MOMO-AND-DELIVERY.md) and the staging test for both (STAGING-TEST-DELIVERY-AND-MOMO.md): written 23 Dec, not yet run.
 - Manual Mobile Money (CM-033, MANUAL-MOMO.md): built. Waits for the owner's MoMo account settings, the seed run again, and the Matlao team's waiting screen. Staff check payments under MoMo payments in the admin. 23 Dec review fixes: the compose files pass the MOMO_ settings; checking hours 8:30 am to 5:00 pm, Monday to Saturday, with proof after 4:00 pm promised by 9:30 am the next checking day. Matlao must treat a MoMo order as paid only once confirmed.
 
-- Customer sign-in for the CETECH shop (CM-036, SHOP-SIGN-IN.md): built, off until `SHOP_SIGN_IN_KEYS` is set. Waits for the owner's yes, then a real sign-in on staging with the shop's team.
+- Customer sign-in for the CETECH shop (CM-036, SHOP-SIGN-IN.md): on at staging since 24 Dec; on production the code is there, switched off. Waits for a full sign-in and order on staging by the shop's team, then the shop's production key and the owner's typed yes.
 - Several sellers and US dollars (CM-037, SELLERS-AND-CURRENCIES.md): planned; Medusa's side is being built switched off. Waits for the ERPNext team's final fields and answers, and for the owner's choice of how dollar orders are paid. Not part of 26 December.
 - Staging releases only after green checks, with rollback: waits for the owner's set-up (CONTINUOUS-DELIVERY.md).
 - Watching production from the staging server: waits for `WATCH_PUBLIC_URL` on staging (MONITORING.md).

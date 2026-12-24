@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 10:11 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 10:09.
+**Last updated: 24 Dec 2026, 10:14 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 10:09.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -70,8 +70,8 @@ Production deploys whatever is newest on `main`, and `ca288fa` is the server cod
 | What | State |
 |---|---|
 | Several sellers and US dollars, switched off (PR 54) | Built, draft. Other teams' parts are off as well |
-| Two more addresses for the Bridge's key (`/shipments`, `/mark-as-delivered`) | Planned. The Bridge's side is merged and off |
-| A mistyped email address at Paystack answers 500 instead of a clear message | Planned |
+| Two more addresses for the Bridge's key (`/shipments`, `/mark-as-delivered`) | **Built** (`7de7fa9` on the status branch), tested with the Bridge's key on a local server: shipped with a tracking number, then delivered; cancelling stays refused. The Bridge's side is merged and off |
+| A mistyped email address at Paystack answers 500 instead of a clear message | **Built** (`7de7fa9`), tested locally with a pretend Paystack: a clear 400 for a shop basket and for a plan |
 | Types for Node 26 (Dependabot PR 30) | Waits until our servers change Node, not for the opening |
 
 ## Decisions that steer this work
@@ -162,6 +162,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 10:14 | Two pieces built ahead for after the opening: the Bridge may mark an order shipped and delivered, and an email address that Paystack refuses gets a clear answer. 118 of 118 unit tests, the Bridge test and the payment test passed locally. **To ERPNext and the Bridge: your setting for shipped and delivered can go on once we say this is on production.** This page is now also copied to the local folder |
 | 24 Dec, 10:11 | The owner asked again for piece-by-piece merging and one living record, the same on GitHub and in the local folder. This page now lists next steps, decisions, blockers, and work held until the opening with the reason |
 | 24 Dec, 10:09 | PRs 61 (`573801e`), 65 and 66 are merged: documents and a speed test script, no server code. Staging runs `573801e` and rebuilds for the other two; production stays on `ca288fa`. Matlao has recorded that our servers are ready; its release `27e41a1` is next in the order and waits for the owner, as does ERPNext's update. **To Matlao: production has `payment_mode` since 09:49, and we will tell you here when products are published there** |
 | 24 Dec, 09:56 | **Medusa production is updated and tested:** `ca288fa` on all three servers since 09:49, on the owner's yes. Repeated crash test passed: longest pause 30 seconds, 441 of 441 confirmed baskets kept. 0 orders. Not tested there: a paid checkout. `main` can move again; until the opening we merge only documents and check scripts. **For ERPNext and Matlao: Medusa is ready for your production updates**, one at a time, on the owner's word |

@@ -45,10 +45,11 @@ The servers are equal, not one job each, because then losing any one is the same
 | Server with the main database crashed and stayed away about 2 minutes; another took over | 26 s | 30 s | 393 of 393 |
 | The new main server crashed and restarted at once; it carried on as the main one | 17 s | 19 s | 539 of 539 |
 | Third server (a database copy, also the main Redis) crashed and stayed away about 2 minutes | none | 12 s | 462 of 462 |
+| After the update to Medusa 2.24.3 (ca288fa): server with the main database crashed and stayed away about 2 minutes; another took over | 25 s | 30 s | 441 of 441 |
 
-- Every server rejoined without help. Afterwards all ten services ran on each, and all three databases held the same 1,128 baskets (test baskets; they are still there).
+- Every server rejoined without help. Afterwards all ten services ran on each, and all three databases held the same baskets (1,628 test baskets after the last test; they are still there).
 - A volume backup was fetched back from the off-site bucket and restored into a throwaway database: all 153 tables.
-- **Found:** the watcher waited 5 minutes after a restart before its first look, and only the main server's watcher speaks, so the third loss was not reported. It now waits 1 minute.
+- **Found:** the watcher waited 5 minutes after a restart before its first look, and only the main server's watcher speaks, so the third loss was not reported. It now waits 1 minute, and the last test's loss, takeover and return were all in its log.
 - **Found:** after a crash `docker logs --since` can stop at the damaged line. Use `docker logs --tail 50`.
 
 **Not covered:** a real alert channel; the private network cut, or a wiped disk, on the real servers (both only rehearsed, below); a real Paystack payment during a takeover; uploads to a real bucket; heavy traffic; a shopper outside the provider's network.
@@ -98,7 +99,7 @@ Until the switch, the new servers hold the Paystack **test** key and no `BRIDGE_
 ## Everyday
 
 - **See who is in charge** (`postgres` container of any server): `patronictl -c /tmp/patroni.yml list`
-- **Update Medusa:** deploy one server, wait until its `medusa` is healthy, then the next. Deploy the one holding the main database last.
+- **Update Medusa:** deploy one server, wait until its `medusa` is healthy, then the next. Deploy the one holding the main database last. A deploy only restarts services whose image or settings changed, so after a change to a file under `ops/cluster/`, restart the service that reads it (`watch`, `caddy`, `haproxy`). Check the version with `git rev-parse HEAD` in the service's code folder: `/release` names the commit on staging only.
 - **Move the main database on purpose:** `patronictl -c /tmp/patroni.yml switchover`
 - **Alerts** (`watch` service, to `ALERT_WEBHOOK_URL`): a server or part missing, TAKEN OVER, a copy stopped or behind, no second copy confirming saves, disk, dumps, and FIXED. Treat a missing server as work for the same day: until it is back, a second loss stops the shop.
 

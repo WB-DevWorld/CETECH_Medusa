@@ -1,6 +1,6 @@
 # What the owner must decide or do for the launch
 
-For 26 December 2026. Rewritten 23 Dec; the list for 19 Dec is in the Git history. ⛔ means the shop cannot launch without it. The steps themselves are in [LAUNCH-26-DECEMBER.md](LAUNCH-26-DECEMBER.md).
+For Monday 28 December 2026 (moved from the 26th by the owner on 24 Dec). Rewritten 23 Dec; the list for 19 Dec is in the Git history. ⛔ means the shop cannot launch without it. The steps themselves are in [LAUNCH-26-DECEMBER.md](LAUNCH-26-DECEMBER.md).
 
 ## Settled
 

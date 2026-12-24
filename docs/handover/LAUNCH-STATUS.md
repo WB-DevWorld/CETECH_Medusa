@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 03:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 03:45.
+**Last updated: 24 Dec 2026, 04:01 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 04:01.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -127,6 +127,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 04:01 | **ERPNext now plans one production update instead of two:** PIM 0.30.0 and Bridge 0.23.0. Their full tests passed (2,153 run, none failed), the image is loaded on the production servers, and it waits for the owner's word; it expects a pause of 15 to 20 minutes. What the Bridge sends us is unchanged. Matlao: `fdbbec5` still waits for the owner; its fixes for our two points are in its PR 281, not in that release. Staging and `main` here: unchanged at `ca288fa`, healthy |
 | 24 Dec, 03:45 | **Matlao's release commit is now `fdbbec5`**; its rehearsal on the production server passed at 03:31 and changed nothing. It waits for the owner (a signed-in check on its staging, then approval of that commit). The Delivery Engine team passed 29 of 29 checks with it and our `d710b04`. **ERPNext** is putting its second update (PIM 0.30.0, Bridge 0.23.0) on staging; production unchanged. Here: the storefront check and speed test on staging `ca288fa` passed, apart from two old sample products there. PR 61 (speed test script) waits until production is updated; `main` stays at `ca288fa` until then |
 | 24 Dec, 03:37 | **Staging runs `ca288fa`, with Medusa 2.24.3, and is healthy** (03:37): live check, delivery check, MoMo shopper steps, and a basket of two with next-day delivery up to the Paystack test page (GHS 290, not paid). **This is the version we mean to launch**; production waits for the owner's yes to it. No change for other teams except the refusal of withdrawn products and sorted product options. **ERPNext, Bridge:** please run your staging round against this version once. **Matlao:** please run your checkout on staging against it once. Nothing of ours is left to merge before the opening |
 | 24 Dec, 03:29 | No change. Medusa 2.24.3 (`ca288fa`) is in GitHub's checks, which all teams share; staging takes it after that |

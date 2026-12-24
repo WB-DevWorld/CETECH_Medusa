@@ -12,10 +12,10 @@ const off = (res: MedusaResponse) => res.status(404).json({ type: "not_found", m
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const region = await dollarRegion(req.scope)
   if (!region) return off(res)
-  res.json({ rate: region.metadata?.[RATE_KEY] ?? null })
+  res.json({ exchange_rate: region.metadata?.[RATE_KEY] ?? null })
 }
 
-// POST /admin/bridge/rate {from: "usd", to: "ghs", rate: "12.50", date: "2026-12-24", source}
+// POST /admin/bridge/exchange-rate {from: "usd", to: "ghs", rate: "12.50", date: "2026-12-24", valid_until: "2026-12-27", source}
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
   let sent
   try {
@@ -28,9 +28,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   if (!region) return off(res)
   const held = region.metadata?.[RATE_KEY]
   const change = rateChange(held, sent)
-  if (change === "older") return res.status(409).json({ type: "conflict", message: "Medusa already holds the rate of a later day.", rate: held })
+  if (change === "older") return res.status(409).json({ type: "conflict", message: "Medusa already holds the rate of a later day.", exchange_rate: held })
   if (change === "new") {
     await updateRegionsWorkflow(req.scope).run({ input: { selector: { id: region.id }, update: { metadata: { ...(region.metadata ?? {}), [RATE_KEY]: sent } } } })
   }
-  res.json({ changed: change === "new", rate: sent })
+  res.json({ exchange_rate: sent, changed: change === "new" })
 }

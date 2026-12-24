@@ -19,11 +19,11 @@ test("the shop and the currency decide the seller (CM-036)", () => {
 })
 
 test("without the field nothing changes; a broken field sells nothing", () => {
-  for (const m of [undefined, null, {}, { company: "cb" }, { cetech_sellers: null }]) assert.equal(sellerOf(m, "sc_m", "ghs"), undefined)
-  for (const v of ["x", [], {}, { sc_m: [] }, { sc_m: { ghs: "cb" } }, { sc_m: { ghs: { company: 5 } } }, { sc_m: { ghs: { company: "a b" } } }]) {
+  for (const m of [undefined, null, {}, { company: "cb" }, { cetech_sellers: null }, { cetech_sellers: {} }]) assert.equal(sellerOf(m, "sc_m", "ghs"), undefined)
+  for (const v of ["x", [], { sc_m: [] }, { sc_m: { ghs: "cb" } }, { sc_m: { ghs: { company: 5 } } }, { sc_m: { ghs: { company: "a b" } } }]) {
     assert.equal(sellerOf({ cetech_sellers: v }, "sc_m", "ghs"), null)
   }
-  assert.equal(sellerOf({ cetech_sellers: {} }, "constructor", "name"), null)
+  assert.equal(sellerOf({ cetech_sellers: { sc_m: {} } }, "constructor", "name"), null)
 })
 
 test("the server's seller replaces whatever the storefront sent", () => {
@@ -31,7 +31,7 @@ test("the server's seller replaces whatever the storefront sent", () => {
   assert.deepEqual(stampedMetadata(null, cb), { cetech_seller: cb })
   assert.equal(stampedMetadata({ cetech_seller: { company_name: cb.company_name, company: "cb" } }, cb), null)
   assert.deepEqual(stampedMetadata({ cetech_seller: { ...cb, extra: 1 } }, cb), { cetech_seller: cb })
-  assert.deepEqual(stampedMetadata({ owner: "o", cetech_seller: intl }, undefined), { owner: "o" })
+  assert.deepEqual(stampedMetadata({ owner: "o", cetech_seller: intl }, undefined), { owner: "o", cetech_seller: "" })
   assert.equal(stampedMetadata({ owner: "o" }, undefined), null)
   assert.equal(stampedMetadata(null, null), null)
   assert.equal(companyOnLine({ cetech_seller: intl }), "intl")
@@ -46,11 +46,11 @@ test("a line with its own seller uses that seller's rate, any other line keeps M
   assert.equal(ratesForLine("l1", picked, undefined), picked)
 })
 
-const day = { from: "usd", to: "ghs", rate: "12.50", date: "2026-12-24", source: "ERPNext" }
+const day = { from: "usd", to: "ghs", rate: "12.50", date: "2026-12-24", valid_until: "2026-12-27", source: "ERPNext" }
 test("the daily rate is checked, and an older day never replaces a newer one", () => {
   assert.deepEqual(parseRate({ ...day, from: "USD", rate: " 12.50 " }, "2026-12-24"), day)
   for (const bad of [null, [], { ...day, rate: 12.5 }, { ...day, rate: "0" }, { ...day, rate: "-1" }, { ...day, rate: "1e3" }, { ...day, rate: "12,5" }, { ...day, from: "ghs", to: "usd" },
-    { ...day, date: "2026-12-25" }, { ...day, date: "2026-02-30" }, { ...day, date: "24/12/2026" }, { ...day, source: "" }, { ...day, extra: 1 }]) {
+    { ...day, date: "2026-12-25" }, { ...day, date: "2026-02-30" }, { ...day, date: "24/12/2026" }, { ...day, valid_until: undefined }, { ...day, valid_until: "2026-12-23" }, { ...day, source: "" }, { ...day, extra: 1 }]) {
     assert.throws(() => parseRate(bad, "2026-12-24"), RateError)
   }
   assert.equal(rateChange(undefined, day as never), "new")
@@ -66,6 +66,6 @@ test("a new address replaces the whole old one", () => {
 })
 
 test("the Bridge's key may set the rate, never a region", () => {
-  assert.equal(bridgeMayCall("POST", "/admin/bridge/rate", day).allowed, true)
+  assert.equal(bridgeMayCall("POST", "/admin/bridge/exchange-rate", day).allowed, true)
   assert.equal(bridgeMayCall("POST", "/admin/regions/reg_1", {}).allowed, false)
 })

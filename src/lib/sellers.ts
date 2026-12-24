@@ -13,12 +13,13 @@ const has = (o: object, key: string) => Object.prototype.hasOwnProperty.call(o, 
 const COMPANY = /^[a-z0-9][a-z0-9_-]{0,39}$/
 
 /**
- * undefined: the variant has no `cetech_sellers`, so today's rules apply.
+ * undefined: the variant has no `cetech_sellers`, or an empty one (the Bridge's "switched off"), so today's rules apply.
  * null: it has the field, but nobody (or nobody we can read) sells it in this shop and currency.
  */
 export function sellerOf(variantMetadata: unknown, channelId: string | null | undefined, currency: string | null | undefined): Seller | null | undefined {
   if (!isObject(variantMetadata) || variantMetadata[SELLERS_KEY] === undefined || variantMetadata[SELLERS_KEY] === null) return undefined
   const all = variantMetadata[SELLERS_KEY]
+  if (isObject(all) && !Object.keys(all).length) return undefined
   if (!isObject(all) || !channelId || !currency) return null
   const shop = has(all, channelId) ? all[channelId] : null
   const code = currency.toLowerCase()
@@ -38,8 +39,8 @@ export function stampedMetadata(current: Record<string, unknown> | null | undefi
   const held = current?.[SELLER_KEY]
   if (!seller) {
     if (held === undefined || held === null) return null
-    const { [SELLER_KEY]: _gone, ...rest } = current ?? {}
-    return rest
+    // Medusa merges metadata: only an empty string takes a key away.
+    return { ...(current ?? {}), [SELLER_KEY]: "" }
   }
   if (isObject(held) && held.company === seller.company && held.company_name === seller.company_name && Object.keys(held).length === 2) return null
   return { ...(current ?? {}), [SELLER_KEY]: seller }

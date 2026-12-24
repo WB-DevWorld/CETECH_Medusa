@@ -55,8 +55,8 @@ export const BRIDGE_RULES: readonly Rule[] = [
   rule("GET", "bridge/tax-lines", "read back the tax lines Medusa holds for each company"),
   rule("POST", "bridge/tax-lines", "set one company's tax lines from ERPNext"),
   // The day's dollar rate (CM-036). The key never gets POST regions: that also changes countries and payment methods.
-  rule("GET", "bridge/rate", "read back the dollar rate Medusa holds"),
-  rule("POST", "bridge/rate", "set the day's dollar rate from ERPNext"),
+  rule("GET", "bridge/exchange-rate", "read back the dollar rate Medusa holds"),
+  rule("POST", "bridge/exchange-rate", "set the day's dollar rate from ERPNext"),
 ]
 
 const PRODUCT_UPDATE = new RegExp(`^/admin/products/${id("prod")}$`)

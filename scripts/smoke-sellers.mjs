@@ -39,13 +39,13 @@ check(payment_providers.length === 0, "the dollar region has no payment method, 
 
 // The daily rate, with the Bridge's key.
 const today = new Date().toISOString().slice(0, 10), yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10)
-const rate = { from: "usd", to: "ghs", rate: "12.50", date: today, source: "smoke test" }
-let r = await call("/admin/bridge/rate", rate, { bridge: true })
-check(r.rate.rate === "12.50", "the Bridge's key sets the daily rate")
-r = await call("/admin/bridge/rate", rate, { bridge: true })
+const rate = { from: "usd", to: "ghs", rate: "12.50", date: today, valid_until: today, source: "smoke test" }
+let r = await call("/admin/bridge/exchange-rate", rate, { bridge: true })
+check(r.exchange_rate.rate === "12.50", "the Bridge's key sets the daily rate")
+r = await call("/admin/bridge/exchange-rate", rate, { bridge: true })
 check(r.changed === false, "the same rate again changes nothing")
-check((await raw("/admin/bridge/rate", { ...rate, date: yesterday }, { bridge: true })).status === 409, "yesterday's rate does not replace today's")
-check((await raw("/admin/bridge/rate", { ...rate, rate: 12.5 }, { bridge: true })).status === 400, "a rate that is not text is refused")
+check((await raw("/admin/bridge/exchange-rate", { ...rate, date: yesterday }, { bridge: true })).status === 409, "yesterday's rate does not replace today's")
+check((await raw("/admin/bridge/exchange-rate", { ...rate, rate: 12.5 }, { bridge: true })).status === 400, "a rate that is not text is refused")
 check((await call(`/store/regions/${usd.id}`)).region.metadata.cetech_rate.date === today, "the shops can read the rate")
 check((await raw(`/admin/regions/${usd.id}`, { name: "x" }, { bridge: true })).status === 403, "the Bridge's key can't change a region")
 
@@ -93,6 +93,10 @@ try {
   p = await read(p.id)
   check(seller(p.items[0]) === undefined && near(p.tax_total, 20), "a product without cetech_sellers is left as before")
 
+  await call(`/store/carts/${p.id}/line-items/${p.items[0].id}`, { quantity: 1, metadata: { cetech_seller: { company: "fake" }, owner: "kingsales" } })
+  p = await read(p.id)
+  check(seller(p.items[0]) === undefined && p.items[0].metadata.owner === "kingsales", "a false seller on such a product is taken off")
+
   // Dollars, with an address in Ghana.
   let d = await cart(usd, "gh", [{ variant_id: both, quantity: 1 }])
   d = await read(d.id)
@@ -115,14 +119,37 @@ try {
   await call(`/store/carts/${c.id}/delivery-address`, address("us"))
   let away = await read(c.id)
   check(near(away.total, 120) && near(away.tax_total, 0) && away.shipping_methods.length === 0, "a cedi basket to another country: same price, no Ghana tax, no Ghana delivery choice")
+  const choices = async (id) => (await call(`/store/shipping-options?cart_id=${id}`)).shipping_options.map((o) => o.type.code)
+  check((await choices(c.id)).length === 0, "delivery choices read after the address step follow the new country: none abroad today")
+  check((await raw(`/store/carts/${c.id}/complete`, {})).status >= 400, "so a cedi basket for another country can't become an order")
   await call(`/store/carts/${c.id}/delivery-address`, address("gh"))
   check(near((await read(c.id)).tax_total, 20), "back to Ghana: the tax is back")
+  check((await choices(c.id)).includes("cb-pickup"), "and so are the delivery choices")
 
   // Changing the basket to dollars changes the seller (the shop is told to start a new basket instead).
   await call(`/store/carts/${p.id}/line-items/${p.items[0].id}`, null, { method: "DELETE" })
   await add(p.id, both)
   await call(`/store/carts/${p.id}`, { region_id: usd.id })
   check(seller((await read(p.id)).items[0]) === "intl", "a basket moved to dollars moves to the dollar seller")
+
+  // The Bridge changes the sellers while a basket is open: checked again when the payment starts.
+  const moving = await product("moving", { cetech_sellers: { [shop.id]: { ghs: cb } } })
+  const m = await cart(ghs, "gh", [{ variant_id: moving, quantity: 1 }])
+  const { products: [holder] } = await call(`/admin/products?id=${made.at(-1)}&fields=id,variants.id`)
+  const sellers = (value) => call(`/admin/products/${holder.id}/variants/${moving}`, { metadata: { cetech_sellers: value } })
+  const { payment_collection: pay } = await call("/store/payment-collections", { cart_id: m.id })
+  const start = () => raw(`/store/payment-collections/${pay.id}/payment-sessions`, { provider_id: "pp_system_default" })
+  await sellers({ [shop.id]: { ghs: { company: "cetech", company_name: "CETECH Ghana" } } })
+  no = await start()
+  check(no.status === 400 && /^The seller of an item/.test(no.body.message) && seller((await read(m.id)).items[0]) === "cetech", "a seller changed since: the payment waits once and the basket gets the new seller")
+  check((await start()).status === 200, "the next try starts the payment")
+  await sellers({ [shop.id]: { usd: intl } })
+  no = await start()
+  check(no.status === 400 && /^Not sold in this shop/.test(no.body.message), "an item nobody sells here any more can't be paid for")
+  await sellers({})
+  no = await start()
+  check(no.status === 400 && /^The seller of an item/.test(no.body.message) && seller((await read(m.id)).items[0]) === undefined, "an empty cetech_sellers means switched off: the line loses its seller")
+  check((await start()).status === 200, "and it is sold as before")
 
   // Orders. The dollar region gets the pretend payment and a dollar delivery price for this test only.
   const order = async (id) => {

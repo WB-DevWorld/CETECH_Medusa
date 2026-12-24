@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 12:52 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 12:33.
+**Last updated: 24 Dec 2026, 12:58 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 12:33.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -168,6 +168,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 12:58 | The CETECH shop's test ended early, no order placed; staging tests may run again. The servers' thread is updating the three production servers from the newest `main` (`b5fb68a`) with the owner's yes, to switch on the alerts. `main` stays closed to merges until all three run the same commit. |
 | 24 Dec, 12:52 | Built for the CETECH shop at its request, tested locally and held until after the opening: a signed message for each of its new orders (`363a884`; 132 of 132 unit tests, 45 of 45 steps of the Bridge check). Production's backups were restored into a separate copy between 12:39 and 12:46: all 153 tables matched, live data unchanged (the servers' thread). Staging has the shop's new sign-in key since 12:37 and is healthy; still held for its test, 12:55 to 13:25. |
 | 24 Dec, 12:34 | **Staging and `main` are held still** for the CETECH shop's sign-in test, planned 12:55 to 13:25: no merges, releases or staging tests of ours until its team says it has ended. It places one Mobile Money order marked TEST that cancels itself. |
 | 24 Dec, 12:33 | PR 70 merged at 12:22 (`b5fb68a`, documents only); staging runs it. Read all four repositories. The Bridge team read its code against our new limits for categories and trade prices: it fits, not yet run together; both settings and packs stay off. Bridge 0.25.0 is merged for staging only and calls no address we had not seen. The CETECH shop's team reports its real sign-in on staging passed at 12:31 with a stand-in for Medusa; the order part waits for a setting on its side. Matlao: no sign-in on its staging finished yet, the owner has been asked what the page showed; its `main` is closed to merges until then. Production unchanged. |

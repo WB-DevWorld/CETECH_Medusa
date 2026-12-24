@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 14:41 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 14:33.
+**Last updated: 24 Dec 2026, 15:10 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 15:10.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -77,7 +77,7 @@ Production deploys whatever is newest on `main`, and `ca288fa` is the server cod
 | A signed message to the CETECH shop when one of its orders is placed (issue 67) | **Built** (`363a884` on the status branch), off until its address and secret are typed. Tested on a local server: one message for its own order, none for Matlao's, and a refusal there changes neither the order nor the Bridge's message |
 | A basket with a pack and its single piece sells no more than the stock (issue 63) | **Built** (`592031f` on the status branch). Looked at when a line is added or raised, and the whole basket again when a payment starts. Must be live before the Bridge sends packs |
 | Old backups were removed even while new ones failed (issue 74) | **Repaired** (`78f6eb3` on the status branch), tested with a failing dump. It changes a server script, so it waits. Until then, the alert for a dump that is too old covers it |
-| A customer who pays just as a promotion ends or runs out gets no order (issue 78, found by the CETECH shop's team) | **Repaired** on the status branch, tested on a fresh local server: used up, switched off, ended, deleted and over budget, 21 steps. Waits because production has no promotions, so the opening doesn't need it. **Until it is live: no promotions on production** |
+| A customer who pays just as a promotion ends or runs out gets no order (issue 78, found by the CETECH shop's team) | **Repaired** (`a3a80df` on the status branch), tested on a fresh local server: used up, switched off, ended, deleted and over budget, 21 steps. Waits because production has no promotions, so the opening doesn't need it. **Until it is live: no promotions on production** |
 | A mistyped email address at Paystack answers 500 instead of a clear message | **Built** (`7de7fa9`), tested locally with a pretend Paystack: a clear 400 for a shop basket and for a plan |
 | Deleting Mobile Money screenshots 90 days after the order closes (CM-039, the owner, 10:59) | **Built** (`d725d13` on the status branch), tested on a local database: closed orders' pictures go, open and recent ones stay, the transaction ID stays |
 | Types for Node 26 (Dependabot PR 30) | Waits until our servers change Node, not for the opening |
@@ -175,6 +175,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 15:10 | **New launch rule: no promotions on production** (issue 78, found by the CETECH shop's team). A customer who pays just as a promotion ends or runs out would pay and get no order. Production has none (checked 14:58), so nothing is wrong today. The repair is built and held (`a3a80df`). All held server code was tested together on a fresh local server: checkout 36, Mobile Money 29, Bridge 45, tax 20, plans 39 and promotions 21 steps, all passed, with a pretend Paystack. ERPNext is repairing its order reading (off on production today); its earlier test errors came from the test run itself. Merges to `main` stay on hold: staging still had 9.6 GB free at 15:00. |
 | 24 Dec, 14:41 | **Merges to `main` are on hold again:** the staging server had 9.6 GB free at 14:36 (reported by the ERPNext team), below our limit of 12 GB. Nothing for the opening needs a merge. Staging answers and runs 7686fe0; production is not on that server. The teams are agreeing on one way to keep it clear. |
 | 24 Dec, 14:33 | Read the other repositories: nothing changes for the launch. Two requests from the CETECH shop's team. **Issue 74**, old backups removed even while new ones fail: repaired and tested (`78f6eb3`), held until after the opening. **Issue 76**, finding a guest's order by number and phone: answered with a safer design, because as asked anyone could have read the whole order; waits for their answer. |
 | 24 Dec, 14:25 | Status run. Staging healthy on 7686fe0; no merge and no new server code. The order after the opening is agreed: our held code first, then PR 54 (now at 9cb8c5e) takes main in, then the owner's approval of its exact commit. ERPNext got its answer on PR 54. Until PR 54 is merged, nobody adds `cetech` to the Matlao shop's company list by hand: a later set-up run would link its stock location and could split baskets. |

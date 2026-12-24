@@ -75,6 +75,8 @@ services:
       # Left empty, none are sent and the Bridge reads orders hourly as before.
       BRIDGE_WEBHOOK_URL: ${BRIDGE_WEBHOOK_URL:-}
       BRIDGE_WEBHOOK_SECRET: ${BRIDGE_WEBHOOK_SECRET:-}
+      CETECH_ORDER_WEBHOOK_URL: ${CETECH_ORDER_WEBHOOK_URL:-}
+      CETECH_ORDER_WEBHOOK_SECRET: ${CETECH_ORDER_WEBHOOK_SECRET:-}
     expose: ["9000"]
     mem_limit: 1g
     depends_on:

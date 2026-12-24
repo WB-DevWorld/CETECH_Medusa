@@ -89,6 +89,9 @@ export function launchCheck(env: Env): LaunchCheck {
   if (env.MEDUSA_ALLOW_MANUAL_PAYMENT === "true") problems.push("MEDUSA_ALLOW_MANUAL_PAYMENT=true is refused on production: it would let orders through unpaid")
   if (env.MEDUSA_ALLOW_SAMPLES === "true") problems.push("MEDUSA_ALLOW_SAMPLES=true is refused on production: products come only from the Commerce Bridge")
   if (env.BRIDGE_WEBHOOK_URL && !env.BRIDGE_WEBHOOK_URL.startsWith("https://")) problems.push("BRIDGE_WEBHOOK_URL must be https on production")
+  const shopWebhook = env.CETECH_ORDER_WEBHOOK_URL?.trim()
+  const shopWebhookProblem = shopWebhook ? urlProblem("CETECH_ORDER_WEBHOOK_URL", shopWebhook) : undefined
+  if (shopWebhookProblem) problems.push(shopWebhookProblem)
   if (!env.ALERT_WEBHOOK_URL) warnings.push("ALERT_WEBHOOK_URL is empty: server errors are only in the log, nobody is told")
 
   return { production, problems, warnings }

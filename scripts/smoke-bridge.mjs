@@ -2,7 +2,8 @@
 // with the Bridge's own key: the reads of its connection test, a product made and priced, a
 // stock level made and set, an order placed in the shop, read back and fulfilled; and that the
 // key is refused everything else. With BRIDGE_WEBHOOK_SECRET set, it also listens on
-// WEBHOOK_PORT (default 9911) and checks the server's signed messages for that order.
+// WEBHOOK_PORT (default 9911) and checks the server's signed messages for that order. With
+// CETECH_ORDER_WEBHOOK_SECRET set too, it checks that CETECH's own shop hears of its orders, and only of those.
 // Usage:
 //   MEDUSA_URL=http://localhost:9000 MEDUSA_PUBLISHABLE_KEY=pk_... BRIDGE_SECRET_KEY=sk_... \
 //   MEDUSA_ADMIN_EMAIL=... MEDUSA_ADMIN_PASSWORD=... [BRIDGE_WEBHOOK_SECRET=...] node scripts/smoke-bridge.mjs
@@ -35,7 +36,9 @@ const asBridge = (path, options = {}) => call(path, { ...options, bridge: true }
 
 // Signed messages, if the server sends them here.
 const secret = process.env.BRIDGE_WEBHOOK_SECRET
+const shopSecret = process.env.CETECH_ORDER_WEBHOOK_SECRET
 const received = []
+const shopReceived = []
 let server
 if (secret) {
   server = createServer((req, res) => {
@@ -43,9 +46,10 @@ if (secret) {
     req.on("data", (c) => (body += c))
     req.on("end", () => {
       const ts = req.headers["x-medusa-timestamp"]
-      const expected = createHmac("sha256", secret).update(`${ts}.${body}`).digest("base64")
+      const forShop = req.url === "/shop"
+      const expected = createHmac("sha256", forShop ? shopSecret ?? "" : secret).update(`${ts}.${body}`).digest("base64")
       const genuine = expected === req.headers["x-medusa-signature"] && Math.abs(Date.now() / 1000 - Number(ts)) < 300
-      received.push({ genuine, topic: req.headers["x-medusa-topic"], event: JSON.parse(body) })
+      ;(forShop ? shopReceived : received).push({ genuine, topic: req.headers["x-medusa-topic"], event: JSON.parse(body) })
       res.writeHead(genuine ? 200 : 401).end()
     })
   }).listen(Number(process.env.WEBHOOK_PORT ?? 9911))
@@ -206,6 +210,33 @@ if (server) {
   check(mine.length > 0 && mine.every((r) => r.genuine), `signed messages for the order: ${mine.map((r) => r.topic).join(", ")}`)
   check(mine.some((r) => r.topic === "order.placed") && mine.some((r) => r.topic === "order.fulfillment_created"), "order.placed and order.fulfillment_created arrived")
   check(mine.every((r) => !JSON.stringify(r.event).includes("bridge-smoke@example.test")), "no customer email in the messages")
+  if (shopSecret) {
+    check(!shopReceived.some((r) => r.event.order?.id === orderId), "the CETECH shop hears nothing of a Matlao order")
+    const cetech = sales_channels.find((c) => c.name === "CETECH Next.js shop")
+    await asBridge(`/admin/products/${product.id}`, { method: "POST", body: { sales_channels: [{ id: channel.id }, { id: cetech.id }] } })
+    for (const other of stock_locations.filter((l) => l.id !== location.id)) await asBridge(`/admin/inventory-items/${itemId}/location-levels`, { method: "POST", body: { location_id: other.id, stocked_quantity: 5 } })
+    const { api_keys } = await call("/admin/api-keys?type=publishable&fields=id,token,revoked_at,*sales_channels&limit=100", { token })
+    const shopKey = api_keys.find((k) => !k.revoked_at && k.sales_channels.some((c) => c.id === cetech.id))
+    const atShop = async (path, body) => {
+      const res = await fetch(base + path, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", "x-publishable-api-key": shopKey.token }, body: body && JSON.stringify(body) })
+      const data = await res.json()
+      if (!res.ok) throw new Error(`${path} -> ${res.status} ${JSON.stringify(data).slice(0, 300)}`)
+      return data
+    }
+    const { cart: basket } = await atShop("/store/carts", { region_id: region.id, sales_channel_id: cetech.id, email: "bridge-smoke@example.test", shipping_address: { first_name: "Shop", last_name: "Smoke", address_1: "1 Test Road", city: "Accra", country_code: "gh", phone: "0200000000" } })
+    await atShop(`/store/carts/${basket.id}/line-items`, { variant_id: variant.id, quantity: 1 })
+    const { shipping_options: [option] } = await atShop(`/store/shipping-options?cart_id=${basket.id}`)
+    await atShop(`/store/carts/${basket.id}/shipping-methods`, { option_id: option.id })
+    const { payment_collection: due } = await atShop("/store/payment-collections", { cart_id: basket.id })
+    await atShop(`/store/payment-collections/${due.id}/payment-sessions`, { provider_id: "pp_system_default" })
+    const { order: shopOrder } = await atShop(`/store/carts/${basket.id}/complete`, {})
+    const about = (list) => list.filter((r) => r.event.order?.id === shopOrder.id)
+    for (let i = 0; i < 30 && !(about(shopReceived).length && about(received).length); i++) await new Promise((r) => setTimeout(r, 1000))
+    check(about(shopReceived).length === 1 && about(shopReceived)[0].genuine && about(shopReceived)[0].topic === "order.placed", "the CETECH shop gets one signed order.placed for its own order")
+    check(about(received).some((r) => r.genuine && r.topic === "order.placed"), "the Bridge gets its own message for that order too")
+    check(!JSON.stringify(about(shopReceived)).includes("bridge-smoke@example.test"), "no customer email in the shop's message")
+    await call(`/admin/orders/${shopOrder.id}/cancel`, { method: "POST", token, body: {} })
+  }
   server.close()
 }
 

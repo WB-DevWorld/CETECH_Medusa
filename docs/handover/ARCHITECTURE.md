@@ -69,6 +69,7 @@ Medusa's own Redis modules (events, workflows, cache, locks) are used when `REDI
 | Subscriber | What it does |
 |---|---|
 | `bridge-order-webhooks` | Signed messages to the Bridge. Off until set |
+| `shop-order-webhook` | The same signed message to CETECH's own shop when one of its orders is placed. Off until set |
 | `company-tax-rules` | Puts a new or changed product on its company's tax lines |
 | `matlao-plan-payments` | Tells Matlao a plan was paid, refunded or cancelled |
 | `matlao-tracking` | Reports sales Matlao sent here. Off until set |

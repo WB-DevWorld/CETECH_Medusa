@@ -87,6 +87,7 @@ Off until `MATLAO_PLANS_SECRET` is set. [Fields, states and answers](../handover
 | To | Setting | When | Safety |
 |---|---|---|---|
 | Commerce Bridge | `BRIDGE_WEBHOOK_URL` | An order is placed, cancelled, completed or archived; a fulfilment is made or cancelled; a payment is captured or refunded | HMAC-SHA256 over time and body, base64; 5-minute limit; 3 tries; no customer details |
+| CETECH's own shop | `CETECH_ORDER_WEBHOOK_URL` | An order is placed in its channel ([issue 67](https://github.com/WB-DevWorld/CETECH_Medusa/issues/67)) | As the Bridge's, with a secret of its own; no customer details |
 | Matlao, plans | `MATLAO_PLANS_WEBHOOK_URL` | A plan is paid, refunded or cancelled | The same signing; names only the invoice |
 | Matlao, tracking | `MATLAO_TRACKING_URL` | A buyer Matlao sent here orders, or is refunded | Bearer token |
 | Alert channel | `ALERT_WEBHOOK_URL` | Server errors, payments without an order, MoMo to check, a lost server | No customer details; the same error at most every 15 minutes |

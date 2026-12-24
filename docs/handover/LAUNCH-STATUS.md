@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 18:49 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 18:49.
+**Last updated: 24 Dec 2026, 19:05 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 18:49.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 19:05 | The older Dokploy's security update finished at 18:49 (AccessLobby's report), so that hold is over. Staging is healthy on `1e249a5`. Still no merges: production's update waits for the owner's yes, and from 19:20 the CETECH shop's team runs its signed-in test order on staging. |
 | 24 Dec, 18:49 | All four repositories read. The older Dokploy is being updated; ERPNext's production kept running (18:48, its page) and matlao.com answers. Everyone waits for "finished" before deploying. ERPNext has PIM 0.32.0 and Bridge 0.27.0 built for staging. Matlao is adding specifications, units, sale prices and condition to its product pages, for staging first. Staging Medusa answers on `1e249a5`; production waits for the owner's yes to it. |
 | 24 Dec, 18:33 | Status run, nothing new. Staging is healthy on `1e249a5`. No merges or releases from 18:40 until the older Dokploy's update is reported done. |
 | 24 Dec, 18:17 | All four repositories read. ERPNext prepares PIM 0.32.0 and Bridge 0.27.0 for staging, tonight after 20:00 if the shared server has room (8.9 GB free at 18:00, its reading), else tomorrow. Matlao: no change, both sites healthy. We merge nothing now: from 18:40 for the older Dokploy's update, and until production's update to `1e249a5`, which waits for the owner's yes. |

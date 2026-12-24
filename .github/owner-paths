@@ -9,6 +9,8 @@ src/api/
 src/lib/bridge-
 src/lib/basket-stock
 src/lib/channel-guard
+src/lib/order-rule
+src/lib/sold-as
 src/lib/company-tax
 src/lib/ghana-tax
 src/lib/tax-split

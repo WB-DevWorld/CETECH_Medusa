@@ -5,6 +5,8 @@ import { refreshCartItemsWorkflow } from "@medusajs/medusa/core-flows"
 import { bridgeMayCall, bridgeOwned, isBridgeKey, isBridgeUser, markBridgeMade } from "../lib/bridge-access"
 import type { BasketLine } from "../lib/basket-stock"
 import { refuseMoreThanStock } from "../lib/basket-stock-check"
+import { refuseOutsideChannel } from "../lib/channel-guard-check"
+import { refuseWrongAmount } from "../lib/order-rule-check"
 import { plansConfig } from "../lib/launch-checks"
 import { isMatlao } from "../lib/matlao-plans"
 import { shopOfChannel } from "../lib/paystack-reconcile"
@@ -117,20 +119,25 @@ export async function paystackShop(req: MedusaRequest, _res: MedusaResponse, nex
 }
 
 /**
- * Looks at the whole basket's stock once more when a payment starts (issue 63): goods can sell out,
- * or a pack and its single piece can share too little stock, after the lines were added. Refused
- * here, before the shopper pays, because afterwards there is money without goods.
+ * Looks at the whole basket once more when a payment starts, before the shopper pays, because afterwards
+ * there is money without goods. A product can be stopped, its amounts can change, goods can sell out, or a
+ * pack and its single piece can share too little stock (issue 63), all after the lines were added.
  */
-export async function startsWithinStock(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+export async function stillSold(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
   try {
     const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
     const { data: [collection] } = await query.graph({
       entity: "payment_collection",
-      fields: ["id", "cart.sales_channel_id", "cart.items.variant_id", "cart.items.quantity"],
+      fields: ["id", "cart.completed_at", "cart.sales_channel_id", "cart.items.variant_id", "cart.items.quantity"],
       filters: { id: req.params.id },
     })
-    const cart = (collection as { cart?: { sales_channel_id?: string | null; items?: BasketLine[] } | null } | undefined)?.cart
-    if (cart) await refuseMoreThanStock(req.scope, cart.sales_channel_id, cart.items ?? [])
+    const cart = (collection as { cart?: { completed_at?: unknown; sales_channel_id?: string | null; items?: BasketLine[] } | null } | undefined)?.cart
+    if (cart && !cart.completed_at) {
+      const lines = cart.items ?? []
+      await refuseOutsideChannel(req.scope, cart.sales_channel_id, lines.map((l) => l.variant_id), { gone: true })
+      await refuseWrongAmount(req.scope, lines)
+      await refuseMoreThanStock(req.scope, cart.sales_channel_id, lines)
+    }
     next()
   } catch (error) {
     next(error)
@@ -213,7 +220,7 @@ export default defineMiddlewares({
   routes: [
     { matcher: "/admin*", middlewares: [bridgeGuard] },
     { matcher: "/matlao*", middlewares: [matlaoGuard] },
-    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [startsWithinStock, offersStillStand, paystackShop] },
+    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [stillSold, offersStillStand, paystackShop] },
     ...["/store/products", "/store/products/:id", "/store/product-variants", "/store/product-variants/:id"].map((matcher) => (
       { matcher, methods: ["GET" as const], middlewares: [shopPrices] }
     )),

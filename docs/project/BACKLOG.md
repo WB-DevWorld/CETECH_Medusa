@@ -21,6 +21,8 @@ Work that is known, not started or not finished, in one list. It does not replac
 | Find a guest's order by its number and phone. **Built, held until after the opening** | [Issue 76](https://github.com/WB-DevWorld/CETECH_Medusa/issues/76) |
 | A customer who pays as a promotion ends gets no order. **Built, held until after the opening; no promotions on production before it is live** | [Issue 78](https://github.com/WB-DevWorld/CETECH_Medusa/issues/78) |
 | Sale prices for one shop only. **Built, held until after the opening** | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
+| Smallest amounts and steps, a last look before a payment, condition and warranty kept on the order. **Built on `claude/project-thread-5picsz`, held until after the opening** | [Agreed product kinds](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/contracts/PRODUCT_KINDS.md), steps 4 and 5 |
+| Refuse goods that may not be sold in the buyer's country, before payment. Waits for the PIM's field | The same page, P7 |
 | Trade prices for business customers | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
 | Mark a fulfilment shipped and delivered with the Bridge's key | Launch status, "What other teams need from us" |
 

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 14:25 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 14:10.
+**Last updated: 24 Dec 2026, 14:33 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 14:33.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -76,6 +76,7 @@ Production deploys whatever is newest on `main`, and `ca288fa` is the server cod
 | Categories and trade prices from the Bridge (issues 53 and 64, T5): nine more addresses for its key | **Built** (`9ed0185` on the status branch), tested with the Bridge's key on a local server. The key can only use customer groups, price lists and prices the Bridge made itself. The Bridge's side is on its `main`, off |
 | A signed message to the CETECH shop when one of its orders is placed (issue 67) | **Built** (`363a884` on the status branch), off until its address and secret are typed. Tested on a local server: one message for its own order, none for Matlao's, and a refusal there changes neither the order nor the Bridge's message |
 | A basket with a pack and its single piece sells no more than the stock (issue 63) | **Built** (`592031f` on the status branch). Looked at when a line is added or raised, and the whole basket again when a payment starts. Must be live before the Bridge sends packs |
+| Old backups were removed even while new ones failed (issue 74) | **Repaired** (`78f6eb3` on the status branch), tested with a failing dump. It changes a server script, so it waits. Until then, the alert for a dump that is too old covers it |
 | A mistyped email address at Paystack answers 500 instead of a clear message | **Built** (`7de7fa9`), tested locally with a pretend Paystack: a clear 400 for a shop basket and for a plan |
 | Deleting Mobile Money screenshots 90 days after the order closes (CM-039, the owner, 10:59) | **Built** (`d725d13` on the status branch), tested on a local database: closed orders' pictures go, open and recent ones stay, the transaction ID stays |
 | Types for Node 26 (Dependabot PR 30) | Waits until our servers change Node, not for the opening |
@@ -130,6 +131,7 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 | Bridge | **After the launch:** categories and trade prices (issues 53 and 64, T5) | Built and held, see above. Staging and production answer 403 until then, so both settings stay off |
 | CETECH shop | **After the launch:** order messages to customers by sales channel (issue 67) | Medusa sends none today. Not built, no date yet. The shop has its own order email, off; it needs our signed message, which is built and held |
 | CETECH shop | A basket with a pack and its single piece must not sell more than the stock (issue 63) | Built and held, see above. Packs of several units stay off until it is live |
+| CETECH shop | **After the launch:** find a guest's order by its number and phone (issue 76) | We will build it. We found that anyone could call it directly and then read the whole order, so we proposed that only the shop's server can ask, with a signed note. Waits for the shop team's answer |
 | ERPNext | On **production**: the plan company before it sends that company's tax lines (its runbook, part B, step 11) | Planned in LAUNCH-26-DECEMBER.md, part 2 |
 | Matlao | The seed on production before its new delivery choices go live | Planned in LAUNCH-26-DECEMBER.md, part 2 |
 
@@ -171,6 +173,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 14:33 | Read the other repositories: nothing changes for the launch. Two requests from the CETECH shop's team. **Issue 74**, old backups removed even while new ones fail: repaired and tested (`78f6eb3`), held until after the opening. **Issue 76**, finding a guest's order by number and phone: answered with a safer design, because as asked anyone could have read the whole order; waits for their answer. |
 | 24 Dec, 14:25 | Status run. Staging healthy on 7686fe0; no merge and no new server code. The order after the opening is agreed: our held code first, then PR 54 (now at 9cb8c5e) takes main in, then the owner's approval of its exact commit. ERPNext got its answer on PR 54. Until PR 54 is merged, nobody adds `cetech` to the Matlao shop's company list by hand: a later set-up run would link its stock location and could split baskets. |
 | 24 Dec, 14:10 | Read all four repositories. ERPNext put PIM 0.31.0 and Bridge 0.26.0 on **staging** at 13:43; 4 of its 1,407 Bridge tests ended in an error that it is looking into. Production stays on the versions whose tests all passed. Its request for several sellers on staging (PR 54) is for after the opening; a trial merge shows that PR 54 needs our held code first, then its own update. PR 75 (storage report) waits for the owner's yes. Matlao: the owner's sign-in check and the step for the pictures are still open. No change to Medusa staging or production. |
 | 24 Dec, 13:53 | No change to production or staging; staging is healthy on `7686fe0`. PR 75 is open: a read-only storage report with safety tests, no clean-up in it. |

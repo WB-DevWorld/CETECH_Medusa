@@ -19,7 +19,7 @@ The launch on 26 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATU
 
 - Customer sign-in for the CETECH shop (CM-036, SHOP-SIGN-IN.md): on at staging since 24 Dec; on production the code is there, switched off. Waits for a full sign-in and order on staging by the shop's team, then the shop's production key and the owner's typed yes.
 - Several sellers and US dollars (CM-037, SELLERS-AND-CURRENCIES.md): planned; Medusa's side is being built switched off. Waits for the ERPNext team's final fields and answers, and for the owner's choice of how dollar orders are paid. Not part of 26 December.
-- Staging releases only after green checks, with rollback: waits for the owner's set-up (CONTINUOUS-DELIVERY.md).
+- Staging releases only after green checks, and each is checked from outside since 24 Dec. Going back by itself after a failed release is built, and not proven on the real server.
 - Watching production from the staging server: waits for `WATCH_PUBLIC_URL` on staging (MONITORING.md).
 - Signed order messages to the Bridge: wait for `BRIDGE_WEBHOOK_URL` and `BRIDGE_WEBHOOK_SECRET`. The Bridge has a receiver since 0.15.2. Until then it reads orders hourly.
 - Matlao's plan payments (CM-032): built in Medusa, off until `MATLAO_PLANS_SECRET` is set. Matlao's side is merged, off (MATLAO-PLAN-PAYMENTS.md).
@@ -30,11 +30,11 @@ The launch on 26 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATU
 ## Next, in order
 
 1. **The launch on 26 December** (LAUNCH-26-DECEMBER.md; live state in LAUNCH-STATUS.md; the owner's list in LAUNCH-OWNER-TODO.md).
-2. **The safeguards' set-up** by the owner (CONTINUOUS-DELIVERY.md), then prove that a broken change cannot merge and that a failed staging release goes back.
+2. **After the opening: prove that a failed staging release goes back** (CONTINUOUS-DELIVERY.md). A change with failed checks can't merge since 24 Dec: GitHub marks it as blocked.
 3. **After the launch:** the held pull requests ([54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54), [30](https://github.com/WB-DevWorld/CETECH_Medusa/pull/30)), then the [backlog](../project/BACKLOG.md).
 
 ## Waiting for the owner
 
 - Everything in LAUNCH-OWNER-TODO.md.
 - Whether the Complicated Storefront project replaces CM-009 (this team builds the CETECH storefront).
-- The rest of the safeguards' set-up: steps 3 to 5 in [CONTINUOUS-DELIVERY.md](CONTINUOUS-DELIVERY.md). Steps 1 and 2 were done on 24 Dec.
+- The rest of the safeguards' set-up: step 5 in [CONTINUOUS-DELIVERY.md](CONTINUOUS-DELIVERY.md), the alerts and the watch on production. Steps 1 to 4 are done.

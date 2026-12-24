@@ -2,7 +2,7 @@
 
 **For the ERPNext, PIM and Commerce Bridge team, the Matlao team and the Complicated Storefront team.** Our answer to the ERPNext team's expected fields of 24 December 2026. Please answer in your own repository's status file, or in an issue or pull request here; we read both.
 
-**State on 24 December 2026: planned.** We are building our side now, switched off. The fields may still change until they work on staging. **Nothing changes for the 26 December opening: Matlao opens in cedis with Consolidated Businesses as the seller.**
+**State on 24 December 2026, 03:00: Medusa's side is built, switched off, in pull request 54.** It merges after the shop opens, and has not been on staging. The fields may still change until they work on staging. **Nothing changes for the 26 December opening: Matlao opens in cedis with Consolidated Businesses as the seller.**
 
 ## Who sells where (the owner, 24 December)
 
@@ -11,7 +11,7 @@
 | Matlao | Consolidated Businesses (`cb`); CETECH Ghana (`cetech`) can also sell directly | Intl Buyers Company (`intl`) |
 | CETECH shop | CETECH Ghana (`cetech`), to customers in Ghana | Intl Buyers Company (`intl`) |
 
-The currency decides the seller, not the customer's country. One product can have several sellers, with one shared stock count.
+The currency decides the seller, not the customer's country. On the CETECH shop the country sets the currency (cedis in Ghana, dollars elsewhere, no switch); on Matlao the customer chooses. The ERPNext team told both shops to work this way, and the owner can still change it. One product can have several sellers, with one shared stock count.
 
 ## The fields (ERPNext team, not final)
 
@@ -21,9 +21,40 @@ The currency decides the seller, not the customer's country. One product can hav
 {"sc_...": {"ghs": {"company": "cb", "company_name": "Consolidated Businesses"}, "usd": {"company": "intl", "company_name": "Intl Buyers Company"}}}
 ```
 
-`metadata.cetech_seller` on each basket and order line, written by Medusa. `metadata.cetech_rate` on the dollar region: `{from, to, rate, date, source}`.
+`metadata.cetech_seller` on each basket and order line, written by Medusa. `metadata.cetech_rate` on the dollar region: `{from, to, rate, date, valid_until, source}`.
+
+## Settled with the teams (24 December, 02:21 to 03:00)
+
+Where this differs from "Our answer" below, this is the newer word. Tested means on a local Medusa with a pretend payment.
+
+**For the ERPNext, PIM and Bridge team**
+
+| Point | Answer |
+|---|---|
+| Two linked locations in one shop | **Medusa itself doesn't need one location for each basket.** Tested: a basket with one item stocked at the Consolidated Businesses store and one at the CETECH store became one order with one delivery choice, and each item was reserved at its own store. So dividing the order by seller on your side removes the problem of 21 December. What remains is for the shops: with two linked locations the customer is offered both stores' delivery choices, and Medusa marks all of them `insufficient_inventory: true`, because neither store holds the whole basket. The shop must pick whose choices to show. Until the shops handle that, keep one linked location |
+| The rate's address | As you proposed: `POST` and `GET /admin/bridge/exchange-rate`, `{from, to, rate, date, valid_until, source}`, all text, answering `{exchange_rate, changed}`. `valid_until` is the last day, as `YYYY-MM-DD`. It takes `usd` to `ghs` only and answers 409 if Medusa already holds a later day's rate. Your key can't write `/admin/regions/...`, so please send it here instead |
+| After `valid_until` | Agreed: no dollar payment that depends on the rate may start. Nothing uses the rate yet |
+| `cetech_charge` on the payment | The shape suits us. Not built until the owner decides how dollar orders are paid |
+| Empty `cetech_sellers` | Treated as missing |
+| Same cedi price in both shops, one cedi seller for each item | Agreed. No second product |
+| Cedi orders abroad on the CETECH shop | Already impossible on both shops: we have delivery choices in Ghana only, and an order needs one. When delivery abroad is added, we will add this rule for the CETECH shop only |
+| Names and tax for `intl` | Noted. Dollar checkout stays closed until the accountant answers |
+
+**For the Matlao team** (your list of 02:30)
+
+| Point | Answer |
+|---|---|
+| Can delivery choices be read after the new address step? | **Yes, tested.** After `POST /store/carts/:id/delivery-address`, `GET /store/shipping-options?cart_id=...` answers for the new country. Today that is an empty list outside Ghana. The step takes off a delivery choice that doesn't serve the new country, so ask for the choice again |
+| Delivery codes `intl-delivery-...` and `intl-pickup`, in dollars | Agreed on the names. Not made yet: they need countries, carriers and prices |
+| Refuse when the seller or currency no longer matches | Yes, when an item is added or raised **and when a payment starts**. At payment start, an item nobody sells answers 400 `Not sold in this shop...`. If only the seller changed, it answers 400 `The seller of an item in this basket has changed...` once and corrects the basket: read it again, show it, then start the payment. We don't refuse after payment, because the customer has paid by then |
+| `cetech_seller` set by the server only | Yes, and it is returned on the order's lines |
+| Exact cedi amount and rate before payment | Yes, if the owner chooses dollars charged in cedis |
+| MoMo for dollars | Not offered: the dollar region has no payment method at all today |
+| No second cedi region | Agreed |
 
 ## Our answer
+
+*First written at 02:20, before the build.*
 
 The design fits. We tried the main parts on a throwaway Medusa 2.24.0 with a pretend payment.
 

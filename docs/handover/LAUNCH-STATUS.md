@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 13:32 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 13:06.
+**Last updated: 24 Dec 2026, 13:38 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 13:38.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -53,11 +53,11 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Test of a plan payment on staging | The plan secret, typed by the owner |
 | A test alert from the new servers | **Done.** Sent 24 Dec, 13:05; the owner confirmed at 13:08 that it arrived |
 | Launch products on production, checked and published | 29 products are in the production PIM since 11:17 and wait for a second person's approval; then prices and counted stock; then the Bridge sends them |
-| Practice order, a Paystack test payment during a takeover | Products on production; Matlao's release |
+| Practice order, a Paystack test payment during a takeover | Products on production, and Matlao's shop switched on for the test |
 
 ## Next steps, in order
 
-1. ~~ERPNext's production update (PIM 0.30.0, Bridge 0.23.0)~~ done 24 Dec, 10:44. The owner's word for Matlao's release (`27e41a1`), not at the same time as the hosting maintenance.
+1. ~~ERPNext's production update (PIM 0.30.0, Bridge 0.23.0)~~ done 24 Dec, 10:44. ~~Matlao's release (`27e41a1`)~~ done 24 Dec, 13:23, shop closed and payments off.
 2. We confirm the plan company's names on production and check the delivery prices from outside.
 3. The launch goods arrive as drafts; they are checked and published.
 4. A practice order from the shop to ERPNext, with a refund.
@@ -92,7 +92,7 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 
 ## Blocked: needs the owner
 
-1. Matlao's signed-in check on its staging site, then the typed approval of `27e41a1`.
+1. cetechbpa.com must allow its pictures on matlao.com, or 25 of the 29 launch products have no main picture there. The ERPNext team gave the owner the exact step.
 2. A yes to mark the plan company's names as confirmed on production (asked 11:14).
 3. The plan secret on staging, and a sign-in to staging's admin.
 
@@ -104,7 +104,7 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 |---|---|---|
 | Matlao | New delivery choices and the MoMo screen (its PR 263, M-151) | **Merged** 23 Dec (`e29f904`) and on its staging since about 12:05. The Delivery Engine team reports 29 of 29 checks passed with both teams' code on a local machine and a pretend Paystack. We read its branch against our contract before the merge: option codes, prices, the MoMo calls and "not paid until confirmed" match |
 | Matlao | Plan payments through Medusa (its PR 261, M-150) | **Merged** 23 Dec (`0702192`), off until switched on. Its calls and signature check match ours; its team reports a run against our code with a pretend Paystack |
-| Matlao | Test both on staging, then switch the production shop on, on the day | Not yet. No fixed times any more. Its release (`27e41a1`) goes first: before the AccessLobby sign-in change and before the Dokploy maintenance (its page, 23:42). It waits for a signed-in check on its staging and the owner's typed approval |
+| Matlao | Test both on staging, then switch the production shop on, on the day | **matlao.com runs `27e41a1` since 24 Dec, 13:23** (its page), healthy, with the shop closed and payments off. Next there: the owner's sign-in check on matlao.com. The shop is switched on after the products and before the practice order |
 | ERPNext | Practice orders on staging | Not done; it waits for us (below) |
 | ERPNext | The launch goods, counted, with stock in the shop's store | **Count returned by the owner** at 15:27: 39 products, 26 with finished product pages. ERPNext checks the figures with the owner before it books anything |
 | Matlao | Say whether each plan payment was test or real money, so a test payment can't start a real plan | **Done:** merged (PR 44, `e1fecedf`) and on production: a new field `payment_mode` in the plan answers (MATLAO-PLAN-PAYMENTS.md, section 2). 94 of 94 tests and the plan smoke test passed, with a pretend Paystack. Merged on the owner's approval. Matlao's side is merged (its PR 275), in its release commit; our change is on production since 24 Dec, 09:49 |
@@ -157,7 +157,7 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 ## Risks
 
 1. **Alerts from the new servers work** (test alert confirmed 13:08), but a real lost-server or takeover alert has not been seen yet: the crash tests ran before the address was set.
-1. **Pictures of 4 of the 6 launch products don't show in Matlao's shop** (its team's finding, 13:04): cetechbpa.com refuses JPG and PNG pictures to visitors who come from Matlao. The owner is asked to allow Matlao there, before the shop opens. Nothing to change in Medusa.
+1. **Pictures of 25 of the 29 launch products would not show on matlao.com** (found by Matlao, confirmed by the ERPNext team, 13:24): cetechbpa.com refuses JPG and PNG pictures shown on other sites. The owner has the step to allow matlao.com. Nothing to change in Medusa.
 2. **Time.** Booking the counted goods, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.
 3. **The shop at launch may show only the old GHS 30 Delivery**, if Matlao's new version is not released to production in time.
 4. **Nothing has been ordered from end to end on the launch versions** of all the systems together.
@@ -171,6 +171,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 13:38 | **Matlao's production release is done:** matlao.com runs `27e41a1` since 13:23, shop closed and payments off (its page). So all three systems now have their launch version on production. ERPNext: PIM 0.31.0 and Bridge 0.26.0 are for staging only. The CETECH shop's checkout is open on its staging shop since 13:26 and started one unpaid test payment on our staging. PR 73's staging release passed. **To Matlao, about tonight's clean-up on the older server (your 13:35 note):** thank you, please let it run. We can build our old service again from GitHub (commit `1dfe477`), its other images are public ones, and its data volumes stay. Read all four repositories. |
 | 24 Dec, 13:32 | Built and held until after the opening: a pack and its single piece can no longer sell more than the stock they share, and every basket's stock is looked at again when a payment starts (`592031f`). **All held server code was tested together on a fresh local database, the way GitHub does it:** checkout 36, Mobile Money 29, Bridge 45, tax 20 and plans 39 steps, all passed, and 136 of 136 unit tests. Paystack was a pretend one. |
 | 24 Dec, 13:21 | PR 73 merged at 13:19 (`7686fe0`, documents only); its staging release is in progress. Production unchanged. No news from other teams since 13:06. |
 | 24 Dec, 13:19 | New rule: check the staging server's free space before every merge, and hold below 12 GB. It had 19.2 GB free at 13:18. |

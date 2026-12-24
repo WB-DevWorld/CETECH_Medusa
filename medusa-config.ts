@@ -96,6 +96,8 @@ module.exports = defineConfig({
       authCors: process.env.AUTH_CORS || "http://localhost:9000",
       jwtSecret: required("JWT_SECRET"),
       cookieSecret: required("COOKIE_SECRET"),
+      // Which ways of signing in each kind of user has. Keep both entries, also when one is empty.
+      authMethodsPerActor: { user: ["emailpass"], customer: [] },
     },
   },
   admin: {

@@ -40,6 +40,8 @@ The key is sent as HTTP Basic, the key as the user name and an empty password (a
 | POST | `inventory-items/iitem_…/location-levels/sloc_…` | set `stocked_quantity` |
 | POST | `inventory-items/iitem_…/location-levels` | a nought stock level for a variant it made |
 | POST | `orders/order_…/fulfillments` | what ERPNext delivered (see 3) |
+| POST | `orders/order_…/fulfillments/ful_…/shipments` | mark that fulfilment shipped, with its tracking number |
+| POST | `orders/order_…/fulfillments/ful_…/mark-as-delivered` | mark that fulfilment delivered |
 | POST | `products` | make a product (draft or published) |
 | POST | `products/prod_…` | change words, pictures, channels, metadata. **Never `variants` or `status`** (403) |
 | POST | `products/prod_…/variants`, `…/variants/variant_…` | make or change a variant and its price |
@@ -89,7 +91,7 @@ Medusa tells the Bridge at once when an order changes, so it need not wait for i
 
 Nothing extra was needed. Bridge PR 34/36 calls Medusa's own `POST /admin/orders/:id/fulfillments` with the order lines, the stock location and `metadata.erpnext_delivery_note`. CI checks this end to end with the Bridge's key (`scripts/smoke-bridge.mjs`): a shop order of 3, fulfilled at the CETECH store, leaves the level at stocked 7, reserved 0, and the Delivery Note is on the fulfilment. Medusa then sends `order.fulfillment_created` (2).
 
-Notes: tracking numbers and "shipped"/"delivered" marks are not sent by the Bridge today (Medusa's `…/fulfillments/:id/shipments` and `…/mark-as-delivered` would be added to the allow-list when they ask).
+Notes: the Bridge can also mark a fulfilment shipped, with its tracking number, and delivered (`…/shipments`, `…/mark-as-delivered`; its PR 79, switched off there). CI checks both with the Bridge's key. It cannot cancel a fulfilment.
 
 ## 4. Conventions the Bridge relies on
 

@@ -10,7 +10,7 @@ import type {
 } from "@medusajs/framework/types"
 import { PLAN_PURPOSE } from "../../lib/matlao-plans"
 import { PAYSTACK_SHOPS, type ShopSource } from "../../lib/paystack-reconcile"
-import { CHANNELS, chargeMatches, keyMode, safeCallback, toSubunit, type PaystackMode } from "./checks"
+import { CHANNELS, chargeMatches, emailRefused, keyMode, safeCallback, toSubunit, type PaystackMode } from "./checks"
 
 type Options = { secret_key: string; callback_url?: string; cetech_callback_url?: string; plans_callback_url?: string; disable_retries?: boolean; debug?: boolean }
 type PaystackApi = { requestPaystackAPI(request: { path: string; method: string; body?: unknown }): Promise<{ status: boolean; message?: string; data: any }> }
@@ -72,6 +72,9 @@ class MatlaoPaystackService extends PaystackPaymentProcessor {
         callback_url: callbackUrl,
         metadata: JSON.stringify(plan ? { session_id, source: PLAN_PURPOSE, matlao_invoice } : { session_id, source: shop }),
       },
+    }).catch((error: unknown) => {
+      if (emailRefused(error)) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Paystack does not accept this email address. Please check it.")
+      throw error
     })
     if (!result?.status) throw new MedusaError(MedusaError.Types.UNEXPECTED_STATE, `Paystack did not start the payment: ${result?.message ?? "no answer"}`)
     return {

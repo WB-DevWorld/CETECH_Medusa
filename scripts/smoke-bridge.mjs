@@ -124,6 +124,18 @@ await asBridge(`/admin/orders/${orderId}/fulfillments`, { method: "POST", body: 
 } })
 const { order: fulfilled } = await asBridge(`/admin/orders/${orderId}?fields=id,fulfillment_status,*fulfillments`)
 check(fulfilled.fulfillment_status === "fulfilled" && fulfilled.fulfillments.some((f) => f.metadata?.erpnext_delivery_note === "MAT-DN-SMOKE-0001"), "Bridge key fulfils the order with its Delivery Note")
+const parcel = fulfilled.fulfillments.find((f) => f.metadata?.erpnext_delivery_note === "MAT-DN-SMOKE-0001")
+const parcelPath = `/admin/orders/${orderId}/fulfillments/${parcel.id}`
+const track = "https://courier.example/track/SMOKE-1"
+await asBridge(`${parcelPath}/shipments`, { method: "POST", body: {
+  items: before.items.map((i) => ({ id: i.id, quantity: Number(i.quantity) })), labels: [{ tracking_number: "SMOKE-1", tracking_url: track, label_url: track }], metadata: {},
+} })
+const { order: shipped } = await asBridge(`/admin/orders/${orderId}?fields=id,fulfillment_status,*fulfillments,*fulfillments.labels`)
+check(shipped.fulfillment_status === "shipped" && shipped.fulfillments.some((f) => f.labels?.some((l) => l.tracking_number === "SMOKE-1")), "Bridge key marks it shipped, with its tracking number")
+await asBridge(`${parcelPath}/mark-as-delivered`, { method: "POST", body: {} })
+const { order: delivered } = await asBridge(`/admin/orders/${orderId}?fields=id,fulfillment_status`)
+check(delivered.fulfillment_status === "delivered", "Bridge key marks it delivered")
+check((await raw(`${parcelPath}/cancel`, { method: "POST", body: {}, bridge: true })).status === 403, "Bridge key cannot cancel a fulfilment")
 const { inventory_item } = await asBridge(`/admin/inventory-items/${itemId}?fields=id,sku,*location_levels`)
 const level = inventory_item.location_levels.find((l) => l.location_id === location.id)
 check(level.stocked_quantity === 7 && level.reserved_quantity === 0, `after fulfilment the hold is gone: stocked ${level.stocked_quantity}, reserved ${level.reserved_quantity}`)

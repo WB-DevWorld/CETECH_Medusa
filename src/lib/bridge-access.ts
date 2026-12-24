@@ -46,6 +46,8 @@ export const BRIDGE_RULES: readonly Rule[] = [
   rule("POST", `inventory-items/${id("iitem")}/location-levels/${id("sloc")}`, "set stocked_quantity"),
   rule("POST", `inventory-items/${id("iitem")}/location-levels`, "a nought stock level for a variant it made"),
   rule("POST", `orders/${id("order")}/fulfillments`, "what ERPNext delivered, as a fulfilment"),
+  rule("POST", `orders/${id("order")}/fulfillments/${id("ful")}/shipments`, "a fulfilment has left, with its tracking number"),
+  rule("POST", `orders/${id("order")}/fulfillments/${id("ful")}/mark-as-delivered`, "a fulfilment has arrived"),
   rule("POST", "products", "make a product from the PIM"),
   rule("POST", `products/${id("prod")}`, "change a product's words, pictures, channels, metadata"),
   rule("POST", `products/${id("prod")}/variants`, "make a variant"),

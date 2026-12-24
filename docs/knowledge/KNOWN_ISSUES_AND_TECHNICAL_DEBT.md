@@ -13,7 +13,7 @@ As of 24 Dec 2026. What stops the launch is kept in [OPEN-ISSUES-AND-BLOCKERS.md
 | Mobile Money: staff confirm, reject, refund | *In progress* on staging. Passed in automatic tests |
 | A plan paid with Paystack | Tested against a pretend Paystack only |
 | Undoing a bad staging release | Tested against a scratch repository only |
-| Speed and load | Measured only on a local machine, 24 Dec: good for one shopper, over budget for ten who never pause (MX-008) |
+| Speed and load | Measured 24 Dec: good for one shopper, locally and on staging with 11 products; locally, over budget for ten who never pause (MX-008) |
 | Admin pages with a keyboard or screen reader | Never tested (MX-010) |
 
 ## Technical debt in this repository
@@ -21,7 +21,7 @@ As of 24 Dec 2026. What stops the launch is kept in [OPEN-ISSUES-AND-BLOCKERS.md
 | Debt | Why it exists | Risk | Pay it back |
 |---|---|---|---|
 | One region, Ghana in cedis | The first market | Other countries need regions, prices, tax and payment methods | When a second country is decided |
-| 25 known weaknesses in packages that Medusa itself brings (`pnpm audit`, 24 Dec) | Only Medusa can move them | Mostly build tools and file unpacking; not studied one by one | With each Medusa update; read the list then ([dependencies](../development/DEPENDENCIES.md)) |
+| 25 known weaknesses in packages that Medusa itself brings (`pnpm audit`, 24 Dec) | Only Medusa can move them | Low, read 24 Dec: they are in four packages, and by the code no visitor can reach them. `tar` (22) comes with Medusa's bundler, which only the build command loads; `ajv` and `semver` come with the database migration tool; `cron-parser` reads job times, which are written in our code | With each Medusa update; read the list then ([dependencies](../development/DEPENDENCIES.md)) |
 | `PAYSTACK_RECONCILE` is passed by no compose file | Missed when written ([LL-061](LESSONS_LEARNED.md#ll-061)) | The paid-without-order check can't be switched off from Dokploy | With the next change to `ops/` |
 | The three servers' watcher does not check Paystack or products | Written for takeovers | An empty shop is seen only from outside | After the launch |
 | Uploaded files need a bucket on three servers | Local disk was enough for one | A picture uploaded in Admin exists on one server only, until `S3_*` is set | Before staff upload anything |

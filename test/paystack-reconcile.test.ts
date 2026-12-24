@@ -1,6 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { decideAlerts, describeGap, factsByRef, findGaps, isOurs, listSuccessful, type GapState, type PaystackTx } from "../src/lib/paystack-reconcile.ts"
+import { CHANNELS } from "../src/scripts/ghana.ts"
+import { PAYSTACK_SHOPS, decideAlerts, describeGap, factsByRef, findGaps, isOurs, listSuccessful, shopOfChannel, sourceOf, type GapState, type PaystackTx } from "../src/lib/paystack-reconcile.ts"
 
 const NOW = Date.parse("2026-12-21T12:00:00Z")
 const GRACE = 20 * 60_000
@@ -33,6 +34,26 @@ test("a paid transaction without an order is a gap; with an order, inside the gr
   assert.equal(gaps[0].amount, 215)
   assert.match(describeGap(gaps[0]), /GHS 215\.00.*refused the charge/)
   assert.match(describeGap(gaps[1]), /no Medusa payment session/)
+})
+
+test("a CETECH payment without an order is reported, and named (CM-035)", () => {
+  const paid = tx("ref_cetech", "2026-12-21T10:00:00Z", { metadata: JSON.stringify({ session_id: "payses_2", source: "cetech-shop" }) })
+  const gaps = findGaps([paid], factsByRef([{ reference: "ref_cetech", session_id: "payses_2", cart_id: "cart_9", order_id: null }]), NOW, GRACE)
+  assert.match(describeGap(gaps[0]), /^ref_cetech \(CETECH shop\): GHS 215\.00 .*cart_9 was not completed/)
+  assert.match(decideAlerts(gaps, { open: new Map() }, NOW).messages[0], /^PAID WITHOUT ORDER \(1\)/)
+})
+
+test("every sales channel is a Paystack shop with a label the check knows (CM-035)", () => {
+  assert.deepEqual(PAYSTACK_SHOPS.map((s) => s.channel), CHANNELS.map((c) => c.name))
+  for (const s of PAYSTACK_SHOPS) assert.equal(sourceOf({ metadata: { source: s.source } }), s.source)
+})
+
+test("the shop comes from the sales channel; another channel is no shop (CM-035)", () => {
+  assert.equal(shopOfChannel({ id: "sc_1", name: "Matlao shop" }, "sc_1"), "matlao-shop")
+  assert.equal(shopOfChannel({ id: "sc_1", name: "Matlao (renamed)" }, "sc_1"), "matlao-shop")
+  assert.equal(shopOfChannel({ id: "sc_2", name: "CETECH Next.js shop" }, "sc_1"), "cetech-shop")
+  assert.equal(shopOfChannel({ id: "sc_3", name: "Another brand" }, "sc_1"), null)
+  assert.equal(shopOfChannel(undefined, "sc_1"), null)
 })
 
 test("a reference with two sessions counts as ordered when either has the order", () => {

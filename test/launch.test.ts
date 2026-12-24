@@ -60,6 +60,11 @@ test("production refuses http, localhost and staging addresses", () => {
   assert.match(launchCheck({ ...prod, ADMIN_CORS: "https://api-staging.example.com" }).problems[0], /staging/)
 })
 
+test("the CETECH shop's return address may be empty, but not wrong (CM-035)", () => {
+  assert.deepEqual(launchCheck({ ...prod, PAYSTACK_CETECH_CALLBACK_URL: "https://cetechbpa.com/intl/payment/return" }).problems, [])
+  assert.match(launchCheck({ ...prod, PAYSTACK_CETECH_CALLBACK_URL: "https://staging.example.com/x" }).problems[0], /PAYSTACK_CETECH_CALLBACK_URL points at a staging/)
+})
+
 test("production refuses weak or equal secrets, manual payment and samples", () => {
   const r = launchCheck({ ...prod, JWT_SECRET: "x", COOKIE_SECRET: "x", MEDUSA_ALLOW_MANUAL_PAYMENT: "true", MEDUSA_ALLOW_SAMPLES: "true", REDIS_URL: "" })
   assert.equal(r.problems.length, 6)

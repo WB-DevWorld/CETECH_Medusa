@@ -16,7 +16,9 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
-    restart: unless-stopped
+    # In every service here: not unless-stopped, because Docker 28.5 leaves those stopped after
+    # Docker alone crashes (staging, 24 Dec 2026).
+    restart: always
     init: true
     security_opt: [no-new-privileges:true]
     # Migrations are safe to run on every start and take seconds when there is nothing to do.
@@ -76,7 +78,7 @@ services:
 
   medusa-postgres:
     image: postgres:17-bookworm
-    restart: unless-stopped
+    restart: always
     environment:
       POSTGRES_USER: medusa
       POSTGRES_DB: cetech_medusa
@@ -91,7 +93,7 @@ services:
 
   medusa-redis:
     image: redis:7-bookworm
-    restart: unless-stopped
+    restart: always
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "200mb", "--maxmemory-policy", "noeviction"]
     volumes: [medusa_redis:/data]
     mem_limit: 256m
@@ -104,7 +106,7 @@ services:
   # Daily pg_dump into the medusa_backups volume, 14 days kept (ops/backup.sh).
   medusa-backup:
     image: postgres:17-bookworm
-    restart: unless-stopped
+    restart: always
     entrypoint: ["sh", "/ops/backup.sh"]
     environment:
       PGPASSWORD: ${POSTGRES_PASSWORD}
@@ -121,7 +123,7 @@ services:
   # every 5 minutes (ops/monitor.mjs). Without ALERT_WEBHOOK_URL it only logs.
   medusa-monitor:
     image: node:24-bookworm-slim
-    restart: unless-stopped
+    restart: always
     init: true
     user: node
     security_opt: [no-new-privileges:true]

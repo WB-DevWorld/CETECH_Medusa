@@ -17,6 +17,8 @@ Each order also becomes a draft Sales Order in ERPNext within about an hour. The
 3. When it leaves: **Mark as shipped**. For pickup: **Mark as picked up** when the customer has it.
 4. When it arrives: **Mark as delivered**.
 
+**Send all pieces of one product together.** If you fulfil only some of them, Medusa can refuse with "Not enough stock available", because the rest of the stock is promised to orders ([issue 59](https://github.com/WB-DevWorld/CETECH_Medusa/issues/59)). Then wait until all pieces can leave, or ask the Medusa team. Don't raise the stock figure to get past it: the shop could sell pieces that aren't there.
+
 Agree with the ERPNext team first who marks an order as sent. If the Bridge sends the fulfilment from ERPNext, do not also make one by hand.
 
 ## 3. Refunding a Paystack payment

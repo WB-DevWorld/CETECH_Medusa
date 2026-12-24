@@ -33,7 +33,7 @@ Each area answers five questions: what could be better, why the first way fell s
 - **Why ours fell short:** the first push-to-deploy came on 18 Dec, the gates on 23 Dec, and `main` was still unprotected that night.
 - **Improved way:** rules on the branch, required checks and a release branch in the first hour, tested with one deliberate failure.
 - **Gives:** agents can merge more alone, with less risk.
-- **When:** **now**. The rules file exists ([ruleset-main.json](../../.github/ruleset-main.json)); an administrator imports it.
+- **When:** **now**. The rules file exists ([ruleset-main.json](../../.github/ruleset-main.json)); an administrator imports it. **Since then:** done on 24 Dec.
 
 ## 4. Technology
 

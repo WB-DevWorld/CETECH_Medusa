@@ -83,7 +83,7 @@ Key: **Applies** (checked in every relevant PR), **Partly** (applies to our Admi
 | CE-10 Cost per completed order | Applies | Server cost and bandwidth per paid order, once there is volume. |
 | CE-11 Balanced trade-offs | Applies | Speed is never bought with wrong totals or leaked data. |
 | CT-01 Security and invariants independent of UI | **Applies (core)** | Bridge allow-list, channel guard, charge check, launch checks. |
-| CT-02 Minimal personal data | **Applies** | Email and delivery address only. Retention follows backup retention (30 days). |
+| CT-02 Minimal personal data | **Applies** | Email and delivery address only. Dumps are kept 30 days. Mobile Money screenshots: 90 days after the order is closed (CM-039, deletion not built). |
 | CT-03 Facts vs pending vs confirmed | **Applies (core)** | The status words in `AGENTS.md`; honest order and payment status. |
 | CT-04 Release gates; no score hides a critical failure | **Applies** | `GO-NO-GO-AND-ROLLBACK.md` and the quality gate. |
 

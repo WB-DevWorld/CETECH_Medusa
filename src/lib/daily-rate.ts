@@ -1,4 +1,4 @@
-// The day's dollar-to-cedi rate the Bridge sends from ERPNext (POST /admin/bridge/exchange-rate, CM-036), kept in
+// The day's dollar-to-cedi rate the Bridge sends from ERPNext (POST /admin/bridge/exchange-rate, CM-037), kept in
 // metadata.cetech_rate of the dollar region. Medusa only holds it and shows it: no price and no payment
 // uses it. Pure, no Medusa imports, so the tests run it directly.
 

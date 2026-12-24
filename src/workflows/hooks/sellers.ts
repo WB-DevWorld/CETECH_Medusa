@@ -5,7 +5,7 @@ import { stampCart } from "../../lib/cart-sellers"
 import { companyOnLine, type SellerTaxContext } from "../../lib/sellers"
 import { refuseUnsold } from "./sales-channel-guard"
 
-// CM-036: the seller of each basket line, and tax by that seller.
+// CM-037: the seller of each basket line, and tax by that seller.
 //
 // metadata.cetech_seller is written by the server whenever Medusa works out a basket's tax (a line
 // added or repriced, a new region or address), and again at the end of every basket refresh, because

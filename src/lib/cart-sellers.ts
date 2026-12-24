@@ -1,7 +1,7 @@
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { sellerOf, stampedMetadata, type Seller } from "./sellers"
 
-// The seller of each line of a basket (CM-036): read from the variants, the shop and the currency.
+// The seller of each line of a basket (CM-037): read from the variants, the shop and the currency.
 
 type Container = { resolve: (key: string) => any }
 type CartLine = { id: string; variant_id?: string | null; metadata?: Record<string, unknown> | null; variant?: { metadata?: Record<string, unknown> | null } | null }

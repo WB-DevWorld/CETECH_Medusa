@@ -100,7 +100,7 @@ export async function paystackShop(req: MedusaRequest, _res: MedusaResponse, nex
 }
 
 /**
- * The last look at a basket's sellers before the customer pays (CM-036). The Bridge can change a
+ * The last look at a basket's sellers before the customer pays (CM-037). The Bridge can change a
  * variant's `cetech_sellers` while a basket is open. An item nobody sells here any more is refused.
  * If only the seller changed, the basket is brought up to date and the payment is refused once, so
  * that the shop shows it before asking again. Not at completion: by then the customer has paid.

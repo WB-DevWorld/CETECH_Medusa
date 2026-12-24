@@ -9,7 +9,7 @@ const cb = { company: "cb", company_name: "Consolidated Businesses" }
 const intl = { company: "intl", company_name: "Intl Buyers Company" }
 const meta = { other: 1, cetech_sellers: { sc_m: { ghs: cb, usd: intl }, sc_n: { ghs: { company: " CETECH " } } } }
 
-test("the shop and the currency decide the seller (CM-036)", () => {
+test("the shop and the currency decide the seller (CM-037)", () => {
   assert.deepEqual(sellerOf(meta, "sc_m", "ghs"), cb)
   assert.deepEqual(sellerOf(meta, "sc_m", "USD"), intl)
   assert.deepEqual(sellerOf(meta, "sc_n", "ghs"), { company: "cetech", company_name: "cetech" })

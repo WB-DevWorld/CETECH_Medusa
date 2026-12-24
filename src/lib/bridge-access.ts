@@ -54,7 +54,7 @@ export const BRIDGE_RULES: readonly Rule[] = [
   // Tax (ERPNext is the only source): one company's VAT, NHIL and GETFund lines and its on/off state.
   rule("GET", "bridge/tax-lines", "read back the tax lines Medusa holds for each company"),
   rule("POST", "bridge/tax-lines", "set one company's tax lines from ERPNext"),
-  // The day's dollar rate (CM-036). The key never gets POST regions: that also changes countries and payment methods.
+  // The day's dollar rate (CM-037). The key never gets POST regions: that also changes countries and payment methods.
   rule("GET", "bridge/exchange-rate", "read back the dollar rate Medusa holds"),
   rule("POST", "bridge/exchange-rate", "set the day's dollar rate from ERPNext"),
 ]

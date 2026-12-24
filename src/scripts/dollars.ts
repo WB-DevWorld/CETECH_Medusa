@@ -4,7 +4,7 @@ import { createRegionsWorkflow, updateStoresWorkflow } from "@medusajs/medusa/co
 import { DOLLARS, GHANA } from "./ghana"
 
 /**
- * Makes the dollar region (CM-036): US dollars as a second currency of the store, and a region in
+ * Makes the dollar region (CM-037): US dollars as a second currency of the store, and a region in
  * dollars with every country that has no region yet. Ghana stays in the Ghana region. The region gets
  * NO payment method, so a dollar basket can be filled but not paid: how dollar orders are paid is
  * the owner's decision. This is the switch for the delivery-address step and the daily rate as well.

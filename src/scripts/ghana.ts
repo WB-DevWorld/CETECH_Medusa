@@ -8,7 +8,7 @@ export const GHANA = {
   taxProviderId: "tp_ghana_ghana",
 } as const
 
-/** The dollar region (CM-036), made only by src/scripts/dollars.ts. The shop picks a region by its currency. */
+/** The dollar region (CM-037), made only by src/scripts/dollars.ts. The shop picks a region by its currency. */
 export const DOLLARS = { regionName: "US dollars", currency: "usd" } as const
 
 /**

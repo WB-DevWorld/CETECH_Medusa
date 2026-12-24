@@ -1,4 +1,4 @@
-// Which company sells a variant in a shop and a currency (CM-036, docs/handover/SELLERS-AND-CURRENCIES.md).
+// Which company sells a variant in a shop and a currency (CM-037, docs/handover/SELLERS-AND-CURRENCIES.md).
 // The Bridge sends it in variant.metadata.cetech_sellers: {channel id: {currency: {company, company_name}}}.
 // No field: nothing changes, the seller is the product's metadata.company as before.
 // Pure, no Medusa imports, so the tests run it directly.

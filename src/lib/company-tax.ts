@@ -29,7 +29,7 @@ export async function companyRates(container: MedusaContainer) {
 }
 
 /**
- * The tax rate of each basket or order line that has its own seller (CM-036), by line id. A seller
+ * The tax rate of each basket or order line that has its own seller (CM-037), by line id. A seller
  * the Bridge has not sent lines for gets the Ghana default, as a product of such a company does.
  */
 export async function sellerTaxRates(container: MedusaContainer, companyByLine: Record<string, string>): Promise<Record<string, SellerTaxRate>> {

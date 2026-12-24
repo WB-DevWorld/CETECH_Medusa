@@ -5,7 +5,7 @@ import { ADDRESS_FIELDS, AddressError, parseAddress } from "../../../../../lib/d
 import { dollarRegion } from "../../../../../lib/dollar-region"
 
 // POST /store/carts/:id/delivery-address {country_code, first_name, ...}: the basket's delivery address
-// in any country, whatever the basket's currency (CM-036). Medusa's own POST /store/carts/:id refuses a
+// in any country, whatever the basket's currency (CM-037). Medusa's own POST /store/carts/:id refuses a
 // country outside the basket's region, and a country can be in one region only. Prices, tax, delivery
 // choices and the payment amount are worked out again. Off (404) while the store has no dollar region.
 export async function POST(req: MedusaRequest, res: MedusaResponse) {

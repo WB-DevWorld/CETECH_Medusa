@@ -3,7 +3,7 @@ import { updateRegionsWorkflow } from "@medusajs/medusa/core-flows"
 import { parseRate, RATE_KEY, rateChange, RateError } from "../../../../lib/daily-rate"
 import { dollarRegion } from "../../../../lib/dollar-region"
 
-// The Commerce Bridge sets the day's dollar rate from ERPNext here (CM-036). It is kept in
+// The Commerce Bridge sets the day's dollar rate from ERPNext here (CM-037). It is kept in
 // metadata.cetech_rate of the dollar region, where the shops can read it. No price and no payment
 // uses it. See docs/handover/SELLERS-AND-CURRENCIES.md for the fields and answers.
 

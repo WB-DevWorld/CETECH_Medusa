@@ -8,7 +8,7 @@ import { channelCompanies } from "../../../../scripts/company"
 // of tax; Medusa has no switch of its own). See docs/handover/GHANA-TAX.md for the fields and answers.
 
 // The companies of the channels setting, and every company with a stock location here: Intl Buyers
-// Company sells by currency (CM-036) and may be in no channel's setting.
+// Company sells by currency (CM-037) and may be in no channel's setting.
 async function known(req: MedusaRequest) {
   const locations = await req.scope.resolve(Modules.STOCK_LOCATION).listStockLocations({}, { select: ["id", "metadata"], take: 1000 })
   return [...new Set([...Object.values(await channelCompanies(req.scope)).flat(), ...locations.map((l) => companyOf(l.metadata)).filter((c): c is string => !!c)])]

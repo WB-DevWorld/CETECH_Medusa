@@ -24,7 +24,7 @@ async function refuseOutsideChannel(container: Container, channelId: string | nu
 }
 
 /**
- * CM-036: a variant with `cetech_sellers` but no seller for this shop and currency is refused, even
+ * CM-037: a variant with `cetech_sellers` but no seller for this shop and currency is refused, even
  * if it still has a price. A variant without the field is not looked at.
  */
 export async function refuseUnsold(container: Container, channelId: string | null | undefined, currency: string | null | undefined, variantIds: string[]) {

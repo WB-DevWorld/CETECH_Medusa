@@ -1,4 +1,4 @@
-// The body of POST /store/carts/:id/delivery-address (CM-036). Pure, so the tests run it directly.
+// The body of POST /store/carts/:id/delivery-address (CM-037). Pure, so the tests run it directly.
 
 export const ADDRESS_FIELDS = ["first_name", "last_name", "company", "address_1", "address_2", "city", "province", "postal_code", "phone"] as const
 export class AddressError extends Error {}

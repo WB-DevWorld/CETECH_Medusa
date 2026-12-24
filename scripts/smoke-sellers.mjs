@@ -1,4 +1,4 @@
-// Checks several sellers and dollars (CM-036) end to end on a NON-production server where
+// Checks several sellers and dollars (CM-037) end to end on a NON-production server where
 // src/scripts/dollars.ts has run and the company `intl` exists. It makes two test products, baskets,
 // one cedi and one dollar order with the pretend payment, and deletes the products. Usage:
 //   MEDUSA_URL=http://localhost:9000 MEDUSA_PUBLISHABLE_KEY=pk_... MEDUSA_ADMIN_EMAIL=... \

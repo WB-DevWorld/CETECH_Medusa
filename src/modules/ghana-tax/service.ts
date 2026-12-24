@@ -6,7 +6,7 @@ import { ratesForLine } from "../../lib/sellers"
  * Ghana tax provider (tp_ghana_ghana). Medusa's own provider gives at most one rate per line;
  * this one turns the Ghana rate into three lines, VAT 15%, NHIL 2.5% and GETFund 2.5%, each on
  * the net amount. A company whose tax is switched off has a 0% rate on its products and delivery
- * options (src/lib/company-tax.ts), which gives no tax line. A line with its own seller (CM-036) uses
+ * options (src/lib/company-tax.ts), which gives no tax line. A line with its own seller (CM-037) uses
  * that seller's rate, which src/workflows/hooks/sellers.ts passes in. See docs/handover/GHANA-TAX.md.
  */
 export default class GhanaTaxProvider implements ITaxProvider {

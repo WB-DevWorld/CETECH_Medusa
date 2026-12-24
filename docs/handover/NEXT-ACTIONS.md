@@ -2,7 +2,7 @@
 
 One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 24 Dec 2026. Everything else is in the [index](../../PROJECT_KNOWLEDGE_INDEX.md).
 
-**Matlao's shop opens on Monday 28 December 2026** (the owner, 24 Dec; CM-041). The launch has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
+**Matlao's shop and CETECH's own shop open on Monday 28 December 2026** (the owner, 24 Dec; CM-041). The launch has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
 
 ## Now
 

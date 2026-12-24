@@ -40,6 +40,8 @@ x-medusa-env: &medusa-env
   PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-}
   PAYSTACK_ALLOW_TEST_KEY: ${PAYSTACK_ALLOW_TEST_KEY:-}
   PAYSTACK_CALLBACK_URL: ${PAYSTACK_CALLBACK_URL:-}
+  # Where CETECH's own shop takes its shoppers back (CM-035). Empty: Paystack is refused in that shop.
+  PAYSTACK_CETECH_CALLBACK_URL: ${PAYSTACK_CETECH_CALLBACK_URL:-}
   # Matlao's own paid plans (docs/handover/MATLAO-PLAN-PAYMENTS.md). Secret empty: off.
   MATLAO_PLANS_SECRET: ${MATLAO_PLANS_SECRET:-}
   MATLAO_PLANS_RETURN_URL: ${MATLAO_PLANS_RETURN_URL:-}

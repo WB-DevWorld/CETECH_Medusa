@@ -21,6 +21,11 @@ async function call(path, { method = "GET", body, token, store = false } = {}) {
 const check = (cond, msg) => { if (!cond) throw new Error("FAILED: " + msg); console.log("ok  " + msg) }
 
 const { token } = await call("/auth/user/emailpass", { method: "POST", body: { email: process.env.MEDUSA_ADMIN_EMAIL, password: process.env.MEDUSA_ADMIN_PASSWORD } })
+// Staff sign in by password (above); customers have no sign-in here (authMethodsPerActor in medusa-config.ts).
+for (const path of ["/auth/customer/emailpass/register", "/auth/customer/emailpass"]) {
+  const res = await fetch(base + path, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })
+  check(res.status === 400 && /not allowed to use the auth provider/.test(await res.text()), `customers are refused at ${path}`)
+}
 // CM-028: the Matlao shop sells from the Consolidated Businesses store only (CI takes CETECH out of it first,
 // as on staging). The product also has stock at the CETECH store, which the Matlao cart must not use.
 const { stock_locations: [location] } = await call("/admin/stock-locations?name=Consolidated%20Businesses%20store", { token })

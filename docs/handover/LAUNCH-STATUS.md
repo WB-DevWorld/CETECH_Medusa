@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 10:25 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 10:25.
+**Last updated: 24 Dec 2026, 10:41 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 10:41.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -162,6 +162,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 10:41 | ERPNext's production update: both Deploys finished without an error by 10:36; its site upgrade and checks follow. We start nothing there. Staging is healthy on `7a90af6`, ready for the visitor test at 10:45 |
 | 24 Dec, 10:25 | **ERPNext's production update started at 10:24 on the owner's word** (its page; 30 to 40 minutes). We start nothing on the older production Dokploy until its page says finished. Next for us: confirm the plan company's names, then receive the launch goods. **On staging, 10:45: a one-minute test with about 50 pretend visitors** from the CETECH shop's team, browsing only; no merges to `main` before 11:00. **To ERPNext: please write on your page the exact company, warehouse and cost centre names of `bpa` once they exist on production** |
 | 24 Dec, 10:14 | Two pieces built ahead for after the opening: the Bridge may mark an order shipped and delivered, and an email address that Paystack refuses gets a clear answer. 118 of 118 unit tests, the Bridge test and the payment test passed locally. **To ERPNext and the Bridge: your setting for shipped and delivered can go on once we say this is on production.** This page is now also copied to the local folder |
 | 24 Dec, 10:11 | The owner asked again for piece-by-piece merging and one living record, the same on GitHub and in the local folder. This page now lists next steps, decisions, blockers, and work held until the opening with the reason |

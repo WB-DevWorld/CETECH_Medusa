@@ -44,6 +44,7 @@ Every setting, what it does and which servers receive it. Taken from the code an
 | `MATLAO_PLANS_RETURN_URL`, `MATLAO_PLANS_WEBHOOK_URL` | Where the member returns; where our messages go | yes | yes | yes |
 | `MATLAO_TRACKING_URL`, `MATLAO_TRACKING_STORE_KEY`, `MATLAO_TRACKING_TOKEN` | Report sales Matlao sent here. All three needed | yes | yes | yes |
 | `SHOP_SIGN_IN_KEYS` | JSON of shops' **public** keys. Empty: customers can't sign in. A private key is refused | yes | yes | yes |
+| `SOLD_COUNTS` | `true` lets each shop show how many of a product it sold, at `/store/sold`. Everybody can then see it | yes | yes | yes |
 | `ALERT_WEBHOOK_URL` | Where alerts go. Empty: they are only in the log | yes | yes | yes |
 | `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_FILE_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | A bucket for uploaded files. Without `S3_BUCKET`, files stay on one server's disk and are lost when it is replaced | **no** | **no** | yes |
 

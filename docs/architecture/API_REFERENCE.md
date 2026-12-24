@@ -30,6 +30,7 @@ Errors have the shape `{"type": "...", "message": "..."}`. `message` is plain En
 | Method | Address | What it does | Refusals |
 |---|---|---|---|
 | GET | `/store/carts/:id/tax-split` | Net, VAT, NHIL and GETFund of a basket, adding up to the total. `?lines=true` adds each line | |
+| GET | `/store/sold?ids=&days=` | Pieces sold in the key's own shop: paid orders, without cancelled, fully refunded or returned ones. `ids` names up to 100 products; without it, the best sellers. `days` is 7, 30, 90 or 365; without it, all time. Counted once an hour | 503 until `SOLD_COUNTS` is `true`; 400 for a key of several shops |
 | GET | `/store/orders/:id/tax-split` | The same for an order | |
 | GET | `/store/momo/:order_id?email=` | The waiting screen: amount, account to pay, time left, status. The email must match the order | |
 | POST | `/store/momo/:order_id/extend` | Body `{email}`. The one extra 15 minutes, offered with 5 minutes or fewer left | 409 |

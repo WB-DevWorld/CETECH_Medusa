@@ -66,6 +66,7 @@ services:
       MOMO_CHECK_HOURS: ${MOMO_CHECK_HOURS:-}
       # Shops whose signed-in customers Medusa trusts (docs/handover/SHOP-SIGN-IN.md): public keys, in single quotes. Empty: off.
       SHOP_SIGN_IN_KEYS: ${SHOP_SIGN_IN_KEYS:-}
+      SOLD_COUNTS: ${SOLD_COUNTS:-}
       # Server errors (5xx) are posted here (Slack, Discord, Google Chat or ntfy). Empty: log only.
       ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
       MATLAO_TRACKING_URL: ${MATLAO_TRACKING_URL:-}

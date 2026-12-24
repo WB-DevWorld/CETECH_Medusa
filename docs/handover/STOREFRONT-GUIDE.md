@@ -43,7 +43,7 @@ Keep the cart id in a cookie the page's scripts can't read. Whoever has it can r
 ## 4. Delivery, tax and total
 
 1. Set `email` and `shipping_address` (`first_name`, `last_name`, `address_1`, `city`, `phone`, `country_code`).
-2. `GET /store/shipping-options?cart_id=…`. Show `name`, `amount` and `type.description`, which carries the timing. `type.code` starts with the seller's short word, for example `cb-pickup`.
+2. `GET /store/shipping-options?cart_id=…`. Show `name`, `amount` and `type.description`, which carries the timing. `type.code` starts with the seller's short word, for example `cb-pickup`. For the same rules as values, add `&fields=%2Bmetadata`: `metadata.free_from`, and `metadata.cetech_delivery` once [delivery-facts.ts](../../src/scripts/delivery-facts.ts) has run on that server (area, order-by time, closed days). An empty basket without an address already gets the list.
 3. `POST /store/carts/:id/shipping-methods` `{option_id}`. Choosing again replaces the first choice.
 4. **After every change of the basket, read the choices and the cart again.** Delivery is free from GHS 10,000 of goods for some choices.
 5. `GET /store/carts/:id/tax-split` gives `net`, `taxes[]` and `total`, which add up to the pesewa. Show whatever lines come; the list can be empty.

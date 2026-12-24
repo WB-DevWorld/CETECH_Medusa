@@ -17,12 +17,14 @@ export const GHANA = {
  */
 /**
  * Where shoppers collect pickup orders (owner, 23 Dec 2026): CETECH Ghana's shop, the address on
- * cetechbpa.com/gh. Consolidated Businesses still sells the order (CM-024).
+ * cetechbpa.com/gh. Consolidated Businesses still sells the order (CM-024). The CETECH store
+ * location has the same address, the shop being CETECH Ghana's own; it matters only if CETECH
+ * sells an order itself. A location whose address someone already typed keeps it (company.ts).
  */
 export const PICKUP_ADDRESS = "CETECH Ghana, School Junction, Ashaley Botwe"
 
 export const COMPANIES = [
-  { code: "cetech", erpnextCompany: "CETECH", location: { name: "CETECH store", address: "To be confirmed", city: "Accra", erpnextWarehouse: "Stores - CETECH", erpnextCostCenter: "Main - CETECH" } },
+  { code: "cetech", erpnextCompany: "CETECH", location: { name: "CETECH store", address: PICKUP_ADDRESS, city: "Accra", erpnextWarehouse: "Stores - CETECH", erpnextCostCenter: "Main - CETECH" } },
   { code: "cb", erpnextCompany: "Consolidated Businesses", location: { name: "Consolidated Businesses store", address: PICKUP_ADDRESS, city: "Accra", erpnextWarehouse: "Stores - CB", erpnextCostCenter: "Main - CB" } },
 ] as const
 export type CompanyCode = (typeof COMPANIES)[number]["code"]

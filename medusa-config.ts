@@ -39,6 +39,7 @@ if (process.env.PAYSTACK_SECRET_KEY) {
     options: {
       secret_key: process.env.PAYSTACK_SECRET_KEY,
       callback_url: process.env.PAYSTACK_CALLBACK_URL,
+      cetech_callback_url: process.env.PAYSTACK_CETECH_CALLBACK_URL,
       plans_callback_url: process.env.MATLAO_PLANS_RETURN_URL,
     },
   })
@@ -95,6 +96,8 @@ module.exports = defineConfig({
       authCors: process.env.AUTH_CORS || "http://localhost:9000",
       jwtSecret: required("JWT_SECRET"),
       cookieSecret: required("COOKIE_SECRET"),
+      // Which ways of signing in each kind of user has. Keep both entries, also when one is empty.
+      authMethodsPerActor: { user: ["emailpass"], customer: [] },
     },
   },
   admin: {

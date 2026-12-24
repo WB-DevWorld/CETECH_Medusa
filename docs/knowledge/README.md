@@ -1,0 +1,70 @@
+# What this project learned
+
+For other teams, new contributors and AI agents. It says what was done here, why, what went wrong, and what we would do differently. You do not need to have worked on this project to use it.
+
+**State described:** 23 Dec 2026, 23:50 Ghana time (UTC). The shop is **not launched**. Some work was still running when this was written, and is marked *in progress*. For today's state read the [launch status](../handover/LAUNCH-STATUS.md) and [NEXT-ACTIONS.md](../handover/NEXT-ACTIONS.md).
+
+## Where to start
+
+| You are | Read |
+|---|---|
+| Short of time | [The ten that matter most](LESSONS_LEARNED.md#the-ten-that-matter-most) |
+| Starting a similar project | [WHAT_WE_WOULD_DO_DIFFERENTLY.md](WHAT_WE_WOULD_DO_DIFFERENTLY.md), then [LESSONS_LEARNED.md](LESSONS_LEARNED.md) |
+| Building a storefront on this Medusa | [Lessons for storefronts](LESSONS_LEARNED.md#selling-medusa-and-storefronts), then the [storefront contract](../handover/MATLAO-STOREFRONT-CONTRACT.md) |
+| An AI agent about to work here | [AI_AGENT_GUIDE.md](AI_AGENT_GUIDE.md), after [AGENTS.md](../../AGENTS.md) |
+| Deciding what to do next | [RECOMMENDATIONS.md](RECOMMENDATIONS.md) and [KNOWN_ISSUES_AND_TECHNICAL_DEBT.md](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md) |
+
+## The files
+
+| File | What it holds | What it does not repeat |
+|---|---|---|
+| [PROJECT_HISTORY.md](PROJECT_HISTORY.md) | Each task: why, how, what changed, trouble, outcome, what is left | Dated session notes: [HISTORY.md](../handover/HISTORY.md) |
+| [PROJECT_RETROSPECTIVE.md](PROJECT_RETROSPECTIVE.md) | An honest judgement of the work | |
+| [LESSONS_LEARNED.md](LESSONS_LEARNED.md) | Numbered lessons (LL-xxx), each tied to the task it came from | |
+| [WHAT_WE_WOULD_DO_DIFFERENTLY.md](WHAT_WE_WOULD_DO_DIFFERENTLY.md) | Weaknesses by area, the better way, now or later | |
+| [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) | Why the main choices were made and how they turned out | The full list: [DECISION-REGISTER.md](../handover/DECISION-REGISTER.md) (CM-xxx) |
+| [KNOWN_ISSUES_AND_TECHNICAL_DEBT.md](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md) | One list of what is open, with links | Findings in detail: [EXPERIENCE-AUDIT.md](../quality/EXPERIENCE-AUDIT.md) (MX-xxx) |
+| [RECOMMENDATIONS.md](RECOMMENDATIONS.md) | What to do, in order, and when it counts as done | |
+| [AI_AGENT_GUIDE.md](AI_AGENT_GUIDE.md) | How to work well here as an agent | The rules themselves: [AGENTS.md](../../AGENTS.md) |
+
+Where two documents disagree, the one in `docs/handover/` that owns the fact is right. Correct the other.
+
+## How sure each statement is
+
+- **Verified:** seen in this repository's code, commits, pull requests or automatic checks, or in a check whose result is recorded.
+- **Reported:** written down by the person, thread or team that did it. Not checked again for this review.
+- **Conclusion:** our reading of the facts. Someone could reasonably read them differently.
+- **Recommendation:** what we think should be done. Not a decision.
+
+## What was reviewed
+
+| Source | Covered |
+|---|---|
+| This repository | Every commit on `main` up to `1dfe477`, all pull requests up to 46, the handover and quality documents, and the code named in these files. There are no GitHub issues |
+| This project's 13 earlier work threads | All read: handover check and staging; Bridge access; production launch; Ghana tax; Paystack keys in Admin (research); the ecosystem audit; "the shop sells everything"; the quality standard; the full review and safeguards; the 26 December plan; Matlao plan payments; the staging update; the three servers |
+| The project's main chat | Read from 18 to 23 Dec. The longest pasted messages were shortened by the tool that reads them, so parts of other teams' pasted reports were not seen |
+| The Complicated Storefront repository | Its `main` branch and live status page |
+
+**Not reviewed, and not guessed at:**
+
+- The conversations of 14 to 18 Dec in which Medusa was first built, inside the Matlao project. That period comes from commits, the decision register and the handover written then.
+- The Delivery Engine project's conversations. Pull requests 32 and 33, and other work its team did here, come from the pull requests themselves.
+- Files and screenshots attached to old messages, other than what the threads say about them.
+- The live servers and databases. What is said about them is what a thread recorded at the time.
+- The other teams' own histories.
+
+## The update every 3 days
+
+Asked for by the owner on 23 Dec 2026. A scheduled task looks at what is new since the last line below, adds what was learned here, and sends what is useful for a storefront to the [Complicated Storefront repository](https://github.com/WB-DevWorld/Complicated-Storefront).
+
+Rules for whoever does it, person or agent:
+
+1. New lessons get the next free LL number, at the end of their section. **Never reuse or renumber**, because other repositories link to them.
+2. If a lesson turns out wrong, keep its number, say what changed and date it.
+3. Move finished items out of the known-issues list, with the pull request that finished them.
+4. Nothing new means one line in the log and no invented lessons.
+5. This repository is public: no keys, server addresses, dashboard links, names of people or private business details.
+
+| Date | Reviewed up to | What was added |
+|---|---|---|
+| 23 Dec 2026 | `1dfe477` ([PR 46](https://github.com/WB-DevWorld/CETECH_Medusa/pull/46)) | First version: the whole project from 14 Dec |

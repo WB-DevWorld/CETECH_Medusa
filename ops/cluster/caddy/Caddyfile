@@ -33,3 +33,8 @@
 		fail_duration 10s
 	}
 }
+# Written out, not left to Caddy: the redirect it adds by itself ignores the PROXY settings above, so
+# port 80 (also used to prove the name to Let's Encrypt) answered 400 behind the real load balancer.
+http://{$SHOP_DOMAIN} {
+	redir https://{host}{uri} permanent
+}

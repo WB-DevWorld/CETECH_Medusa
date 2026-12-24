@@ -2,7 +2,7 @@
 
 Owner, 23 Dec 2026: the shop launches on three new servers in one OVHcloud region, taking over from each other by themselves. The launch waits until they pass every test. This page is the design, the set-up and the drills. Server addresses, keys and dashboard links are not written here (public repository).
 
-**State:** built and rehearsed on one machine with three pretend servers (results below). Not yet run on the real servers, through the real load balancer or by Dokploy.
+**State:** running on the three real servers since 23 Dec, behind the real load balancer, deployed by Dokploy, holding the old production's data. Each server was crashed in turn on 24 Dec and the shop came back by itself every time (results below). Not open for shopping yet. Still to do: the alert address and a test alert.
 
 ## The shape
 
@@ -36,7 +36,24 @@ The servers are equal, not one job each, because then losing any one is the same
 - **Redis** copies a moment behind. A background job queued in the last second before a loss can be missed; orders and payments are in PostgreSQL, and the reconcile job re-checks Paystack.
 - Traffic between the servers on the private network is not encrypted.
 
-## Rehearsed
+## Tested on the real servers
+
+24 Dec 2026, on the owner's yes. Each server was crashed at once (no clean stop) while a pretend shopper read the shop and saved a basket twice a second through the public address, from one of the other servers.
+
+| What happened | Longest pause, reading | Longest pause, saving | Confirmed baskets kept |
+|---|---|---|---|
+| Server with the main database crashed and stayed away about 2 minutes; another took over | 26 s | 30 s | 393 of 393 |
+| The new main server crashed and restarted at once; it carried on as the main one | 17 s | 19 s | 539 of 539 |
+| Third server (a database copy, also the main Redis) crashed and stayed away about 2 minutes | none | 12 s | 462 of 462 |
+
+- Every server rejoined without help. Afterwards all ten services ran on each, and all three databases held the same 1,128 baskets (test baskets; they are still there).
+- A volume backup was fetched back from the off-site bucket and restored into a throwaway database: all 153 tables.
+- **Found:** the watcher waited 5 minutes after a restart before its first look, and only the main server's watcher speaks, so the third loss was not reported. It now waits 1 minute.
+- **Found:** after a crash `docker logs --since` can stop at the damaged line. Use `docker logs --tail 50`.
+
+**Not covered:** a real alert channel; the private network cut, or a wiped disk, on the real servers (both only rehearsed, below); a real Paystack payment during a takeover; uploads to a real bucket; heavy traffic; a shopper outside the provider's network.
+
+## Rehearsed on one machine
 
 23 Dec 2026, `ops/cluster/rehearse.sh`: three pretend servers on one machine, the real compose file and Medusa image, and a stand-in load balancer. A pretend shopper read the shop and saved a basket twice a second. The lost server stayed away for 60 seconds (30 for the wiped disk).
 
@@ -52,7 +69,7 @@ The servers are equal, not one job each, because then losing any one is the same
 - The cut-off server had stopped its database, so it took no saves.
 - The watcher reported the loss, the takeover and the return. It wrote them to its log only; no alert channel was used.
 
-**Not covered:** the real servers, network and load balancer; Dokploy; a Let's Encrypt certificate (the rehearsal used Caddy's own); a real alert channel; uploads to a real bucket (the setting loads and tries the bucket); a real Paystack payment during a takeover; heavy traffic. etcd came from Google's registry in the rehearsal and comes from Quay (same version) on the servers.
+etcd came from Google's registry in the rehearsal and comes from Quay (same version) on the servers.
 
 ## Volumes
 
@@ -66,7 +83,7 @@ Do it one server at a time, copies first. A volume lives in the same region, so 
 ## Set-up
 
 1. **Firewall group** (Horizon, Security Groups), before the servers: TCP 22 only from the production Dokploy server, everything from 10.77.0.0/24, nothing else in. The server's own firewall alone is not enough, because ports published by Docker (Dokploy's Traefik on 80 and 443) go round it.
-2. **Servers** (owner): three `d2-8`, Ubuntu 24.04, `medusa-private` 10.77.0.0/24 with no announced gateway, one anti-affinity server group (it can't be added later), and `ops/cluster/setup-server.sh` as the customization script. It closes everything public except SSH by key. The key pair is a person's own, so someone can still sign in if Dokploy is down; the script adds Dokploy's key, limited to Dokploy's address. Stay on hourly billing until the drills pass, because monthly billing can't be undone.
+2. **Servers** (owner): three `d2-8`, Ubuntu 24.04, `medusa-private` 10.77.0.0/24 with gateway address 10.77.0.1 and an address pool that starts at 10.77.0.2 (OVHcloud won't put a public address on a load balancer in a subnet without one), one anti-affinity server group (it can't be added later), and `ops/cluster/setup-server.sh` as the customization script. It closes everything public except SSH by key. The key pair is a person's own, so someone can still sign in if Dokploy is down; the script adds Dokploy's key, limited to Dokploy's address. Stay on hourly billing until the drills pass, because monthly billing can't be undone.
 3. **Load balancer** (owner), size S, same private network, public address. OVHcloud adds the gateway it needs by itself; the set-up script stops the servers from using it as their way out. Two TCP listeners: 443 to port 8443 and 80 to port 8080 on the three private addresses. Pools use **PROXY v2** and a TCP health check (every 5 s, 3 failures). Without PROXY v2 every shopper appears to come from the load balancer.
 4. **Names** (owner): a temporary name for testing, then the real one, as A records to the load balancer. Caddy gets the certificate once the name points there. The name must not contain "staging".
 5. **Dokploy:** add the three as remote servers, then one Compose service on each: this repository, Compose path `./ops/compose.cluster.yml`, Autodeploy off, **Isolated Deployments off** (the services use the server's own network), no domain. Dokploy only deploys; the shop keeps running and taking over if it is down.

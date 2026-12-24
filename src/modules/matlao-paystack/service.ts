@@ -9,9 +9,10 @@ import type {
   UpdatePaymentOutput,
 } from "@medusajs/framework/types"
 import { PLAN_PURPOSE } from "../../lib/matlao-plans"
+import { PAYSTACK_SHOPS, type ShopSource } from "../../lib/paystack-reconcile"
 import { CHANNELS, chargeMatches, keyMode, safeCallback, toSubunit, type PaystackMode } from "./checks"
 
-type Options = { secret_key: string; callback_url?: string; plans_callback_url?: string; disable_retries?: boolean; debug?: boolean }
+type Options = { secret_key: string; callback_url?: string; cetech_callback_url?: string; plans_callback_url?: string; disable_retries?: boolean; debug?: boolean }
 type PaystackApi = { requestPaystackAPI(request: { path: string; method: string; body?: unknown }): Promise<{ status: boolean; message?: string; data: any }> }
 
 /**
@@ -21,19 +22,23 @@ type PaystackApi = { requestPaystackAPI(request: { path: string; method: string;
  * - it records the exact pesewas and currency each session asked for, and a paid
  *   transaction for any other amount or currency is refused, not captured;
  * - the hosted page offers MoMo and card only;
- * - the shopper returns to Matlao's shop (callback_url), not to Paystack's default. A member
- *   paying for a Matlao plan (CM-032) returns to Matlao's plans page (plans_callback_url). Both
- *   addresses are server settings: a request can only say which of the two it is.
+ * - the shopper returns to the shop they bought from (CM-035), not to Paystack's default: Matlao's
+ *   (callback_url) or CETECH's own (cetech_callback_url). A member paying for a Matlao plan (CM-032)
+ *   returns to Matlao's plans page (plans_callback_url). Every address is a server setting, and the
+ *   shop comes from the basket's sales channel (src/api/middlewares.ts), never from the request.
  */
 class MatlaoPaystackService extends PaystackPaymentProcessor {
   static identifier = "matlao-paystack"
-  private readonly callbackUrl: string | undefined
+  private readonly shopCallbackUrls: Record<ShopSource, string | undefined>
   private readonly plansCallbackUrl: string | undefined
   private readonly mode: PaystackMode | null
 
   constructor(cradle: Record<string, unknown>, options: Options) {
     super(cradle, options)
-    this.callbackUrl = safeCallback(options.callback_url)
+    this.shopCallbackUrls = {
+      "matlao-shop": safeCallback(options.callback_url),
+      "cetech-shop": safeCallback(options.cetech_callback_url),
+    }
     this.plansCallbackUrl = safeCallback(options.plans_callback_url)
     this.mode = keyMode(options.secret_key)
   }
@@ -44,9 +49,16 @@ class MatlaoPaystackService extends PaystackPaymentProcessor {
 
   async initiatePayment(input: InitiatePaymentInput): Promise<InitiatePaymentOutput> {
     const { data, amount, currency_code } = input
-    const { email, session_id, purpose, matlao_invoice } = (data ?? {}) as { email?: string; session_id?: string; purpose?: string; matlao_invoice?: string }
+    const { email, session_id, purpose, matlao_invoice, shop: asked } = (data ?? {}) as { email?: string; session_id?: string; purpose?: string; matlao_invoice?: string; shop?: ShopSource | null }
     const plan = purpose === PLAN_PURPOSE
     if (!email) throw new MedusaError(MedusaError.Types.INVALID_DATA, "An email address is needed to pay with Paystack")
+    // No shop at all: started inside Medusa, not by a storefront. Null: a channel that is no Paystack shop.
+    const shop = asked === undefined ? "matlao-shop" : PAYSTACK_SHOPS.find((s) => s.source === asked)?.source
+    const callbackUrl = plan ? this.plansCallbackUrl : shop && this.shopCallbackUrls[shop]
+    // Without its own address Paystack would send the shopper to the account's default page: another shop's.
+    if (!plan && (!shop || (shop !== "matlao-shop" && !callbackUrl))) {
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Paystack is not set up for this shop yet")
+    }
     const subunit = toSubunit(amount)
     const currency = String(currency_code).toUpperCase()
     const result = await this.api().requestPaystackAPI({
@@ -57,8 +69,8 @@ class MatlaoPaystackService extends PaystackPaymentProcessor {
         email,
         currency,
         channels: CHANNELS,
-        callback_url: plan ? this.plansCallbackUrl : this.callbackUrl,
-        metadata: JSON.stringify(plan ? { session_id, source: PLAN_PURPOSE, matlao_invoice } : { session_id, source: "matlao-shop" }),
+        callback_url: callbackUrl,
+        metadata: JSON.stringify(plan ? { session_id, source: PLAN_PURPOSE, matlao_invoice } : { session_id, source: shop }),
       },
     })
     if (!result?.status) throw new MedusaError(MedusaError.Types.UNEXPECTED_STATE, `Paystack did not start the payment: ${result?.message ?? "no answer"}`)
@@ -73,6 +85,7 @@ class MatlaoPaystackService extends PaystackPaymentProcessor {
         matlaoCurrency: currency,
         matlaoMode: this.mode,
         session_id,
+        ...(plan ? {} : { shop }),
       },
     }
   }

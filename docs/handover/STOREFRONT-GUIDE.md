@@ -55,6 +55,7 @@ Never write a delivery price or a tax rate into the shop.
 1. `GET /store/payment-providers?region_id=…` says what can be paid with now. Offer only what is in it and what your shop has built. Never offer `pp_system_default` to customers: it is the pretend payment on test servers.
 2. `POST /store/payment-collections` `{cart_id}`, then `POST /store/payment-collections/:id/payment-sessions` `{provider_id, data: {email}}`. Changing the basket removes the payment session, so do both again for the new amount.
    **Once a customer has been sent to a payment page, leave that basket alone.** The page may still be open, and money paid there for the old amount belongs to no order. Let the customer go on with a copy, and still ask about the first basket (step 6).
+   **If this answers 400 "An offer in this basket has changed or ended"**, read the basket again, show the new total and let the customer decide. Once a payment has started, the customer gets the order at that price, even if the offer ends meanwhile (issue 78).
 3. **Paystack** (`pp_matlao-paystack_paystack`): send the customer to the session's `data.paystackTxAuthorizationUrl`. The address they return to is a server setting for each shop. In a shop whose address is not set, Medusa refuses Paystack (CM-035, [PAYMENTS-AND-PAYSTACK.md](PAYMENTS-AND-PAYSTACK.md)).
 4. When they return, `POST /store/carts/:id/complete`. **Coming back proves nothing; this answer does:**
 

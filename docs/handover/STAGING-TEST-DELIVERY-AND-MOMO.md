@@ -10,7 +10,7 @@ A step-by-step check on **staging only**, for CM-031 (delivery) and CM-033 (manu
 4. In the `medusa` container's terminal: `cd /srv/.medusa/server && npx medusa exec ./src/scripts/seed.js`. It is safe to run again.
 5. Have staging's "Matlao API" publishable key (`pk_...`) and a staging admin sign-in. Pick one published staging product in stock in "Stores - CB".
 
-In the commands below, `$S` is `https://medusastaging.cetechbpa.com` and `$PK` is the publishable key.
+In the commands below, `$S` is staging's https address (the owner has it; it is not written in this public repository) and `$PK` is the publishable key.
 
 ## A. Delivery choices (CM-031)
 

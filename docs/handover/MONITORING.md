@@ -1,6 +1,6 @@
 # Monitoring
 
-What watches production CETECH Medusa, and who is told. Layers 1 and 2 are on production since 19 Dec; layer 4 is on staging and reaches production at its next deploy; layer 3a waits for its settings. Several layers, so that one failure cannot silence all of them.
+What watches production CETECH Medusa, and who is told. On the three production servers since 23 Dec: layers 1 and 4, and the cluster's own watcher in place of layer 2 (it does not check Paystack or products). Layer 3a waits for its settings. **Until `ALERT_WEBHOOK_URL` is set there, alerts reach only the log.** Several layers, so that one failure cannot silence all of them.
 
 | Layer | What | Where it runs | Sees |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Plus **Dokploy's own notifications** (Settings, Notifications): turn on "App dep
 
 ## The three new servers
 
-Built in the new servers' set-up files, not yet tried on the real alert channel or merged (the owner, 23 Dec: the launch runs on them). The layers above stay; these are added, each tested once before the launch by causing it:
+These run on the servers (`ops/cluster/watch.mjs`). The crash tests of 24 Dec caused them and they were seen in the log; the real alert channel is not tested yet:
 
 | Alert | First step |
 |---|---|

@@ -2,7 +2,7 @@
 
 ## Built (VERIFIED in code)
 
-- Provider id `paystack`, from `src/modules/matlao-paystack/`: the community plugin `medusa-payment-paystack` 2.1.1 (MIT, read in full on 14 Dec) plus Matlao's checks.
+- Provider id `pp_matlao-paystack_paystack`, from `src/modules/matlao-paystack/`: the community plugin `medusa-payment-paystack` 2.1.1 (MIT, read in full on 14 Dec) plus Matlao's checks.
   - Paystack's hosted page; the transaction is verified with Paystack before Medusa makes an order; webhook signature checked by the plugin.
   - The amount and currency Paystack charged must equal the cart's, in pesewas (`checks.ts`).
   - Only Mobile Money and card are offered.
@@ -33,7 +33,7 @@
 3. ~~Split payments to company subaccounts~~ **Not needed (CM-024, 20 Dec):** Consolidated Businesses sells every online order, so one Paystack account takes every payment, unsplit. Do not build subaccount splits. The owner confirmed (21 Dec) one account for both storefronts; whose account it is and its details are to follow.
 4. **Live keys**: only with the owner's typed approval, after staging passes end to end.
 5. **Refunds** through Paystack when a return is accepted.
-6. Matlao's **plans** through Medusa are built and off (CM-032, [MATLAO-PLAN-PAYMENTS.md](MATLAO-PLAN-PAYMENTS.md)); Matlao's side is not built. Wallet top-ups, bookings, Data & Intelligence plans and Promote are still paid in Matlao's own billing (not decided).
+6. Matlao's **plans** through Medusa are built and off (CM-032, [MATLAO-PLAN-PAYMENTS.md](MATLAO-PLAN-PAYMENTS.md)); Matlao's side is merged, off. Wallet top-ups, bookings, Data & Intelligence plans and Promote are still paid in Matlao's own billing (not decided).
 
 ## Rules
 

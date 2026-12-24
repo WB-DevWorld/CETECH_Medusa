@@ -95,7 +95,7 @@ The takeover is automatic: do nothing first. Check `/health`, the takeover alert
 **How:**
 1. A boot refusal (`Medusa will not start with these settings`) is a setting: fix the listed variable and Deploy. Nothing else is needed.
 2. A code problem: R0 first if customers are affected. On GitHub make a branch at the last good commit (the one noted at the previous deploy), for example `rollback/<short sha>`. In the production Compose service set **Branch** to it and press **Deploy**. Check `/health`, the log and the readiness check. Fix forward on `main` through staging, then set the branch back to `main` and deploy.
-3. Medusa's database migrations go forward only. Medusa stays pinned at 2.24.0 for the launch. The launch adds our own tables only (plan payments, and manual MoMo if it is merged); the version of 19 Dec was started on a database updated to `70f6658` and worked (rehearsal of 23 Dec, not on production's data). A later upgrade must be rehearsed on staging and have a fresh dump taken just before.
+3. Medusa's database migrations go forward only. The launch version is Medusa 2.24.3, on production since 24 Dec. The launch adds our own tables only (plan payments, and manual MoMo if it is merged); the version of 19 Dec was started on a database updated to `70f6658` and worked (rehearsal of 23 Dec, not on production's data). A later upgrade must be rehearsed on staging and have a fresh dump taken just before.
 
 ### R2. Payments wrong (minutes)
 

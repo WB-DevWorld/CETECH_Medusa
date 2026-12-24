@@ -1,6 +1,6 @@
 # Medusa for the Commerce Bridge
 
-What CETECH Medusa gives the Commerce Bridge's Medusa adapter (`cetech_commerce_bridge/medusa/`, Bridge PRs 32, 34 and 36), and how to switch it on. Written for both teams. Built 18 Dec 2026; **merged, not deployed** until staging is up.
+What CETECH Medusa gives the Commerce Bridge's Medusa adapter (`cetech_commerce_bridge/medusa/`, Bridge PRs 32, 34 and 36), and how to switch it on. Written for both teams. Built 18 Dec 2026; on staging since 18 Dec and on production.
 
 ## 1. The Bridge's own admin user and key
 
@@ -95,7 +95,7 @@ Notes: tracking numbers and "shipped"/"delivered" marks are not sent by the Brid
 
 **Order identity (CM-024).** Every order carries `sales_channel_id` (Medusa sets it from the publishable key; it is in the order read and in the signed messages), which the Bridge maps to the storefront. `display_id` is the "Store order number" in ERPNext. It comes from one Postgres sequence (`SERIAL`) for the whole Medusa database, shared by every sales channel, so it is unique across both storefronts and never changes once given. Numbers can have gaps (draft orders use the same sequence). Staging and production have separate sequences, so the same number exists in both; a restore from backup keeps the sequence. Do not wipe the database or reset the sequence. A WooCommerce order or a future second Medusa (marketplace) can reuse a number, so ERPNext should match on platform + connection + number, not the number alone. `custom_display_id` is unused.
 
-**Which channels sell a product (CM-026).** Set them with `POST /admin/products/:id` and `sales_channels: [{id}, …]`. This is the whole list: a channel left out is removed, and `[]` takes the product off every storefront. The batch routes under `/admin/sales-channels` are not in the key's allow-list, and neither is `status` (a person publishes). A Matlao cart refuses a product that isn't in the Matlao channel, even when it was put in a bag earlier, so removing it from the channel is enough to stop sales there. Today the CETECH Next.js channel accepts only `cetech` products (see CM-024).
+**Which channels sell a product (CM-026).** Set them with `POST /admin/products/:id` and `sales_channels: [{id}, …]`. This is the whole list: a channel left out is removed, and `[]` takes the product off every storefront. The batch routes under `/admin/sales-channels` are not in the key's allow-list, and neither is `status` (a person publishes). A Matlao cart refuses a product that isn't in the Matlao channel, even when it was put in a bag earlier, so removing it from the channel is enough to stop sales there. Today both channels accept `cb` products (CM-028, CM-029).
 
 **Owner of each line (CM-025).** Products carry `metadata.company` (the seller, `cb`) plus `metadata.owner` and `metadata.owner_name`, which the Bridge sets. Order line items carry `metadata.owner`, `owner_name` and `matlao_source` as Matlao sent them on the cart (`*items` in the order read includes them). Use the line's `owner` for the weekly settlement; the order is still one draft Sales Order for the shop.
 

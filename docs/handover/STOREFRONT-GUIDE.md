@@ -33,7 +33,7 @@ The fields we test with are `PRODUCT_FIELDS` in `scripts/check-storefront.mjs`.
 
 | Call | Rely on |
 |---|---|
-| `POST /store/carts` `{region_id, email?, metadata?, items?, shipping_address?}` | The channel comes from your key |
+| `POST /store/carts` `{region_id, email?, metadata?, items?, shipping_address?}` | The channel comes from your key. A product that is not in your shop is refused here too, by name (CM-026), so an old saved bag can fail as a whole: offer to remove the item and try again |
 | `POST /store/carts/:id/line-items` `{variant_id, quantity, metadata?}` | Line `metadata` is kept on the order |
 | `POST /store/carts/:id/line-items/:line` `{quantity}` | Prices follow the new quantity |
 | `DELETE /store/carts/:id/line-items/:line` | Always works |
@@ -55,6 +55,7 @@ Never write a delivery price or a tax rate into the shop.
 1. `GET /store/payment-providers?region_id=…` says what can be paid with now. Offer only what is in it and what your shop has built. Never offer `pp_system_default` to customers: it is the pretend payment on test servers.
 2. `POST /store/payment-collections` `{cart_id}`, then `POST /store/payment-collections/:id/payment-sessions` `{provider_id, data: {email}}`. Changing the basket removes the payment session, so do both again for the new amount.
    **Once a customer has been sent to a payment page, leave that basket alone.** The page may still be open, and money paid there for the old amount belongs to no order. Let the customer go on with a copy, and still ask about the first basket (step 6).
+   **If this answers 400 "An offer in this basket has changed or ended"**, read the basket again, show the new total and let the customer decide. Once a payment has started, the customer gets the order at that price, even if the offer ends meanwhile (issue 78).
 3. **Paystack** (`pp_matlao-paystack_paystack`): send the customer to the session's `data.paystackTxAuthorizationUrl`. The address they return to is a server setting for each shop. In a shop whose address is not set, Medusa refuses Paystack (CM-035, [PAYMENTS-AND-PAYSTACK.md](PAYMENTS-AND-PAYSTACK.md)).
 4. When they return, `POST /store/carts/:id/complete`. **Coming back proves nothing; this answer does:**
 
@@ -88,7 +89,7 @@ A refusal is `{type, message}`, sometimes with `code`. Decide by `type` and `cod
 | What | State |
 |---|---|
 | Other countries, dollars | One region today. Waits for prices, the seller and delivery abroad |
-| Customer accounts and order history | Not offered. Customers order as guests. Don't call `/auth` or `/store/customers` |
+| Customer sign-in and order history | Built and switched off (CM-036): a shop signs its customers in through AccessLobby, see [SHOP-SIGN-IN.md](SHOP-SIGN-IN.md). Until your shop's key is set, customers order as guests |
 | Returns and refunds from the shop | No flow. Staff refund in the admin (STAFF-GUIDE-ORDERS.md) |
 | Sent and delivered status | Only once the Bridge sends ERPNext's deliveries |
 

@@ -2,7 +2,7 @@
 
 **For the ERPNext, PIM and Commerce Bridge team, the Matlao team and the Complicated Storefront team.** Our answer to the ERPNext team's expected fields of 24 December 2026. Please answer in your own repository's status file, or in an issue or pull request here; we read both.
 
-**State on 24 December 2026, 02:45: Medusa's side is built, switched off, in pull request 54.** It merges after the shop opens, and has not been on staging. The fields may still change until they work on staging. **Nothing changes for the 26 December opening: Matlao opens in cedis with Consolidated Businesses as the seller.**
+**State on 24 December 2026, 02:45: Medusa's side is built, switched off, in pull request 54.** It merges after both shops open on Monday 28 December, and has not been on staging. The fields may still change until they work on staging. **Nothing changes for the opening: Matlao opens in cedis with Consolidated Businesses as the seller.**
 
 ## Who sells where (the owner, 24 December)
 
@@ -99,7 +99,7 @@ The design fits. We tried the main parts on a throwaway Medusa 2.24.0 with a pre
 
 **Rules we suggest writing down**
 
-- If `cetech_sellers` is missing, everything works as today, from `metadata.company`. This protects the 26 December opening.
+- If `cetech_sellers` is missing, everything works as today, from `metadata.company`. This protects the opening.
 - If it is present but has no entry for the shop and currency, Medusa refuses to add the item. Medusa itself checks only for a price, so we will add this check. Please also remove the price.
 - Send the whole `cetech_sellers` value each time, because Medusa replaces it. Your other metadata keys are kept.
 - Take an order's company from `cetech_seller` on its lines, not from the stock location.
@@ -122,5 +122,5 @@ The design fits. We tried the main parts on a throwaway Medusa 2.24.0 with a pre
 
 ## For the two shops
 
-- **Matlao:** nothing before 26 December. Later: choose the region by `currency_code`, start a new basket when the currency changes, show the seller from `cetech_sellers` for your channel and currency, and hide buying when there is none.
+- **Matlao:** nothing before the opening. Later: choose the region by `currency_code`, start a new basket when the currency changes, show the seller from `cetech_sellers` for your channel and currency, and hide buying when there is none.
 - **Complicated Storefront:** your code picks the region from the customer's country. Let the customer choose the currency, and pick the region by `currency_code`.

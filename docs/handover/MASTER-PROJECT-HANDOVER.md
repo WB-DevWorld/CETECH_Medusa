@@ -2,6 +2,8 @@
 
 Written 18 Dec 2026 by the Claude thread that built this Medusa in the Matlao project. For the agents who now own this repository.
 
+> **Historical (18 Dec 2026, notes added to 22 Dec).** It explains the first handover. For today, start at the [index](../../PROJECT_KNOWLEDGE_INDEX.md); the parts are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 **Labels.** VERIFIED: checked in code, a merged PR or a test run. DOCUMENTED: a repository doc says it, not checked against a server. HISTORICAL: agreed in the owner's chats (dates given). RECOMMENDED: proposed by an agent, not confirmed by the owner. UNKNOWN: nobody has established it.
 
 ---
@@ -14,7 +16,7 @@ Written 18 Dec 2026 by the Claude thread that built this Medusa in the Matlao pr
 
 ## 2. Who and what
 
-- **The owner** is the only approver. He prefers plain English, result first. In repos write "the owner".
+- **The owner** is the only approver. The owner prefers plain English, result first. In repos write "the owner".
 - **CETECH** is the trading business (a physical shop using ERPNext POS, and WooCommerce shops). (HISTORICAL)
 - **ERPNext companies:** **CETECH** and **Consolidated Businesses**; more may be added later. Each company has its own warehouses and its own cost centres. (HISTORICAL, owner 14 Dec 2026 20:31–20:36)
 - **Matlao** is a separate product: a hair and beauty social app (members, posts, plans, wallet, Promote ads, and a shop). CETECH runs it. Code: `WB-DevWorld/ContentDomains` (public). Matlao is a **sales channel**, not CETECH's ERP. It sells CETECH's goods today and other sellers' goods later.
@@ -90,7 +92,7 @@ See `DECISION-REGISTER.md`. The ones most likely to be broken by accident:
 
 1. ERPNext is the source of truth for everything CETECH owns. Medusa receives products, prices and an **online stock allocation** from the Bridge; nobody types them into Medusa.
 2. One Medusa holds both companies. Products carry `metadata.company`. Each company is a stock location with ERPNext company, warehouse and cost centre in metadata.
-3. Channel "CETECH Next.js shop" sells CETECH only. Channel "Matlao shop" sells the companies listed in `store.metadata.channel_companies` (default both). New companies via `add-company.ts`, no code change.
+3. Both channels sell the companies listed in `store.metadata.channel_companies`, today `cb` only (CM-028, CM-029; replaces "CETECH only" and "both"). New companies via `add-company.ts`, no code change.
 4. Consolidated Businesses (`cb`) sells every online order, mixed baskets included: one checkout, one Paystack payment, one order, no split (CM-024, 20 Dec; replaces "one order per company").
 5. Delivery is priced before payment.
 6. Paystack (card and MoMo) is the one payment path; Medusa verifies every payment before an order exists. Test keys only until the owner gives live ones.

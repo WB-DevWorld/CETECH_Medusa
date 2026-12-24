@@ -25,7 +25,7 @@ Each area answers five questions: what could be better, why the first way fell s
 - **Why ours fell short:** Matlao was the only shop, so its label and return address went into the Paystack module.
 - **Improved way:** settings for each sales channel (return address, label, reconcile rule), read by one shared module.
 - **Gives:** a second storefront is set-up, not a rewrite.
-- **When:** before a second storefront takes payment. Not in launch week.
+- **When:** before a second storefront takes payment. Not in launch week. **Since then:** done on 24 Dec, for the CETECH shop ([PR 49](https://github.com/WB-DevWorld/CETECH_Medusa/pull/49), CM-035).
 
 ## 3. Workflow
 
@@ -33,7 +33,7 @@ Each area answers five questions: what could be better, why the first way fell s
 - **Why ours fell short:** the first push-to-deploy came on 18 Dec, the gates on 23 Dec, and `main` was still unprotected that night.
 - **Improved way:** rules on the branch, required checks and a release branch in the first hour, tested with one deliberate failure.
 - **Gives:** agents can merge more alone, with less risk.
-- **When:** **now**. The rules file exists ([ruleset-main.json](../../.github/ruleset-main.json)); an administrator imports it.
+- **When:** **now**. The rules file exists ([ruleset-main.json](../../.github/ruleset-main.json)); an administrator imports it. **Since then:** done on 24 Dec.
 
 ## 4. Technology
 

@@ -41,7 +41,7 @@ For every handoff, the reference states: who starts the action, who receives it,
 | Handoff | Who confirms completion | Recovery owner today |
 |---|---|---|
 | Matlao cart → Medusa order | Medusa (cart completion) | This team |
-| Paystack payment → Medusa order | Paystack verification, checked by Medusa | This team; a paid-without-order check is **missing** (MX-001) |
+| Paystack payment → Medusa order | Paystack verification, checked by Medusa | This team; checked every 15 minutes by the paid-without-order job (MX-001) |
 | Medusa order → ERPNext draft Sales Order | ERPNext (via the Bridge) | ERPNext team; their screens |
 | ERPNext dispatch → Medusa fulfilment → Matlao status | ERPNext Delivery Note | **Undecided** (MX-004) |
 | Return or refund | Nobody yet | **None** (MX-005) |
@@ -83,7 +83,7 @@ Key: **Applies** (checked in every relevant PR), **Partly** (applies to our Admi
 | CE-10 Cost per completed order | Applies | Server cost and bandwidth per paid order, once there is volume. |
 | CE-11 Balanced trade-offs | Applies | Speed is never bought with wrong totals or leaked data. |
 | CT-01 Security and invariants independent of UI | **Applies (core)** | Bridge allow-list, channel guard, charge check, launch checks. |
-| CT-02 Minimal personal data | **Applies** | Email and delivery address only. Retention follows backup retention (30 days). |
+| CT-02 Minimal personal data | **Applies** | Email and delivery address only. Dumps are kept 30 days. Mobile Money screenshots: 90 days after the order is closed (CM-039, deletion not built). |
 | CT-03 Facts vs pending vs confirmed | **Applies (core)** | The status words in `AGENTS.md`; honest order and payment status. |
 | CT-04 Release gates; no score hides a critical failure | **Applies** | `GO-NO-GO-AND-ROLLBACK.md` and the quality gate. |
 
@@ -106,6 +106,8 @@ Key: **Applies** (checked in every relevant PR), **Partly** (applies to our Admi
 | Product page | 400 (new) | 55 | **664** |
 | Change a basket line | 600 | 154 | **1453** |
 | Delivery choices | 600 (new) | 78 | **959** |
+
+**Staging, 24 Dec 2026, 03:37** (`ca288fa`, 11 products, one shopper, 40 calls each, measured from a cloud machine through Cloudflare). Round trips at 95%, in ms: health 160, product list 372, product page 238, change a basket line 358, delivery choices 364. Half of the health calls took 147, which is mostly the way there and back. Without it the server took about 225, 91, 211 and 217: inside every budget. The network share is an estimate, not measured on the server. The list is slower here with 11 products than locally with 50, so measure again when the real catalogue is in.
 
 One shopper is well inside every budget. Ten that never pause are not: real shoppers read between clicks, so this is far more than ten customers, but it shows that one Medusa has a limit. Starting and completing a payment are not measured.
 

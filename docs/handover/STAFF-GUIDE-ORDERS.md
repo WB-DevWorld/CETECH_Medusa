@@ -1,6 +1,6 @@
 # Staff guide: orders, sending and refunds
 
-For the people who pack and send shop orders in Medusa Admin. Button names are those of Medusa 2.24.0. MoMo checks and delivery cut-offs are in [STAFF-GUIDE-MOMO-AND-DELIVERY.md](STAFF-GUIDE-MOMO-AND-DELIVERY.md).
+For the people who pack and send shop orders in Medusa Admin. Button names were read in Medusa 2.24.0; the server runs 2.24.3, a small update. MoMo checks and delivery cut-offs are in [STAFF-GUIDE-MOMO-AND-DELIVERY.md](STAFF-GUIDE-MOMO-AND-DELIVERY.md).
 
 Written 23 Dec 2026 from Medusa's own screens and code. Not yet tried by staff.
 
@@ -49,6 +49,7 @@ The alert channel says so. Find the payment in the Paystack dashboard. Tell the 
 
 ## 5. Never
 
+- **Never make, change or switch off a promotion** until the owner says the repair is live (issue 78). A customer who pays just as a promotion ends or runs out would get no order.
 - Never type products, prices or stock into Medusa: they come from ERPNext and the next run overwrites them. **One exception, only while production runs a Bridge older than 0.22.0:** when a product is taken off the PIM's list, that Bridge does not take it off sale (0.22.0 does, at its next round). Open the product in Medusa and set its status to **Draft**.
 - Never share a login. Every admin can do everything.
 - Never send customer details, keys or screenshots to a public place.

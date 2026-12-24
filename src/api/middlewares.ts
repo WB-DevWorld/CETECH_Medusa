@@ -119,6 +119,36 @@ export async function sellersBeforePayment(req: MedusaRequest, _res: MedusaRespo
   next()
 }
 
+/**
+ * Works out a basket with a promotion once more when a payment starts (issue 78). If the total
+ * changes, because the offer ended or ran out, this payment is refused once, so that the shop shows
+ * the new total first. After this the price stands: see ../lib/paid-promotions.ts.
+ */
+export async function offersStillStand(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+  try {
+    const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+    const { data: [collection] } = await query.graph({
+      entity: "payment_collection",
+      fields: ["id", "cart.id", "cart.completed_at", "cart.promotions.id"],
+      filters: { id: req.params.id },
+    })
+    const cart = (collection as { cart?: { id: string; completed_at?: unknown; promotions?: unknown[] } | null } | undefined)?.cart
+    if (!cart || cart.completed_at || !cart.promotions?.length) return next()
+    const total = async () => {
+      const { data: [found] } = await query.graph({ entity: "cart", fields: ["id", "total"], filters: { id: cart.id } })
+      return Number((found as { total?: unknown } | undefined)?.total ?? 0)
+    }
+    const before = await total()
+    await refreshCartItemsWorkflow(req.scope).run({ input: { cart_id: cart.id, force_refresh: true } })
+    if ((await total()) !== before) {
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "An offer in this basket has changed or ended. Read the basket again to see the new total, then start the payment.")
+    }
+    next()
+  } catch (error) {
+    next(error)
+  }
+}
+
 // Medusa 2.24.0 lets one customer ask for another's order and shows it to them (CVE-2026-154363, fixed
 // in 2.24.2). No shop moves orders between customers, so asking is closed (CM-036).
 export function noOrderTransfer(_req: MedusaRequest, res: MedusaResponse) {
@@ -150,7 +180,7 @@ export default defineMiddlewares({
   routes: [
     { matcher: "/admin*", middlewares: [bridgeGuard] },
     { matcher: "/matlao*", middlewares: [matlaoGuard] },
-    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [sellersBeforePayment, paystackShop] },
+    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [sellersBeforePayment, offersStillStand, paystackShop] },
     { matcher: "/store/orders/:id/transfer/request", middlewares: [noOrderTransfer] },
     // A MoMo screenshot is up to 3 MB, sent as base64 (CM-033).
     { matcher: "/store/momo/:order_id/proof", methods: ["POST"], bodyParser: { sizeLimit: "5mb" } },

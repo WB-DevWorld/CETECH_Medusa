@@ -12,26 +12,34 @@ PIM + ERPNext  --(Commerce Bridge)-->  CETECH Medusa  --(Store API)-->  Matlao s
       +------(orders, via the Bridge)-------+
 ```
 
-- Agents: start with [`AGENTS.md`](AGENTS.md), then [`docs/handover/`](docs/handover/).
-- How it is built and run: [`docs/MEDUSA.md`](docs/MEDUSA.md).
-- How a change reaches staging and production: [`docs/handover/CONTINUOUS-DELIVERY.md`](docs/handover/CONTINUOUS-DELIVERY.md).
-- What this project learned, for other teams (history, lessons, what we would do differently): [`docs/knowledge/`](docs/knowledge/README.md).
-- Building another shop on this Medusa: [`docs/handover/STOREFRONT-GUIDE.md`](docs/handover/STOREFRONT-GUIDE.md).
-- The API Matlao relies on: [`docs/handover/MATLAO-STOREFRONT-CONTRACT.md`](docs/handover/MATLAO-STOREFRONT-CONTRACT.md).
-- Several sellers, cedis and dollars, for the other teams: [`docs/handover/SELLERS-AND-CURRENCIES.md`](docs/handover/SELLERS-AND-CURRENCIES.md).
-- What the Commerce Bridge may call, and the signed order messages: [`docs/handover/MEDUSA-FOR-THE-BRIDGE.md`](docs/handover/MEDUSA-FOR-THE-BRIDGE.md).
+**Everything written about this project starts at [`PROJECT_KNOWLEDGE_INDEX.md`](PROJECT_KNOWLEDGE_INDEX.md).** The most used pages:
+
+| You want to | Read |
+|---|---|
+| Understand it | [Overview](docs/project/PROJECT_OVERVIEW.md), [architecture](docs/handover/ARCHITECTURE.md), [data flows](docs/architecture/DATA_FLOWS.md) |
+| Change it | [CONTRIBUTING.md](CONTRIBUTING.md), [development guide](docs/development/DEVELOPMENT_GUIDE.md), [settings](docs/development/CONFIGURATION.md). Agents: [AGENTS.md](AGENTS.md) first |
+| Know what is live and what is next | [Next actions](docs/handover/NEXT-ACTIONS.md) |
+| Run it | [Operations guide](docs/operations/OPERATIONS_GUIDE.md), [how a change reaches production](docs/handover/CONTINUOUS-DELIVERY.md) |
+| Build a shop on it | [Storefront guide](docs/handover/STOREFRONT-GUIDE.md), [API reference](docs/architecture/API_REFERENCE.md); [Matlao's contract](docs/handover/MATLAO-STOREFRONT-CONTRACT.md) |
+| Connect the Commerce Bridge | [What it may call, and our signed messages](docs/handover/MEDUSA-FOR-THE-BRIDGE.md) |
+| Sell with several sellers, in cedis and dollars (planned) | [For the other teams](docs/handover/SELLERS-AND-CURRENCIES.md) |
+| Report a security problem | [SECURITY.md](SECURITY.md) |
+| Learn from it | [Lessons](docs/knowledge/README.md) |
 
 ## Quick start (local)
 
+Needs Node 24, PostgreSQL 17 and Redis 7 ([details](docs/development/DEVELOPMENT_GUIDE.md)).
+
 ```
+corepack enable
 cp .env.template .env            # fill DATABASE_URL, REDIS_URL, secrets
-pnpm install
+pnpm install --frozen-lockfile
 pnpm migrate && pnpm seed        # seed prints the publishable keys
 pnpm exec medusa user -e you@example.test -p <password>
 pnpm dev                         # http://localhost:9000/app is the admin
 ```
 
-Checks: `pnpm typecheck`, `pnpm test`, `pnpm build`; `node scripts/smoke-checkout.mjs` runs a real checkout against a running server (it refuses production).
+Checks: `pnpm typecheck`, `pnpm test` (also checks the documents), `pnpm build`; `node scripts/smoke-checkout.mjs` runs a real checkout against a running local server.
 
 ## History
 

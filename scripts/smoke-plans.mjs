@@ -176,6 +176,31 @@ try {
   const { body: { order: sold } } = await admin(`/admin/orders/${done.order?.id}?fields=id,total,payment_status,sales_channel.name`)
   check(done.type === "order" && sold.sales_channel.name === "CETECH Next.js shop" && Number(sold.total) === 50 && sold.payment_status === "captured", "paid: one captured order in the CETECH channel")
 
+  // An offer runs out while two customers are on Paystack's page (issue 78): whoever paid gets the order.
+  const code = `SMOKEPAY${Date.now()}`
+  const { body: { promotion } } = await admin("/admin/promotions", { method: "POST", body: {
+    code, type: "standard", status: "active", is_automatic: false, limit: 1,
+    application_method: { type: "percentage", target_type: "items", allocation: "across", value: 10, currency_code: "ghs" },
+  } })
+  const onOffer = async () => {
+    const { cart, pay } = await basket(cetechPk)
+    await shop(`/store/carts/${cart.id}`, { shipping_address: address, billing_address: address }, cetechPk)
+    await shop(`/store/carts/${cart.id}/shipping-methods`, { option_id: shipping_options.find((o) => o.amount === 0).id }, cetechPk)
+    await shop(`/store/carts/${cart.id}/promotions`, { promo_codes: [code] }, cetechPk)
+    const { status } = await pay()
+    const tx = [...txs.values()].pop()
+    check(status === 200 && tx.amount === 4500, "a basket on offer starts its payment of GHS 45 at Paystack")
+    return { id: cart.id, tx }
+  }
+  const [comesBack, closesPage] = [await onOffer(), await onOffer()]
+  comesBack.tx.status = closesPage.tx.status = "success"
+  check((await shop(`/store/carts/${comesBack.id}/complete`, undefined, cetechPk)).type === "order", "the first to pay takes the last use")
+  await paystackSays(closesPage.tx)
+  const orderOf = async () => (await admin(`/admin/orders?limit=5&order=-created_at&fields=id,total,payment_status,cart.id`)).body.orders.find((o) => o.cart?.id === closesPage.id)
+  const late = await until("an order for the second, by Paystack's message alone", orderOf, (o) => o?.payment_status === "captured")
+  check(Number(late.total) === 45 && refunds === 2, `the second paid too and closed the page: one captured order of GHS ${late.total}, nothing refunded`)
+  await admin(`/admin/promotions/${promotion.id}`, { method: "DELETE" })
+
   // A channel that is no known shop is refused, never sent to another shop's page.
   const { body: { sales_channel: other } } = await admin("/admin/sales-channels", { method: "POST", body: { name: `Smoke channel ${Date.now()}` } })
   const { body: { api_key: otherKey } } = await admin("/admin/api-keys", { method: "POST", body: { title: other.name, type: "publishable" } })

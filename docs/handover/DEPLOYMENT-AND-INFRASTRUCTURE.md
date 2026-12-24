@@ -2,12 +2,15 @@
 
 This repository is public: **server addresses, dashboard links, hostnames with keys, and secrets are not written here.** The owner gave them in the handover prompt; ask the owner if you don't have them.
 
-## Targets (owner, 18 Dec 2026)
+> The single-server pages below describe staging, and production as it was until 23 Dec. **Production today: [PRODUCTION-CLUSTER.md](PRODUCTION-CLUSTER.md).** Every setting: [CONFIGURATION.md](../development/CONFIGURATION.md).
+
+## Targets
 
 | Environment | Where | State |
 |---|---|---|
 | Staging | Dokploy project "CETECH_Medusa" on CETECH's staging Dokploy server | Deployed 18 Dec |
-| Production | Dokploy project "CETECH_Medusa" on CETECH's production Dokploy server | Deployed 19 Dec on the Paystack test key, not launched. **Nothing goes here without the owner's typed approval.** |
+| Production | Three servers of its own, deployed by a separate Dokploy (CM-034) | Since 23 Dec, on the Paystack test key, not launched. **Nothing goes here without the owner's typed approval.** |
+| Earlier production | One server | Medusa stopped 23 Dec and kept; its data was copied |
 
 ## What one environment needs
 
@@ -57,6 +60,6 @@ A Dokploy "Compose" service built from this repo with three services (`medusa`, 
 
 ## Production
 
-Deployed 19 Dec on the Paystack test key, not launched: `ops/compose.production.yml` and the step-by-step [PRODUCTION-LAUNCH-RUNBOOK.md](PRODUCTION-LAUNCH-RUNBOOK.md), with [GO-NO-GO-AND-ROLLBACK.md](GO-NO-GO-AND-ROLLBACK.md), [MONITORING.md](MONITORING.md) and [LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md). `ops/backup.sh` also takes `BACKUP_EVERY_HOURS` (production: 6).
+From 19 to 23 Dec on one server: `ops/compose.production.yml` and the step-by-step [PRODUCTION-LAUNCH-RUNBOOK.md](PRODUCTION-LAUNCH-RUNBOOK.md), with [GO-NO-GO-AND-ROLLBACK.md](GO-NO-GO-AND-ROLLBACK.md), [MONITORING.md](MONITORING.md) and [LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md). `ops/backup.sh` also takes `BACKUP_EVERY_HOURS` (production: 6).
 
 Only after: staging passes a Paystack **test** charge end to end from Matlao; backups and a restore are proven; the Bridge publishes real products to staging; the owner gives live keys and says go.

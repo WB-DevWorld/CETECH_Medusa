@@ -28,7 +28,7 @@ Rehearsed 23 Dec on three pretend servers on one machine ([PR 43](https://github
 - [x] ⛔ No test order was lost, and each server rejoined by itself. (One that lost its whole disk needs the replacement steps in PRODUCTION-CLUSTER.md.) **Every confirmed basket kept (393, 539 and 462) and the three databases equal. Baskets, not orders; the wiped disk was only rehearsed.**
 - [ ] ⛔ A Paystack **test** payment made during a takeover ends as one paid order.
 - [ ] ⛔ All of this went through the real load balancer.
-- [x] ⛔ An off-site dump from the new servers was restored, with equal counts. **24 Dec, 00:02: 153 tables.**
+- [x] ⛔ An off-site dump from the new servers was restored, with equal counts. **24 Dec, 00:02: 153 tables. Repeated 12:42 with an encrypted copy from the first server: 153 tables, the same contents as the live database.**
 - [ ] ⛔ Takeover and lost-server alerts reached the owner's phone.
 - [x] ⛔ Production's data was moved with a dump, the row counts matched, and today's `medusa` service is stopped, not deleted. **23 Dec, 23:44: 151 of 151 tables; the old service stopped 23:57.**
 - [ ] ⛔ The public name reaches the new servers, with a valid certificate that renews by itself.
@@ -54,7 +54,7 @@ Products, companies and orders
 Backups and monitoring
 - [ ] ⛔ On the servers that will be live: a dump was written after the move, on each of them; the off-site volume backup ran once and the file is in the bucket.
 - [x] ⛔ A restore of a production dump into a scratch database matched counts. **24 Dec, 00:02.**
-- [ ] ⛔ The alert channel received the monitor's start line; a test alert reached the owner's phone.
+- [x] ⛔ A test alert from the new servers reached the owner. **24 Dec, sent 13:05, confirmed by the owner 13:08. The new servers' watcher sends no start line.**
 - [ ] ⚠ The external uptime check (GitHub workflow or uptime service) is green.
 
 People
@@ -95,7 +95,7 @@ The takeover is automatic: do nothing first. Check `/health`, the takeover alert
 **How:**
 1. A boot refusal (`Medusa will not start with these settings`) is a setting: fix the listed variable and Deploy. Nothing else is needed.
 2. A code problem: R0 first if customers are affected. On GitHub make a branch at the last good commit (the one noted at the previous deploy), for example `rollback/<short sha>`. In the production Compose service set **Branch** to it and press **Deploy**. Check `/health`, the log and the readiness check. Fix forward on `main` through staging, then set the branch back to `main` and deploy.
-3. Medusa's database migrations go forward only. Medusa stays pinned at 2.24.0 for the launch. The launch adds our own tables only (plan payments, and manual MoMo if it is merged); the version of 19 Dec was started on a database updated to `70f6658` and worked (rehearsal of 23 Dec, not on production's data). A later upgrade must be rehearsed on staging and have a fresh dump taken just before.
+3. Medusa's database migrations go forward only. The launch version is Medusa 2.24.3, on production since 24 Dec. The launch adds our own tables only (plan payments, and manual MoMo if it is merged); the version of 19 Dec was started on a database updated to `70f6658` and worked (rehearsal of 23 Dec, not on production's data). A later upgrade must be rehearsed on staging and have a fresh dump taken just before.
 
 ### R2. Payments wrong (minutes)
 

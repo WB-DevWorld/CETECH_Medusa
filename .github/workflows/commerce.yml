@@ -136,6 +136,8 @@ jobs:
           grep -q "sold by bpa" /tmp/plans.log
           if grep -q "Made \|is now sold" /tmp/plans.log; then echo "The second set-up changed something"; exit 1; fi
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-plans.mjs
+          # Paid just as an offer ended (issue 78). After the Bridge's check, which reads the first 15 orders.
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-promotions.mjs
       - name: Several sellers and dollars, start to order (CM-037)
         run: |
           export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 02:18 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 02:04.
+**Last updated: 24 Dec 2026, 02:19 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 02:04.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -49,7 +49,6 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 | What | Waits for |
 |---|---|
-| Free delivery from GHS 10,000, tested on staging | A product there with enough stock |
 | Staging test of delivery, then MoMo | The line above |
 | Production update, set-up scripts, practice order, live key | The owner's typed approval for each; products |
 | Medusa 2.24.3 (CVE-2026-154363, low for us) | After the launch |
@@ -127,6 +126,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 02:19 | **Free delivery from GHS 10,000 passes on staging** (`6a3b246`, 02:19, by the staging work): a small basket, one of GHS 10,080, and the same basket made small again. The sample stock raised for it is back at 23. A repeated seed changed nothing |
 | 24 Dec, 02:18 | Our answer to the ERPNext team on several sellers, cedis and dollars is written (documents only, not merged yet) and linked under "What we need from other teams" |
 | 24 Dec, 02:17 | The owner asked all teams to build, merge and deploy without waiting for them wherever they are not needed, and to talk through GitHub. What it changes here: nothing waits except files that need the owner's yes for an exact commit, production, keys and sign-ins. To save staging builds and the owner's time, PR 48 and PR 49 go in as one change with one approval; customer sign-in for the CETECH shop follows by itself. PR 50 (address of the CETECH store, by another team, no conflict) waits for the owner's answer to that team |
 | 24 Dec, 02:04 | PR 49 passed all its checks and, like PR 48, waits only for the owner. The order we keep: code that goes to production before opening is there before the practice order. Matlao read PR 49 too: no change needed in its code; it wants a second staging order (two of one item) after the shared changes. **ERPNext, Bridge:** as Matlao asks, please keep quantity prices off Matlao's products until the owner decides. ERPNext: PIM 0.30.0 merged, Bridge 0.23.0 in its checks, staging first. The owner's later plan for sellers in cedis and dollars changes nothing for the opening: Matlao opens in cedis with Consolidated Businesses |

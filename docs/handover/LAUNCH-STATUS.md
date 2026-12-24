@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 10:09 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 10:09.
+**Last updated: 24 Dec 2026, 10:11 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 10:09.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -50,13 +50,48 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | What | Waits for |
 |---|---|
 | Staff half of the MoMo test on staging (confirm, reject, refund) | The owner signs in to the staging admin |
-| Production update, set-up scripts, practice order, live key | The owner's typed approval for each; products |
-| When Paystack refuses an email address (a mistyped one, or one ending in `.test`), Medusa answers 500 "An unknown error occurred"; it should say the address is wrong | After the launch |
-| Dependabot PR 30 (types for Node 26; our servers run Node 24) | Stays open until we change Node |
+| Test of a plan payment on staging | The plan secret, typed by the owner |
+| A test alert from the new servers | The alert address, pasted by the owner |
+| Launch products on production, checked and published | ERPNext's production update |
+| Practice order, a Paystack test payment during a takeover | Products on production; Matlao's release |
+
+## Next steps, in order
+
+1. The owner's word for Matlao's release (`27e41a1`) and for ERPNext's production update (PIM 0.30.0, Bridge 0.23.0), one at a time. Neither may overlap with the hosting maintenance.
+2. We confirm the plan company's names on production and check the delivery prices from outside.
+3. The launch goods arrive as drafts; they are checked and published.
+4. A practice order from the shop to ERPNext, with a refund.
+5. The live Paystack key, typed by the owner, and the owner's GO.
+
+## Finished or planned work that waits until the opening, and why
+
+Production deploys whatever is newest on `main`, and `ca288fa` is the server code that passed the crash tests. So until the shop opens, `main` takes documents and check scripts at once, and server code waits.
+
+| What | State |
+|---|---|
+| Several sellers and US dollars, switched off (PR 54) | Built, draft. Other teams' parts are off as well |
+| Two more addresses for the Bridge's key (`/shipments`, `/mark-as-delivered`) | Planned. The Bridge's side is merged and off |
+| A mistyped email address at Paystack answers 500 instead of a clear message | Planned |
+| Types for Node 26 (Dependabot PR 30) | Waits until our servers change Node, not for the opening |
+
+## Decisions that steer this work
+
+The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
+
+- The shop opens on the three new servers, with no fixed times (the owner, 23 Dec).
+- Finished work is merged piece by piece as soon as it is ready, tested and safe (the owner, 24 Dec, 02:16 and 10:10). Production changes need the owner's yes each time.
+- Production moved to `ca288fa` on the owner's yes (24 Dec, 09:34).
+- Several sellers stays off on production until Matlao says matlao.com reads the new field (all teams, 24 Dec, 06:25).
+- For the opening, Matlao sells in cedis with Consolidated Businesses as the seller.
 
 ## Blocked: needs the owner
 
-[LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md) is the full list. First: the plan secret on staging, a first practice order there, who packs and answers customers (3).
+1. Matlao's signed-in check on its staging site, then the typed approval of `27e41a1`.
+2. The word for ERPNext's production update.
+3. The alert address on the new servers.
+4. The plan secret on staging, and a sign-in to staging's admin.
+
+[LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md) is the full list.
 
 ## What we need from other teams
 
@@ -67,10 +102,10 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Matlao | Test both on staging, then switch the production shop on, on the day | Not yet. No fixed times any more. Its release (`27e41a1`) goes first: before the AccessLobby sign-in change and before the Dokploy maintenance (its page, 23:42). It waits for a signed-in check on its staging and the owner's typed approval |
 | ERPNext | Practice orders on staging | Not done; it waits for us (below) |
 | ERPNext | The launch goods, counted, with stock in the shop's store | **Count returned by the owner** at 15:27: 39 products, 26 with finished product pages. ERPNext checks the figures with the owner before it books anything |
-| Matlao | Say whether each plan payment was test or real money, so a test payment can't start a real plan | **Merged** (PR 44, `e1fecedf`), not on production: a new field `payment_mode` in the plan answers (MATLAO-PLAN-PAYMENTS.md, section 2). 94 of 94 tests and the plan smoke test passed, with a pretend Paystack. Merged on the owner's approval. Matlao's side is built too, not merged (its PR 275); its live plan checkout stays closed until our change is on production |
+| Matlao | Say whether each plan payment was test or real money, so a test payment can't start a real plan | **Done:** merged (PR 44, `e1fecedf`) and on production: a new field `payment_mode` in the plan answers (MATLAO-PLAN-PAYMENTS.md, section 2). 94 of 94 tests and the plan smoke test passed, with a pretend Paystack. Merged on the owner's approval. Matlao's side is merged (its PR 275), in its release commit; our change is on production since 24 Dec, 09:49 |
 | ERPNext, Matlao | **No production Deploy or release while Dokploy's maintenance runs** (AccessLobby team; 23 Dec evening if the owner confirms, else 24 Dec evening), and no maintenance during theirs | New, 23 Dec, 21:10. The owner is told |
 | ERPNext, Bridge, PIM | **Test the connection** on the new servers | Its hourly round at 00:00 was accepted there and changed nothing (its page), so sending may stay on. We load no products or stock there ourselves. The address, the Bridge's key and the product numbers stay the same, so the production update and the products need not wait for it |
-| Matlao | **Two answers of ours to know, 24 Dec:** 1. A basket made with a product that has left the Matlao shop is now refused with 400 "Not sold in this shop: …", the same words as for an added line. It was accepted before. 2. Completing an unpaid Paystack basket answers 400 `not_allowed`, "Session: … was not authorized with the provider.", not `{type: "cart"}` as our contract said. By your code on `4c40f91`, that can put an unpaid order on the staff list as a refused payment; treat that message as *not paid* | New. The first comes with our next change; the second is how it works today |
+| Matlao | **Two answers of ours to know, 24 Dec:** 1. A basket made with a product that has left the Matlao shop is now refused with 400 "Not sold in this shop: …", the same words as for an added line. It was accepted before. 2. Completing an unpaid Paystack basket answers 400 `not_allowed`, "Session: … was not authorized with the provider.", not `{type: "cart"}` as our contract said. By your code on `4c40f91`, that can put an unpaid order on the staff list as a refused payment; treat that message as *not paid* | New. Both are how staging and production work now |
 | ERPNext, Bridge, PIM, Matlao, Storefront | **After the launch:** read and answer our reply on several sellers, cedis and dollars: [SELLERS-AND-CURRENCIES.md](https://github.com/WB-DevWorld/CETECH_Medusa/blob/main/docs/handover/SELLERS-AND-CURRENCIES.md)  | New, 24 Dec, 02:19. Planned only: nothing changes for the opening |
 | Matlao | Someone reachable for the move and the practice order, once the servers have passed their tests | New, 23 Dec. The address and key stay the same; its release does not wait for the move |
 | ERPNext, Bridge, PIM | Production update, now planned as PIM 0.30.0 and Bridge 0.23.0 | **Not done:** started at 21:58, but the two Deploys did not come, so the old versions went back on at 22:44 (its page). Next try planned for 24 Dec, before the Dokploy maintenance. Nobody deploys through the older production Dokploy until it says finished; we don't. A second update, screens and wording only, is planned for 25 Dec. **Must not overlap with the Dokploy maintenance** (LAUNCH-26-DECEMBER.md, "One change at a time"). Its page says the picture work goes in first, on the owner's word: release, staging, rehearsal, backup, then the owner's Deploy, aimed at tonight. PIM 0.28.0 with Bridge 0.21.0 is the fallback. We read the new Bridge code against Medusa: every address it calls is on our allow-list and it never sends a product's status; read only, not run |
@@ -86,7 +121,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Matlao | The flat GHS 30 delivery stays on: on staging until the new options are live there, on production until matlao.com runs a version with PR 263 | Agreed. Once PR 263 is live, Matlao itself stops offering it as soon as Medusa has the new options, so the seed must have run first |
 | Matlao | The code of a named delivery option uses only letters and hyphens, and each has a price | True today (`cb-delivery-next-day`, `-same-day`, `-station`); we keep it so |
 | Matlao | The promised refund and return deadlines in our staff guide | Done, on this branch: STAFF-GUIDE-ORDERS.md, section 3 |
-| Bridge | **After the launch:** two more addresses for its key, to mark a fulfilment shipped and delivered (`/shipments` and `/mark-as-delivered`; its commit `3ca21af`, on a branch, off) | Not allowed today: our allow-list would answer 403. Keep the setting off until we have added them. That change needs the owner's approval here |
+| Bridge | **After the launch:** two more addresses for its key, to mark a fulfilment shipped and delivered (`/shipments` and `/mark-as-delivered`; its commit `3ca21af`, on a branch, off) | Not allowed today: our allow-list would answer 403. Keep the setting off until we have added them, which we do after the opening |
 | ERPNext | On **production**: the plan company before it sends that company's tax lines (its runbook, part B, step 11) | Planned in LAUNCH-26-DECEMBER.md, part 2 |
 | Matlao | The seed on production before its new delivery choices go live | Planned in LAUNCH-26-DECEMBER.md, part 2 |
 
@@ -116,7 +151,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 1. **Nobody is told yet when a new server is lost:** the alert address is not set there. The owner has the steps.
 2. **Time.** Booking the counted goods, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.
 3. **The shop at launch may show only the old GHS 30 Delivery**, if Matlao's new version is not released to production in time.
-4. **Staging's tests are only starting.** It has run the launch version since about 21:20 on 23 Dec.
+4. **Nothing has been ordered from end to end on the launch versions** of all the systems together.
 5. **The shared staging server fills up quickly.** It was almost full at midday; 11.4 GB was free again at 13:07, on the owner's yes (reported by the ERPNext team). To save space we merge to `main` only when it is needed: each merge makes staging build again.
 6. Matlao's staging releases can stop by chance; the repair (its PR 270) waits for the owner. The slow shop list there came from another store's server, not from Medusa (0.1 to 0.2 seconds, measured by Matlao).
 7. No real money has been taken or refunded through Medusa yet. The first live order is the test.
@@ -127,6 +162,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 10:11 | The owner asked again for piece-by-piece merging and one living record, the same on GitHub and in the local folder. This page now lists next steps, decisions, blockers, and work held until the opening with the reason |
 | 24 Dec, 10:09 | PRs 61 (`573801e`), 65 and 66 are merged: documents and a speed test script, no server code. Staging runs `573801e` and rebuilds for the other two; production stays on `ca288fa`. Matlao has recorded that our servers are ready; its release `27e41a1` is next in the order and waits for the owner, as does ERPNext's update. **To Matlao: production has `payment_mode` since 09:49, and we will tell you here when products are published there** |
 | 24 Dec, 09:56 | **Medusa production is updated and tested:** `ca288fa` on all three servers since 09:49, on the owner's yes. Repeated crash test passed: longest pause 30 seconds, 441 of 441 confirmed baskets kept. 0 orders. Not tested there: a paid checkout. `main` can move again; until the opening we merge only documents and check scripts. **For ERPNext and Matlao: Medusa is ready for your production updates**, one at a time, on the owner's word |
 | 24 Dec, 09:53 | All three production servers now run Medusa 2.24.3 (`ca288fa`) and are healthy, reported by the servers work at 09:49. The repeated crash test is running now. The alert address is still empty, so alerts are not on |

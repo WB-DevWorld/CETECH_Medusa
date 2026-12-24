@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 09:56 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 09:53.
+**Last updated: 24 Dec 2026, 10:09 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 10:09.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -127,6 +127,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 10:09 | PRs 61 (`573801e`), 65 and 66 are merged: documents and a speed test script, no server code. Staging runs `573801e` and rebuilds for the other two; production stays on `ca288fa`. Matlao has recorded that our servers are ready; its release `27e41a1` is next in the order and waits for the owner, as does ERPNext's update. **To Matlao: production has `payment_mode` since 09:49, and we will tell you here when products are published there** |
 | 24 Dec, 09:56 | **Medusa production is updated and tested:** `ca288fa` on all three servers since 09:49, on the owner's yes. Repeated crash test passed: longest pause 30 seconds, 441 of 441 confirmed baskets kept. 0 orders. Not tested there: a paid checkout. `main` can move again; until the opening we merge only documents and check scripts. **For ERPNext and Matlao: Medusa is ready for your production updates**, one at a time, on the owner's word |
 | 24 Dec, 09:53 | All three production servers now run Medusa 2.24.3 (`ca288fa`) and are healthy, reported by the servers work at 09:49. The repeated crash test is running now. The alert address is still empty, so alerts are not on |
 | 24 Dec, 09:37 | Production update under way: version confirmed, all three servers healthy, fresh backup made at 09:35; the first server is being updated. The other teams have no change that affects us |

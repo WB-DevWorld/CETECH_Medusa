@@ -27,7 +27,7 @@
   "devDependencies": {
     "@medusajs/test-utils": "2.24.3",
     "@swc/core": "^1.16.31",
-    "@types/node": "^22.19.0",
+    "@types/node": "^26.6.6",
     "@types/react": "^19.3.4",
     "ts-node": "^10.9.2",
     "typescript": "5.9.3",

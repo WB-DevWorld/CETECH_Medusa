@@ -146,6 +146,10 @@ jobs:
           ! grep -q "Made region\|Added dollars" /tmp/dollars.log
           pnpm seed > /dev/null
           pnpm exec medusa exec ./src/scripts/dollars.ts | grep -q "has dollars already"
+          # Stands in for the Bridge and answers 200. Without it every order message is retried for seconds, and
+          # Medusa handles events one at a time, so the checkout check below would wait too long for its own.
+          node -e 'require("http").createServer((q, r) => { q.resume(); r.end("{}") }).listen(9911)' & bridge=$!
+          trap 'kill $bridge' EXIT
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-sellers.mjs
           # The ordinary cedi checkout is the same with the dollar region there. It checks the shop as on
           # staging, without CETECH (CM-028), which the Bridge checks above had put back; then put it back again.

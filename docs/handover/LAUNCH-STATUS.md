@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 05:21 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 05:21.
+**Last updated: 24 Dec 2026, 05:37 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 05:37.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -127,6 +127,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 24 Dec, 05:37 | No change for the launch. The Bridge merged several sellers and dollar orders, switched off and not on staging yet; our side (PR 54) waits until after the opening |
 | 24 Dec, 05:21 | No change that affects us. All three production updates still wait for the owner |
 | 24 Dec, 05:05 | Read the others: nothing that changes our work. The Matlao, ERPNext and Medusa production updates still wait for the owner |
 | 24 Dec, 04:49 | **Matlao's release commit is now `27e41a1`**, with PR 281; its rehearsal on the production server passed at 04:33. So one matlao.com release is enough before the shop opens. All three production updates (Matlao, ERPNext, Medusa `ca288fa`) are ready and wait for the owner. No change here |

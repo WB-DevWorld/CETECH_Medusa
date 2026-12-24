@@ -14,7 +14,7 @@ As of 23 Dec 2026, 23:50. What stops the launch is kept in [OPEN-ISSUES-AND-BLOC
 | A plan paid with Paystack | Tested against a pretend Paystack only |
 | Free delivery on large orders | Not tested on staging |
 | Undoing a bad staging release | Tested against a scratch repository only |
-| Speed and load | Never measured (MX-008) |
+| Speed and load | Measured only on a local machine, 24 Dec: good for one shopper, over budget for ten who never pause (MX-008) |
 | Admin pages with a keyboard or screen reader | Never tested (MX-010) |
 
 ## Technical debt in this repository

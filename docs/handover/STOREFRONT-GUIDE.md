@@ -33,7 +33,7 @@ The fields we test with are `PRODUCT_FIELDS` in `scripts/check-storefront.mjs`.
 
 | Call | Rely on |
 |---|---|
-| `POST /store/carts` `{region_id, email?, metadata?, items?, shipping_address?}` | The channel comes from your key |
+| `POST /store/carts` `{region_id, email?, metadata?, items?, shipping_address?}` | The channel comes from your key. A product that is not in your shop is refused here too, by name (CM-026), so an old saved bag can fail as a whole: offer to remove the item and try again |
 | `POST /store/carts/:id/line-items` `{variant_id, quantity, metadata?}` | Line `metadata` is kept on the order |
 | `POST /store/carts/:id/line-items/:line` `{quantity}` | Prices follow the new quantity |
 | `DELETE /store/carts/:id/line-items/:line` | Always works |
@@ -88,7 +88,7 @@ A refusal is `{type, message}`, sometimes with `code`. Decide by `type` and `cod
 | What | State |
 |---|---|
 | Other countries, dollars | One region today. Waits for prices, the seller and delivery abroad |
-| Customer accounts and order history | Not offered. Customers order as guests. Don't call `/auth` or `/store/customers` |
+| Customer sign-in and order history | Built and switched off (CM-036): a shop signs its customers in through AccessLobby, see [SHOP-SIGN-IN.md](SHOP-SIGN-IN.md). Until your shop's key is set, customers order as guests |
 | Returns and refunds from the shop | No flow. Staff refund in the admin (STAFF-GUIDE-ORDERS.md) |
 | Sent and delivered status | Only once the Bridge sends ERPNext's deliveries |
 

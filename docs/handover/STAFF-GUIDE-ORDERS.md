@@ -1,6 +1,6 @@
 # Staff guide: orders, sending and refunds
 
-For the people who pack and send shop orders in Medusa Admin. Button names are those of Medusa 2.24.0. MoMo checks and delivery cut-offs are in [STAFF-GUIDE-MOMO-AND-DELIVERY.md](STAFF-GUIDE-MOMO-AND-DELIVERY.md).
+For the people who pack and send shop orders in Medusa Admin. Button names were read in Medusa 2.24.0; the server runs 2.24.3, a small update. MoMo checks and delivery cut-offs are in [STAFF-GUIDE-MOMO-AND-DELIVERY.md](STAFF-GUIDE-MOMO-AND-DELIVERY.md).
 
 Written 23 Dec 2026 from Medusa's own screens and code. Not yet tried by staff.
 

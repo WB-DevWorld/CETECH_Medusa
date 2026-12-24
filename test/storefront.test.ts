@@ -3,7 +3,7 @@ import { test } from "node:test"
 // @ts-ignore plain script, no types
 import { productProblems, taxProblems } from "../scripts/check-storefront.mjs"
 // @ts-ignore plain script, no types
-import { mayMeasure, measure, percentile } from "../scripts/measure-speed.mjs"
+import { mayMeasure, measure, percentile, report } from "../scripts/measure-speed.mjs"
 
 const product = (more = {}, variant = {}) => ({
   id: "prod_1", title: "Paint", handle: "paint", metadata: { company: "cb" }, images: [{ url: "https://example.test/a.jpg" }],
@@ -42,6 +42,11 @@ test("only a local or staging server may be measured", async () => {
   let called = false
   await assert.rejects(measure({ base: "https://shop.example.test", pk: "pk_x", fetchFn: () => { called = true } }), /only a local or staging/)
   assert.equal(called, false)
+})
+
+test("the way to the server is not counted as its slowness, and health gets no verdict", () => {
+  const rows = report({ "health": [147, 147, 160], "product list, 50": [353, 372, 372], "product page": [500, 600, 600] })
+  assert.deepEqual(rows.map((r: { server: number, slow: boolean }) => [r.server, r.slow]), [[13, false], [225, false], [453, true]])
 })
 
 test("percentiles use the nearest rank", () => {

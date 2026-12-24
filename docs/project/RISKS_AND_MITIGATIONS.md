@@ -1,0 +1,23 @@
+# Risks and mitigations
+
+Reviewed 24 Dec 2026, before the shop opened. Likelihood and impact are our judgement (**INFERRED**); each row's evidence is linked. Findings about shoppers' experience are kept in the [experience audit](../quality/EXPERIENCE-AUDIT.md), and debt in [known issues](../knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md). This page says what could go wrong and who should act.
+
+| Id | Risk | Likelihood | Impact | What protects us today | What is still needed | Who |
+|---|---|---|---|---|---|---|
+| R-01 | A shopper pays and has no order | Low | High | Exact-amount check; a job compares Paystack with orders every 15 minutes (MX-001) | The alert address on production. Without it the job only writes to the log | Owner |
+| R-02 | Nobody hears that production is in trouble | High until set | High | Watchers run on all three servers | `ALERT_WEBHOOK_URL` and a test alert ([MONITORING.md](../handover/MONITORING.md)) | Owner |
+| R-03 | A change with failing checks is merged | Low | High | GitHub refuses it: `main` is protected since 24 Dec ([rules](../../.github/ruleset-main.json)) | Nobody loosens the rules in a hurry | Owner |
+| R-04 | A secret is committed to this public repository | Low | High | Rules, reviews, the documentation check, and GitHub's secret scanning and push protection (on since 24 Dec) | Someone reads the alerts and replaces a key at once | Owner, this team |
+| R-05 | A return or refund goes wrong between systems | Medium | High | Staff guide; refunds in Medusa Admin | A returns flow agreed by all teams (MX-005). No real refund has been tried | All teams |
+| R-06 | The first live payment shows something tests did not | Medium | High | A practice order and go/no-go list come first | One small live payment, then its refund | Owner, this team |
+| R-07 | A person deletes data; every server copies the deletion | Low | High | Dumps every 6 hours kept 30 days, and copied off the servers | Up to 6 hours of orders must be rebuilt from Paystack and ERPNext | This team |
+| R-08 | The whole region is lost | Low | High | Off-site dumps | A written and timed rebuild elsewhere has never been tried | This team |
+| R-09 | Orders to ERPNext wait or split | Medium | Medium | One seller for each shop (CM-024, CM-028); hourly read | Signed messages switched on (MX-012) | Owner, Bridge team |
+| R-10 | A package we depend on is hijacked or has a known weakness | Medium | High | Exact versions in the lockfile, waiting days in Dependabot, pinned Actions | Dependabot alerts are on since 24 Dec; someone must read them. See [DEPENDENCIES.md](../development/DEPENDENCIES.md#known-weaknesses) | Owner, this team |
+| R-11 | Mobile Money screenshots pile up: personal data with no end date | High | Medium | Staff-only address, not cached. Period decided: 90 days after the order is closed (CM-039) | The clean-up job, after the opening ([backlog](BACKLOG.md#our-own)) | This team |
+| R-12 | One person holds every key and approval | Medium | High | Steps are written down | A second trusted person with documented access | Owner |
+| R-13 | Other teams' work decides the opening date | High | Medium | Live status pages, contracts | One real product through the whole chain first ([LL-060](../knowledge/LESSONS_LEARNED.md#ll-060)) | All teams |
+| R-14 | Documents drift from the code again | Medium | Medium | [Automatic check](../../scripts/check-docs.mjs) and the review every 3 days | Keep to [DOCUMENTATION_MAINTENANCE.md](../../DOCUMENTATION_MAINTENANCE.md) | Everyone |
+| R-15 | The community Paystack plugin is abandoned | Low | Medium | Wrapped by our own module; version fixed | Review at each update; replace behind the same module if needed | This team |
+
+**Closing a risk:** write what closed it and the date in the row, then remove the row at the next review. New risks take the next number.

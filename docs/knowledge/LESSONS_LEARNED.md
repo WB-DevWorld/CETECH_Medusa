@@ -87,6 +87,7 @@ Our own Confirm button was right. Staff could also press Medusa's Capture, and o
 **A second storefront is not free here.** *Storefront.* Conclusion from the code, 23 Dec.
 The Paystack module has one return address and one source label ([service.ts](../../src/modules/matlao-paystack/service.ts)), and the paid-without-order check knows only Matlao's labels ([paystack-reconcile.ts](../../src/lib/paystack-reconcile.ts)). There is one region, Ghana in cedis.
 **Do:** before another shop takes a payment, give each channel its own return address and label, and add the label to the check. Without that its payments return to the wrong shop and are not watched.
+**24 Dec 2026:** done here ([PR 49](https://github.com/WB-DevWorld/CETECH_Medusa/pull/49), CM-035). A shop without its own address is now refused, not sent to Matlao. One region is still true.
 
 ## Money and access
 
@@ -125,6 +126,7 @@ The rules file is in the repository, but on 23 Dec `main` was still unprotected.
 ### LL-026
 **Holding a security update is a decision: write why, until when, and what ends the wait.** *Anyone.* Task 12, [PR 27](https://github.com/WB-DevWorld/CETECH_Medusa/pull/27).
 **Do:** note the exposure, the date to look again and the trigger. Ours: before any shop has customer accounts.
+**24 Dec 2026:** the trigger came (customer sign-in, CM-036) and the update was merged that night ([PR 60](https://github.com/WB-DevWorld/CETECH_Medusa/pull/60)).
 
 ### LL-027
 **Let the running system say which version it is.** *Anyone.* Tasks 11, 17. Worked well.
@@ -152,6 +154,7 @@ Dokploy keeps the old values running until Deploy. Settings that were saved look
 **A new setting must be added in every compose file.** *Anyone on Docker Compose.* Tasks 5, 15.
 A setting that compose does not pass on never reaches the program, and nothing complains. It happened with the alert address ([PR 14](https://github.com/WB-DevWorld/CETECH_Medusa/pull/14)) and nearly with the Mobile Money account ([PR 33](https://github.com/WB-DevWorld/CETECH_Medusa/pull/33)).
 **Do:** put "which compose files?" in the review of each new setting. Better: a test that compares the settings read by the code with those in `ops/`.
+**24 Dec 2026:** that test exists (`test/docs.test.ts`). It found one more: [LL-061](#ll-061).
 
 ### LL-032
 **GitHub's schedule is not a monitor.** *Anyone.* Task 5.
@@ -193,6 +196,18 @@ A copy repeats a mistake at once. Also, a dump made before the first migration i
 **Do:** restore into a scratch database, compare counts, and repeat after each change of servers. Copy an existing shop to new servers; do not seed it again, or its keys and ids change and others lose them.
 
 ## Working with people, teams and agents
+
+### LL-061
+**An off switch that was never connected is worse than none.** *Anyone.* Found 24 Dec, documentation review.
+- **What happened:** the monitoring page says `PAYSTACK_RECONCILE=off` stops the paid-without-order check. The code reads it, but no compose file passes it, so on a server it does nothing. The same root cause as [LL-031](#ll-031), missed again although the lesson was written.
+- **Outcome:** no harm; nobody had needed it. It is written as a known issue, and a test now fails when a new setting reaches no server.
+**Do:** try every off switch once, on staging, before you write it in a guide.
+
+### LL-062
+**A script that refuses production must look at the address it is given.** *Anyone.* Found 24 Dec, by reading the smoke tests.
+- **What happened:** several test scripts refuse to run when `MEDUSA_ENV` is `production`. That is a setting of the computer they run on. Started from a laptop with a production address, they would go ahead and place an order.
+- **Outcome:** no sign that it ever happened; the scripts also need an admin password. Two other scripts allow only local or staging addresses, which is the right way round.
+**Do:** allow the safe targets by name and refuse all others. Never list the dangerous ones.
 
 ### LL-040
 **Check a handover against the code on day one.** *Anyone.* Task 2.
@@ -241,3 +256,16 @@ Our first instructions for the servers were not clear. Numbered steps, each with
 **Report without being asked, in plain words, with exact status words.** *Anyone.* Tasks 5, 16.
 A promised check was done late and not reported, and the owner had to ask.
 **Do:** report a promised check at its time, even with no change. Use the status words in [AGENTS.md](../../AGENTS.md). When asked "what is still undone?", answer with a list.
+
+### LL-063
+**Documents drift in days, not months. Let the build notice.** *Anyone, agents most of all.* Documentation review, 24 Dec.
+- **What happened:** six days after the handover was written, its architecture page said one server (there were three), an unbuilt Bridge (it was live on staging) and an untested Paystack. Every pull request had updated some document, but not all that repeated the fact.
+- **Root cause:** one fact in many places, and nothing that compares pages with code.
+- **Action:** one page owns each fact, one index leads to it, and `scripts/check-docs.mjs` fails the build for a missing address, setting, module or link.
+**Do:** link, don't repeat. Check by machine what a machine can check, and read the rest at a fixed time.
+
+### LL-064
+**"No addresses in the public repository" needs a machine, not a rule.** *Anyone with a public repository.* Documentation review, 24 Dec.
+- **What happened:** the rule stands in [AGENTS.md](../../AGENTS.md) and in every pull request's list, and staging's address was still published in a test guide. The box had been ticked.
+- **Outcome:** removed from the page. It stays in the history, which is not rewritten. The address opens nothing without a key or a password.
+**Do:** search for keys, addresses and emails in the test run. Turn on GitHub's secret scanning as well: ours finds only the shapes we thought of.

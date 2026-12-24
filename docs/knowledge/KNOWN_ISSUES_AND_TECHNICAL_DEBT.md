@@ -1,6 +1,6 @@
 # Known issues and technical debt
 
-As of 23 Dec 2026, 23:50. What stops the launch is kept in [OPEN-ISSUES-AND-BLOCKERS.md](../handover/OPEN-ISSUES-AND-BLOCKERS.md) and [NEXT-ACTIONS.md](../handover/NEXT-ACTIONS.md), and findings in [EXPERIENCE-AUDIT.md](../quality/EXPERIENCE-AUDIT.md). This page gathers the longer-lasting ones and says why each exists.
+As of 24 Dec 2026. What stops the launch is kept in [OPEN-ISSUES-AND-BLOCKERS.md](../handover/OPEN-ISSUES-AND-BLOCKERS.md) and [NEXT-ACTIONS.md](../handover/NEXT-ACTIONS.md), and findings in [EXPERIENCE-AUDIT.md](../quality/EXPERIENCE-AUDIT.md). This page gathers the longer-lasting ones and says why each exists.
 
 ## Not proven yet
 
@@ -8,11 +8,10 @@ As of 23 Dec 2026, 23:50. What stops the launch is kept in [OPEN-ISSUES-AND-BLOC
 |---|---|
 | A real payment | Never taken. Paystack was used in test mode only |
 | A refund of a real shop payment | Never tried. Refunding from Medusa Admin exists |
-| Losing a real server | *In progress.* Rehearsed on pretend servers only |
-| Off-site backup and restore **from the new servers** | *In progress.* It was proven on the earlier production server |
+| On the real servers: a cut private network, a wiped disk, a payment during a takeover | Rehearsed on pretend servers only. Losing each server was tested 24 Dec ([results](../handover/PRODUCTION-CLUSTER.md)), and an off-site copy was restored |
+| Alerts from production reaching a person | The address is not set yet |
 | Mobile Money: staff confirm, reject, refund | *In progress* on staging. Passed in automatic tests |
 | A plan paid with Paystack | Tested against a pretend Paystack only |
-| Free delivery on large orders | Not tested on staging |
 | Undoing a bad staging release | Tested against a scratch repository only |
 | Speed and load | Measured only on a local machine, 24 Dec: good for one shopper, over budget for ten who never pause (MX-008) |
 | Admin pages with a keyboard or screen reader | Never tested (MX-010) |
@@ -21,18 +20,18 @@ As of 23 Dec 2026, 23:50. What stops the launch is kept in [OPEN-ISSUES-AND-BLOC
 
 | Debt | Why it exists | Risk | Pay it back |
 |---|---|---|---|
-| The Paystack module has one return address and one label ([service.ts](../../src/modules/matlao-paystack/service.ts)) | One shop at first | A second shop's payers return to the wrong shop | Before a second shop takes payment |
-| The paid-without-order check knows only Matlao's labels ([paystack-reconcile.ts](../../src/lib/paystack-reconcile.ts)) | Same | A second shop's lost orders go unseen | Same time |
 | One region, Ghana in cedis | The first market | Other countries need regions, prices, tax and payment methods | When a second country is decided |
-| Medusa 2.24.0 with a known low-risk weakness ([PR 27](https://github.com/WB-DevWorld/CETECH_Medusa/pull/27)) | Held on purpose | Rises when a shop has customer accounts | Soon after the launch |
-| Dependency updates 26, 28, 29, 30 and 31 waiting | Held for the launch | They grow harder with time | After the launch, one at a time |
-| `main` is not protected | An administrator must import the rules | A failing check can be merged | Now |
+| 25 known weaknesses in packages that Medusa itself brings (`pnpm audit`, 24 Dec) | Only Medusa can move them | Mostly build tools and file unpacking; not studied one by one | With each Medusa update; read the list then ([dependencies](../development/DEPENDENCIES.md)) |
+| `PAYSTACK_RECONCILE` is passed by no compose file | Missed when written ([LL-061](LESSONS_LEARNED.md#ll-061)) | The paid-without-order check can't be switched off from Dokploy | With the next change to `ops/` |
+| The three servers' watcher does not check Paystack or products | Written for takeovers | An empty shop is seen only from outside | After the launch |
 | Uploaded files need a bucket on three servers | Local disk was enough for one | A picture uploaded in Admin exists on one server only, until `S3_*` is set | Before staff upload anything |
-| Mobile Money screenshots are kept in the database, with no deletion date | Speed of building | Personal data and size | Agree a period, then a clean-up job |
+| Mobile Money screenshots stay in the database; nothing deletes them yet | Speed of building | Personal data and size | A clean-up job after the opening: 90 days after the order is closed (CM-039) |
 | Delivery cut-off times are words | Medusa's options have no clock | Same-day chosen too late | With the later delivery service |
 | Order messages to the Bridge are off (MX-012) | Both sides wait for a secret | Orders arrive hourly | After the launch |
 | No error-tracking service (MX-009) | Not decided | Faults are found in logs | After the launch |
-| 28 handover files with overlap | Each thread added one | Out-of-date copies | After the launch |
+| Launch documents overlap | Each thread added one | Out-of-date copies. The [index](../../PROJECT_KNOWLEDGE_INDEX.md) now says which page owns what | Merge them after the launch |
+
+Paid back on 24 Dec: the protection of `main`, each shop's own return address, label and check ([PR 49](https://github.com/WB-DevWorld/CETECH_Medusa/pull/49)), and the held Medusa update ([PR 60](https://github.com/WB-DevWorld/CETECH_Medusa/pull/60)).
 
 ## Gaps in the whole system (not this repository alone)
 
@@ -47,7 +46,7 @@ Found by the audit of 19 Dec and still open as far as this review could see:
 ## Not a bug, but it will surprise you
 
 - A product missing from Medusa is normal: the Bridge sends drafts and a person publishes them.
-- Cancelling a paid order in Medusa 2.24.0 also refunds it.
+- Cancelling a paid order in Medusa also refunds it (read in 2.24.0's code).
 - An order with Mobile Money exists before any money has arrived.
 - `GET /release` answers "unknown" when the server was not built from the release branch.
 - A secret scanner may flag examples such as `${NAME:?}`. It reads every commit, so rewording later does not clear it.

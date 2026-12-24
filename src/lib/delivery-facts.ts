@@ -31,6 +31,8 @@ export const DELIVERY_FACTS: Record<string, DeliveryFacts> = {
   "delivery-same-day": { ...plain, area: { province: ACCRA, inside: true }, arrives: "same_day", order_by: "15:00", counted_from: "payment", free_before: "13:00" },
   "delivery-next-day": { ...plain, area: { province: ACCRA, inside: true }, arrives: "next_working_day", order_by: "17:00", counted_from: "order" },
   "delivery-station": { ...plain, area: { province: ACCRA, inside: false }, fare_later: true },
+  // Paid to the rider (CM-040), once ../scripts/rider-delivery.ts has made it. No day or time is promised.
+  "delivery-rider": { ...plain, area: { province: ACCRA, inside: true }, fare_later: true },
   pickup: { ...plain, closed: ["sunday"] },
 }
 

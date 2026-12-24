@@ -21,5 +21,11 @@ test("the values say the same as the words shoppers read", () => {
 test("a choice is known by the end of its code, whoever sells", () => {
   assert.equal(factsFor("cb-delivery-same-day"), DELIVERY_FACTS["delivery-same-day"])
   assert.equal(factsFor("cetech-pickup"), DELIVERY_FACTS.pickup)
-  for (const none of ["cb-delivery", "cb-delivery-rider", "", null, undefined]) assert.equal(factsFor(none), undefined, String(none))
+  assert.equal(factsFor("cetech-delivery-rider"), DELIVERY_FACTS["delivery-rider"])
+  for (const none of ["cb-delivery", "", null, undefined]) assert.equal(factsFor(none), undefined, String(none))
+})
+
+test("a choice paid to the rider promises no time and says that a fare follows", () => {
+  const { area, arrives, order_by, fare_later } = DELIVERY_FACTS["delivery-rider"]
+  assert.deepEqual({ area, arrives, order_by, fare_later }, { area: { province: "Greater Accra", inside: true }, arrives: null, order_by: null, fare_later: true })
 })

@@ -6,7 +6,6 @@ Work that is known, not started or not finished, in one list. It does not replac
 
 | Item | Waits for | Source |
 |---|---|---|
-| Alert address on production, then a test alert | Owner | [PRODUCTION-CLUSTER.md](../handover/PRODUCTION-CLUSTER.md) |
 | Staff half of manual MoMo on staging: confirm, reject, refund | A sign-in to staging's admin | [Issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52) |
 | Real products on production | ERPNext's production update | [LAUNCH-26-DECEMBER.md](../handover/LAUNCH-26-DECEMBER.md) |
 | Practice order, live key, first real order and refund | Owner's typed approval | [LAUNCH-OWNER-TODO.md](../handover/LAUNCH-OWNER-TODO.md) |

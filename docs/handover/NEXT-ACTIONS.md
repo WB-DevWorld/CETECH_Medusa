@@ -9,7 +9,7 @@ The launch on 26 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATU
 | Place | State |
 |---|---|
 | Staging | Live, from `main`. Paystack test key; products, stock and tax from the Bridge |
-| Production | Three servers (CM-034) at `ca288fa` since 24 Dec, Medusa 2.24.3, on the Paystack test key. Not launched: no published products yet |
+| Production | Three servers (CM-034) at `b5fb68a` since 24 Dec, Medusa 2.24.3, alerts on, on the Paystack test key. Not launched: no published products yet |
 
 **Built and switched off, or waiting for set-up**
 
@@ -25,7 +25,7 @@ The launch on 26 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATU
 - Matlao's plan payments (CM-032): built in Medusa, off until `MATLAO_PLANS_SECRET` is set. Matlao's side is merged, off (MATLAO-PLAN-PAYMENTS.md).
 - The CETECH shop's Paystack payments (CM-035): built, off until `PAYSTACK_CETECH_CALLBACK_URL` is set (PAYMENTS-AND-PAYSTACK.md). The staging shop has no server or web address yet. Its channel sells `cb` until the owner decides which company sells there.
 - Merging without the owner (owner, 23 Dec, until the launch): allowed for our own work that needs no input, approval, key or decision and has green checks. Paths in `.github/owner-paths` and every production step still wait for the owner.
-- Three-server production (CM-034, PRODUCTION-CLUSTER.md): runs on the real servers and passed the crash tests on 24 Dec. Left: the alert address and a test alert (owner), then monthly billing.
+- Three-server production (CM-034, PRODUCTION-CLUSTER.md): runs on the real servers and passed the crash tests on 24 Dec. Alerts are on, and the owner confirmed the test alert. Left: monthly billing (owner).
 
 ## Next, in order
 

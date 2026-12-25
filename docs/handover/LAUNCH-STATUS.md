@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 21:21 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 21:06.
+**Last updated: 25 Dec 2026, 21:36 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 21:36.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 21:36 | **All seven teams' pages read; nothing new needs work from us.** ERPNext rehearsed its opening version (PIM 0.34.0, Bridge 0.28.1) on a copy of production: clean, full tests running. Matlao is building on the shared staging server since 21:33; GitHub's queue is long for everyone. Staging Medusa healthy on `f57be45`; production waits for one setting from the owner. |
 | 25 Dec, 21:21 | Issue 89 done on staging: two test shops may use the shop sign-in there since 21:07 (deploy without a build, 15 seconds away, healthy on `f57be45`). Free space on the shared staging server: 19.1 GB at 21:07, written for all teams. Issue 91 agreed with the storefront and Bridge teams for after the opening: first only cancelling and paying back, with a key tied to one shop; who may pay back, and how much, is for the owner. Production waits for one setting from the owner. |
 | 25 Dec, 21:06 | **All teams' pages read.** New: issue 91 (a shop's own staff cancel and pay back orders of their own shop only) answered with a proposal, after the opening, not built; it waits for two answers from the storefront team and the owner. Matlao's 301 and 305 are on its staging; ERPNext's opening version is PIM 0.34.0 with Bridge 0.28.1, in its full tests. Our own short deploy on staging for issue 89 started 21:06. Production waits for one setting from the owner. |
 | 25 Dec, 20:50 | Issue 89 answered: two test shops may use the shop sign-in on staging; the setting is saved and switches on with one deploy after Matlao's build (between 21:05 and 21:30). The CETECH shop's staging shows "We deliver Monday to Saturday. No deliveries on Friday 1 January." Staging Medusa healthy on `f57be45`; production waits for one setting from the owner. |

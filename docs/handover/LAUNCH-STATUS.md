@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 01:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 01:29.
+**Last updated: 25 Dec 2026, 02:08 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 02:08.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 02:08 | **The owner decided two things (01:54 and 01:55).** Production gets exactly `f57be45`; it starts when one setting for the CETECH shop's payment return page is saved on the three servers. **Paystack and manual Mobile Money are both open from Monday.** For that we built limits (CM-045): at most 10 pieces of one product and one unpaid Mobile Money order for each person. Tested on a local server: checkout 29, Mobile Money 36 and promotions 21 steps passed before the last small addition; after it checkout 29 and Mobile Money again, and 145 unit tests. An independent review comes next, then the owner's yes, staging, and a second small production update before Monday. All seven teams' pages read. |
 | 25 Dec, 01:45 | All three production servers are healthy and in step (the servers work, 01:42). The update to `f57be45` starts only with the owner's yes. Staging answers and runs `f57be45`. |
 | 25 Dec, 01:40 | **PRs 82, 75 and 83 are merged, and staging runs `f57be45`** (release finished 01:38). Main's checks passed; the live, delivery and Mobile Money checks from outside passed at 01:40. Free delivery was not tried this time: too little test stock. Shared staging has 22.4 GB free. **The owner is asked by card for one production update to exactly `f57be45`:** the promotion repair, and programs that start again after a Docker crash. Nothing else merges until that update has ended. The held code on this branch now contains `f57be45`: 163 unit tests pass, 4 are skipped, none fails. |
 | 25 Dec, 01:29 | All seven teams' pages read. **It is almost our turn on shared staging:** Tool Tracker, Matlao, DonLoft and AccessLobby are done there since 01:17. We merge PRs 82, 75 and 83 as soon as the slot is confirmed on AccessLobby's issue 367. ERPNext rehearsed its following version (PIM 0.34.0, Bridge 0.28.0) on a copy of production; the opening keeps 0.33.1 and 0.27.2. Direct sign-in to the shared staging server from the owner's computer fails since about 00:10; our release doesn't need it, ERPNext's update of 06:00 does. |

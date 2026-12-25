@@ -276,3 +276,9 @@ A promised check was done late and not reported, and the owner had to ask.
 - **What happened:** the rule stands in [AGENTS.md](../../AGENTS.md) and in every pull request's list, and staging's address was still published in a test guide. The box had been ticked.
 - **Outcome:** removed from the page. It stays in the history, which is not rewritten. The address opens nothing without a key or a password.
 **Do:** search for keys, addresses and emails in the test run. Turn on GitHub's secret scanning as well: ours finds only the shapes we thought of.
+
+### LL-065
+**A build that mixes your code with its packages stores every package again on each release.** *Anyone who builds images.* Storage audit, 24 Dec.
+- **What happened:** the [Dockerfile](../../Dockerfile) removes the development packages in the same step that builds our code, and copies the result. A one-line change to our code therefore writes all packages again: 788 MB in the image, 1.7 GB on disk with the build cache, measured on a test machine. Emptying the cache each night hid it.
+- **Outcome:** with the packages in a stage of their own, the same change wrote 42 MB and built in 15 seconds, not 55. The two images held the same files. Proposed as the next step in [STORAGE.md](../operations/STORAGE.md); not in the Dockerfile yet.
+**Do:** before cleaning up, change one line, build, and look at which layers are new. What changes daily must not share a step with what changes monthly.

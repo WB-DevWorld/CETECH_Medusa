@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util"
 import type { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
-import { factsFor } from "../lib/delivery-facts"
+import { factsFor, withFacts } from "../lib/delivery-facts"
 
 /**
  * Writes each delivery choice's rules as values into its `metadata.cetech_delivery`, so that a shop
@@ -9,7 +9,8 @@ import { factsFor } from "../lib/delivery-facts"
  *   ACTION=show pnpm exec medusa exec ./src/scripts/delivery-facts.ts   (changes nothing)
  *   ACTION=on   pnpm exec medusa exec ./src/scripts/delivery-facts.ts
  *   ACTION=off  pnpm exec medusa exec ./src/scripts/delivery-facts.ts   (undo)
- * Prices, names and what is offered stay as they are, and so do the other metadata fields. A shop
+ * Prices, names and what is offered stay as they are, and so do the other metadata fields, also those
+ * inside `cetech_delivery` that are not ours. A shop
  * that doesn't ask for metadata sees no difference. Safe to run again.
  */
 export default async function deliveryFacts({ container }: ExecArgs) {
@@ -23,7 +24,7 @@ export default async function deliveryFacts({ container }: ExecArgs) {
     const facts = factsFor(option.type?.code)
     if (!facts) continue
     const has = option.metadata?.cetech_delivery ?? null
-    const wanted = action === "off" ? null : facts
+    const wanted = withFacts(has, action === "off" ? null : facts)
     if (action === "show" || isDeepStrictEqual(has, wanted)) {
       logger.info(`${option.type?.code}: ${JSON.stringify(has)}`)
       continue

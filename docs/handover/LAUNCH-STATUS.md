@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 20:31 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 20:31.
+**Last updated: 25 Dec 2026, 20:50 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 20:31.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 20:50 | Issue 89 answered: two test shops may use the shop sign-in on staging; the setting is saved and switches on with one deploy after Matlao's build (between 21:05 and 21:30). The CETECH shop's staging shows "We deliver Monday to Saturday. No deliveries on Friday 1 January." Staging Medusa healthy on `f57be45`; production waits for one setting from the owner. |
 | 25 Dec, 20:31 | **All teams' pages read.** New: issue 89 (one customer account for several test shops, staging only, not for the opening) is handed to the people who built the sign-in; PR 90 (lessons, documents only) waits its turn behind PR 85. Bridge 0.28.1 is merged with its checks passed. The CETECH shop's delivery words are on its staging since 20:25; Matlao is building there until about 20:55. Staging Medusa healthy on `f57be45`; production waits for one setting from the owner. |
 | 25 Dec, 20:18 | The delivery values on staging have their new names since 20:03 (`closed` now belongs to the holiday list), and delivery still passes its checks there. Free space on the shared staging server written for all teams: 19.6 GB at 20:02. The CETECH shop is releasing there, Matlao is next (about 20:55). Staging Medusa healthy on `f57be45`; production waits for one setting from the owner. |
 | 25 Dec, 20:03 | **All seven teams' pages read.** Every team agrees that Medusa keeps the holiday list and on its address; Matlao, the CETECH shop, the Bridge and the Delivery Engine have built their side, tested with made-up dates only, and wait for our staging. Matlao's words for a refused Mobile Money order (its PR 308) are on its staging, ready for our PR 85. Matlao waits for a reading of the shared server's free space, asked again at 19:47; it is being read. ERPNext prepares Bridge 0.28.1 for the opening. Staging healthy on `f57be45`; production still waits for one setting from the owner. |

@@ -6,6 +6,9 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 
 ## Unreleased (on `main`, not on production)
 
+### Added
+- Limits on orders paid by manual Mobile Money (CM-045): at most 10 pieces of one product, one unpaid order for each person, and a message to staff when an order holds the last pieces.
+
 ### Fixed
 - A basket that was paid while its promotion ended still becomes an order ([#81](https://github.com/WB-DevWorld/CETECH_Medusa/pull/81)).
 

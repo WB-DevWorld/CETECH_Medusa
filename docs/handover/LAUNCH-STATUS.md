@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 00:41 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 00:25.
+**Last updated: 25 Dec 2026, 00:57 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 00:57.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 00:57 | All seven teams' pages read. **Matlao merged its package at 00:47 and builds next on shared staging** (expected 01:20 to 01:55); our PRs 82, 75 and 83 follow when it is done. ERPNext's staging update of 06:00 needs the owner's computer, which is offline since about 00:12; without it that update waits. ERPNext also found that an approved product goes to a shop only after one more button ("Make it ready for the shops"). |
 | 25 Dec, 00:41 | No change on our side since 00:25. Staging answers and runs `1e249a5`. We wait for our turn on shared staging: Tool Tracker, Matlao, then our PRs 82, 75 and 83. |
 | 25 Dec, 00:25 | **Shared staging has room again: 29 GB free** (ERPNext's count at 00:07); no volume was removed and all apps still run. Tool Tracker builds now, then Matlao, then our PRs 82, 75 and 83. All seven teams' pages read. The CETECH shop moved its first real order before its opening to everybody (issue 52); that suits us, nothing changes in Medusa's steps. |
 | 25 Dec, 00:09 | Our staging came through the 23:50 clean-up: it answers and runs `1e249a5`. The space on the shared server is being counted now; we ask for our turn at 00:16. |

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 02:56 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 02:56.
+**Last updated: 25 Dec 2026, 03:12 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 02:56.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 03:12 | **The owner approved the Mobile Money limits (03:05).** PR 85 at `cf4cb13` has every check green, the owner's gate included. It is merged as soon as production's update to `f57be45` has ended; that update waits for one setting on the three servers, which only the owner can save. After the merge: staging, and tests there by Matlao and the Delivery Engine team. The owner also approved building the product audit's improvements; for Medusa they merge after the opening. |
 | 25 Dec, 02:56 | **A second team tested the Mobile Money limits: everything passed** (PR 85 at `cf4cb13` together with Matlao's pull request 308, on throwaway databases): checkout 29 of 29, Mobile Money with promotions 36 of 36, Matlao's own test 37 of 37, the limits 21 of 21. Both pull requests wait for the owner's yes. All seven teams' pages read: signing in to the shared staging server still fails, so ERPNext's update there waits. Staging is healthy on `f57be45`. |
 | 25 Dec, 02:40 | **Matlao has built its side of the Mobile Money limits** (their pull request 308): the customer reads our message, nothing is charged, and Paystack works for the same basket. It waits for their review and the owner's yes. It recognises our refusal by the words "Mobile Money", so those words stay in both messages. Staging is healthy on `f57be45`. PR 85 still waits for the owner's yes, and production's update for one setting. |
 | 25 Dec, 02:31 | **All seven teams' pages read.** The CETECH shop opens with Paystack only; it doesn't have the screens for manual Mobile Money, so on Monday that is planned for Matlao only (issue 52). ERPNext's staging update of 06:00 waits until signing in to the shared staging server works again. PR 85 waits for the owner's yes, and production's update for one setting. Our own version is unchanged: `main` and staging `f57be45`, production `b5fb68a`. |

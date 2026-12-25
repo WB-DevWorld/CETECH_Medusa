@@ -11,9 +11,16 @@
 | Matlao | Consolidated Businesses (`cb`); CETECH Ghana (`cetech`) can also sell directly | Intl Buyers Company (`intl`) |
 | CETECH shop | CETECH Ghana (`cetech`), to customers in Ghana | Intl Buyers Company (`intl`) |
 
-> **On hold (25 December):** the owner is correcting the rule below that Matlao offers dollars only outside Ghana. Intl Buyers Company is to sell on Matlao, mostly in dollars, and some of its products are dropshipped. Whether customers in Ghana may buy them is not settled. Build nothing on that rule.
+**The customer's country sets the currency, and the currency decides the seller.** In both shops, customers in Ghana see and pay cedis, and customers abroad see and pay dollars. One product can have several sellers, with one shared stock count.
 
-The currency decides the seller, not the customer's country. On the CETECH shop the country sets the currency (cedis in Ghana, dollars elsewhere, no switch); on Matlao **dollars are offered only to customers outside Ghana** (owner, 25 December; before that, any customer could choose). We read "outside Ghana" as a delivery address outside Ghana. The owner's answer doesn't say whether a customer abroad may still choose cedis on Matlao; the ERPNext team's earlier answer was yes. One product can have several sellers, with one shared stock count.
+**Intl Buyers Company's own products on Matlao (the owner, 25 December).** Most are priced in dollars, and some are dropshipped. Everyone can buy them:
+
+| Customer | Sees and pays | Payment |
+|---|---|---|
+| In Ghana | Cedis, at the day's rate | Paystack |
+| Abroad | Dollars | Flutterwave, once it has confirmed that in writing |
+
+This replaces the earlier rule that a customer on Matlao chooses the currency. It is decided for Matlao only; the CETECH shop keeps cedis from CETECH Ghana in Ghana. **Open:** the points under "To settle for Intl Buyers Company's products" below, the tax on dollar sales (accountant), and whether a customer abroad may pay dollars for a delivery in Ghana (a lawyer and the owner; until then in cedis).
 
 ## The fields (ERPNext team, not final)
 
@@ -51,6 +58,7 @@ Where this differs from "Our answer" below, this is the newer word. Tested means
 | Refuse when the seller or currency no longer matches | Yes, when an item is added or raised **and when a payment starts**. At payment start, an item nobody sells answers 400 `Not sold in this shop...`. If only the seller changed, it answers 400 `The seller of an item in this basket has changed...` once and corrects the basket: read it again, show it, then start the payment. We don't refuse after payment, because the customer has paid by then |
 | `cetech_seller` set by the server only | Yes, and it is returned on the order's lines |
 | Exact cedi amount and rate before payment | Yes, if the owner chooses dollars charged in cedis |
+| Who sees dollars | Customers outside Ghana only, since the owner's decision of 25 December |
 | MoMo for dollars | Not offered: the dollar region has no payment method at all today |
 | No second cedi region | Agreed |
 
@@ -65,10 +73,17 @@ Where this differs from "Our answer" below, this is the newer word. Tested means
 
 **Dollars: off until `src/scripts/dollars.ts` runs on a server.** It adds dollars to the store and makes a dollar region holding every country except Ghana, **without a payment method**. So a dollar basket can be filled but not paid. The Ghana region doesn't change. With the region there:
 
-- `POST /store/carts/:id/delivery-address` with `{country_code, first_name, last_name, company, address_1, address_2, city, province, postal_code, phone}` takes any country for any basket. **To change before dollars are switched on:** refuse dollars when the delivery **or billing** country is Ghana (owner, 25 December; the billing part is our addition). Shops don't show dollar prices to visitors in Ghana. **Open, for a lawyer and the owner:** whether a customer abroad who sends goods to Ghana may pay in dollars. Until then that basket is in cedis. Send the whole address: a field left out becomes empty. It answers `{cart}` with the new totals, address and delivery choice. A delivery choice that doesn't serve the new country is taken off. Before the region exists it answers 404, and an order's basket is refused.
+- `POST /store/carts/:id/delivery-address` with `{country_code, first_name, last_name, company, address_1, address_2, city, province, postal_code, phone}` takes any country, except Ghana for a dollar basket: that is refused with 400 `Dollars are for customers outside Ghana...`, and the shop starts a new basket in cedis. A dollar payment with a delivery or billing address in Ghana is refused the same way. Send the whole address: a field left out becomes empty. It answers `{cart}` with the new totals, address and delivery choice. A delivery choice that doesn't serve the new country is taken off. Before the region exists it answers 404, and an order's basket is refused.
 - `POST /admin/bridge/exchange-rate` with `{"from": "usd", "to": "ghs", "rate": "12.50", "date": "2026-12-24", "valid_until": "2026-12-27", "source": "ERPNext"}`, using the Bridge's key, keeps the rate in `metadata.cetech_rate` of the dollar region. It answers `{exchange_rate, changed}`, 400 for a wrong field, 404 without a dollar region, and 409 when Medusa holds a later day's rate. `GET` reads it back. No price or payment uses the rate.
 
 **Not built:** paying for dollar orders, delivery choices and prices in dollars or for each seller, and different cedi prices in the two shops.
+
+**To settle for Intl Buyers Company's products** (asked 25 December; nothing is built):
+
+- **The cedi price.** We propose that ERPNext works it out from the dollar price and the day's rate, and the Bridge sends it each day as the normal cedi price. `cetech_sellers` then names `intl` under both `ghs` and `usd`. Medusa needs no change for that.
+- **A price that changes while a basket is open.** We propose that Medusa works the basket out again when the payment starts. If the total changed, it refuses once with 400, and the shop shows the new total before it asks again, as for an offer that ended (issue 78).
+- **Tax in cedis.** Medusa keeps one tax setting for each company, whatever the currency.
+- **Dropshipped goods.** Who confirms that the supplier has the item, who ships it, how long it takes and what the delivery costs. Medusa can sell an item without counting its stock. Such goods need delivery choices of their own: the ones on Matlao today are for goods in Accra.
 
 **To switch on, on staging first:** the ERPNext team confirms the fields and that the Bridge accepts two regions; `add-company.ts` for `intl` without `SELL_ON`; `dollars.ts`; `intl`'s tax lines; then `cetech_sellers` on one product.
 
@@ -124,5 +139,5 @@ The design fits. We tried the main parts on a throwaway Medusa 2.24.0 with a pre
 
 ## For the two shops
 
-- **Matlao:** nothing before the opening. Later: offer dollars only for delivery outside Ghana, choose the region by `currency_code`, start a new basket when the currency changes, show the seller from `cetech_sellers` for your channel and currency, and hide buying when there is none.
+- **Matlao:** nothing before the opening. Later: choose the region by the customer's country, start a new basket when the currency changes, show the seller from `cetech_sellers` for your channel and currency, and hide buying when there is none.
 - **Complicated Storefront:** your code picks the region from the customer's country, and that is right: Ghana sees cedis, every other country dollars.

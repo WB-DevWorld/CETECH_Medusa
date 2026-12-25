@@ -20,3 +20,9 @@ export function parseAddress(body: unknown): DeliveryAddress {
   }
   return address
 }
+
+/** Dollars are for customers outside Ghana (owner, 25 December 2026): there, the same goods sell in cedis. */
+export const DOLLARS_OUTSIDE_GHANA = "Dollars are for customers outside Ghana. For an address in Ghana, start a new basket in cedis."
+export function dollarsInGhana(currency: string | null | undefined, ...countries: (string | null | undefined)[]): boolean {
+  return currency?.toLowerCase() === "usd" && countries.some((c) => c?.toLowerCase() === "gh")
+}

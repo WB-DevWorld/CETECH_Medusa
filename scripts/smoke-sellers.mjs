@@ -97,20 +97,32 @@ try {
   p = await read(p.id)
   check(seller(p.items[0]) === undefined && p.items[0].metadata.owner === "kingsales", "a false seller on such a product is taken off")
 
-  // Dollars, with an address in Ghana.
-  let d = await cart(usd, "gh", [{ variant_id: both, quantity: 1 }])
+  // Intl Buyers Company's own product: in Ghana it sells in cedis, abroad in dollars, with its own tax.
+  const imported = await product("imported", { cetech_sellers: { [shop.id]: { ghs: intl, usd: intl } } })
+  const local = await read((await cart(ghs, "gh", [{ variant_id: imported, quantity: 1 }])).id)
+  check(local.currency_code === "ghs" && near(local.total, 120) && seller(local.items[0]) === "intl" && near(local.tax_total, 0), "a cedi basket in Ghana can be sold by intl, with intl's tax")
+
+  // Dollars, with an address abroad.
+  let d = await cart(usd, "us", [{ variant_id: both, quantity: 1 }])
   d = await read(d.id)
-  check(d.currency_code === "usd" && near(d.total, 12) && seller(d.items[0]) === "intl", "dollar basket to Ghana: 12 dollars, sold by intl")
-  check(near(d.tax_total, 0), "dollar basket: intl's tax, not cb's")
+  check(d.currency_code === "usd" && near(d.total, 12) && seller(d.items[0]) === "intl", "dollar basket: 12 dollars, sold by intl")
   let no = await add(d.id, cediOnly)
   check(no.status === 400 && /^Not sold in this shop/.test(no.body.message), "a product nobody sells in dollars is refused, though it has a dollar price")
   no = await raw("/store/carts", { region_id: usd.id, items: [{ variant_id: cediOnly, quantity: 1 }] })
   check(no.status === 400 && /^Not sold in this shop/.test(no.body.message), "and refused when the basket is made with it")
   check((await raw(`/store/carts/${d.id}`, { shipping_address: address("gh") })).status === 400, "Medusa's own address change refuses Ghana in a dollar basket")
+  await call(`/store/carts/${d.id}/delivery-address`, address("gb"))
   await call(`/store/carts/${d.id}/delivery-address`, address("us"))
-  await call(`/store/carts/${d.id}/delivery-address`, address("gh"))
+  no = await raw(`/store/carts/${d.id}/delivery-address`, address("gh"))
+  check(no.status === 400 && /^Dollars are for customers outside Ghana/.test(no.body.message), "our address step refuses Ghana for a dollar basket")
   d = await read(d.id)
-  check(d.shipping_address.country_code === "gh" && seller(d.items[0]) === "intl" && near(d.total, 12), "our address step takes any country and keeps price and seller")
+  check(d.shipping_address.country_code === "us" && seller(d.items[0]) === "intl" && near(d.total, 12), "it takes any other country, and keeps price and seller")
+  for (const [shipping, billing, what] of [["gh", "us", "delivery"], ["us", "gh", "billing"]]) {
+    const { cart: g } = await call("/store/carts", { region_id: usd.id, shipping_address: address(shipping), billing_address: address(billing), items: [{ variant_id: both, quantity: 1 }] })
+    const { payment_collection } = await call("/store/payment-collections", { cart_id: g.id })
+    no = await raw(`/store/payment-collections/${payment_collection.id}/payment-sessions`, { provider_id: "pp_system_default" })
+    check(no.status === 400 && /^Dollars are for customers outside Ghana/.test(no.body.message), `no dollar payment with a ${what} address in Ghana`)
+  }
   check((await raw(`/store/carts/${d.id}/delivery-address`, { country_code: "zz" })).status === 400, "an unknown country is refused")
 
   // A cedi basket sent abroad pays no Ghana tax, and its Ghana delivery choice is taken off.
@@ -151,7 +163,7 @@ try {
   check(no.status === 400 && /^The seller of an item/.test(no.body.message) && seller((await read(m.id)).items[0]) === undefined, "an empty cetech_sellers means switched off: the line loses its seller")
   check((await start()).status === 200, "and it is sold as before")
 
-  // Orders. The dollar region gets the pretend payment and a dollar delivery price for this test only.
+  // Orders. The dollar region gets the pretend payment and a dollar delivery choice for this test only.
   const order = async (id) => {
     const { shipping_options: options } = await call(`/store/shipping-options?cart_id=${id}`)
     await call(`/store/carts/${id}/shipping-methods`, { option_id: options.find((o) => o.type.code === "cb-pickup").id })
@@ -163,15 +175,19 @@ try {
   }
   const cedi = await order(c.id)
   check(cedi.currency_code === "ghs" && seller(cedi.items[0]) === "cb", "the cedi order's line names cb")
-  const { shipping_options: all } = await call("/admin/shipping-options?limit=100&fields=id,*type,*prices")
+  const { shipping_options: all } = await call("/admin/shipping-options?limit=100&fields=id,*type,*prices,service_zone.id,service_zone.name,service_zone.fulfillment_set_id")
   const pickup = all.find((o) => o.type.code === "cb-pickup")
+  const zone = pickup.service_zone
+  const serve = (...countries) => call(`/admin/fulfillment-sets/${zone.fulfillment_set_id}/service-zones/${zone.id}`, { name: zone.name, geo_zones: countries.map((country_code) => ({ type: "country", country_code })) })
   await call(`/admin/regions/${usd.id}`, { payment_providers: ["pp_system_default"] })
+  await serve("gh", "us")
   await call(`/admin/shipping-options/${pickup.id}`, { prices: [...pickup.prices.map((x) => ({ id: x.id, amount: x.amount })), { currency_code: "usd", amount: 0 }] })
   try {
     const dollars = await order(d.id)
     check(dollars.currency_code === "usd" && near(dollars.total, 12) && seller(dollars.items[0]) === "intl", "the dollar order's line names intl")
-    check((await raw(`/store/carts/${d.id}/delivery-address`, address("us"))).status === 400, "an order's address can't be changed through its basket")
+    check((await raw(`/store/carts/${d.id}/delivery-address`, address("gb"))).status === 400, "an order's address can't be changed through its basket")
   } finally {
+    await serve("gh")
     await call(`/admin/shipping-options/${pickup.id}`, { prices: pickup.prices.map((x) => ({ id: x.id, amount: x.amount })) })
     await call(`/admin/regions/${usd.id}`, { payment_providers: [] })
   }

@@ -3,6 +3,7 @@ import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusaj
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { refreshCartItemsWorkflow } from "@medusajs/medusa/core-flows"
 import { bridgeMayCall, isBridgeKey, isBridgeUser } from "../lib/bridge-access"
+import { DOLLARS_OUTSIDE_GHANA, dollarsInGhana } from "../lib/delivery-address"
 import { lineSellers } from "../lib/cart-sellers"
 import { plansConfig } from "../lib/launch-checks"
 import { isMatlao } from "../lib/matlao-plans"
@@ -103,14 +104,18 @@ export async function paystackShop(req: MedusaRequest, _res: MedusaResponse, nex
  * The last look at a basket's sellers before the customer pays (CM-037). The Bridge can change a
  * variant's `cetech_sellers` while a basket is open. An item nobody sells here any more is refused.
  * If only the seller changed, the basket is brought up to date and the payment is refused once, so
- * that the shop shows it before asking again. Not at completion: by then the customer has paid.
+ * that the shop shows it before asking again. A dollar basket with a delivery or billing address in
+ * Ghana is refused here too, because Medusa takes any address when a basket is made. Not at
+ * completion: by then the customer has paid.
  */
 export async function sellersBeforePayment(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-  const { data: [collection] } = await query.graph({ entity: "payment_collection", fields: ["id", "cart.id", "cart.completed_at"], filters: { id: req.params.id } })
-  const cart = (collection as { cart?: { id: string; completed_at?: unknown } | null } | undefined)?.cart
+  const { data: [collection] } = await query.graph({ entity: "payment_collection", fields: ["id", "cart.id", "cart.completed_at", "cart.shipping_address.country_code", "cart.billing_address.country_code"], filters: { id: req.params.id } })
+  type Place = { country_code?: string | null } | null
+  const cart = (collection as { cart?: { id: string; completed_at?: unknown; shipping_address?: Place; billing_address?: Place } | null } | undefined)?.cart
   if (!cart || cart.completed_at) return next()
   const { sales_channel_id, currency_code, lines } = await lineSellers(cart.id, req.scope)
+  if (dollarsInGhana(currency_code, cart.shipping_address?.country_code, cart.billing_address?.country_code)) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, DOLLARS_OUTSIDE_GHANA)
   if (lines.some((l) => l.seller === null)) await refuseUnsold(req.scope, sales_channel_id, currency_code, lines.map((l) => l.variant_id ?? ""))
   if (lines.some((l) => l.metadata)) {
     await refreshCartItemsWorkflow(req.scope).run({ input: { cart_id: cart.id, force_refresh: true } })

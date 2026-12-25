@@ -2,7 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { companyOnLine, ratesForLine, sellerOf, stampedMetadata } from "../src/lib/sellers.ts"
 import { parseRate, rateChange, RateError } from "../src/lib/daily-rate.ts"
-import { AddressError, parseAddress } from "../src/lib/delivery-address.ts"
+import { AddressError, dollarsInGhana, parseAddress } from "../src/lib/delivery-address.ts"
 import { bridgeMayCall } from "../src/lib/bridge-access.ts"
 
 const cb = { company: "cb", company_name: "Consolidated Businesses" }
@@ -63,6 +63,13 @@ test("a new address replaces the whole old one", () => {
   const a = parseAddress({ country_code: "US", city: " Austin ", province: "" })
   assert.equal(a.country_code, "us"); assert.equal(a.city, "Austin"); assert.equal(a.province, null); assert.equal(a.address_1, null)
   for (const bad of [null, {}, { country_code: "usa" }, { country_code: "us", city: 5 }, { country_code: "us", id: "x" }]) assert.throws(() => parseAddress(bad), AddressError)
+})
+
+test("dollars are refused for a delivery or billing address in Ghana, cedis never", () => {
+  assert.equal(dollarsInGhana("usd", "gh", null), true)
+  assert.equal(dollarsInGhana("USD", "us", "GH"), true)
+  assert.equal(dollarsInGhana("usd", "us", undefined), false)
+  assert.equal(dollarsInGhana("ghs", "gh", "gh"), false)
 })
 
 test("the Bridge's key may set the rate, never a region", () => {

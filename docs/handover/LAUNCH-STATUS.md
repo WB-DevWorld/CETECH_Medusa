@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 01:13 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 00:57.
+**Last updated: 25 Dec 2026, 01:29 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 01:29.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 01:29 | All seven teams' pages read. **It is almost our turn on shared staging:** Tool Tracker, Matlao, DonLoft and AccessLobby are done there since 01:17. We merge PRs 82, 75 and 83 as soon as the slot is confirmed on AccessLobby's issue 367. ERPNext rehearsed its following version (PIM 0.34.0, Bridge 0.28.0) on a copy of production; the opening keeps 0.33.1 and 0.27.2. Direct sign-in to the shared staging server from the owner's computer fails since about 00:10; our release doesn't need it, ERPNext's update of 06:00 does. |
 | 25 Dec, 01:13 | No change on our side since 00:57. Staging answers and runs `1e249a5`. Matlao's build comes first, then our PRs 82, 75 and 83. The owner's computer is connected again. |
 | 25 Dec, 00:57 | All seven teams' pages read. **Matlao merged its package at 00:47 and builds next on shared staging** (expected 01:20 to 01:55); our PRs 82, 75 and 83 follow when it is done. ERPNext's staging update of 06:00 needs the owner's computer, which is offline since about 00:12; without it that update waits. ERPNext also found that an approved product goes to a shop only after one more button ("Make it ready for the shops"). |
 | 25 Dec, 00:41 | No change on our side since 00:25. Staging answers and runs `1e249a5`. We wait for our turn on shared staging: Tool Tracker, Matlao, then our PRs 82, 75 and 83. |

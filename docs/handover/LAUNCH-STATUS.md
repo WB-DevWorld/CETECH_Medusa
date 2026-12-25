@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 20:03 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 20:03.
+**Last updated: 25 Dec 2026, 20:18 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 20:03.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 20:18 | The delivery values on staging have their new names since 20:03 (`closed` now belongs to the holiday list), and delivery still passes its checks there. Free space on the shared staging server written for all teams: 19.6 GB at 20:02. The CETECH shop is releasing there, Matlao is next (about 20:55). Staging Medusa healthy on `f57be45`; production waits for one setting from the owner. |
 | 25 Dec, 20:03 | **All seven teams' pages read.** Every team agrees that Medusa keeps the holiday list and on its address; Matlao, the CETECH shop, the Bridge and the Delivery Engine have built their side, tested with made-up dates only, and wait for our staging. Matlao's words for a refused Mobile Money order (its PR 308) are on its staging, ready for our PR 85. Matlao waits for a reading of the shared server's free space, asked again at 19:47; it is being read. ERPNext prepares Bridge 0.28.1 for the opening. Staging healthy on `f57be45`; production still waits for one setting from the owner. |
 | 25 Dec, 19:47 | Holiday list (CM-048): second review done, its four findings repaired. A slow database now holds a paid order two seconds at most (tried with the list blocked for 12 seconds: 2.4 seconds, order made, the days added afterwards), and a company without a list no longer reads as "no holidays". 154 unit tests and both whole-order checks pass. Not merged; waits for production, PR 85 and the owner. |
 | 25 Dec, 19:40 | Holiday list (CM-048) built and tested on a local server: staff keep the public holidays of each selling company in Admin; the shops read the coming days without delivery on next-day and same-day choices, and each new order keeps the list it was made with, for the Commerce Bridge. 153 unit tests pass, both whole-order checks pass, the build passes. Not merged; it goes to a second review and then needs the owner. The exact addresses are written on the Delivery Engine team's issue 285. The delivery words (CM-047) now also say that there are no deliveries on Friday 1 January. Staging healthy on `f57be45`; production waits for the owner |

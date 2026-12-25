@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 21:50 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 21:36.
+**Last updated: 25 Dec 2026, 22:06 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 22:06.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 22:06 | **All seven teams' pages read; no new work for us.** ERPNext's opening version (PIM 0.34.0, Bridge 0.28.1) passed all its tests: 2,604 run, 0 failed; it waits for the sign-in to the shared staging server. Matlao's release 1 is on its staging; it waits for a new free-space figure, which is being read. Staging Medusa healthy on `f57be45`; production waits for one setting from the owner. |
 | 25 Dec, 21:50 | No change: staging healthy on `f57be45`; Matlao is still building on the shared staging server; production waits for one setting from the owner. |
 | 25 Dec, 21:36 | **All seven teams' pages read; nothing new needs work from us.** ERPNext rehearsed its opening version (PIM 0.34.0, Bridge 0.28.1) on a copy of production: clean, full tests running. Matlao is building on the shared staging server since 21:33; GitHub's queue is long for everyone. Staging Medusa healthy on `f57be45`; production waits for one setting from the owner. |
 | 25 Dec, 21:21 | Issue 89 done on staging: two test shops may use the shop sign-in there since 21:07 (deploy without a build, 15 seconds away, healthy on `f57be45`). Free space on the shared staging server: 19.1 GB at 21:07, written for all teams. Issue 91 agreed with the storefront and Bridge teams for after the opening: first only cancelling and paying back, with a key tied to one shop; who may pay back, and how much, is for the owner. Production waits for one setting from the owner. |

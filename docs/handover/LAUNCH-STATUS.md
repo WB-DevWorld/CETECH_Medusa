@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 23:07 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 23:07.
+**Last updated: 25 Dec 2026, 23:22 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 23:07.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 23:22 | New: issue 93 (a crash in the middle of an order can leave an unpaid second order; nobody is charged twice) answered, repair planned for after the opening. Issue 285: a sold piece looks free again if staff pack in Medusa before the Sales Order is submitted in ERPNext, so the staff steps now start there; two answers of the Bridge team are open. Staging Medusa healthy on `f57be45`; production waits for one setting from the owner. |
 | 25 Dec, 23:07 | **All seven teams' pages read.** Who marks an order as packed and sent on Monday: we agree with staff in Medusa Admin, once the Bridge team confirms that its own switch is off, and asked it to check the order of steps so that no sold piece looks free again (issue 285). The watch of production from outside is on since 22:52, every 5 minutes, first round passed. The waiting Medusa changes are being tested together on a local server. Staging Medusa healthy on `f57be45`; production waits for one setting from the owner. |
 | 25 Dec, 22:52 | New: issue 92 (who does what when a customer sends something back) answered: for CETECH orders staff only refund in Medusa, and ERPNext takes the goods back. The production servers were rehearsed for a full stop of all three, on pretend servers: they come back by themselves within a minute and keep every basket. The watch of production from outside is being switched on now. Staging Medusa healthy on `f57be45`; production waits for one setting from the owner. |
 | 25 Dec, 22:36 | **All seven teams' pages read; no new work for us.** ERPNext's next versions (PIM 0.35.0, Bridge 0.29.0) follow its opening version, both wait for the sign-in to the shared staging server. Matlao is building there since 22:28; then the CETECH shop and AccessLobby. The teams' lessons now have one shared page (POII issue 446). Staging Medusa healthy on `f57be45`; production waits for one setting from the owner. |

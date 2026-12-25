@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 19:40 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 19:28.
+**Last updated: 25 Dec 2026, 19:47 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 19:28.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 19:47 | Holiday list (CM-048): second review done, its four findings repaired. A slow database now holds a paid order two seconds at most (tried with the list blocked for 12 seconds: 2.4 seconds, order made, the days added afterwards), and a company without a list no longer reads as "no holidays". 154 unit tests and both whole-order checks pass. Not merged; waits for production, PR 85 and the owner. |
 | 25 Dec, 19:40 | Holiday list (CM-048) built and tested on a local server: staff keep the public holidays of each selling company in Admin; the shops read the coming days without delivery on next-day and same-day choices, and each new order keeps the list it was made with, for the Commerce Bridge. 153 unit tests pass, both whole-order checks pass, the build passes. Not merged; it goes to a second review and then needs the owner. The exact addresses are written on the Delivery Engine team's issue 285. The delivery words (CM-047) now also say that there are no deliveries on Friday 1 January. Staging healthy on `f57be45`; production waits for the owner |
 | 25 Dec, 19:14 | **Delivery words (CM-047): the owner's answer is "paid"** (reported on issue 52). The final text, with "on a Saturday they still arrive on Monday", is built and tested on our own machine and is being reviewed. It is not merged: it waits for production's update, for PR 85 and for the owner's yes. Staging healthy on `f57be45`. |
 | 25 Dec, 18:58 | **All seven teams' pages read. New work: delivery words that promise no Sunday (CM-047), asked by the Delivery Engine team on issue 52.** Built and tested on our own machine (146 unit tests pass, 4 skipped; the seed changes only our own earlier words and no price). Not merged: it waits for production's update, for PR 85, for one word to be confirmed ("paid" or "placed") and for the owner's yes. Staging healthy on `f57be45`. |

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 09:19 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 09:19.
+**Last updated: 25 Dec 2026, 09:35 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 09:19.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 09:35 | No change: staging healthy on `f57be45`; PR 85 is approved and waits for production's update, which waits for one setting from the owner. |
 | 25 Dec, 09:19 | **All seven teams' pages read; nothing new is needed from us for the opening.** On prices from the day's rate (after the opening), we and ERPNext agree on the first steps; the open questions go to the owner as one set later. No change here: staging healthy on `f57be45`; PR 85 is approved and waits for production's update, which waits for one setting from the owner. |
 | 25 Dec, 09:03 | No change: staging healthy on `f57be45`; PR 85 is approved and waits for production's update, which waits for one setting from the owner. |
 | 25 Dec, 08:47 | **All seven teams' pages read; nothing new is needed from us.** ERPNext's staging update still waits for signing in to the shared server. No change here: staging healthy on `f57be45`; PR 85 is approved and waits for production's update, which waits for one setting from the owner. |

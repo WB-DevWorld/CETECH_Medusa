@@ -45,7 +45,8 @@ Set-up on the CETECH_Medusa project's staging environment (production the same, 
 - **Restore** (staging first; never over production without the owner's word), in the `medusa-backup` container's terminal:
   1. `ls -lt /backups` and pick a file.
   2. Restore into a scratch database to prove it: `createdb -h medusa-postgres -U medusa restore_check && pg_restore -h medusa-postgres -U medusa -d restore_check --no-owner /backups/<file>`, then `psql -h medusa-postgres -U medusa -d restore_check -c "select count(*) from \"order\""` and compare with the live count. Drop it after: `dropdb -h medusa-postgres -U medusa restore_check`.
-  3. A real restore: stop `medusa`, then `pg_restore -h medusa-postgres -U medusa -d cetech_medusa --clean --if-exists --no-owner /backups/<file>`, then start `medusa`.
+  3. A real restore: stop `medusa`, then `pg_restore -h medusa-postgres -U medusa -d cetech_medusa --clean --if-exists --no-owner --single-transaction /backups/<file>`, then start `medusa`. Never leave out step 2 or `--single-transaction`: without it a damaged file empties the live database before it fails ([LL-075](../knowledge/LESSONS_LEARNED.md#ll-075)).
+  4. A restore undoes everything since the dump and leaves newer tables in place ([LL-076](../knowledge/LESSONS_LEARNED.md#ll-076)). Before opening again, check: revoked API keys and staff accounts, cancelled and refunded orders, confirmed Mobile Money payments, promotions that were ended, and orders paid since the dump (Paystack dashboard, ERPNext).
 
 ### Original suggestion (for reference)
 

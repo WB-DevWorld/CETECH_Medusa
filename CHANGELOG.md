@@ -9,6 +9,7 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 ### Fixed
 - A basket that was paid while its promotion ended still becomes an order ([#81](https://github.com/WB-DevWorld/CETECH_Medusa/pull/81)).
 - The three production servers' programs start again by themselves after Docker alone crashes ([#83](https://github.com/WB-DevWorld/CETECH_Medusa/pull/83)).
+- The written restore steps keep the live database when the backup file is damaged. A list says what to check after any restore.
 
 ### Added
 - A storage report for our own servers. It removes nothing and is not installed anywhere ([#75](https://github.com/WB-DevWorld/CETECH_Medusa/pull/75)).

@@ -23,6 +23,7 @@ For other teams, new contributors and AI agents. It says what was done here, why
 | [PROJECT_HISTORY.md](PROJECT_HISTORY.md) | Each task: why, how, what changed, trouble, outcome, what is left | Dated session notes: [HISTORY.md](../handover/HISTORY.md) |
 | [PROJECT_RETROSPECTIVE.md](PROJECT_RETROSPECTIVE.md) | An honest judgement of the work | |
 | [LESSONS_LEARNED.md](LESSONS_LEARNED.md) | Numbered lessons (LL-xxx), each tied to the task it came from | |
+| [LESSONS_FROM_OTHER_TEAMS.md](LESSONS_FROM_OTHER_TEAMS.md) | What other teams learned, checked against our Medusa: taken over, in place, to do | Their lessons in full |
 | [WHAT_WE_WOULD_DO_DIFFERENTLY.md](WHAT_WE_WOULD_DO_DIFFERENTLY.md) | Weaknesses by area, the better way, now or later | |
 | [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) | Why the main choices were made and how they turned out | The full list: [DECISION-REGISTER.md](../handover/DECISION-REGISTER.md) (CM-xxx) |
 | [KNOWN_ISSUES_AND_TECHNICAL_DEBT.md](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md) | One list of what is open, with links | Findings in detail: [EXPERIENCE-AUDIT.md](../quality/EXPERIENCE-AUDIT.md) (MX-xxx) |
@@ -56,9 +57,19 @@ Where two documents disagree, the one in `docs/handover/` that owns the fact is 
 - The live servers and databases. What is said about them is what a thread recorded at the time.
 - The other teams' own histories.
 
+## The daily look at lessons
+
+Asked for by the owner on 25 Dec 2026: share all the time, between all teams, and not only at milestones. A scheduled task runs every evening. It:
+
+1. **Writes** what this project learned that day: technical or not, also decisions, wrong assumptions and what went well.
+2. **Reads** what is new in the other teams' lessons and on the [shared noticeboard](https://github.com/WB-DevWorld/POII/issues/446), and tests what fits us. The result goes into [LESSONS_FROM_OTHER_TEAMS.md](LESSONS_FROM_OTHER_TEAMS.md).
+3. **Tells** the noticeboard the same day when a lesson of ours could cost another team money, data or a day. If it concerns one team only, it tells that team.
+
+A day with nothing new ends without a log line. A weakness that is still open on a running system is never written here or on the noticeboard.
+
 ## The update every 3 days
 
-Asked for by the owner on 23 Dec 2026. A scheduled task looks at what is new since the last line below, adds what was learned here, and sends what is useful for a storefront to the [Complicated Storefront repository](https://github.com/WB-DevWorld/Complicated-Storefront).
+Asked for by the owner on 23 Dec 2026. Every third evening the daily task also does the longer review: it looks at what is new since the last line below, corrects documents that merged work made out of date, and sends what is useful for a storefront to the [Complicated Storefront repository](https://github.com/WB-DevWorld/Complicated-Storefront).
 
 Rules for whoever does it, person or agent:
 
@@ -74,3 +85,4 @@ Rules for whoever does it, person or agent:
 | 24 Dec 2026 | corrections only | Statements made out of date by PRs 49, 57, 58 and 60; LL-061 to LL-064; [KNOWLEDGE_TRANSFER.md](KNOWLEDGE_TRANSFER.md) |
 | 24 Dec 2026, evening | corrections only | LL-066, and LL-065 with [PR 75](https://github.com/WB-DevWorld/CETECH_Medusa/pull/75); project history up to 24 Dec |
 | 25 Dec 2026 | `f57be45` ([PR 83](https://github.com/WB-DevWorld/CETECH_Medusa/pull/83)) | LL-067 to LL-074, dated notes in LL-033 and LL-034, project history of 25 Dec, known issues. Read: merged and open pull requests, issues, failed checks, project notes, and the latest messages of the opening, review, storage, product and CETECH shop threads. Not read in full: the other threads, and the start of the longest ones |
+| 25 Dec 2026, late | other teams' lessons | LL-075 to LL-077, corrected restore steps, [LESSONS_FROM_OTHER_TEAMS.md](LESSONS_FROM_OTHER_TEAMS.md), and the daily look |

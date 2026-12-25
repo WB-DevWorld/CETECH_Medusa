@@ -253,6 +253,19 @@ A copy repeats a mistake at once. Also, a dump made before the first migration i
 - **Outcome:** a repair is built and tested with a failing dump, not merged. Until then the alert for a too old dump covers it.
 **Do:** put the clean-up in the success branch, and always keep the newest few whatever their age. Let another team read your scripts.
 
+### LL-075
+**A damaged backup can empty the database you are trying to save.** *Anyone with PostgreSQL.* Reading the other teams' lessons, 25 Dec. The [Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/batch/m3-m8-2026-11/LESSONS_LEARNED.md#61-try-the-way-back-with-a-backup-that-is-broken) had met it with another database.
+- **What happened:** we tried our own written restore command with a cut-off file, on a throwaway PostgreSQL 16 with 50,000 test orders. `pg_restore --clean` removed the live tables first, then failed on the file: 0 orders left. Listing the same file with `pg_restore -l` had reported no problem.
+- **Outcome:** with `--single-transaction` the same three damaged files left all 50,000 orders in place. The [restore steps](../handover/DEPLOYMENT-AND-INFRASTRUCTURE.md#backups-and-restore) now use it. Tried on test tables, not on a copy of a real shop.
+**Do:** restore into a scratch database first and count. Then restore over the live one in a single transaction. Rehearse with a broken file as well as a good one.
+
+### LL-076
+**A restore brings back what people had ended, and leaves behind what came later.** *Anyone.* Same test, 25 Dec. DonLoft, AccessLobby and POII each learned the first half separately.
+- **What happened:** after a good dump we revoked a key, cancelled an order, took a new order and added a table. The restore reported success. The key worked again, the order was no longer cancelled, the new order was gone, and the new table was still there with its old rows.
+- **Root cause:** a dump knows only its own moment. `--clean` removes only the tables that the dump contains.
+- **Outcome:** a list of what to check after a restore stands in the [restore steps](../handover/DEPLOYMENT-AND-INFRASTRUCTURE.md#backups-and-restore).
+**Do:** before a restore, save what changed since the dump: revoked keys, cancelled and refunded orders, new orders. Afterwards apply it again before opening. If an update has added tables since, restore into an empty database instead.
+
 ## Working with people, teams and agents
 
 ### LL-061
@@ -344,3 +357,9 @@ A promised check was done late and not reported, and the owner had to ask.
 **Let someone who did not write it try to break it.** *Anyone, agents most of all.* Reviews of 25 Dec. Worked well.
 All of the author's tests passed for LL-068 and LL-069. A second thread, given the change and asked where to look hardest, found four faults in the first and changed the plan of the second, in minutes.
 **Do:** for money, orders and production data, give the change to a fresh reader who **runs** it. Name what worries you. Ask for findings, not for a yes.
+
+### LL-077
+**Writing lessons down is half the work. Somebody has to read them.** *Anyone.* The owner's request of 25 Dec to all teams.
+- **What happened:** nine teams wrote lessons, and most reviewed their own every three days. [POII](https://github.com/WB-DevWorld/POII/issues/446) looked and found the same lessons learned separately by up to six teams. Not one of our own documents linked to another team's lessons either. Our first evening of reading them led to LL-075 and LL-076 and a corrected restore command.
+- **Outcome:** one [shared noticeboard](https://github.com/WB-DevWorld/POII/issues/446) for all teams, and [our record of what we took over](LESSONS_FROM_OTHER_TEAMS.md).
+**Do:** read the others' lessons on a schedule. For each one that fits, try it on your own system the same day, and write down what you did with it. A lesson that costs others money, data or a day goes on the noticeboard the day you learn it.

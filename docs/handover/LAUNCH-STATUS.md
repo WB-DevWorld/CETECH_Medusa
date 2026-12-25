@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 18:58 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 18:58.
+**Last updated: 25 Dec 2026, 19:14 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 18:58.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 19:14 | **Delivery words (CM-047): the owner's answer is "paid"** (reported on issue 52). The final text, with "on a Saturday they still arrive on Monday", is built and tested on our own machine and is being reviewed. It is not merged: it waits for production's update, for PR 85 and for the owner's yes. Staging healthy on `f57be45`. |
 | 25 Dec, 18:58 | **All seven teams' pages read. New work: delivery words that promise no Sunday (CM-047), asked by the Delivery Engine team on issue 52.** Built and tested on our own machine (146 unit tests pass, 4 skipped; the seed changes only our own earlier words and no price). Not merged: it waits for production's update, for PR 85, for one word to be confirmed ("paid" or "placed") and for the owner's yes. Staging healthy on `f57be45`. |
 | 25 Dec, 18:40 | No change: staging healthy on `f57be45`; PR 85 is approved and waits for production's update, which waits for one setting from the owner. |
 | 25 Dec, 18:24 | **All seven teams' pages read.** Issue 86 (from the CETECH shop's team, 05:39) had no answer until now; answered: Paystack for a new shop by a setting, and one step that makes a new shop, both after the opening. New: PR 87 (Medusa Admin refuses product pictures and documents, CM-046), for after the opening, with the owner's yes. No change on staging (healthy on `f57be45`) or production; PR 85 waits for production's update. |

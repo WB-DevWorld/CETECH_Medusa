@@ -19,5 +19,7 @@ Reviewed 24 Dec 2026, before the shop opened. Likelihood and impact are our judg
 | R-13 | Other teams' work decides the opening date | High | Medium | Live status pages, contracts | One real product through the whole chain first ([LL-060](../knowledge/LESSONS_LEARNED.md#ll-060)) | All teams |
 | R-14 | Documents drift from the code again | Medium | Medium | [Automatic check](../../scripts/check-docs.mjs) and the review every 3 days | Keep to [DOCUMENTATION_MAINTENANCE.md](../../DOCUMENTATION_MAINTENANCE.md) | Everyone |
 | R-15 | The community Paystack plugin is abandoned | Low | Medium | Wrapped by our own module; version fixed | Review at each update; replace behind the same module if needed | This team |
+| R-16 | Another team's work stops our staging: the server is shared, its disk is small, and one command stopped 71 containers on 24 Dec | High | Medium | Builds only with enough free disk; a written way to start again ([LL-066](../knowledge/LESSONS_LEARNED.md#ll-066)) | Builds in GitHub instead of on the server; a monitor that does not run on the same server | All teams |
+| R-17 | CETECH's own shop is not ready for Monday 28 December | High | Medium | Medusa's side is on staging | That shop's production server, products and stock; the owner's yes for its settings on production | Owner, that shop's team, ERPNext team |
 
 **Closing a risk:** write what closed it and the date in the row, then remove the row at the next review. New risks take the next number.

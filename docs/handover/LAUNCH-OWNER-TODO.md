@@ -1,10 +1,6 @@
 # What the owner must decide or do for the launch
 
-<<<<<<< HEAD
-For Monday 28 December 2026 (moved from the 26th by the owner on 24 Dec). Rewritten 23 Dec; the list for 19 Dec is in the Git history. ⛔ means the shop cannot launch without it. The steps themselves are in [LAUNCH-26-DECEMBER.md](LAUNCH-26-DECEMBER.md).
-=======
 For the opening on Monday 28 December 2026 (CM-041; first planned for the 26th). Rewritten 23 Dec; the list for 19 Dec is in the Git history. ⛔ means the shop cannot launch without it. The steps themselves are in [LAUNCH-26-DECEMBER.md](LAUNCH-26-DECEMBER.md).
->>>>>>> origin/main
 
 ## Settled
 

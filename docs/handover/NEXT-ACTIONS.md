@@ -2,11 +2,7 @@
 
 One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 24 Dec 2026. Everything else is in the [index](../../PROJECT_KNOWLEDGE_INDEX.md).
 
-<<<<<<< HEAD
-The launch on 28 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
-=======
 **Matlao's shop and CETECH's own shop open on Monday 28 December 2026** (the owner, 24 Dec; CM-041). The launch has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
->>>>>>> origin/main
 
 ## Now
 
@@ -35,11 +31,7 @@ The launch on 28 December has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATU
 
 ## Next, in order
 
-<<<<<<< HEAD
-1. **The launch on 28 December** (LAUNCH-26-DECEMBER.md; live state in LAUNCH-STATUS.md; the owner's list in LAUNCH-OWNER-TODO.md).
-=======
 1. **The opening on Monday 28 December** (LAUNCH-26-DECEMBER.md, which keeps its first name; live state in LAUNCH-STATUS.md; the owner's list in LAUNCH-OWNER-TODO.md).
->>>>>>> origin/main
 2. **After the opening: prove that a failed staging release goes back** (CONTINUOUS-DELIVERY.md). A change with failed checks can't merge since 24 Dec: GitHub marks it as blocked.
 3. **After the opening:** the launch branch's finished code (listed in LAUNCH-STATUS.md), then the held pull requests ([75](https://github.com/WB-DevWorld/CETECH_Medusa/pull/75), [54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54), [30](https://github.com/WB-DevWorld/CETECH_Medusa/pull/30)), then the [backlog](../project/BACKLOG.md).
 

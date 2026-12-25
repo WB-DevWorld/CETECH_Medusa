@@ -89,6 +89,43 @@ The Paystack module has one return address and one source label ([service.ts](..
 **Do:** before another shop takes a payment, give each channel its own return address and label, and add the label to the check. Without that its payments return to the wrong shop and are not watched.
 **24 Dec 2026:** done here ([PR 49](https://github.com/WB-DevWorld/CETECH_Medusa/pull/49), CM-035). A shop without its own address is now refused, not sent to Matlao. One region is still true.
 
+### LL-067
+**Before payment starts, check again everything that can change after the basket was priced.** *Anyone who takes money.* Found 24 Dec, tests before the opening.
+- **What happened:** a promotion that ended while the customer was on the payment page made Medusa refuse the order after the money was taken ([issue 78](https://github.com/WB-DevWorld/CETECH_Medusa/issues/78)). A basket with a pack and loose pieces of the same item was sold above the stock, because each line is checked alone ([issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63)). The Complicated Storefront team found both on local copies; no customer was affected.
+- **Root cause:** Medusa checks parts of a basket at different moments, and payment happens between them.
+- **Outcome:** the promotion is repaired ([PR 81](https://github.com/WB-DevWorld/CETECH_Medusa/pull/81)): a changed total is refused once **before** the payment page, and after that the price stands. The stock repair is built, not merged; packs stay off until it is live.
+**Do:** list what can change between basket and order (offer, price, stock, product withdrawn, delivery choice). Check the whole basket once when payment starts. After payment, keep the promise and never refuse.
+
+### LL-068
+**An extra step on a paid order needs a time limit, not only error handling.** *Anyone.* Review of the delivery holidays (CM-048, not merged), 25 Dec.
+- **What happened:** a new step copies the list of holidays onto each order. It handled an error well. When the reviewer blocked its database read for 12 seconds, completing the paid order took 11.7 seconds.
+- **Outcome:** the step now gives up after about 2 seconds and adds the list later. The same test took 2.4 seconds.
+**Do:** test each optional step twice: once failing, once **hanging**. Say too how "nothing to report" differs from "could not read": here an empty list means no holidays, and a missing field means unknown.
+
+### LL-069
+**Running the set-up script again can undo what staff changed.** *Medusa, anyone with a seed.* Review of the delivery words (CM-047, not merged), 25 Dec.
+- **What happened:** the plan was to run the seed on production to change four descriptions. The reviewer compared a whole local database before and after. The seed also put back our currency, tax rate, store name and default channel: 15% tax became 20%, and a second currency was gone.
+- **Outcome:** not run. A small script now changes only our own earlier words, shows what it would do first, and leaves words typed by hand.
+**Do:** once a shop is live, change data with a script for that one thing. Before any script runs on production, compare a full copy before and after, not only the rows you meant.
+
+### LL-070
+**Try the platform on a throwaway copy before you design on what you think it does.** *Medusa, Storefront.* Product data and architecture talks, 24 and 25 Dec. Worked well.
+Tried on local copies of Medusa 2.24.3. Each of these would have been a wrong assumption:
+
+| Subject | What Medusa does |
+|---|---|
+| Part quantities | Rounds them without a word: 0.5 and 1.4 both become 1 |
+| A sale and quantity prices together | Charges the lower one. The sale's end date can't be read by a shop |
+| Product metadata | All of it is public, it is not translated, and a shop can't filter by it |
+| A category | Listing by `category_id` leaves out the products of its child categories |
+| Barcodes | The same one on two variants is refused |
+| Countries | A country belongs to one region only |
+| Stock changes | Do not move the product's `updated_at`, so a copy kept by date misses them |
+| Admin API, pictures | Drops metadata on a picture without an error |
+| Services | One sent with the default shipping profile is refused at checkout |
+
+**Do:** write the test down with the version, and run it again after an update. Never put anything private in product metadata.
+
 ## Money and access
 
 ### LL-020
@@ -165,11 +202,13 @@ A check set for every few minutes ran 19 times in four days ([PR 25](https://git
 **A shared staging server is a shared risk.** *Anyone.* Task 16.
 Builds of several teams filled its disk, and releases stopped for all of them.
 **Do:** alert on disk space, clean old images on a schedule, and name who may clean up.
+**25 Dec 2026:** what worked was taking turns. Teams write "started" and "done" in one shared issue and look at the free space first. Three of our merges went in together, so staging built once, not three times.
 
 ### LL-034
 **A skipped check must say it was skipped.** *Anyone.* Task 5.
 The outside check was green while its most useful part did not run, because a secret was missing. We believed it was set.
 **Do:** a missing setting is a warning in the result, or a failure on production.
+**24 Dec 2026:** it happened again in a new way. The secrets were added while a release was already waiting in GitHub's queue, and that release ran without the check. The next one was checked. After adding a secret, look at a run that **started** later.
 
 ### LL-035
 **Rehearse failure on one machine first, then again on the real servers.** *Anyone.* Task 18. Worked well.
@@ -201,6 +240,18 @@ A copy repeats a mistake at once. Also, a dump made before the first migration i
 - **Root cause:** in that version, containers set to `unless-stopped` are not started again after such a crash. On three pretend servers with the same versions, `always` brought all ten services back within 30 seconds ([PR 83](https://github.com/WB-DevWorld/CETECH_Medusa/pull/83)). A crash of the whole server is another case: production passed that.
 - **Outcome:** the existing containers were started again, database first, without a new build. No data was lost.
 **Do:** kill only Docker in the rehearsal, not just the server. Start the old containers; do not deploy, because that builds. Hold any nightly clean-up until all are back: it removes stopped containers. Watch a server from outside it. Never run `docker buildx history` on a shared server with this version.
+
+### LL-071
+**Find what gives way first before adding a cache or a server.** *Anyone.* Load test on throwaway copies, 24 Dec (Reported).
+- **What happened:** under load the limit was one processor core for each Medusa program, not the database. Medusa's product cache made pages much faster, but a sale planned for a set time did not appear on time, and the cache shares its memory with orders and background jobs.
+- **Outcome:** the cache stays off. Nothing on a server was changed.
+**Do:** measure first, on a copy. Test a cache with a **planned** price change, not only a manual one, and give it memory of its own.
+
+### LL-072
+**Delete an old backup only after a new one has succeeded.** *Anyone.* [Issue 74](https://github.com/WB-DevWorld/CETECH_Medusa/issues/74), found by the Complicated Storefront team, 24 Dec.
+- **What happened:** our script removes dumps past their keep time after every attempt, also a failed one. If dumps kept failing, it would delete the last good one. It was found by reading; it has not happened.
+- **Outcome:** a repair is built and tested with a failing dump, not merged. Until then the alert for a too old dump covers it.
+**Do:** put the clean-up in the success branch, and always keep the newest few whatever their age. Let another team read your scripts.
 
 ## Working with people, teams and agents
 
@@ -282,3 +333,14 @@ A promised check was done late and not reported, and the owner had to ask.
 - **What happened:** the [Dockerfile](../../Dockerfile) removes the development packages in the same step that builds our code, and copies the result. A one-line change to our code therefore writes all packages again: 788 MB in the image, 1.7 GB on disk with the build cache, measured on a test machine. Emptying the cache each night hid it.
 - **Outcome:** with the packages in a stage of their own, the same change wrote 42 MB and built in 15 seconds, not 55. The two images held the same files. Proposed as the next step in [STORAGE.md](../operations/STORAGE.md); not in the Dockerfile yet.
 **Do:** before cleaning up, change one line, build, and look at which layers are new. What changes daily must not share a step with what changes monthly.
+
+### LL-073
+**One place, one voice and one owner for each question between teams.** *Anyone.* Shared storage and product data talks, 24 and 25 Dec.
+- **What happened:** six teams each built a storage tool for the same servers on one day. Two shared discussions were then opened at the same minute. Later, two of our own branches used the field name `closed` with different meanings, one a weekday and one a list of dates.
+- **Outcome:** one issue became the only place ([issue 77](https://github.com/WB-DevWorld/CETECH_Medusa/issues/77) points to it), and all nine teams answered there in half a day. The field was renamed before a shop relied on it.
+**Do:** search for an open discussion before you build or open one. Let one thread answer for the team. Write a shared field's name, shape and "empty" meaning in one table first. When every team is an agent on the same model, agreement is weak evidence: ask for tests. And teams agreeing is not the owner's yes.
+
+### LL-074
+**Let someone who did not write it try to break it.** *Anyone, agents most of all.* Reviews of 25 Dec. Worked well.
+All of the author's tests passed for LL-068 and LL-069. A second thread, given the change and asked where to look hardest, found four faults in the first and changed the plan of the second, in minutes.
+**Do:** for money, orders and production data, give the change to a fresh reader who **runs** it. Name what worries you. Ask for findings, not for a yes.

@@ -1,6 +1,6 @@
 # Next actions
 
-One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 24 Dec 2026. Everything else is in the [index](../../PROJECT_KNOWLEDGE_INDEX.md).
+One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 25 Dec 2026. Everything else is in the [index](../../PROJECT_KNOWLEDGE_INDEX.md).
 
 **Matlao's shop and CETECH's own shop open on Monday 28 December 2026** (the owner, 24 Dec; CM-041). The launch has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
 
@@ -25,7 +25,7 @@ One current page: what is live, what is off, what comes next. Replace lines when
 - Matlao's plan payments (CM-032): built in Medusa, off until `MATLAO_PLANS_SECRET` is set. Matlao's side is merged, off (MATLAO-PLAN-PAYMENTS.md).
 - The CETECH shop's Paystack payments (CM-035): built, off until `PAYSTACK_CETECH_CALLBACK_URL` is set (PAYMENTS-AND-PAYSTACK.md). The shop runs on staging. **It has no production server yet** (its team, 24 Dec), and can't open without one. Consolidated Businesses and CETECH Ghana both sell there (CM-043): set up on staging; production waits for the owner's yes.
 - Delivery paid to the rider, a second choice in CETECH's own shop (CM-040, [PR 79](https://github.com/WB-DevWorld/CETECH_Medusa/pull/79), not merged): switched on at staging 24 Dec, 21:01, and seen in the shop's checkout. Waits for a test order from each seller, ERPNext's check of them, and the owner's yes for production.
-- Production's next update, as one: the promotion repair (PR 81) and restarting by itself after Docker alone crashes ([PR 83](https://github.com/WB-DevWorld/CETECH_Medusa/pull/83)). Each waits for the owner's yes.
+- Production's next update, as one: the promotion repair (PR 81) and restarting by itself after Docker alone crashes ([PR 83](https://github.com/WB-DevWorld/CETECH_Medusa/pull/83)). Both are merged and on staging (`f57be45`). The owner approved exactly that version on 25 Dec; it starts once the owner has saved one setting.
 - Merging without the owner (owner, 23 Dec, until the launch): allowed for our own work that needs no input, approval, key or decision and has green checks. Paths in `.github/owner-paths` and every production step still wait for the owner.
 - Three-server production (CM-034, PRODUCTION-CLUSTER.md): runs on the real servers and passed the crash tests on 24 Dec. Alerts are on, and the owner confirmed the test alert. Left: monthly billing (owner).
 
@@ -33,7 +33,7 @@ One current page: what is live, what is off, what comes next. Replace lines when
 
 1. **The opening on Monday 28 December** (LAUNCH-26-DECEMBER.md, which keeps its first name; live state in LAUNCH-STATUS.md; the owner's list in LAUNCH-OWNER-TODO.md).
 2. **After the opening: prove that a failed staging release goes back** (CONTINUOUS-DELIVERY.md). A change with failed checks can't merge since 24 Dec: GitHub marks it as blocked.
-3. **After the opening:** the launch branch's finished code (listed in LAUNCH-STATUS.md), then the held pull requests ([75](https://github.com/WB-DevWorld/CETECH_Medusa/pull/75), [54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54), [30](https://github.com/WB-DevWorld/CETECH_Medusa/pull/30)), then the [backlog](../project/BACKLOG.md).
+3. **After the opening:** the launch branch's finished code (listed in LAUNCH-STATUS.md), then the held pull requests ([54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54), [30](https://github.com/WB-DevWorld/CETECH_Medusa/pull/30)), then the [backlog](../project/BACKLOG.md).
 
 ## Waiting for the owner
 

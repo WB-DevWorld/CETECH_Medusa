@@ -22,6 +22,9 @@ What we think should happen next. None of this is a decision; the owner decides.
 5. Measure basket and checkout times after each release.
 6. Build the deletion of payment screenshots. The period is decided: 90 days after the order is closed (CM-039).
 7. Merge the launch documents into the runbook and mark the rest as history.
+8. Release the finished code that waited in the agreed order, one piece at a time, and look at staging after each.
+9. Give staff's data changes scripts of their own, and keep the seed for new shops ([LL-069](LESSONS_LEARNED.md#ll-069)).
+10. Add "failing and hanging" to the tests of every step that runs on a paid order ([LL-068](LESSONS_LEARNED.md#ll-068)).
 
 ## Later
 

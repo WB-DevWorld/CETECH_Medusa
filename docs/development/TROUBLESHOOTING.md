@@ -52,6 +52,7 @@ Problems that really happened here, or that the code is written to report. Look 
 | `docker logs --since` stops early after a crash | A damaged line | `docker logs --tail 50` |
 | A changed file under `ops/` has no effect after a deploy | Dokploy does not restart services that only read a file | Restart `caddy` or `watch` |
 | A Dokploy restore ends without a message and without data | The new volume's name does not start with the service's own name | Name it `<service name>_<something>` |
+| Every container on a server is stopped, though the server runs | Docker itself crashed; `unless-stopped` containers do not come back | `docker ps -a`, then start them, or Deploy. The three production servers use `always` once [this change](../handover/PRODUCTION-CLUSTER.md#docker-alone-crashes) is deployed |
 | Disk nearly full | Old images | Dokploy's clean-up of **images**. Never delete a volume |
 
 ## Still stuck

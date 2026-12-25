@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 11:59 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 11:59.
+**Last updated: 25 Dec 2026, 12:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 11:59.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 12:15 | No change: staging healthy on `f57be45`; PR 85 is approved and waits for production's update, which waits for one setting from the owner. |
 | 25 Dec, 11:59 | **All seven teams' pages read; nothing new is needed from us.** The owner has been reminded of the two things the opening waits for: one setting on the three production servers, and a look at the shared staging server's firewall. No change here: staging healthy on `f57be45`; PR 85 is approved and merges after production's update. |
 | 25 Dec, 11:43 | No change: staging healthy on `f57be45`; PR 85 is approved and waits for production's update, which waits for one setting from the owner. |
 | 25 Dec, 11:28 | **All seven teams' pages read; nothing new is needed from us.** No change here: staging healthy on `f57be45`; PR 85 is approved and waits for production's update, which waits for one setting from the owner. |

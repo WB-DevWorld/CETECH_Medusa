@@ -6,7 +6,7 @@ export type Fact = { code: string; name?: string; value: unknown; unit?: string 
 
 export const SOLD_AS = "cetech_sold_as"
 /** The PIM's codes (cetech_pim, data/product_kinds/details.json) for a promise that a dispute would turn on. */
-const PROMISES = ["condition", "condition_grade", "known_faults", "warranty", "warranty_covers"]
+const PROMISES = ["condition", "condition_grade", "known_faults", "warranty", "warranty_by", "warranty_covers"]
 
 const facts = (metadata: Metadata) => (Array.isArray(metadata?.cetech_specifications) ? (metadata.cetech_specifications as (Fact | null)[]) : []).filter((f): f is Fact => !!f?.code)
 
@@ -14,10 +14,12 @@ const facts = (metadata: Metadata) => (Array.isArray(metadata?.cetech_specificat
 export function soldAs(product: Metadata, variant: Metadata): Fact[] {
   const own = new Map(facts(variant).map((f) => [f.code, f]))
   const general = new Map(facts(product).map((f) => [f.code, f]))
-  return PROMISES.flatMap((code) => {
+  const kept = PROMISES.flatMap((code) => {
     const fact = own.get(code) ?? general.get(code)
     return fact && fact.value !== null && fact.value !== undefined && fact.value !== "" ? [fact] : []
   })
+  // Who gives a warranty and what it covers say nothing where this version has none.
+  return kept.some((f) => f.code === "warranty") ? kept : kept.filter((f) => !f.code.startsWith("warranty"))
 }
 
 /** The order line's new metadata, or null when nothing changes. A shopper can write a line's metadata, so whatever stood under our name is replaced. */

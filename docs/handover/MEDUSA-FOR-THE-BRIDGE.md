@@ -110,7 +110,7 @@ Notes: the Bridge can also mark a fulfilment shipped, with its tracking number, 
 
 **How a product is sold.** `variant.metadata.cetech_order_rule` is `{"min": 10, "step": 5}`: at least 10, and only amounts that 5 divides. Whole numbers; 0 or a missing part is no rule. Medusa refuses other amounts in the basket and before a payment. **Send it only once a shop says that it shows the rule,** because Matlao makes its basket at checkout and its customers would first hear of it there.
 
-**What the buyer was promised.** Medusa copies five details from `cetech_specifications` to `metadata.cetech_sold_as` of the order line when an order is made: `condition`, `condition_grade`, `known_faults`, `warranty`, `warranty_covers`. The version's detail wins over the product's, and `value: null` on the version leaves it out. Later changes to the product don't reach the order.
+**What the buyer was promised.** Medusa copies six details from `cetech_specifications` to `metadata.cetech_sold_as` of the order line when an order is made: `condition`, `condition_grade`, `known_faults`, `warranty`, `warranty_by`, `warranty_covers`. The version's detail wins over the product's, and `value: null` on the version leaves it out. Later changes to the product don't reach the order.
 
 **Owner of each line (CM-025).** Products carry `metadata.company` (the seller, `cb`) plus `metadata.owner` and `metadata.owner_name`, which the Bridge sets. Order line items carry `metadata.owner`, `owner_name` and `matlao_source` as Matlao sent them on the cart (`*items` in the order read includes them). Use the line's `owner` for the weekly settlement; the order is still one draft Sales Order for the shop.
 

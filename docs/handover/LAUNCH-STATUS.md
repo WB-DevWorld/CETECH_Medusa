@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 02:24 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 02:08.
+**Last updated: 25 Dec 2026, 02:31 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 02:31.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 02:31 | **All seven teams' pages read.** The CETECH shop opens with Paystack only; it doesn't have the screens for manual Mobile Money, so on Monday that is planned for Matlao only (issue 52). ERPNext's staging update of 06:00 waits until signing in to the shared staging server works again. PR 85 waits for the owner's yes, and production's update for one setting. Our own version is unchanged: `main` and staging `f57be45`, production `b5fb68a`. |
 | 25 Dec, 02:24 | **The limits for Mobile Money orders are ready for the owner's yes** (PR 85, commit `cf4cb13`). An independent review found one gap, which is closed. GitHub's checks passed at 02:20 (commerce and image); the owner's gate stays red until they agree. Locally: checkout 29 and Mobile Money 38 steps, 145 unit tests. Both shops know what to show (issue 52). It is merged only after production's update to `f57be45`, which waits for one setting on the three servers. |
 | 25 Dec, 02:08 | **The owner decided two things (01:54 and 01:55).** Production gets exactly `f57be45`; it starts when one setting for the CETECH shop's payment return page is saved on the three servers. **Paystack and manual Mobile Money are both open from Monday.** For that we built limits (CM-045): at most 10 pieces of one product and one unpaid Mobile Money order for each person. Tested on a local server: checkout 29, Mobile Money 36 and promotions 21 steps passed before the last small addition; after it checkout 29 and Mobile Money again, and 145 unit tests. An independent review comes next, then the owner's yes, staging, and a second small production update before Monday. All seven teams' pages read. |
 | 25 Dec, 01:45 | All three production servers are healthy and in step (the servers work, 01:42). The update to `f57be45` starts only with the owner's yes. Staging answers and runs `f57be45`. |

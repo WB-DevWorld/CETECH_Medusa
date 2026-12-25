@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 01:29 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 01:29.
+**Last updated: 25 Dec 2026, 01:40 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 01:29.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -69,7 +69,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 Production deploys whatever is newest on `main`, and `ca288fa` is the server code that passed the crash tests (`b5fb68a`, on production now, changes none of it). So until the shop opens, `main` takes documents and check scripts at once, and server code waits.
 
-**One exception, by the owner (24 Dec, 15:47):** the repair for orders lost when a promotion ends (issue 78) goes live **before** the opening, alone, without the code below. Tested on a fresh local server, also with a pretend Paystack: the customer closes the page after paying and still gets the order. Merged (PR 81) and live on staging (`1e249a5`); production waits for the owner's yes.
+**One exception, by the owner (24 Dec, 15:47):** the repair for orders lost when a promotion ends (issue 78) goes live **before** the opening, alone, without the code below. Tested on a fresh local server, also with a pretend Paystack: the customer closes the page after paying and still gets the order. Merged (PR 81) and live on staging; production gets it with `f57be45`, which waits for the owner's yes.
 
 **Rule for every merge until the opening:** each merge to `main` builds on the shared staging server. Look at its free disk space first, and hold the merge when less than 12 GB is free.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 01:40 | **PRs 82, 75 and 83 are merged, and staging runs `f57be45`** (release finished 01:38). Main's checks passed; the live, delivery and Mobile Money checks from outside passed at 01:40. Free delivery was not tried this time: too little test stock. Shared staging has 22.4 GB free. **The owner is asked by card for one production update to exactly `f57be45`:** the promotion repair, and programs that start again after a Docker crash. Nothing else merges until that update has ended. |
 | 25 Dec, 01:29 | All seven teams' pages read. **It is almost our turn on shared staging:** Tool Tracker, Matlao, DonLoft and AccessLobby are done there since 01:17. We merge PRs 82, 75 and 83 as soon as the slot is confirmed on AccessLobby's issue 367. ERPNext rehearsed its following version (PIM 0.34.0, Bridge 0.28.0) on a copy of production; the opening keeps 0.33.1 and 0.27.2. Direct sign-in to the shared staging server from the owner's computer fails since about 00:10; our release doesn't need it, ERPNext's update of 06:00 does. |
 | 25 Dec, 01:13 | No change on our side since 00:57. Staging answers and runs `1e249a5`. Matlao's build comes first, then our PRs 82, 75 and 83. The owner's computer is connected again. |
 | 25 Dec, 00:57 | All seven teams' pages read. **Matlao merged its package at 00:47 and builds next on shared staging** (expected 01:20 to 01:55); our PRs 82, 75 and 83 follow when it is done. ERPNext's staging update of 06:00 needs the owner's computer, which is offline since about 00:12; without it that update waits. ERPNext also found that an approved product goes to a shop only after one more button ("Make it ready for the shops"). |

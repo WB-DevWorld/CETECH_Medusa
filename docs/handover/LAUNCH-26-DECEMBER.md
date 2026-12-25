@@ -2,6 +2,8 @@
 
 **The opening moved from 26 to 28 December** (the owner, 24 Dec, 17:21). The file keeps its old name because other teams link to it. ERPNext makes its last production update just before the opening, and before our practice order.
 
+> **Opening day: Monday 28 December 2026**, for Matlao's shop and CETECH's own shop (the owner, 24 Dec; CM-041). It was Saturday 26 December, and this page still uses that date in places.
+
 The order of work that takes production from what it runs today (`560d7c9`, 19 Dec, Paystack test key, no products) to a shop that takes real money. The first set-up of the server is done (PRODUCTION-LAUNCH-RUNBOOK.md, steps 1 to 6 and 9); this page is what is left. Live state: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
 
 **Rules.** Each numbered part needs the owner's typed approval on the day. The owner types every key. Never delete a volume. No server address or key goes in this repository.

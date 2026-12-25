@@ -17,6 +17,12 @@ Each order also becomes a draft Sales Order in ERPNext within about an hour. The
 3. When it leaves: **Mark as shipped**. For pickup: **Mark as picked up** when the customer has it.
 4. When it arrives: **Mark as delivered**.
 
+Three things to know first, tried from payment to refund by the Delivery Engine team on 25 Dec ([issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52#issuecomment-8078426046)):
+
+- **Check for "Captured" before you pack.** Medusa also lets you pack an order that is not paid.
+- **Packing can't be undone once the order is marked as shipped.** Before that, cancelling the fulfilment frees the stock again.
+- **Bus to a station:** press **Mark as shipped** only after the customer has agreed to the station's fare. If they refuse after that, it takes a return and a separate refund.
+
 Agree with the ERPNext team first who marks an order as sent. If the Bridge sends the fulfilment from ERPNext, do not also make one by hand.
 
 ## 3. Refunding a Paystack payment

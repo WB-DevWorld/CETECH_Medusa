@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 00:25 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 00:25.
+**Last updated: 25 Dec 2026, 00:41 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 00:25.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 00:41 | No change on our side since 00:25. Staging answers and runs `1e249a5`. We wait for our turn on shared staging: Tool Tracker, Matlao, then our PRs 82, 75 and 83. |
 | 25 Dec, 00:25 | **Shared staging has room again: 29 GB free** (ERPNext's count at 00:07); no volume was removed and all apps still run. Tool Tracker builds now, then Matlao, then our PRs 82, 75 and 83. All seven teams' pages read. The CETECH shop moved its first real order before its opening to everybody (issue 52); that suits us, nothing changes in Medusa's steps. |
 | 25 Dec, 00:09 | Our staging came through the 23:50 clean-up: it answers and runs `1e249a5`. The space on the shared server is being counted now; we ask for our turn at 00:16. |
 | 24 Dec, 23:53 | All seven teams' pages read. Our staging still answers after the start of the 23:50 clean-up on the shared server. Matlao's PRs 299 and 304 are fully green and wait for their turn there after ERPNext's count at 00:07; we come after Matlao. ERPNext merged its next versions of the PIM and the Bridge; they are not on staging or production, and the version for the opening stays PIM 0.33.1 and Bridge 0.27.2. The CETECH shop merged a quick way to close payment and a way in for testers before the opening. |

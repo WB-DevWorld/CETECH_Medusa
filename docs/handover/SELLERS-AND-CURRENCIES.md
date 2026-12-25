@@ -11,6 +11,8 @@
 | Matlao | Consolidated Businesses (`cb`); CETECH Ghana (`cetech`) can also sell directly | Intl Buyers Company (`intl`) |
 | CETECH shop | CETECH Ghana (`cetech`), to customers in Ghana | Intl Buyers Company (`intl`) |
 
+> **On hold (25 December):** the owner is correcting the rule below that Matlao offers dollars only outside Ghana. Intl Buyers Company is to sell on Matlao, mostly in dollars, and some of its products are dropshipped. Whether customers in Ghana may buy them is not settled. Build nothing on that rule.
+
 The currency decides the seller, not the customer's country. On the CETECH shop the country sets the currency (cedis in Ghana, dollars elsewhere, no switch); on Matlao **dollars are offered only to customers outside Ghana** (owner, 25 December; before that, any customer could choose). We read "outside Ghana" as a delivery address outside Ghana. The owner's answer doesn't say whether a customer abroad may still choose cedis on Matlao; the ERPNext team's earlier answer was yes. One product can have several sellers, with one shared stock count.
 
 ## The fields (ERPNext team, not final)

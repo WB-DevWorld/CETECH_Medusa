@@ -12,6 +12,7 @@ Every address this repository adds to Medusa, in one place. Medusa's own Store a
 | `/store/customers/me`, a customer's own orders | The above and a customer token | Medusa |
 | `/admin/...` | A staff session or token, or a secret key | Medusa, then `bridgeGuard` |
 | `/admin/...` with the Bridge's key | Only the addresses in [bridge-access.ts](../../src/lib/bridge-access.ts); 403 for others, 503 when it can't be checked | `bridgeGuard` |
+| `POST /admin/uploads`, `/admin/uploads/presigned-urls` | A staff session, and only for lists (CSV). Any other file: 400, with words that send staff to the PIM (CM-046) | Medusa, then `noProductFiles` |
 | `/matlao/...` | `Authorization: Bearer <shared secret>`; 503 while switched off | `matlaoGuard` |
 | `/hooks/...` | Paystack's signature | The Paystack module |
 | `/health`, `/release` | None | |

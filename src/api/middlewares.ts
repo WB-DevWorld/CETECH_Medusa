@@ -7,6 +7,8 @@ import { plansConfig } from "../lib/launch-checks"
 import { isMatlao } from "../lib/matlao-plans"
 import { shopOfChannel } from "../lib/paystack-reconcile"
 import { SHOP } from "../scripts/ghana"
+import { mayUpload, UPLOAD_REFUSED } from "../lib/product-files"
+import type { UploadedFile } from "../lib/product-files"
 import { AlertLimiter, errorText, routeShape, sendAlert } from "../lib/alerts"
 
 // Holds the Commerce Bridge's admin access to its allow-list (see ../lib/bridge-access.ts).
@@ -133,6 +135,16 @@ export function noOrderTransfer(_req: MedusaRequest, res: MedusaResponse) {
   res.status(400).json({ type: "not_allowed", message: "Orders are not moved between customers." })
 }
 
+/** Medusa Admin takes no product files, only lists (CM-046, ../lib/product-files.ts). */
+export function noProductFiles(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
+  // Medusa has read a sent file into `files` by now; a request for an upload address names it in the body.
+  const sent = (req as unknown as { files?: UploadedFile[] }).files
+  const asked = req.body as { originalname?: unknown; mime_type?: unknown } | undefined
+  const files = sent ?? (asked?.originalname ? [{ originalname: asked.originalname, mimetype: asked.mime_type }] : undefined)
+  if (mayUpload(files)) return next()
+  res.status(400).json({ type: "not_allowed", message: UPLOAD_REFUSED })
+}
+
 // Medusa's own error handler answers as before; afterwards a server error (5xx) is reported to
 // ALERT_WEBHOOK_URL when it is set (../lib/alerts.ts, docs/handover/MONITORING.md).
 const medusaErrorHandler = errorHandler()
@@ -157,6 +169,8 @@ export function alertingErrorHandler(error: unknown, req: MedusaRequest, res: Me
 export default defineMiddlewares({
   routes: [
     { matcher: "/admin*", middlewares: [bridgeGuard] },
+    { matcher: "/admin/uploads", methods: ["POST"], middlewares: [noProductFiles] },
+    { matcher: "/admin/uploads/presigned-urls", methods: ["POST"], middlewares: [noProductFiles] },
     { matcher: "/matlao*", middlewares: [matlaoGuard] },
     { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [offersStillStand, paystackShop] },
     { matcher: "/store/orders/:id/transfer/request", middlewares: [noOrderTransfer] },

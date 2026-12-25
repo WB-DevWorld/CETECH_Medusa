@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 24 Dec 2026, 23:53 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 23:53.
+**Last updated: 25 Dec 2026, 00:09 Ghana time (UTC).** Other teams' repositories last read, branches included: 24 Dec, 23:53.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 25 Dec, 00:09 | Our staging came through the 23:50 clean-up: it answers and runs `1e249a5`. The space on the shared server is being counted now; we ask for our turn at 00:16. |
 | 24 Dec, 23:53 | All seven teams' pages read. Our staging still answers after the start of the 23:50 clean-up on the shared server. Matlao's PRs 299 and 304 are fully green and wait for their turn there after ERPNext's count at 00:07; we come after Matlao. ERPNext merged its next versions of the PIM and the Bridge; they are not on staging or production, and the version for the opening stays PIM 0.33.1 and Bridge 0.27.2. The CETECH shop merged a quick way to close payment and a way in for testers before the opening. |
 | 24 Dec, 23:37 | No change on our side since 23:21. Staging answers and runs `1e249a5`. PRs 82, 75 and 83 wait for their turn after midnight. |
 | 24 Dec, 23:21 | All seven teams' pages read; nothing new is asked of us. Shared staging still has 9.6 GB free and nobody builds before ERPNext's count at 00:07. Matlao's package (PR 299) only waits for its container builds, and one more small repair (304) joins the same release. Staging answers and runs `1e249a5`. |

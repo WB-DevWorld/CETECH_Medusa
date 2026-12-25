@@ -131,21 +131,29 @@ export async function offersStillStand(req: MedusaRequest, _res: MedusaResponse,
 
 /**
  * Keeps an order paid by manual MoMo small, and one at a time for each person (CM-045). Looked at when
- * the payment starts, and again when the order is placed, because a basket can change in between. No
- * money has moved at either moment.
+ * the payment starts, and again when the order is placed (momoMayPlace), because a basket can change in
+ * between. No money has moved at either moment.
  */
-export async function momoWithinLimits(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+export async function momoMayStart(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+  try {
+    if ((req.body as { provider_id?: unknown } | undefined)?.provider_id !== MOMO_PROVIDER_ID) return next()
+    const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+    const { data: [collection] } = await query.graph({ entity: "payment_collection", fields: ["id", "cart.id"], filters: { id: req.params.id } })
+    const cartId = (collection as { cart?: { id: string } | null } | undefined)?.cart?.id
+    if (cartId) await refuseMomo(req.scope, cartId)
+    next()
+  } catch (error) {
+    next(error)
+  }
+}
+
+// The same check when the order is placed. Its own function, so that it does not depend on how the address is written.
+export async function momoMayPlace(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
   try {
     const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-    if (req.path.endsWith("/complete")) {
-      const { data: [cart] } = await query.graph({ entity: "cart", fields: ["id", "payment_collection.payment_sessions.provider_id"], filters: { id: req.params.id } })
-      const sessions = (cart as { payment_collection?: { payment_sessions?: ({ provider_id?: string } | null)[] } | null } | undefined)?.payment_collection?.payment_sessions ?? []
-      if (sessions.some((session) => session?.provider_id === MOMO_PROVIDER_ID)) await refuseMomo(req.scope, req.params.id)
-    } else if ((req.body as { provider_id?: unknown } | undefined)?.provider_id === MOMO_PROVIDER_ID) {
-      const { data: [collection] } = await query.graph({ entity: "payment_collection", fields: ["id", "cart.id"], filters: { id: req.params.id } })
-      const cartId = (collection as { cart?: { id: string } | null } | undefined)?.cart?.id
-      if (cartId) await refuseMomo(req.scope, cartId)
-    }
+    const { data: [cart] } = await query.graph({ entity: "cart", fields: ["id", "payment_collection.payment_sessions.provider_id"], filters: { id: req.params.id } })
+    const sessions = (cart as { payment_collection?: { payment_sessions?: ({ provider_id?: string } | null)[] } | null } | undefined)?.payment_collection?.payment_sessions ?? []
+    if (sessions.some((session) => session?.provider_id === MOMO_PROVIDER_ID)) await refuseMomo(req.scope, req.params.id)
     next()
   } catch (error) {
     next(error)
@@ -183,8 +191,8 @@ export default defineMiddlewares({
   routes: [
     { matcher: "/admin*", middlewares: [bridgeGuard] },
     { matcher: "/matlao*", middlewares: [matlaoGuard] },
-    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [momoWithinLimits, offersStillStand, paystackShop] },
-    { matcher: "/store/carts/:id/complete", methods: ["POST"], middlewares: [momoWithinLimits] },
+    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [momoMayStart, offersStillStand, paystackShop] },
+    { matcher: "/store/carts/:id/complete", methods: ["POST"], middlewares: [momoMayPlace] },
     { matcher: "/store/orders/:id/transfer/request", middlewares: [noOrderTransfer] },
     // A MoMo screenshot is up to 3 MB, sent as base64 (CM-033).
     { matcher: "/store/momo/:order_id/proof", methods: ["POST"], bodyParser: { sizeLimit: "5mb" } },

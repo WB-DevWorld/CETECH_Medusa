@@ -88,16 +88,16 @@ export async function momoOrder(req: MedusaRequest, res: MedusaResponse, email: 
  * Every order whose MoMo payment is neither confirmed nor cancelled. Read from the payments, not the
  * MoMo records: a record is made a moment after its order.
  */
-export async function unpaidMomoOrders(scope: MedusaContainer): Promise<(Shopper & { id: string })[]> {
+export async function unpaidMomoOrders(scope: MedusaContainer): Promise<(Shopper & { id: string; collection: string })[]> {
   const { data: payments } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph({
     entity: "payment",
-    fields: ["id", "payment_collection.order.id", "payment_collection.order.status", "payment_collection.order.email", "payment_collection.order.shipping_address.phone"],
+    fields: ["id", "payment_collection_id", "payment_collection.order.id", "payment_collection.order.status", "payment_collection.order.email", "payment_collection.order.shipping_address.phone"],
     filters: { provider_id: MOMO_PROVIDER_ID, captured_at: null, canceled_at: null } as never,
   })
   return (payments as any[])
-    .map((p) => p.payment_collection?.order)
-    .filter((order) => order && order.status !== "canceled")
-    .map((order) => ({ id: order.id, email: order.email, phone: order.shipping_address?.phone }))
+    .map((p) => ({ order: p.payment_collection?.order, collection: p.payment_collection_id }))
+    .filter(({ order }) => order && order.status !== "canceled")
+    .map(({ order, collection }) => ({ id: order.id, collection, email: order.email, phone: order.shipping_address?.phone }))
 }
 
 /** Gives each unpaid MoMo order its record, if the subscriber could not (a restart, for example), so that its hold ends too. */
@@ -118,12 +118,14 @@ export async function refuseMomo(scope: MedusaContainer, cartId: string): Promis
   const query = scope.resolve(ContainerRegistrationKeys.QUERY)
   const { data: [found] } = await query.graph({
     entity: "cart",
-    fields: ["id", "email", "completed_at", "shipping_address.phone", "items.variant_id", "items.quantity"],
+    fields: ["id", "email", "completed_at", "payment_collection.id", "shipping_address.phone", "items.variant_id", "items.quantity"],
     filters: { id: cartId },
   })
   const cart = found as any
   if (!cart || cart.completed_at) return
-  const refusal = momoRefusal(cart.items ?? [], { email: cart.email, phone: cart.shipping_address?.phone }, await unpaidMomoOrders(scope))
+  // This basket's own payment doesn't count: "place order" pressed twice gives the same order, not a refusal.
+  const others = (await unpaidMomoOrders(scope)).filter((order) => order.collection !== cart.payment_collection?.id)
+  const refusal = momoRefusal(cart.items ?? [], { email: cart.email, phone: cart.shipping_address?.phone }, others)
   if (refusal) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, refusal)
 }
 

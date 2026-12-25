@@ -83,6 +83,10 @@ const after = await level()
 check(after.reserved_quantity === 3, `its stock is held: reserved ${after.reserved_quantity}`)
 const again = await refused(() => complete(early))
 check(again.status === 400 && /already have a Mobile Money order/.test(again.data?.message), "a second unpaid order of this person is refused, also when its payment had started before")
+for (const written of ["complete/", "COMPLETE"]) {
+  const other = await refused(() => call(`/store/carts/${early.cart}/${written}`, { method: "POST", store: true }))
+  check(other.status === 400 && /already have/.test(other.data?.message), `also when the address is written /${written}`)
+}
 const samePhone = await momoBasket(1, { email: "momo-smoke-2@example.test", phone: "+233 20 000 0000" })
 check((await refused(() => pay(samePhone))).status === 400, "and with another email but the same phone")
 check((await level()).reserved_quantity === 3, "what was refused holds no stock")

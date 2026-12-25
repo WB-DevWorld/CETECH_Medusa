@@ -6,6 +6,9 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 
 ## Unreleased (on `main`, not on production)
 
+### Changed
+- Medusa Admin refuses pictures, PDFs and other files, and says to add them in the PIM (CM-046). Lists (CSV) still upload.
+
 ### Fixed
 - A basket that was paid while its promotion ended still becomes an order ([#81](https://github.com/WB-DevWorld/CETECH_Medusa/pull/81)).
 

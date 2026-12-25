@@ -133,6 +133,32 @@ const { token } = await call("/auth/user/emailpass", { method: "POST", body: { e
 const users = await raw("/admin/users", { token })
 check(users.status === 200, "an admin person still reads users")
 
+// Medusa Admin takes no product files (CM-046): an upload is public at once. Lists still pass.
+const upload = async (name, type, content, authorization = `Bearer ${token}`) => {
+  const form = new FormData()
+  form.append("files", new Blob([content], { type }), name)
+  const res = await fetch(base + "/admin/uploads", { method: "POST", headers: { authorization }, body: form })
+  return { status: res.status, data: await res.json().catch(() => ({})) }
+}
+for (const [name, type] of [["front.jpg", "image/jpeg"], ["invoice.pdf", "application/pdf"]]) {
+  const refused = await upload(name, type, "not a real file")
+  check(refused.status === 400 && /in the PIM/.test(refused.data.message), `${name} is refused in Medusa Admin, with words that say where it goes`)
+}
+const askAddress = (originalname, mime_type) => raw("/admin/uploads/presigned-urls", { method: "POST", token, body: { originalname, mime_type, size: 10, access: "public" } })
+check((await askAddress("front.jpg", "image/jpeg")).status === 400, "an address to upload a picture to is refused too")
+check((await askAddress("products.csv", "text/csv")).status === 200, "an address for a list is given")
+const list = await upload("products.csv", "text/csv", "Product Title\nTest")
+check(list.status === 200 && list.data.files?.length === 1, "a list still uploads")
+await call(`/admin/uploads/${list.data.files[0].id}`, { method: "DELETE", token })
+check((await upload("products.csv", "text/csv", "x", bridgeAuth)).status === 403, "the Bridge's key uploads nothing, not even a list")
+
+// What the shops read about pictures arrives unchanged: the kind of a picture, and a size chart with its lines (DonLoft issue 122).
+const shown = [{ url: "https://media.example.test/p1/a/size-1600.webp", kind: "size_guide", alt: "Where to measure", sizes: [] }]
+const chart = "Measured on: body\nS: chest 88, waist 70\nM: chest 96, waist 78"
+await asBridge(`/admin/products/${product.id}`, { method: "POST", body: { metadata: { cetech_pictures: shown, cetech_specifications: [{ code: "size_chart", value: chart }] } } })
+const seen = (await call(`/store/products/${product.id}?fields=metadata`, { store: true })).product.metadata
+check(JSON.stringify(seen.cetech_pictures?.[0]?.kind) === '"size_guide"' && seen.cetech_pictures[0].alt === shown[0].alt && seen.cetech_specifications?.[0]?.value === chart, "a shop reads the picture's kind and the size chart as they were sent")
+
 // 6. Settings, Commerce Bridge: a person makes and revokes the Bridge's key from the dashboard.
 const page = await call("/admin/bridge-access", { token })
 check(page.user?.email === "commerce-bridge@bridge.invalid" && page.keys.length >= 1, `the page shows the Bridge's user and ${page.keys.length} live key(s)`)

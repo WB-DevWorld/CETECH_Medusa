@@ -27,7 +27,7 @@ As of 24 Dec 2026. What stops the launch is kept in [OPEN-ISSUES-AND-BLOCKERS.md
 | The three servers' watcher does not check Paystack or products | Written for takeovers | An empty shop is seen only from outside | After the launch |
 | Containers stay stopped after Docker alone crashes (`restart: unless-stopped` with Docker 28.5) | Seen on staging 24 Dec, 20:02 | On production another server takes over, but the crashed one stays out until a person starts it | [PR 83](https://github.com/WB-DevWorld/CETECH_Medusa/pull/83) for production |
 | Stock that runs out while a payment page is open: the customer pays and gets no order | Medusa reserves stock when the order is made | Our 15-minute check tells staff, who refund in Paystack's dashboard ([staff guide](../handover/STAFF-GUIDE-ORDERS.md)) | A check of late payments, not planned yet |
-| Uploaded files need a bucket on three servers | Local disk was enough for one | A picture uploaded in Admin exists on one server only, until `S3_*` is set | Before staff upload anything |
+| Uploaded files need a bucket on three servers | Local disk was enough for one | A file uploaded in Admin exists on one server only, until `S3_*` is set. Low since CM-046: Admin takes lists only | Before lists are imported on production |
 | Mobile Money screenshots stay in the database; nothing deletes them yet | Speed of building | Personal data and size | A clean-up job after the opening: 90 days after the order is closed (CM-039) |
 | Delivery cut-off times are words | Medusa's options have no clock | Same-day chosen too late | With the later delivery service |
 | Order messages to the Bridge are off (MX-012) | Both sides wait for a secret | Orders arrive hourly | After the launch |

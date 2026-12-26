@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 13:17 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 13:02.
+**Last updated: 26 Dec 2026, 13:33 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 13:33.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 13:33 | All teams read. The owner decided at 13:25, as the ERPNext team reports, that the shops open with its newest version (PIM 0.38.0 with Bridge 0.32.0). Nothing in it stops the opening; we listed for that team which switches must stay off with our production version, and asked three questions. Our staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 13:17 | ERPNext staging runs PIM 0.37.0 with Bridge 0.31.1 since 13:07 (its timed jobs still off); shared server free again, 23 GB. From that version refused webhook messages get 401 instead of 404; nothing to change here. Our staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 13:02 | All teams read. ERPNext's version for the opening (PIM 0.34.0 with Bridge 0.28.1) is on staging since 12:58; a second, newer image follows, and other installs on the shared server wait for it. Nothing needed from us. Our staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 12:47 | Nothing new. Staging healthy on `f57be45`; production waits for one setting from the owner. |

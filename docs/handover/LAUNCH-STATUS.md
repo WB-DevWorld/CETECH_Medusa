@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 18:32 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 18:32.
+**Last updated: 26 Dec 2026, 18:47 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 18:32.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 18:47 | Nothing new for us. 14 GB free on the shared server at 18:37, enough for our next build, but Docker's nightly clean-up comes only at 23:50. Staging healthy on `de0a770`; pull request 96 waits for the owner's answer. |
 | 26 Dec, 18:32 | All teams read, nothing needed from us now. For after the opening the CETECH shop asks Medusa to pass on single days that are open although their weekday is closed (issue 285). Staging healthy on `de0a770`; pull request 96 waits for the owner's answer. |
 | 26 Dec, 18:17 | Nothing new for us. The Bridge team has built its half of the companies' delivery days (off, for after the opening). Staging healthy on `de0a770`; pull request 96 waits for the owner's answer. |
 | 26 Dec, 18:02 | All teams read, nothing new for us. The Bridge now joins the shop's and ERPNext's closed days on an order, which fits our holiday list. 18 GB free on the shared server; the CETECH shop and Tool Tracker have the next turns. Staging healthy on `de0a770`; pull request 96 waits for the owner's answer. |

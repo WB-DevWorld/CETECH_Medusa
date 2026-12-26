@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 22:03 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 22:03.
+**Last updated: 26 Dec 2026, 22:18 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 22:03.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 22:18 | The CETECH shop's team tried 80c54d5 with its shop and a pretend Paystack: declined and then paid makes exactly one paid order, and a silent Paystack is shown as unknown (issue 98). Staging healthy; pull request 96 waits for the owner's yes. |
 | 26 Dec, 22:03 | All teams read. Matlao's team asks the owner for a card order on staging, declined first and good after it, and writes the result on issue 98. The CETECH shop's sign-in works with today's Medusa and AccessLobby on staging (13 of 13 and 19 of 19 steps, that team's tests). Staging and production healthy on 80c54d5; pull request 96 waits for the owner's yes. |
 | 26 Dec, 22:00 | **Production runs the three Paystack repairs since 21:57:** `80c54d5` on all three servers, the same version as staging. 657 of 657 checks from outside were good during the update; no orders, nothing lost. Left for the first card sale: products, the shared-stock check, a practice order in each shop, and the live key. A declined and then good test payment on staging is still to be tried by a person. |
 | 26 Dec, 21:48 | Production's update to 80c54d5 is running, one server after the other (started 21:45). Staging healthy on 80c54d5. New: issue 100, one question for each team about robots and the two shops. |

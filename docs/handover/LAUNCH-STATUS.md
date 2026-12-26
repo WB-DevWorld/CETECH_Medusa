@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 15:57 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 15:33.
+**Last updated: 26 Dec 2026, 16:02 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 16:02.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 16:02 | All teams read. **ERPNext's final pair passed its full tests** (3,443, none failed). Matlao confirms that matlao.com can't take a payment before the opening. Production's update to `f57be45` is running; after it pull request 85 goes to staging, and we asked for a turn on the shared server. Staging healthy on `f57be45`. |
 | 26 Dec, 15:57 | **The production update to `f57be45` has begun:** the owner said yes at 15:54. The CETECH shop's return address is saved on all three servers and read back; the servers are updated one at a time next. Checked again: production has only Paystack's test key and no Mobile Money account. Nothing merges to `main` until the update has ended. |
 | 26 Dec, 15:47 | Nothing new for us since the note about the opening. The CETECH shop's dashboard runs on the shared staging server; its team ends that turn soon. Staging healthy on `f57be45`; production waits for the owner's answer on one setting. |
 | 26 Dec, 15:33 | **The opening is not on Monday 28 December any more,** by the ERPNext team's note of 15:24 (issue 95): the owner decided that both shops open together with ERPNext's live system, and the new date is not set. We confirmed there that a customer can't pay on production Medusa today, and took Sunday's load test off. ERPNext's final pair (PIM 0.38.0 with Bridge 0.32.0) is on its staging since 15:24. Staging healthy on `f57be45`. |

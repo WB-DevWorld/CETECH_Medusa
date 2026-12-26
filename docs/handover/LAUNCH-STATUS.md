@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 17:32 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 17:32.
+**Last updated: 26 Dec 2026, 17:47 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 17:32.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 17:47 | **The owner's decision of 17:40, as the ERPNext team reports it:** for a shop connected to ERPNext, the ERPNext admins have the final say over delivery hours and closed days. That is every Medusa shop. What it means for our holiday list is being settled on issue 285. Matlao's release 5 is on staging. Staging healthy on `de0a770`; pull request 96 waits for the owner's answer. |
 | 26 Dec, 17:32 | All teams read, nothing new for us. The CETECH shop walked its staging against our `de0a770` up to Paystack at 17:12 and passed. Matlao's release 5 is next on the shared server. Staging healthy; pull request 96 waits for the owner's answer, 97 and the staff steps follow it. |
 | 26 Dec, 17:17 | Staging healthy on `de0a770`. Pull request 96 is green and reviewed on its final commit; it waits only for the owner's yes. The CETECH shop and Matlao both work with same-day leaving the list when it is too late (pull request 97). AccessLobby has the shared server now, then Matlao and the CETECH shop. |
 | 26 Dec, 17:02 | All teams read. **The real delivery day before paying is built** (pull request 97, tests passed on a local server, not merged; it comes after 96). On staging a person whose unpaid Mobile Money order ran out can order again. By ERPNext's page the new opening date follows once the guided way of working for staff is on staging and the owner has walked it; our part of it (staff steps in Medusa) comes after 97. Pull request 96 waits for the owner's answer. |

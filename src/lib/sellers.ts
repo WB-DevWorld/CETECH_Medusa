@@ -1,16 +1,18 @@
 // Which company sells a variant in a shop and a currency (CM-037, docs/handover/SELLERS-AND-CURRENCIES.md).
-// The Bridge sends it in variant.metadata.cetech_sellers: {channel id: {currency: {company, company_name}}}.
+// The Bridge sends it in variant.metadata.cetech_sellers: {channel id: {currency: {company, company_name, sku?}}}.
 // No field: nothing changes, the seller is the product's metadata.company as before.
 // Pure, no Medusa imports, so the tests run it directly.
 
 export const SELLERS_KEY = "cetech_sellers"
 export const SELLER_KEY = "cetech_seller"
 
-export type Seller = { company: string; company_name: string }
+/** `sku`: that company's own code for the item (CM-057). Left out while the companies share one code. */
+export type Seller = { company: string; company_name: string; sku?: string }
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v)
 const has = (o: object, key: string) => Object.prototype.hasOwnProperty.call(o, key)
 const COMPANY = /^[a-z0-9][a-z0-9_-]{0,39}$/
+const SKU = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,63}$/
 
 /**
  * undefined: the variant has no `cetech_sellers`, or an empty one (the Bridge's "switched off"), so today's rules apply.
@@ -28,7 +30,9 @@ export function sellerOf(variantMetadata: unknown, channelId: string | null | un
   const company = entry.company.trim().toLowerCase()
   if (!COMPANY.test(company)) return null
   const name = typeof entry.company_name === "string" ? entry.company_name.trim() : ""
-  return { company, company_name: name || company }
+  // A code we can't read is left out: the item still sells, and its variant's own SKU still names it.
+  const sku = typeof entry.sku === "string" ? entry.sku.trim() : ""
+  return { company, company_name: name || company, ...(SKU.test(sku) ? { sku } : {}) }
 }
 
 /**
@@ -42,7 +46,7 @@ export function stampedMetadata(current: Record<string, unknown> | null | undefi
     // Medusa merges metadata: only an empty string takes a key away.
     return { ...(current ?? {}), [SELLER_KEY]: "" }
   }
-  if (isObject(held) && held.company === seller.company && held.company_name === seller.company_name && Object.keys(held).length === 2) return null
+  if (isObject(held) && held.company === seller.company && held.company_name === seller.company_name && held.sku === seller.sku && Object.keys(held).length === Object.keys(seller).length) return null
   return { ...(current ?? {}), [SELLER_KEY]: seller }
 }
 

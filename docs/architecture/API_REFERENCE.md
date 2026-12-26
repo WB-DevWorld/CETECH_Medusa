@@ -46,6 +46,7 @@ Errors have the shape `{"type": "...", "message": "..."}`. `message` is plain En
 | `POST /store/payment-collections/:id/payment-sessions` | A basket with a promotion is worked out again first. If its total changes, 400 "An offer in this basket has changed or ended": read the basket, show the new total, then start the payment again | Issue 78, [middlewares.ts](../../src/api/middlewares.ts) |
 | `POST /store/carts/:id/complete` | A promotion that ended or ran out after the payment started no longer stops the order. The use is counted, also above the limit | Issue 78, [paid-promotions.ts](../../src/lib/paid-promotions.ts) |
 | `POST /store/payment-collections/:id/payment-sessions` | When a variant's `cetech_sellers` changed while the basket was open, the payment is refused with 400: once if only the seller changed, always if nobody sells the item here any more. Without that field nothing changes | CM-037, [cart-sellers.ts](../../src/lib/cart-sellers.ts) |
+| `GET /store/products`, `/store/product-variants`, and one of either | Of `cetech_sellers`, `cetech_media_by_channel` and `cetech_words_by_channel`, a shop reads only its own channel's part | CM-057, [shop-view.ts](../../src/lib/shop-view.ts) |
 | `POST /store/orders/:id/transfer/request` | Always 400 | CVE-2026-154363, CM-036 |
 | `POST /auth/customer/emailpass/register` | Refused: customers have no passwords here | CM-036 |
 | Customer accounts | Only for a person who came in through a shop's signed note | [shop-customers-only.ts](../../src/workflows/hooks/shop-customers-only.ts) |

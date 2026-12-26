@@ -27,6 +27,8 @@ Work that is known, not started or not finished, in one list. It does not replac
 | Item | Why | Priority |
 |---|---|---|
 | Several sellers and US dollars | [PR 54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54), CM-037 | After the opening |
+| A company's own SKU on the order line, and each shop reading only its own part of a product | CM-057, [the fields](../handover/SELLERS-AND-CURRENCIES.md) | After PR 54 |
+| An order made as a guest joins the account the customer makes afterwards | The owner's product workflow (26 Dec). Needs an email that AccessLobby has confirmed in the shop's signed note ([today's limits](../handover/SHOP-SIGN-IN.md#not-covered)); to agree with the storefront and AccessLobby teams | After the opening |
 | Pass `PAYSTACK_RECONCILE` through the compose files, or remove the setting | It is documented as an off switch, but no server receives it. Found 24 Dec by comparing code with [CONFIGURATION.md](../development/CONFIGURATION.md) | Low; needs the owner's approval (`ops/`) |
 | Pass `S3_*` in the staging file too | Picture uploads can't be tried on staging | Low; `ops/` |
 | Production check that products and Paystack are offered, on the three servers | The old monitor did this with `MONITOR_PUBLISHABLE_KEY`; the new watcher does not | Medium; `ops/` |

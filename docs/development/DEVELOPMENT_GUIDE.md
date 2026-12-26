@@ -88,6 +88,7 @@ A result with a pretend Paystack is not "works with Paystack". Say which one it 
 | [smoke-plans.mjs](../../scripts/smoke-plans.mjs) | Matlao's plans, and each shop's Paystack page | No, see below |
 | [smoke-promotions.mjs](../../scripts/smoke-promotions.mjs) | Paying while an offer ends or runs out | No, see below |
 | [smoke-sellers.mjs](../../scripts/smoke-sellers.mjs) | Several sellers and dollars, from the basket to the order | No, see below |
+| [smoke-lifecycle.mjs](../../scripts/smoke-lifecycle.mjs) | One product's whole life: draft, published, sold out, received, sold in two shops, packed, changed, taken out of one shop | No, see below |
 | [smoke-sign-in.mjs](../../scripts/smoke-sign-in.mjs) | Customer sign-in | No, see below |
 | [add-sample-products.mjs](../../scripts/add-sample-products.mjs) | Two sample products | No, see below |
 | [check-live.mjs](../../scripts/check-live.mjs) | The shop answers, with the version expected | Yes |

@@ -153,6 +153,8 @@ jobs:
           node -e 'require("http").createServer((q, r) => { q.resume(); r.end("{}") }).listen(9911)' & bridge=$!
           trap 'kill $bridge' EXIT
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-sellers.mjs
+          # One product's whole life (CM-057). Both shops sell from Consolidated Businesses' store here.
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-lifecycle.mjs
           # The ordinary cedi checkout is the same with the dollar region there. It checks the shop as on
           # staging, without CETECH (CM-028), which the Bridge checks above had put back; then put it back again.
           # It sells there without its location, and a seed doesn't link it: the check wants cb's choices only.

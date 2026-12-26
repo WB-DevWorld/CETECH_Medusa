@@ -26,6 +26,17 @@ test("without the field nothing changes; a broken field sells nothing", () => {
   assert.equal(sellerOf({ cetech_sellers: { sc_m: {} } }, "constructor", "name"), null)
 })
 
+test("a company's own SKU goes on the line; one we can't read is left out (CM-057)", () => {
+  const sold = (sku: unknown) => sellerOf({ cetech_sellers: { sc_m: { ghs: { ...cb, sku } } } }, "sc_m", "ghs")
+  assert.deepEqual(sold(" CB-000123 "), { ...cb, sku: "CB-000123" })
+  for (const bad of [undefined, null, 5, "", "<b>", "x".repeat(65)]) assert.deepEqual(sold(bad), cb)
+  const own = { ...cb, sku: "CB-000123" }
+  assert.deepEqual(stampedMetadata({ cetech_seller: cb }, own), { cetech_seller: own })
+  assert.deepEqual(stampedMetadata({ cetech_seller: own }, cb), { cetech_seller: cb })
+  assert.deepEqual(stampedMetadata({ cetech_seller: { ...own, sku: "fake" } }, own), { cetech_seller: own })
+  assert.equal(stampedMetadata({ cetech_seller: own }, own), null)
+})
+
 test("the server's seller replaces whatever the storefront sent", () => {
   assert.deepEqual(stampedMetadata({ owner: "o", cetech_seller: { company: "fake" } }, intl), { owner: "o", cetech_seller: intl })
   assert.deepEqual(stampedMetadata(null, cb), { cetech_seller: cb })

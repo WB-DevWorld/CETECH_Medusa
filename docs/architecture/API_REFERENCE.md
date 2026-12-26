@@ -56,6 +56,9 @@ Errors have the shape `{"type": "...", "message": "..."}`. `message` is plain En
 | POST | `/admin/momo/:id/confirm` | The money arrived: captures the payment | 409 unless `submitted` |
 | POST | `/admin/momo/:id/reject` | Body `{reason}`, shown to the shopper. Cancels the order and frees the stock | 400 no reason; 409 already decided |
 | GET | `/admin/momo/:id/proof` | The screenshot, never cached | 404 |
+| GET | `/admin/delivery-holidays` | Each selling company's public holidays (CM-048), for the page Settings, Delivery holidays | |
+| POST | `/admin/delivery-holidays` | Body `{company, date, name, deliveries, was?}`. Adds a holiday, or changes the one on the day `was`. `deliveries` is `true`, `false` or `null` (not chosen, counts as no) | 400 bad or taken date; 404 unknown company |
+| DELETE | `/admin/delivery-holidays?company=&date=` | Removes a holiday | 400; 404 unknown company |
 | GET | `/admin/orders/:id/tax-split` | The tax box on the order page | |
 | GET | `/admin/bridge-access` | The Bridge's user, its live keys (never a value) and what it may call | People only |
 | POST | `/admin/bridge-access/keys` | Makes a key. **Its value is shown once** | People only |

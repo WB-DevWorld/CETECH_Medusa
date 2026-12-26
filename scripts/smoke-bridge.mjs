@@ -114,7 +114,7 @@ const done = await call(`/store/carts/${cart.id}/complete`, { method: "POST", st
 check(done.type === "order", `shop order ${done.order?.display_id} placed`)
 const orderId = done.order.id
 
-const { orders } = await asBridge(`/admin/orders?created_at[$gte]=${encodeURIComponent(new Date(Date.now() - 3600_000).toISOString())}&order=created_at&fields=id,display_id,payment_status,*items`)
+const { orders } = await asBridge(`/admin/orders?created_at[$gte]=${encodeURIComponent(new Date(Date.now() - 3600_000).toISOString())}&order=created_at&limit=200&fields=id,display_id,payment_status,*items`)
 check(orders.some((o) => o.id === orderId), "Bridge key reads the new order in its list")
 const { reservations } = await asBridge(`/admin/reservations?line_item_id[]=${done.order.items[0].id}&fields=id,line_item_id,location_id,quantity`)
 check(reservations[0]?.location_id === location.id, "Bridge key reads where the order's line is held")

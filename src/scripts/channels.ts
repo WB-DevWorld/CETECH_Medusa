@@ -40,3 +40,8 @@ export function onlyCompany(setting: ChannelCompanies, code: string, channelId: 
 export function renamedOptionCode(code: string, from: string, to: string): string {
   return code.startsWith(`${from}-`) ? `${to}-${code.slice(from.length + 1)}` : code
 }
+
+/** The words to put on an existing delivery choice, or undefined when it has today's words or someone's own (CM-047). */
+export function newerDescription(service: { description: string; earlier: readonly string[] }, now?: string | null): string | undefined {
+  return now && service.earlier.includes(now) ? service.description : undefined
+}

@@ -44,6 +44,7 @@ Keep the cart id in a cookie the page's scripts can't read. Whoever has it can r
 
 1. Set `email` and `shipping_address` (`first_name`, `last_name`, `address_1`, `city`, `phone`, `country_code`).
 2. `GET /store/shipping-options?cart_id=…`. Show `name`, `amount` and `type.description`, which carries the timing. `type.code` starts with the seller's short word, for example `cb-pickup`.
+   Next-day and same-day choices also carry `metadata.cetech_delivery.closed`: the public holidays without delivery from today to 30 days ahead, as `[{"date": "2027-01-01", "name": "New Year's Day"}]`, Ghana dates, empty when there are none (CM-048). Count such a day like a Sunday when you show a delivery day. Sundays are not in the list. If the field is missing, count Sundays only.
 3. `POST /store/carts/:id/shipping-methods` `{option_id}`. Choosing again replaces the first choice.
 4. **After every change of the basket, read the choices and the cart again.** Delivery is free from GHS 10,000 of goods for some choices.
 5. `GET /store/carts/:id/tax-split` gives `net`, `taxes[]` and `total`, which add up to the pesewa. Show whatever lines come; the list can be empty.

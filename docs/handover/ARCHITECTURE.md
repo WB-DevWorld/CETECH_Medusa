@@ -61,6 +61,7 @@ Medusa's own Redis modules (events, workflows, cache, locks) are used when `REDI
 
 | Hook | What it does |
 |---|---|
+| `delivery-holidays` | Copies the coming days without delivery onto a new order's delivery, in `shipping_methods[].metadata.cetech_delivery.closed` (CM-048). A fault is logged and never stops the order |
 | `sales-channel-guard` | Refuses a product outside the shop's channel when a basket is made or a line added or raised (CM-026). It does not run at completion: the shopper may already have paid |
 | `shop-customers-only` | A customer account is made only for a person a shop signed for (CM-036) |
 | `paid-promotions` | A promotion that ended or ran out after the payment started no longer stops the order; the use is counted, also above the limit (issue 78). Leans on private parts of the promotion module, so run `scripts/smoke-promotions.mjs` after each Medusa update |

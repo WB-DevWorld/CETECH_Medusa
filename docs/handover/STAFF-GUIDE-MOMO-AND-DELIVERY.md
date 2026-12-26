@@ -48,11 +48,13 @@ Medusa shows the shopper the price and the rule. It **does not check the clock**
 | Choice | Price | Your rule |
 |---|---|---|
 | Same-day, Greater Accra | GHS 80, free from GHS 10,000 | Paid before **3:00 pm**: send today. Later: next working day. A **free** same-day order goes today only if paid before **1:00 pm**. |
-| Next-day, Greater Accra | GHS 50, free from GHS 10,000 | Paid by **5:00 pm**: next working day. Later: a day after that. |
+| Next-day, Greater Accra | GHS 50, free from GHS 10,000 | Paid by **5:00 pm**: next working day. Later: one working day after that, but on a **Saturday** still Monday. |
 | Outside Greater Accra, by bus | GHS 30 | Take it to the Accra station the shopper chose. The station calls them with its fare, which they pay the station. If they don't agree with the station, bring the goods back and **refund in full, including the GHS 30** (section 3 for MoMo). |
 | Pick up | Free | Confirm on WhatsApp when it is ready, and say exactly which store or warehouse (usually CETECH Ghana, School Junction, Ashaley Botwe). Closed Sundays. Kept 14 days with a reminder; not collected by then, cancel and refund in full. |
 
 "Paid" means confirmed: for MoMo, the time you pressed Confirm, not when the order was placed.
+
+**Working days are Monday to Saturday.** We don't deliver on Sundays or on the company's holidays. A next-day order paid on Friday after 5:00 pm, on Saturday at any time, or on Sunday by 5:00 pm goes on Monday; paid on Sunday after 5:00 pm, it goes on Tuesday. A same-day order paid on a Sunday goes on Monday.
 
 The old "Delivery" at GHS 30 stays on until the Matlao shop shows the new choices. If an order still uses it, treat it as next-day in Greater Accra.
 
@@ -63,6 +65,16 @@ If a shopper picks a Greater Accra choice for an address outside Greater Accra, 
 - a full refund, delivery included, if the order is late and not yet delivered;
 - the delivery fee refunded if the order arrives 3 days late or more and the customer keeps it;
 - no cash on delivery, and the customer never owes the rider anything.
+
+### Public holidays
+
+In Admin, open **Settings, Delivery holidays**. Each selling company has its own list.
+
+1. Add the day, its name, and whether you deliver that day.
+2. "No" works like a Sunday: the shops promise no delivery that day, and orders go on the next delivery day. If nobody has chosen, it counts as "No".
+3. Add each holiday at least a week ahead, and add it again every year. Sundays need no entry.
+
+A change counts for new orders only. Orders already made keep the day they were promised, so tell those customers yourself if you close at short notice.
 
 ## 5. Who to tell
 

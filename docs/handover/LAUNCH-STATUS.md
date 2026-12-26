@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 02:47 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 02:31.
+**Last updated: 26 Dec 2026, 03:02 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 03:02.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 03:02 | All teams read. The Bridge team merged the repair for orders booked in the wrong company, for a version after the opening one; both switches stay off on production until it runs there. AccessLobby installs on staging next. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 02:47 | Nothing new since 02:31. AccessLobby has the next turn on the shared server. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 02:31 | All teams read. **Answer to AccessLobby: no, Medusa does not use `preferred_username`,** in no place: we searched `main`, our open branches and the work that waits. We know a person only by the shop's signed note, and match on its `sub`. You may put the change on production as far as we are concerned. Free space on the shared server: 28.2 GB at 02:18. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 02:17 | The CETECH shop's release `0a9aacb` is on staging since 02:16. We are reading the free space and memory there for the next builds. Staging healthy on `f57be45`; production waits for one setting from the owner. |

@@ -54,7 +54,7 @@ Medusa offers same-day only while it can still arrive today (CM-060). A shopper 
 
 "Paid" means confirmed: for MoMo, the time you pressed Confirm, not when the order was placed.
 
-**Working days are Monday to Saturday.** We don't deliver on Sundays or on the company's holidays. A next-day order paid on Friday after 5:00 pm, on Saturday at any time, or on Sunday by 5:00 pm goes on Monday; paid on Sunday after 5:00 pm, it goes on Tuesday. A same-day order paid on a Sunday goes on Monday.
+**Working days are Monday to Saturday.** We don't deliver on Sundays or on the company's holidays. A next-day order paid on Friday after 5:00 pm, on Saturday at any time, or on Sunday by 5:00 pm goes on Monday; paid on Sunday after 5:00 pm, it goes on Tuesday. A same-day order paid on a Sunday goes on Monday. Before you set a holiday to "deliveries available: yes" in Medusa, ask the ERPNext admins: when ERPNext closes that day, ERPNext counts the order for the next working day all the same.
 
 The old "Delivery" at GHS 30 stays on until the Matlao shop shows the new choices. If an order still uses it, treat it as next-day in Greater Accra.
 

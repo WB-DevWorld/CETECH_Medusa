@@ -75,7 +75,7 @@ Medusa's own Redis modules (events, workflows, cache, locks) are used when `REDI
 | `company-tax-rules` | Puts a new or changed product on its company's tax lines |
 | `matlao-plan-payments` | Tells Matlao a plan was paid, refunded or cancelled |
 | `matlao-tracking` | Reports sales Matlao sent here. Off until set |
-| `momo-hold` | Starts the 15 minutes of a Mobile Money order |
+| `momo-hold` | Starts the 15 minutes of a Mobile Money order, and tells staff when it holds the last pieces of a product |
 | `order-lines-outside-channel` | Marks an order whose product left the shop between basket and payment, and alerts (MX-002) |
 
 ### On a clock (jobs)

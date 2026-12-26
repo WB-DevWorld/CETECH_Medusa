@@ -12,6 +12,9 @@ export const EXTEND_MINUTES = 15
 export const EXTEND_WHEN_LEFT_MINUTES = 5
 export const MAX_PROOF_BYTES = 3 * 1024 * 1024
 
+/** How many pieces of one product a MoMo order may hold before its money is checked (CM-045). */
+export const MAX_PIECES = 10
+
 export type MomoStatus = "awaiting_payment" | "submitted" | "confirmed" | "rejected" | "expired"
 export type MomoRecord = {
   id: string
@@ -49,6 +52,35 @@ export function extendedEnd(record: MomoRecord): Date {
 /** Held orders whose time ran out without proof. Submitted ones wait for staff, never expire. */
 export function isExpired(record: MomoRecord, now = Date.now()): boolean {
   return record.status === "awaiting_payment" && ms(record.expires_at) <= now
+}
+
+export type Shopper = { email?: string | null; phone?: string | null }
+
+/** The same person: the same email, or the same phone however it is written (024..., +233 24...). */
+export function sameShopper(a: Shopper, b: Shopper): boolean {
+  const email = (s: Shopper) => s.email?.trim().toLowerCase() || null
+  const phone = (s: Shopper) => {
+    const digits = (s.phone ?? "").replace(/\D/g, "")
+    return digits.length >= 9 ? digits.slice(-9) : null
+  }
+  return (!!email(a) && email(a) === email(b)) || (!!phone(a) && phone(a) === phone(b))
+}
+
+/**
+ * Why a basket can't be paid by MoMo, in words for the shopper, or null (CM-045). A MoMo order holds
+ * its goods before any money is checked, so it is kept small, and one at a time for each person. An
+ * order whose proof was sent counts until staff have decided.
+ */
+export function momoRefusal(lines: { variant_id?: string | null; quantity: number }[], shopper: Shopper, unpaid: Shopper[]): string | null {
+  const pieces = new Map<string, number>()
+  for (const line of lines) if (line.variant_id) pieces.set(line.variant_id, (pieces.get(line.variant_id) ?? 0) + Number(line.quantity))
+  if ([...pieces.values()].some((n) => n > MAX_PIECES)) {
+    return `An order paid by Mobile Money can have at most ${MAX_PIECES} pieces of one product. Lower the number, or choose another way to pay.`
+  }
+  if (unpaid.some((other) => sameShopper(shopper, other))) {
+    return "You already have a Mobile Money order that is waiting for its payment or for our check. Finish that one first, or choose another way to pay."
+  }
+  return null
 }
 
 /** A MoMo transaction ID as networks print them: letters, digits, dots and dashes, 6 to 40. */

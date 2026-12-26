@@ -1,10 +1,10 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import type { MedusaContainer } from "@medusajs/framework/types"
-import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, getVariantAvailability, MedusaError } from "@medusajs/framework/utils"
 import { cancelOrderWorkflow } from "@medusajs/medusa/core-flows"
 import { MOMO_MODULE } from "../modules/momo"
 import type MomoModuleService from "../modules/momo/service"
-import { holdEnds, MOMO_PROVIDER_ID, type MomoRecord } from "./momo"
+import { holdEnds, MOMO_PROVIDER_ID, momoRefusal, type MomoRecord, type Shopper } from "./momo"
 
 // Reading and changing manual MoMo payments (CM-033); the rules are in ./momo.ts.
 
@@ -82,4 +82,60 @@ export async function momoOrder(req: MedusaRequest, res: MedusaResponse, email: 
     return null
   }
   return order
+}
+
+/**
+ * Every order whose MoMo payment is neither confirmed nor cancelled. Read from the payments, not the
+ * MoMo records: a record is made a moment after its order.
+ */
+export async function unpaidMomoOrders(scope: MedusaContainer): Promise<(Shopper & { id: string; collection: string })[]> {
+  const { data: payments } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph({
+    entity: "payment",
+    fields: ["id", "payment_collection_id", "payment_collection.order.id", "payment_collection.order.status", "payment_collection.order.email", "payment_collection.order.shipping_address.phone"],
+    filters: { provider_id: MOMO_PROVIDER_ID, captured_at: null, canceled_at: null } as never,
+  })
+  return (payments as any[])
+    .map((p) => ({ order: p.payment_collection?.order, collection: p.payment_collection_id }))
+    .filter(({ order }) => order && order.status !== "canceled")
+    .map(({ order, collection }) => ({ id: order.id, collection, email: order.email, phone: order.shipping_address?.phone }))
+}
+
+/** Gives each unpaid MoMo order its record, if the subscriber could not (a restart, for example), so that its hold ends too. */
+export async function recordMissing(scope: MedusaContainer): Promise<string[]> {
+  const orders = await unpaidMomoOrders(scope)
+  if (!orders.length) return []
+  const known = new Set(((await momoService(scope).listMomoPayments({ order_id: orders.map((o) => o.id) } as never, { take: null, select: ["id", "order_id"] } as never)) as any[]).map((r) => r.order_id))
+  const made: string[] = []
+  for (const { id } of orders.filter((o) => !known.has(o.id))) {
+    const order = await orderFacts(scope, id)
+    if (order) { await ensureRecord(scope, order); made.push(id) }
+  }
+  return made
+}
+
+/** Refuses a basket that may not be paid by MoMo (CM-045; the rules are in ./momo.ts). Nothing is paid yet when this runs. */
+export async function refuseMomo(scope: MedusaContainer, cartId: string): Promise<void> {
+  const query = scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { data: [found] } = await query.graph({
+    entity: "cart",
+    fields: ["id", "email", "completed_at", "payment_collection.id", "shipping_address.phone", "items.variant_id", "items.quantity"],
+    filters: { id: cartId },
+  })
+  const cart = found as any
+  if (!cart || cart.completed_at) return
+  // This basket's own payment doesn't count: "place order" pressed twice gives the same order, not a refusal.
+  const others = (await unpaidMomoOrders(scope)).filter((order) => order.collection !== cart.payment_collection?.id)
+  const refusal = momoRefusal(cart.items ?? [], { email: cart.email, phone: cart.shipping_address?.phone }, others)
+  if (refusal) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, refusal)
+}
+
+/** The products of an order that can no longer be bought in its shop, because this order holds the last pieces. */
+export async function lastPiecesHeld(scope: MedusaContainer, orderId: string): Promise<string[]> {
+  const query = scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { data: [found] } = await query.graph({ entity: "order", fields: ["id", "sales_channel_id", "items.variant_id", "items.product_title", "items.variant.manage_inventory", "items.variant.allow_backorder"], filters: { id: orderId } })
+  const order = found as any
+  const items = ((order?.items ?? []) as any[]).filter((i) => i?.variant_id && i.variant?.manage_inventory && !i.variant.allow_backorder)
+  if (!order?.sales_channel_id || !items.length) return []
+  const left = await getVariantAvailability(query as never, { variant_ids: [...new Set(items.map((i) => i.variant_id as string))], sales_channel_id: order.sales_channel_id })
+  return [...new Set(items.filter((i) => Number(left[i.variant_id]?.availability ?? 0) <= 0).map((i) => String(i.product_title)))]
 }

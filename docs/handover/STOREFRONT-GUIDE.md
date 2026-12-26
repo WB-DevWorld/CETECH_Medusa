@@ -69,7 +69,7 @@ Never write a delivery price or a tax rate into the shop.
 
 5. Calling `complete` again is safe. Two at the same moment, and a third later, all gave the same order.
 6. Also call it from your server for baskets whose payment was started and never finished: some customers pay and close the page. Medusa's team is alerted to a payment without an order, but only your shop can finish it quickly.
-7. **MoMo by hand** (`pp_momo_momo`) gives an order **before** any money arrives. See [MANUAL-MOMO.md](MANUAL-MOMO.md), and keep the order as "waiting for payment" until it is `confirmed`.
+7. **MoMo by hand** (`pp_momo_momo`) gives an order **before** any money arrives. See [MANUAL-MOMO.md](MANUAL-MOMO.md), and keep the order as "waiting for payment" until it is `confirmed`. A basket outside its limits (10 pieces of one product, one unpaid order for each person) is refused with 400 `not_allowed` and a `message` to show; offer Paystack then.
 
 `GET /store/orders/:id` answers anyone with your key and the id. **You** must check that the visitor may see the order, for example by the basket cookie. Don't put a bare order id in a link and trust it.
 

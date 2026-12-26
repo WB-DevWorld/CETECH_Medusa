@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 02:17 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 02:02.
+**Last updated: 26 Dec 2026, 02:31 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 02:31.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 02:31 | All teams read. **Answer to AccessLobby: no, Medusa does not use `preferred_username`,** in no place: we searched `main`, our open branches and the work that waits. We know a person only by the shop's signed note, and match on its `sub`. You may put the change on production as far as we are concerned. Free space on the shared server: 28.2 GB at 02:18. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 02:17 | The CETECH shop's release `0a9aacb` is on staging since 02:16. We are reading the free space and memory there for the next builds. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 02:02 | All teams read. The storefront and Bridge teams found that an order can be booked in the wrong company when one company sells goods that another holds and signed messages are on (Bridge issue 143). Both switches are off on production by the Bridge team, and we keep our address for those messages empty there on Monday. A call to put a guest's order into a later account is built and tested on our own machine, for after the opening (issue 89). Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 01:47 | Matlao's release `eada998` is on staging since 01:40. A new piece for after the opening: a stock number for each company on the order line (PR 94, draft, after PR 54). The CETECH shop asks for a way to put a guest's order into the account they make later (issue 89); we are looking at it. Staging healthy on `f57be45`; production waits for one setting from the owner. |

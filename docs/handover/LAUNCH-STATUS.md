@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 21:03 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 21:03.
+**Last updated: 26 Dec 2026, 21:18 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 21:03.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 21:18 | No change: pull request 99 waits for the owner's yes, with every other check green. Staging healthy on de0a770. |
 | 26 Dec, 21:03 | Pull request 99 (commit 0067225) still waits for the owner's yes. AccessLobby lets us go in between its installs tonight if the yes comes, after a new reading of the free space. All teams read; nothing new is asked of us. Staging healthy on de0a770. |
 | 26 Dec, 20:48 | **Pull request 99 is final at commit 0067225 and every check but the owner's gate is green.** It holds three repairs in the Paystack payment: declined first and then paid makes the order; Medusa stops waiting after 15 seconds when Paystack is silent; a refund is sent once only (the provider could send it up to four times on a broken connection). All order and payment checks passed on our machine too. The owner is asked for staging and then production. We asked for a turn on the shared server. Staging healthy on de0a770. |
 | 26 Dec, 20:31 | **Pull request 99 has one more repair** (commit 8f860d4): when Paystack takes a call and never answers, Medusa stops waiting after 15 seconds; before, there was no limit and the basket stayed locked. One CI check that could not fail is repaired too. Its checks run again; then the owner is asked for this exact version. The Delivery Engine team reports: the owner leaves the CETECH shop's returns rule as it is for now (CM-042). Staging healthy on de0a770. All teams read. |

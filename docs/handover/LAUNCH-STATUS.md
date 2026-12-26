@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 21:44 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 21:34.
+**Last updated: 26 Dec 2026, 21:48 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 21:34.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 21:48 | Production's update to 80c54d5 is running, one server after the other (started 21:45). Staging healthy on 80c54d5. New: issue 100, one question for each team about robots and the two shops. |
 | 26 Dec, 21:44 | **The three Paystack repairs (pull request 99) are on staging** since 21:43, main = 80c54d5, healthy: a test payment starts, and an unpaid basket gets the same clear answer three times. The production update to the same version follows now, with the owner's yes of 21:33. Still to try by a person: a declined and then a good test payment on staging. |
 | 26 Dec, 21:34 | **The owner said yes to pull request 99 at 21:33: staging, then production.** Merged at 21:34 as 80c54d5 (the same content as the checked commit 0067225); staging is building. Production still runs f57be45. |
 | 26 Dec, 21:18 | No change: pull request 99 waits for the owner's yes, with every other check green. Staging healthy on de0a770. |

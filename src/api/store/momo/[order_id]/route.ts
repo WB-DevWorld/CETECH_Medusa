@@ -1,6 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { accountFrom, view } from "../../../../lib/momo"
-import { ensureRecord, momoOrder } from "../../../../lib/momo-store"
+import { ensureRecord, momoOrder, shutDays } from "../../../../lib/momo-store"
 
 // GET /store/momo/:order_id?email=...: the order's MoMo payment for the waiting screen (CM-033):
 // the amount, the account to pay, the time left, whether the one extension is offered, and the
@@ -8,6 +8,7 @@ import { ensureRecord, momoOrder } from "../../../../lib/momo-store"
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const order = await momoOrder(req, res, req.query.email)
   if (!order) return
+  const closed = await shutDays(req.scope)
   const record = await ensureRecord(req.scope, order)
-  res.json({ momo: view(record, accountFrom(process.env), order.total) })
+  res.json({ momo: view(record, accountFrom(process.env), order.total, closed) })
 }

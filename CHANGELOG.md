@@ -7,6 +7,11 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 ## Unreleased (on `main`, not on production)
 
 ### Added
+- Next-day and same-day choices say their hours and the day they arrive when paid now, and same-day is offered only while it can arrive today (CM-060). Ordering and paying stay open at every hour.
+- Manual MoMo customers read that delivery counts from staff's confirmation, and no check is promised on a day without delivery (CM-060).
+- A list of public holidays for each selling company, in Admin under Settings, Delivery holidays (CM-048). Next-day and same-day choices, and the orders made with them, carry the days without delivery in `metadata.cetech_delivery.closed`.
+- Requests about one manual MoMo payment take turns (CM-056): the first decision of staff counts, and a transaction ID is taken for one order only.
+- Next-day and same-day delivery say that we deliver Monday to Saturday (CM-047). Run `delivery-words.ts` once on a running server.
 - Limits on orders paid by manual Mobile Money (CM-045): at most 10 pieces of one product, one unpaid order for each person, and a message to staff when an order holds the last pieces.
 
 ### Fixed

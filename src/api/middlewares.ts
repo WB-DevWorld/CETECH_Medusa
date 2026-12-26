@@ -6,9 +6,12 @@ import { bridgeMayCall, isBridgeKey, isBridgeUser } from "../lib/bridge-access"
 import { plansConfig } from "../lib/launch-checks"
 import { isMatlao } from "../lib/matlao-plans"
 import { MOMO_PROVIDER_ID } from "../lib/momo"
-import { refuseMomo } from "../lib/momo-store"
+import { paidByMomo, orderFacts, refuseMomo, turnUntilAnswered } from "../lib/momo-store"
 import { shopOfChannel } from "../lib/paystack-reconcile"
 import { SHOP } from "../scripts/ghana"
+import { inTime } from "../lib/delivery-holidays"
+import { choicesNow } from "../lib/delivery-promise"
+import { promisingOptions } from "../lib/delivery-holidays-store"
 import { AlertLimiter, errorText, routeShape, sendAlert } from "../lib/alerts"
 
 // Holds the Commerce Bridge's admin access to its allow-list (see ../lib/bridge-access.ts).
@@ -160,6 +163,56 @@ export async function momoMayPlace(req: MedusaRequest, _res: MedusaResponse, nex
   }
 }
 
+/**
+ * Medusa's own "Capture payment" and "Cancel order" take the same turn as staff's decision on a MoMo
+ * payment (CM-056), so that Medusa's own checks see how that decision ended.
+ */
+export async function momoCaptureTurn(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
+  try {
+    const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+    const { data: [found] } = await query.graph({ entity: "payment", fields: ["id", "provider_id", "payment_collection.order.id"], filters: { id: req.params.id } })
+    const payment = found as { provider_id?: string; payment_collection?: { order?: { id: string } | null } | null } | undefined
+    const orderId = payment?.provider_id === MOMO_PROVIDER_ID ? payment.payment_collection?.order?.id : undefined
+    if (!orderId) return next()
+    await turnUntilAnswered(req.scope, orderId, res, next)
+  } catch (error) {
+    if (!res.headersSent) next(error)
+  }
+}
+
+export async function momoCancelTurn(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
+  try {
+    const order = await orderFacts(req.scope, req.params.id)
+    if (!order || !paidByMomo(order)) return next()
+    await turnUntilAnswered(req.scope, order.id, res, next)
+  } catch (error) {
+    if (!res.headersSent) next(error)
+  }
+}
+
+/**
+ * The delivery choices as they stand now (CM-048, CM-060): next-day and same-day say their hours, their
+ * days without delivery and the day they arrive when paid now, and same-day is left out while it can't
+ * arrive today. If that can't be worked out, the choices go out as Medusa made them.
+ */
+export function choicesForNow(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
+  const send = res.json.bind(res)
+  res.json = ((body: any) => {
+    const options = body?.shipping_options
+    if (!Array.isArray(options) || !options.length) return send(body)
+    inTime(promisingOptions(req.scope, options.map((o: any) => o.id)))
+      .then((facts) => ({ ...body, shipping_options: choicesNow(options, facts) }))
+      .catch((error) => {
+        req.scope.resolve(ContainerRegistrationKeys.LOGGER).error(`Delivery choices sent without their hours and closed days: ${(error as Error).message}`)
+        return body
+      })
+      .then(send)
+      .catch(next)
+    return res
+  }) as typeof res.json
+  next()
+}
+
 // Medusa 2.24.0 lets one customer ask for another's order and shows it to them (CVE-2026-154363, fixed
 // in 2.24.2). No shop moves orders between customers, so asking is closed (CM-036).
 export function noOrderTransfer(_req: MedusaRequest, res: MedusaResponse) {
@@ -190,9 +243,12 @@ export function alertingErrorHandler(error: unknown, req: MedusaRequest, res: Me
 export default defineMiddlewares({
   routes: [
     { matcher: "/admin*", middlewares: [bridgeGuard] },
+    { matcher: "/admin/payments/:id/capture", methods: ["POST"], middlewares: [momoCaptureTurn] },
+    { matcher: "/admin/orders/:id/cancel", methods: ["POST"], middlewares: [momoCancelTurn] },
     { matcher: "/matlao*", middlewares: [matlaoGuard] },
     { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [momoMayStart, offersStillStand, paystackShop] },
     { matcher: "/store/carts/:id/complete", methods: ["POST"], middlewares: [momoMayPlace] },
+    { matcher: "/store/shipping-options", methods: ["GET"], middlewares: [choicesForNow] },
     { matcher: "/store/orders/:id/transfer/request", middlewares: [noOrderTransfer] },
     // A MoMo screenshot is up to 3 MB, sent as base64 (CM-033).
     { matcher: "/store/momo/:order_id/proof", methods: ["POST"], bodyParser: { sizeLimit: "5mb" } },

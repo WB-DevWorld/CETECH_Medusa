@@ -77,6 +77,8 @@ Which basket pays which Matlao invoice. The unique invoice makes a repeated requ
 | Order | `lines_not_in_shop` | Lines sold after the product left the shop (MX-002) | Our subscriber |
 | Stock location | `company` | Which company it belongs to | Seed |
 | Stock location | `erpnext_company`, `erpnext_warehouse`, `erpnext_cost_center`, `erpnext_tax_account`, `erpnext_delivery_account` | What the Bridge writes on the Sales Order | `set-location-erpnext.ts` |
+| Stock location | `delivery_holidays` | The company's public holidays (CM-048) | Staff, Settings > Delivery holidays |
+| Delivery choice (optional), order's delivery | `cetech_delivery` | Hours, days of the week and closed days (CM-048, CM-060). A value on the choice replaces the usual one; an order keeps what held when it was made | Our order hook |
 | Stock location | `placeholder` | `true` until a person confirms the names | Seed, then that script |
 | Store | `channel_companies` | Channel id to the companies it sells | Seed, `channel-company.ts`, `add-company.ts` |
 | Store | `fixed_channels` | Channels that scripts may not widen | Seed |

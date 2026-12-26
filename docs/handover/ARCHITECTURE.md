@@ -61,6 +61,7 @@ Medusa's own Redis modules (events, workflows, cache, locks) are used when `REDI
 
 | Hook | What it does |
 |---|---|
+| `delivery-holidays` | Copies the hours and the coming days without delivery onto a new order's delivery, in `shipping_methods[].metadata.cetech_delivery` (CM-048, CM-060). A fault is logged and never stops the order |
 | `sales-channel-guard` | Refuses a product outside the shop's channel when a basket is made or a line added or raised (CM-026). It does not run at completion: the shopper may already have paid |
 | `shop-customers-only` | A customer account is made only for a person a shop signed for (CM-036) |
 | `paid-promotions` | A promotion that ended or ran out after the payment started no longer stops the order; the use is counted, also above the limit (issue 78). Leans on private parts of the promotion module, so run `scripts/smoke-promotions.mjs` after each Medusa update |
@@ -85,7 +86,7 @@ Medusa's own Redis modules (events, workflows, cache, locks) are used when `REDI
 
 ### In front of every request (middleware)
 
-In [middlewares.ts](../../src/api/middlewares.ts): the Bridge's allow-list, Matlao's shared secret, the shop for a Paystack payment, the closed order-transfer address, a larger limit for screenshots, and alerts on server errors.
+In [middlewares.ts](../../src/api/middlewares.ts): the Bridge's allow-list, Matlao's shared secret, the shop for a Paystack payment, the closed order-transfer address, the delivery choices as they stand at that hour (CM-060), a larger limit for screenshots, and alerts on server errors.
 
 ### In the Admin
 

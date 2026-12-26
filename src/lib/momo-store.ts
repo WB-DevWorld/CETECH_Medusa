@@ -1,9 +1,10 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import type { MedusaContainer } from "@medusajs/framework/types"
-import { ContainerRegistrationKeys, getVariantAvailability, MedusaError } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, getVariantAvailability, MedusaError, Modules } from "@medusajs/framework/utils"
 import { cancelOrderWorkflow } from "@medusajs/medusa/core-flows"
 import { MOMO_MODULE } from "../modules/momo"
 import type MomoModuleService from "../modules/momo/service"
+import { anyClosedDays } from "./delivery-holidays-store"
 import { holdEnds, MOMO_PROVIDER_ID, momoRefusal, type MomoRecord, type Shopper } from "./momo"
 
 // Reading and changing manual MoMo payments (CM-033); the rules are in ./momo.ts.
@@ -19,6 +20,45 @@ export type OrderFacts = {
 }
 
 export const momoService = (scope: MedusaContainer) => scope.resolve(MOMO_MODULE) as MomoModuleService
+
+/**
+ * One change at a time for an order's MoMo payment, across all servers (CM-056): the shopper's proof,
+ * the extension, staff's decision and the end of the hold. `job` must read the record again, because
+ * it may have changed while it waited.
+ */
+export const oneAtATime = <T>(scope: MedusaContainer, orderId: string, job: () => Promise<T>) => alone(scope, `momo:order:${orderId}`, job)
+
+/** The same for a transaction ID, so that two orders can't give it at the same moment. Only inside `oneAtATime`, never the other way round. */
+export const oneOrderForId = <T>(scope: MedusaContainer, transactionId: string, job: () => Promise<T>) => alone(scope, `momo:id:${transactionId}`, job)
+
+async function alone<T>(scope: MedusaContainer, key: string, job: () => Promise<T>): Promise<T> {
+  let started = false
+  try {
+    return await scope.resolve(Modules.LOCKING).execute(key, () => { started = true; return job() }, { timeout: 10 })
+  } catch (error) {
+    if (started) throw error
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Another change to this payment is being made. Please try again in a moment.")
+  }
+}
+
+/** The longest a turn waits for an answer that never comes, so that it can't be held for ever. */
+const ANSWER_MS = 60_000
+
+/**
+ * A turn for one of Medusa's own buttons: it lasts until the answer is made, also when the person has
+ * closed the page meanwhile, because the change goes on without them.
+ */
+export const turnUntilAnswered = (scope: MedusaContainer, orderId: string, res: MedusaResponse, next: () => void) =>
+  oneAtATime(scope, orderId, () => new Promise<void>((resolve) => {
+    const end = res.end
+    const timer = setTimeout(resolve, ANSWER_MS)
+    res.end = function (this: MedusaResponse, ...args: any[]) {
+      clearTimeout(timer)
+      resolve()
+      return (end as any).apply(this, args)
+    } as typeof res.end
+    next()
+  }))
 
 export async function orderFacts(scope: MedusaContainer, orderId: string): Promise<OrderFacts | null> {
   const query = scope.resolve(ContainerRegistrationKeys.QUERY)
@@ -41,6 +81,9 @@ export async function orderFacts(scope: MedusaContainer, orderId: string): Promi
   }
 }
 
+/** The days without delivery that matter for a proof sent up to ten days ago: on them nobody is promised a check. */
+export const shutDays = (scope: MedusaContainer) => anyClosedDays(scope, new Date(Date.now() - 10 * 86_400_000).toISOString().slice(0, 10))
+
 export const paidByMomo = (order: OrderFacts) => order.payments.some((p) => p.provider_id === MOMO_PROVIDER_ID)
 
 /** The order's MoMo record, made on first sight (the hold runs from when the order was placed). */
@@ -62,6 +105,7 @@ export async function ensureRecord(scope: MedusaContainer, order: OrderFacts): P
  * Cancels the order (its stock goes back on sale) and records why. Never an order whose money is in:
  * staff can also press Medusa's own "Capture payment" on the order, and cancelling a paid order
  * records a refund nobody sent. That payment is marked confirmed instead, and the caller is told.
+ * Call it inside `oneAtATime`, with a record read there.
  */
 export async function cancelHeld(scope: MedusaContainer, record: MomoRecord, status: "rejected" | "expired", by: string, reason: string | null) {
   const order = await orderFacts(scope, record.order_id)

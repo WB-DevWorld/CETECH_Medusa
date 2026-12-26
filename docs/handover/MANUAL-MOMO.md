@@ -51,11 +51,13 @@ Still needed: map `pp_momo_momo` to an ERPNext Mode of Payment (for example "MoM
 
 ## Checks
 
-`test/momo.test.ts` covers the rules. `scripts/smoke-momo.mjs` runs in CI: checkout, hold, extension, proof refused and accepted, reused ID refused, staff screenshot and confirm, the limits on unpaid orders, the job's expiry, and stock freed.
+`test/momo.test.ts` covers the rules. `scripts/smoke-momo.mjs` runs in CI: checkout, hold, extension, proof refused and accepted, reused ID refused, staff screenshot and confirm, the limits on unpaid orders, two requests at the same moment (CM-056), the job's expiry, and stock freed.
 
 ## Checking hours and the promise
 
-The owner's hours are 8:30 am to 5:00 pm, Monday to Saturday, Ghana time. Proof sent on a checking day from 8:30 am up to 4:00 pm is promised a check within 1 hour. Proof sent later, before 8:30 am, or on a Sunday is promised a check by 9:30 am on the next checking day (`confirmBy` in `src/lib/momo.ts`). Changing the hours is a code change; `MOMO_CHECK_HOURS` only changes the words shown. Public holidays are not known, so staff who don't check on a holiday must tell customers themselves.
+The owner's hours are 8:30 am to 5:00 pm, Monday to Saturday, Ghana time. Proof sent on a checking day from 8:30 am up to 4:00 pm is promised a check within 1 hour. Proof sent later, before 8:30 am, or on a Sunday is promised a check by 9:30 am on the next checking day (`confirmBy` in `src/lib/momo.ts`). Changing the hours is a code change; `MOMO_CHECK_HOURS` only changes the words shown. A day without delivery in Settings, Delivery holidays (of any selling company) counts as a day without checks, so nobody is promised an answer on it (CM-060). Orders and proofs are accepted at every hour.
+
+The delivery clock starts when staff confirm. The `message` says so while the customer is asked to pay and after the proof was sent (CM-060).
 
 ## Settings reach the server
 

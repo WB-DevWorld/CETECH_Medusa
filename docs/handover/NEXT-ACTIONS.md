@@ -32,8 +32,9 @@ One current page: what is live, what is off, what comes next. Replace lines when
 ## Next, in order
 
 1. **The opening on Monday 28 December** (LAUNCH-26-DECEMBER.md, which keeps its first name; live state in LAUNCH-STATUS.md; the owner's list in LAUNCH-OWNER-TODO.md).
-2. **After the opening: prove that a failed staging release goes back** (CONTINUOUS-DELIVERY.md). A change with failed checks can't merge since 24 Dec: GitHub marks it as blocked.
-3. **After the opening:** the launch branch's finished code (listed in LAUNCH-STATUS.md), then the held pull requests ([75](https://github.com/WB-DevWorld/CETECH_Medusa/pull/75), [54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54), [30](https://github.com/WB-DevWorld/CETECH_Medusa/pull/30)), then the [backlog](../project/BACKLOG.md).
+2. **On Saturday 2 January 2027: take the sentence "No deliveries on Friday 1 January." out of the delivery words** (CM-047). In `src/scripts/ghana.ts` move the description to `earlier`, release, then run `delivery-words.ts`. Until then don't set 1 January to "yes" in the holiday list, because the words say "no" for every company.
+3. **After the opening: prove that a failed staging release goes back** (CONTINUOUS-DELIVERY.md). A change with failed checks can't merge since 24 Dec: GitHub marks it as blocked.
+4. **After the opening:** the launch branch's finished code (listed in LAUNCH-STATUS.md), then the held pull requests ([75](https://github.com/WB-DevWorld/CETECH_Medusa/pull/75), [54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54), [30](https://github.com/WB-DevWorld/CETECH_Medusa/pull/30)), then the [backlog](../project/BACKLOG.md).
 
 ## Waiting for the owner
 

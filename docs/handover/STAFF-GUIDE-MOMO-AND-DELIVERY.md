@@ -50,6 +50,8 @@ Medusa shows the shopper the price and the rule. It **does not check the clock**
 | Outside Greater Accra, by bus | GHS 30 | Take it to the Accra station the shopper chose. The station calls them with its fare, which they pay the station. If they don't agree with the station, bring the goods back and **refund in full, including the GHS 30** (section 3 for MoMo). |
 | Pick up | Free | Confirm on WhatsApp when it is ready, and say exactly which store or warehouse (usually CETECH Ghana, School Junction, Ashaley Botwe). Closed Sundays. Kept 14 days with a reminder; not collected by then, cancel and refund in full. |
 
+**CETECH's own shop only, once it is switched on (CM-040):** "Delivery in Greater Accra from …, paid to the rider". The order has GHS 0 for delivery because the customer pays the rider, not us. The goods are already paid. Before the order leaves, tell the customer the rider's price. If they don't agree, offer pickup, or cancel and refund the goods. Never collect the rider's money through the order. Matlao does not have this choice.
+
 "Paid" means confirmed: for MoMo, the time you pressed Confirm, not when the order was placed.
 
 The old "Delivery" at GHS 30 stays on until the Matlao shop shows the new choices. If an order still uses it, treat it as next-day in Greater Accra.

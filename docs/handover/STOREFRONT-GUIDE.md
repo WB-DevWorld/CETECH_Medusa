@@ -48,6 +48,13 @@ Keep the cart id in a cookie the page's scripts can't read. Whoever has it can r
 4. **After every change of the basket, read the choices and the cart again.** Delivery is free from GHS 10,000 of goods for some choices.
 5. `GET /store/carts/:id/tax-split` gives `net`, `taxes[]` and `total`, which add up to the pesewa. Show whatever lines come; the list can be empty.
 
+**Delivery paid to the rider** (CM-040, CETECH's own shop; off until your page can show it). A choice whose `type.code` ends in `-delivery-rider` has `amount` 0, but it is **not free**: the customer pays the rider. Rely on this:
+
+- Never show "Free" or "GHS 0" for it, at the choice, in the summary or on the order. Show "Paid to the rider". A pickup, or a fee that is 0 from GHS 10,000, is free.
+- It is listed only when `shipping_address.province` is exactly `Greater Accra`. So let the customer pick the region from a list; a typed "Accra" will not match.
+- When the address leaves Greater Accra, Medusa takes the choice off the basket. Ask for a delivery choice again before payment. Choosing it for another region is refused with 400.
+- The basket and the order keep only the name, in `shipping_methods[].name`, not the code. The name always contains `paid to the rider`; the shop and the Bridge rely on those words, so they don't change without asking both.
+
 Never write a delivery price or a tax rate into the shop.
 
 ## 5. Payment and order

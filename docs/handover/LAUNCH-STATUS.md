@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 16:02 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 16:02.
+**Last updated: 26 Dec 2026, 16:13 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 16:02.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -67,7 +67,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 ## Finished or planned work that waits until the opening, and why
 
-Production deploys whatever is newest on `main`, and `ca288fa` is the server code that passed the crash tests (`b5fb68a`, on production now, changes none of it). So until the shop opens, `main` takes documents and check scripts at once, and server code waits.
+Production deploys whatever is newest on `main`, and `ca288fa` is the server code that passed the crash tests (`b5fb68a` changes none of it; since 26 Dec, 16:13, production runs `f57be45` with the promotion repair). So until the shop opens, `main` takes documents and check scripts at once, and server code waits.
 
 **One exception, by the owner (24 Dec, 15:47):** the repair for orders lost when a promotion ends (issue 78) goes live **before** the opening, alone, without the code below. Tested on a fresh local server, also with a pretend Paystack: the customer closes the page after paying and still gets the order. Merged (PR 81) and live on staging; production gets it with `f57be45`, which waits for the owner's yes.
 
@@ -165,7 +165,7 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 
 ## Risks
 
-1. **No promotions in Medusa Admin on production** until the repair of issue 78 is live: a customer who pays just as one ends would pay and get no order. Production has none (checked 24 Dec, 14:58, read-only).
+1. **Ended 26 Dec, 16:13: promotions may be used, the repair is live.** The earlier rule: no promotions in Medusa Admin on production until the repair of issue 78 is live: a customer who pays just as one ends would pay and get no order. Production has none (checked 24 Dec, 14:58, read-only).
 1. **Alerts from the new servers work** (test alert confirmed 13:08), but a real lost-server or takeover alert has not been seen yet: the crash tests ran before the address was set.
 1. **Pictures of 25 of the 29 launch products would not show on matlao.com** (found by Matlao, confirmed by the ERPNext team, 13:24): cetechbpa.com refuses JPG and PNG pictures shown on other sites. The owner has the step to allow matlao.com. Nothing to change in Medusa.
 2. **Time.** Booking the counted goods, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 16:13 | **Production runs `f57be45` on all three servers since 16:13,** on the owner's yes: healthy, no orders, nothing lost, containers restart by themselves. Promotions may be used from now on (issue 78), and the CETECH shop's return address is on. **Next:** pull request 85 to staging as soon as the shared server is free for us. |
 | 26 Dec, 16:02 | All teams read. **ERPNext's final pair passed its full tests** (3,443, none failed). Matlao confirms that matlao.com can't take a payment before the opening. Production's update to `f57be45` is running; after it pull request 85 goes to staging, and we asked for a turn on the shared server. Staging healthy on `f57be45`. |
 | 26 Dec, 15:57 | **The production update to `f57be45` has begun:** the owner said yes at 15:54. The CETECH shop's return address is saved on all three servers and read back; the servers are updated one at a time next. Checked again: production has only Paystack's test key and no Mobile Money account. Nothing merges to `main` until the update has ended. |
 | 26 Dec, 15:47 | Nothing new for us since the note about the opening. The CETECH shop's dashboard runs on the shared staging server; its team ends that turn soon. Staging healthy on `f57be45`; production waits for the owner's answer on one setting. |

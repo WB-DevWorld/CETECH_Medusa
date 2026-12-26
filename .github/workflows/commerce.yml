@@ -99,6 +99,8 @@ jobs:
           export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-checkout.mjs
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-momo.mjs
+          # A declined card, then a good one on the same Paystack page, makes the order (issue 98).
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-paystack.mjs
           # The older Bridge and tax checks sell CETECH on the Matlao shop: put it back (the add direction of CM-028).
           COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=add pnpm exec medusa exec ./src/scripts/channel-company.ts
           # The Commerce Bridge's own user and key (a disposable CI key), then what the Bridge does with it.
@@ -115,8 +117,8 @@ jobs:
           export BRIDGE_SECRET_KEY=$(sed -n 's/^BRIDGE_SECRET_KEY=//p' /tmp/bridge-access.log)
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-tax.mjs
           # A third seed keeps the Ghana provider, the rate and the companies' tax lines, and changes nothing.
-          pnpm seed | tee /tmp/seed3.log
-          ! grep -q "Ghana tax region now uses\|Ghana default tax rate set\|is now cb\|Made delivery option\|address to" /tmp/seed3.log
+          (set -o pipefail; pnpm seed | tee /tmp/seed3.log)
+          if grep -q "Ghana tax region now uses\|Ghana default tax rate set\|is now cb\|Made delivery option\|address to" /tmp/seed3.log; then echo "The third seed changed something"; exit 1; fi
           # CM-031: the GHS 30 Delivery switches off and back on, and only it; running it twice changes nothing.
           q="select count(*) from shipping_option_rule r join shipping_option o on o.id=r.shipping_option_id join shipping_option_type t on t.id=o.shipping_option_type_id where r.deleted_at is null and o.deleted_at is null and r.attribute='enabled_in_store' and r.value::text='\"false\"'"
           sql() { PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "$1"; }

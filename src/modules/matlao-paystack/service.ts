@@ -15,12 +15,20 @@ import { CHANNELS, chargeMatches, keyMode, safeCallback, toSubunit, type Paystac
 type Options = { secret_key: string; callback_url?: string; cetech_callback_url?: string; plans_callback_url?: string; disable_retries?: boolean; debug?: boolean }
 type PaystackApi = { requestPaystackAPI(request: { path: string; method: string; body?: unknown }): Promise<{ status: boolean; message?: string; data: any }> }
 
+type Call = { url?: string; timeout?: number }
+type AxiosLike = { defaults: { timeout?: number }; interceptors: { request: { use(change: (call: Call) => Call): unknown } } }
+
+const PAYSTACK_WAIT_MS = 15_000
+const PAYSTACK_REFUND_WAIT_MS = 60_000
+
 /**
  * Paystack for CETECH's shop (M-117). The maintained community provider
  * (medusa-payment-paystack 2.1.1, reviewed 14 Dec 2026) does the Paystack calls,
- * webhooks and refunds. Matlao adds three things it lacks:
+ * webhooks and refunds. Matlao adds five things it lacks:
  * - it records the exact pesewas and currency each session asked for, and a paid
  *   transaction for any other amount or currency is refused, not captured;
+ * - a declined try leaves the payment open, so a later good one on the same page makes the order (CM-061);
+ * - a call that Paystack does not answer ends after 15 seconds (CM-061);
  * - the hosted page offers MoMo and card only;
  * - the shopper returns to the shop they bought from (CM-035), not to Paystack's default: Matlao's
  *   (callback_url) or CETECH's own (cetech_callback_url). A member paying for a Matlao plan (CM-032)
@@ -35,6 +43,12 @@ class MatlaoPaystackService extends PaystackPaymentProcessor {
 
   constructor(cradle: Record<string, unknown>, options: Options) {
     super(cradle, options)
+    // The provider waits for Paystack without an end, and a basket stays locked meanwhile. All tries together get this long.
+    const http = (this as unknown as { paystack: { axiosInstance: AxiosLike } }).paystack.axiosInstance
+    http.defaults.timeout = PAYSTACK_WAIT_MS
+    // A refund is asked once only: the provider repeats it after a cut connection, and Paystack may have made the first one.
+    // It also waits longer, because an answer that is given up on leaves a refund that Medusa does not know.
+    http.interceptors.request.use((call) => call.url === "/refund" ? { ...call, timeout: PAYSTACK_REFUND_WAIT_MS, "axios-retry": { retries: 0 } } : call)
     this.shopCallbackUrls = {
       "matlao-shop": safeCallback(options.callback_url),
       "cetech-shop": safeCallback(options.cetech_callback_url),
@@ -97,6 +111,9 @@ class MatlaoPaystackService extends PaystackPaymentProcessor {
 
   async authorizePayment(input: AuthorizePaymentInput): Promise<AuthorizePaymentOutput> {
     const result = await super.authorizePayment(input)
+    // CM-061: a declined try is not the end, because the shopper can still pay on the same Paystack page.
+    // Medusa never completes a basket whose payment session is in `error`, so that money would have no order.
+    if (result.status === PaymentSessionStatus.ERROR) return { ...result, status: PaymentSessionStatus.PENDING }
     if (result.status !== PaymentSessionStatus.CAPTURED && result.status !== PaymentSessionStatus.AUTHORIZED) return result
     const tx = (result.data?.paystackTxData ?? {}) as Record<string, unknown>
     const check = chargeMatches(input.data as Record<string, unknown>, tx)

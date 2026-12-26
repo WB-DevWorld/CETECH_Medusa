@@ -5,7 +5,7 @@ import type { ClosedDay } from "./delivery-holidays"
 
 /** The rules as a shop reads them in `metadata.cetech_delivery` (issue 285 of cetech-woocommerce-delivery-engine). */
 export type DeliveryTerms = {
-  /** "HH:MM". Same-day: paid before it, it goes today. Next-day: paid by it, it goes tomorrow. */
+  /** "HH:MM". Same-day: paid before it, it goes today. Next-day: paid by it (that whole minute counts), it goes tomorrow. */
   order_by: string
   /** The same hour when the delivery is free for the basket. Only same-day has another one. */
   free_before?: string
@@ -64,8 +64,9 @@ export function dayIfPaid(code: string | null | undefined, terms: DeliveryTerms,
   const { date, time } = clock(now, terms.timezone)
   const shut = new Set(closed.map((d) => d.date))
   const goes = (day: string) => !shut.has(day) && !terms.closed_weekdays.includes(WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()])
-  const hour = `${(free && terms.free_before) || terms.order_by}:00`
-  let day = kind === "same" ? later(date, time < hour ? 0 : 1) : later(date, time <= hour ? 1 : 2)
+  const hour = (free && terms.free_before) || terms.order_by
+  const minute = time.slice(0, 5)
+  let day = kind === "same" ? later(date, minute < hour ? 0 : 1) : later(date, minute <= hour ? 1 : 2)
   for (let tries = 0; tries < 31; tries++, day = later(day, 1)) if (goes(day)) return { day, today: day === date }
   return undefined
 }

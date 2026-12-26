@@ -16,8 +16,8 @@ test("same-day arrives today when paid before 3 pm, or 1 pm when free, else on t
 })
 
 test("next-day arrives tomorrow when paid by 5 pm, else a day later, always on a delivery day", () => {
-  assert.equal(day("next", "2026-12-28T17:00:00"), "2026-12-29", "5 pm sharp still counts, as at the Bridge")
-  assert.equal(day("next", "2026-12-28T17:00:01"), "2026-12-30")
+  assert.equal(day("next", "2026-12-28T17:00:59"), "2026-12-29", "the whole minute 5:00 pm still counts, as at the Bridge")
+  assert.equal(day("next", "2026-12-28T17:01:00"), "2026-12-30")
   assert.equal(day("next", "2026-12-26T20:00:00"), "2026-12-28", "Saturday evening: still Monday")
   assert.equal(day("next", "2026-12-27T16:00:00"), "2026-12-28", "Sunday by 5 pm: Monday")
   assert.equal(day("next", "2026-12-27T18:00:00"), "2026-12-29", "Sunday after 5 pm: Tuesday")

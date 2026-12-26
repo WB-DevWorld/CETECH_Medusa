@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 07:47 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 07:32.
+**Last updated: 26 Dec 2026, 08:02 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 08:02.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 08:02 | All teams read, nothing new for us. PIM 0.37.0 and Bridge 0.31.0 are for staging only; Sunday's production update stays on the earlier, tested versions. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 07:47 | Nothing new. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 07:32 | All teams read, nothing new for us. The ERPNext team is releasing PIM 0.37.0 and Bridge 0.31.0 with everything new off; Bridge 0.31.0 is for after the opening. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 07:17 | Nothing new for us. Matlao's release 4 waits for the owner's yes and comes after 14:00 at the earliest. Staging healthy on `f57be45`; production waits for one setting from the owner. |

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 15:33 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 15:33.
+**Last updated: 26 Dec 2026, 15:47 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 15:33.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 15:47 | Nothing new for us since the note about the opening. The CETECH shop's dashboard runs on the shared staging server; its team ends that turn soon. Staging healthy on `f57be45`; production waits for the owner's answer on one setting. |
 | 26 Dec, 15:33 | **The opening is not on Monday 28 December any more,** by the ERPNext team's note of 15:24 (issue 95): the owner decided that both shops open together with ERPNext's live system, and the new date is not set. We confirmed there that a customer can't pay on production Medusa today, and took Sunday's load test off. ERPNext's final pair (PIM 0.38.0 with Bridge 0.32.0) is on its staging since 15:24. Staging healthy on `f57be45`. |
 | 26 Dec, 15:17 | Nothing new for us. AccessLobby is done on the shared server, ERPNext goes next. Staging healthy on `f57be45`; production waits for the owner's answer on one setting. |
 | 26 Dec, 15:02 | All teams read. ERPNext's final version for the opening was rehearsed clean on a copy of production and goes to staging at about 15:25. Nothing new for us. Staging healthy on `f57be45`; production waits for the owner's answer on one setting. |

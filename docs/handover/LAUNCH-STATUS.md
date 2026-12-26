@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 16:47 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 16:32.
+**Last updated: 26 Dec 2026, 17:02 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 17:02.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 17:02 | All teams read. **The real delivery day before paying is built** (pull request 97, tests passed on a local server, not merged; it comes after 96). On staging a person whose unpaid Mobile Money order ran out can order again. By ERPNext's page the new opening date follows once the guided way of working for staff is on staging and the owner has walked it; our part of it (staff steps in Medusa) comes after 97. Pull request 96 waits for the owner's answer. |
 | 26 Dec, 16:47 | Staging healthy on `de0a770`. **New work begun:** the owner wants customers to see a real delivery day before they pay. Both shops read the hours and days for each choice in one agreed form (Delivery Engine issue 285); Medusa's part is being looked at now. Pull request 96 waits for the owner's answer. |
 | 26 Dec, 16:43 | **Staging runs `de0a770` since 16:40,** with the limits on manual Mobile Money orders (pull request 85). Tried there: 11 pieces of one product refused, 10 accepted, a second unpaid order of the same person refused. **Pull request 96** (delivery words, holiday list, Mobile Money requests take turns) has passed its tests; the owner is asked for its merge. 20.8 GB free on the shared server, which is AccessLobby's now. |
 | 26 Dec, 16:32 | **Pull request 85 is merged** (`de0a770`, limits on orders paid by manual Mobile Money), on the owner's yes; GitHub tests it once more and then it goes to staging. CETECH Ghana is a second seller in the CETECH shop on production since 16:18. ERPNext's first hourly round with its final pair sent nothing and was refused nothing. All teams read. |

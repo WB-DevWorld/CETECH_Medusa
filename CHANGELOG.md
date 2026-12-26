@@ -12,6 +12,7 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 ### Fixed
 - A shopper whose first try is declined, and who then pays on the same Paystack page, gets their order ([#98](https://github.com/WB-DevWorld/CETECH_Medusa/issues/98)). Before, Medusa took the money and made no order.
 - When Paystack does not answer, Medusa stops waiting after 15 seconds; before, there was no limit and the basket stayed locked meanwhile.
+- A refund is sent to Paystack once only. Before, a broken connection could send it up to four times.
 - A basket that was paid while its promotion ended still becomes an order ([#81](https://github.com/WB-DevWorld/CETECH_Medusa/pull/81)).
 
 ## On production since 24 Dec, 13:04 (documents and checks only)

@@ -16,6 +16,7 @@ const check = (cond, msg) => { if (!cond) throw new Error("FAILED: " + msg); con
 // ---- The pretend Paystack ----
 const txs = new Map()
 let silent = false
+let refunds = 0
 const paystack = createServer(async (req, res) => {
   const answer = (code, data) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify({ status: code < 400, message: "ok", data, meta: { pageCount: 1 } })) }
   const path = req.url.split("?")[0]
@@ -30,6 +31,7 @@ const paystack = createServer(async (req, res) => {
   }
   if (path.startsWith("/transaction/verify/")) { const tx = txs.get(path.split("/").pop()); return answer(tx ? 200 : 404, tx) }
   if (/^\/transaction\/\d+$/.test(path)) return answer(200, [...txs.values()].find((t) => String(t.id) === path.split("/").pop()))
+  if (path === "/refund") { refunds++; return req.socket.destroy() } // the connection breaks after the refund reached Paystack
   answer(200, [])
 })
 await new Promise((resolve, reject) => paystack.once("error", reject).listen(9922, "127.0.0.1", resolve))
@@ -86,6 +88,12 @@ try {
     const { order } = await must(`/admin/orders/${r.body.order.id}?fields=id,payment_status`, { token })
     check(order.payment_status === "captured", "the order is paid")
   }
+
+  // A refund whose answer is lost is asked once: Paystack may have made it, and a second one is real money.
+  const { orders: [last] } = await must("/admin/orders?limit=1&order=-created_at&fields=id,payment_collections.payments.id", { token })
+  const refund = await call(`/admin/payments/${last.payment_collections[0].payments[0].id}/refund`, { method: "POST", token, body: { amount: 10 } })
+  await new Promise((r) => setTimeout(r, 2000))
+  check(refund.status !== 200 && refunds === 1, `a refund whose answer is lost: asked ${refunds} time, staff see an error (${refund.status})`)
 
   // The shopper never comes back: only Paystack's message says that the second try worked.
   const away = await atPaystack()

@@ -36,3 +36,9 @@ test("lists, single products and variants, with what is inside them; Medusa's ow
   assert.equal(forShop(null, ["sc_a"]), null)
   assert.deepEqual(forShop({ type: "not_found" }, []), { type: "not_found" })
 })
+
+test("a delivery wish may be one word for every shop, or one for each", () => {
+  const wish = { cetech_delivery_wish: "pick_up_only" }
+  assert.equal(ownPart(wish, ["sc_a"]), wish)
+  assert.deepEqual(ownPart({ cetech_delivery_wish: { sc_a: "ask_first", sc_b: "not_delivered" } }, ["sc_a"]), { cetech_delivery_wish: { sc_a: "ask_first" } })
+})

@@ -5,8 +5,8 @@
 
 const SELLERS_KEY = "cetech_sellers"
 
-/** `{sales channel id: what that shop has}`, written by the Commerce Bridge. */
-export const BY_SHOP = ["cetech_words_by_channel", "cetech_media_by_channel", SELLERS_KEY] as const
+/** `{sales channel id: what that shop has}`, written by the Commerce Bridge. A delivery wish may also be one word for every shop. */
+export const BY_SHOP = ["cetech_words_by_channel", "cetech_media_by_channel", "cetech_delivery_wish", SELLERS_KEY] as const
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v)
 

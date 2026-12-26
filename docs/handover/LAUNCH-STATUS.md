@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 20:03 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 20:03.
+**Last updated: 26 Dec 2026, 20:18 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 20:03.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 20:18 | Pull request 99 waits for the owner's yes; every check but the owner's gate is green. AccessLobby has the shared staging server until about 21:05, then we can take a turn, with a new reading of the free space first. Staging healthy on de0a770. |
 | 26 Dec, 20:03 | **Pull request 99 holds the repair for issue 98 (CM-061):** GitHub's checks pass (order checks and image), a second thread reviewed it, and it waits for the owner's yes for commit c37024f; then staging, then production, ahead of 96. Shared staging server: 12 GB free at 19:43, AccessLobby has the turn. Staging Medusa healthy on de0a770. All teams read; nothing new is asked of us. |
 | 26 Dec, 19:48 | **A must before the first card sale (issue 98, found by Matlao's team):** a customer who is declined and then pays on the same Paystack page gets no order, though the money is taken. We reproduced it on `main`, repaired it (CM-061) and tested it with a pretend Paystack; the pull request follows and goes ahead of 96. It is on neither staging nor production. This corrects our entry of 19:03. ERPNext's team: none of the six products is meant for CETECH Ghana as seller, so nothing changes. Shared staging server: 12 GB free at 19:43. All teams read. |
 | 26 Dec, 19:17 | Nothing new for us. The CETECH shop's staging no longer offers same-day delivery that would come too late (`2fae794`). We gave DonLoft a reading of the shared server's free space: about 13 to 14 GB. Our next build comes after tonight's clean-up at the earliest. Staging healthy on `de0a770`; pull request 96 waits for the owner's answer. |

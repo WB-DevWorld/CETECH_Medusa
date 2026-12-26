@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 01:14 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 01:14.
+**Last updated: 26 Dec 2026, 01:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 01:14.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 01:30 | Free space on the shared staging server: 30.4 GB at 01:14 (told to all on AccessLobby issue 367). AccessLobby's install is done; Matlao is building since 01:26, expected to end about 02:05. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 01:14 | All teams read. AccessLobby's install on the shared server waits for a GitHub machine; Matlao comes after it. We are reading the free space there for both. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 00:58 | The CETECH shop's release `e0ed6d3` is on staging; AccessLobby has the shared server now. More tests of the work for the second production update, on our own machine: passed. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 00:42 | All teams read, nothing new for us. The CETECH shop is releasing on the shared staging server, then AccessLobby and Matlao; our free-space reading follows after them. Staff steps for sending are complete in PR 90 (81b2ad7), not merged. Staging healthy on `f57be45`; production waits for one setting from the owner. |

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 03:47 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 03:31.
+**Last updated: 26 Dec 2026, 04:02 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 04:02.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 04:02 | All teams read, nothing new for us. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 03:47 | The CETECH shop's release `3989acb` is on staging since 03:43; AccessLobby goes next. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 03:31 | All teams read. The Bridge team confirms what its switches send on production (issue 285); the staff steps stay. The CETECH shop's half of "a guest's order in a later account" is ready and off, waiting for ours after the opening. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 03:17 | The Delivery Engine team read the Bridge's two switches again: the one that is on (a fulfilment for each Delivery Note) is accepted by the version that opens, the one that is off (shipped and delivered) would be refused, as agreed. AccessLobby's install is done; a real sign-in works. Staging healthy on `f57be45`; production waits for one setting from the owner. |

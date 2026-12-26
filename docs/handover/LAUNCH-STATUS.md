@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 25 Dec 2026, 23:52 Ghana time (UTC).** Other teams' repositories last read, branches included: 25 Dec, 23:32.
+**Last updated: 26 Dec 2026, 00:08 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 00:08.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 00:08 | Issue 285 closed for the staff steps: if orders must be packed in Medusa while the Bridge does not read them, the ERPNext side makes the Sales Order and Delivery Note by hand at once, so that stock stays right. All four teams recommend that no customer pays before the Bridge reads orders on production; the owner decides. Our next turn on staging: a free-space reading for Matlao at about 01:30. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 25 Dec, 23:52 | Returns (issue 92): the ERPNext team confirms that for a CETECH order staff only refund in Medusa and record no return there; ERPNext takes the goods back. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 25 Dec, 23:36 | The staff guide with the agreed sending steps and the advice on issue 93 is in PR 90 (29ac4a8), not merged. Nothing new from the other teams since 23:31. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 25 Dec, 23:32 | Staff steps for sending agreed with the other teams (issue 285): for orders that ERPNext has, staff submit the Sales Order and the Delivery Note in ERPNext, the Bridge makes the fulfilment in Medusa, and staff only mark it shipped, delivered or picked up there. New condition for the opening, to be decided by the owner: the Bridge reads orders from production Medusa (off today) before the first customer pays. Issue 93: the unpaid order also keeps its pieces off sale until staff cancel it. Staging healthy on `f57be45`; production waits for one setting from the owner. |

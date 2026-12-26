@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { CHANNELS, COMPANIES } from "../src/scripts/ghana.ts"
-import { channelIdsFor, withCompany } from "../src/scripts/channels.ts"
+import { CHANNELS, COMPANIES, DELIVERY_SERVICES } from "../src/scripts/ghana.ts"
+import { channelIdsFor, newerDescription, withCompany } from "../src/scripts/channels.ts"
 
 const setting = { matlao: ["cetech", "cb"], nextjs: ["cetech"] }
 
@@ -66,4 +66,18 @@ test("a renamed company's delivery option codes follow, and nobody else's", asyn
   assert.equal(renamedOptionCode("cb-pickup", "consolidated", "cb"), "cb-pickup")
   assert.equal(renamedOptionCode("cetech-delivery", "consolidated", "cb"), "cetech-delivery")
   assert.equal(renamedOptionCode("consolidatedx-delivery", "consolidated", "cb"), "consolidatedx-delivery")
+})
+
+test("delivery words promise no Sunday, and an earlier description is never today's (CM-047)", () => {
+  for (const service of DELIVERY_SERVICES.filter((s) => s.code !== "delivery-station")) {
+    assert.match(service.description, /We deliver Monday to Saturday\./, service.code)
+    assert.ok(service.earlier.length > 0, service.code)
+  }
+  for (const service of DELIVERY_SERVICES) assert.ok(!(service.earlier as readonly string[]).includes(service.description), service.code)
+})
+
+test("only our own earlier words are replaced on a delivery choice; staff's words stay (CM-047)", () => {
+  const [service] = DELIVERY_SERVICES
+  assert.equal(newerDescription(service, service.earlier[0]), service.description)
+  for (const kept of [service.description, "Typed by staff", "", null, undefined]) assert.equal(newerDescription(service, kept), undefined)
 })

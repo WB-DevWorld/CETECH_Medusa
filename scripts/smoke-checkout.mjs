@@ -50,11 +50,21 @@ await call(`/admin/inventory-items/${inventoryItemId}/location-levels`, { method
 
 // Matlao sends the goods' owner and source on each line (CM-025); they must reach the order.
 const owner = { owner: "kingsales", owner_name: "KingSales", matlao_source: "cetech" }
+// CM-048: a public holiday without deliveries, five to six days from now (not on a Sunday).
+const ahead = (days) => new Date(Date.now() + days * 864e5)
+const holiday = { date: (ahead(5).getUTCDay() === 0 ? ahead(6) : ahead(5)).toISOString().slice(0, 10), name: "Smoke test holiday" }
+// It is taken away again at once, also when a check fails, so a shop on this server never shows it for long.
+const setHoliday = (deliveries) => call("/admin/delivery-holidays", { method: "POST", token, body: { company: "cb", ...holiday, deliveries } })
+const removeHoliday = () => call(`/admin/delivery-holidays?company=cb&date=${holiday.date}`, { method: "DELETE", token })
+const closedOf = (choice) => JSON.stringify(choice?.metadata?.cetech_delivery?.closed)
 let { cart } = await call("/store/carts", { method: "POST", store: true, body: { region_id: region.id, sales_channel_id: channel.id } })
 ;({ cart } = await call(`/store/carts/${cart.id}/line-items`, { method: "POST", store: true, body: { variant_id: variant.id, quantity: 3, metadata: owner } }))
 ;({ cart } = await call(`/store/carts/${cart.id}`, { method: "POST", store: true, body: { email: "smoke@example.test", shipping_address: { first_name: "Smoke", last_name: "Test", address_1: "1 Test Road", city: "Accra", country_code: "gh", phone: "0200000000" } } }))
 check(Number(cart.total) === 300, `basket total GHS ${cart.total} (tax-inclusive 3 x 100)`)
-const { shipping_options } = await call(`/store/shipping-options?cart_id=${cart.id}`, { store: true })
+await removeHoliday()
+await setHoliday(null)
+let shipping_options
+try { ({ shipping_options } = await call(`/store/shipping-options?cart_id=${cart.id}`, { store: true })) } finally { await removeHoliday() }
 const names = shipping_options.map((o) => `${o.name} ${o.amount}`)
 check(shipping_options.length >= 2, `delivery and pickup offered before payment: ${names.join(", ")}`)
 check(!shipping_options.some((o) => /CETECH/.test(o.name)), "no CETECH delivery or pickup in the Matlao shop")
@@ -72,6 +82,12 @@ check(station?.amount === 30, `bus station delivery offered at GHS 30: ${names.j
 check(!shipping_options.some((o) => /^Greater Accra delivery from/.test(o.name)), "no GHS 25 Greater Accra option (withdrawn by the owner, 23 Dec)")
 check(accra?.amount === 50, `next-day delivery offered at GHS 50: ${names.join(", ")}`)
 check(shipping_options.find((o) => /^Same-day delivery in Greater Accra from Consolidated/.test(o.name))?.amount === 80, `same-day delivery offered at GHS 80: ${names.join(", ")}`)
+check(closedOf(accra) === JSON.stringify([holiday]), `a holiday nobody has chosen for yet is closed on next-day delivery: ${closedOf(accra)}`)
+check(closedOf(station) === undefined && closedOf(pickup) === undefined, "bus and pickup promise no day, so they carry no closed days")
+await setHoliday(true)
+let openAgain
+try { openAgain = (await call(`/store/shipping-options?cart_id=${cart.id}`, { store: true })).shipping_options.find((o) => o.id === accra.id) } finally { await removeHoliday() }
+check(closedOf(openAgain) === "[]", `with deliveries that day the list is empty: ${closedOf(openAgain)}`)
 ;({ cart } = await call(`/store/carts/${cart.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: pickup.id } }))
 check(Number(cart.shipping_total) === 0 && Number(cart.total) === 300 && cart.shipping_methods.length === 1, `switched to pickup: one shipping method, shipping GHS ${cart.shipping_total}, total GHS ${cart.total}`)
 const { payment_collection } = await call("/store/payment-collections", { method: "POST", store: true, body: { cart_id: cart.id } })
@@ -129,12 +145,17 @@ await call(`/admin/inventory-items/${lateInv.inventory_items[0].inventory_item_i
 let { cart: third } = await call("/store/carts", { method: "POST", store: true, body: { region_id: region.id, sales_channel_id: channel.id } })
 ;({ cart: third } = await call(`/store/carts/${third.id}/line-items`, { method: "POST", store: true, body: { variant_id: late.variants[0].id, quantity: 1 } }))
 ;({ cart: third } = await call(`/store/carts/${third.id}`, { method: "POST", store: true, body: { email: "smoke@example.test", shipping_address: { first_name: "Smoke", last_name: "Test", address_1: "1 Test Road", city: "Accra", country_code: "gh", phone: "0200000000" } } }))
-;({ cart: third } = await call(`/store/carts/${third.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: pickup.id } }))
+;({ cart: third } = await call(`/store/carts/${third.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: accra.id } }))
 const { payment_collection: thirdPc } = await call("/store/payment-collections", { method: "POST", store: true, body: { cart_id: third.id } })
 await call(`/store/payment-collections/${thirdPc.id}/payment-sessions`, { method: "POST", store: true, body: { provider_id: "pp_system_default" } })
 await call(`/admin/products/${late.id}`, { method: "POST", token, body: { sales_channels: [] } })
-const lateDone = await call(`/store/carts/${third.id}/complete`, { method: "POST", store: true })
+await setHoliday(false)
+let lateDone
+try { lateDone = await call(`/store/carts/${third.id}/complete`, { method: "POST", store: true }) } finally { await removeHoliday() }
 check(lateDone.type === "order", `a basket whose product left the shop after payment still becomes order ${lateDone.order?.display_id}`)
+// CM-048: the order keeps the closed days it was made with, also after the list changes.
+const { order: promised } = await call(`/admin/orders/${lateDone.order.id}?fields=id,*shipping_methods`, { token })
+check(closedOf(promised.shipping_methods[0]) === JSON.stringify([holiday]), `the order keeps its closed days: ${closedOf(promised.shipping_methods[0])}`)
 let flagged = null
 for (let i = 0; i < 20 && !flagged; i++) {
   const { order } = await call(`/admin/orders/${lateDone.order.id}?fields=id,metadata`, { token })

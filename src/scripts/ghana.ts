@@ -56,20 +56,25 @@ export const SHOP = {
  * Delivery; staff confirm the address and arrange the trip, as they do today.
  * `freeFrom`: the option costs nothing when the basket's item total (tax-inclusive) is at least
  * this many cedis (Medusa price rule on `item_total`).
+ * `earlier`: descriptions we wrote before. When you change a description, move the old one here and
+ * run src/scripts/delivery-words.ts on each server: it replaces only these.
+ * "No deliveries on Friday 1 January." is for the 2027 holiday only: take it out after that day (issue 52).
  * The plain GHS 30 Delivery stays as it is (CM-007) until the Matlao shop moves to these.
  */
 export const DELIVERY_SERVICES = [
   {
     code: "delivery-next-day",
     optionName: "Next-day delivery in Greater Accra",
-    description: "Inside Greater Accra, delivered the next working day for orders placed by 5:00 pm. Orders after 5:00 pm go a day later. Free on orders of GHS 10,000 or more.",
+    description: "Inside Greater Accra, delivered the next working day for orders paid by 5:00 pm. Orders paid after 5:00 pm go one working day later; on a Saturday they still arrive on Monday. We deliver Monday to Saturday. No deliveries on Friday 1 January. Free on orders of GHS 10,000 or more.",
+    earlier: ["Inside Greater Accra, delivered the next working day for orders placed by 5:00 pm. Orders after 5:00 pm go a day later. Free on orders of GHS 10,000 or more."],
     price: 50,
     freeFrom: 10000,
   },
   {
     code: "delivery-same-day",
     optionName: "Same-day delivery in Greater Accra",
-    description: "Inside Greater Accra, delivered today for orders paid before 3:00 pm; later orders go the next working day. Free on orders of GHS 10,000 or more paid before 1:00 pm; a free order paid later goes the next working day.",
+    description: "Inside Greater Accra, delivered today for orders paid before 3:00 pm from Monday to Saturday; later orders go the next working day, and so do orders paid on a Sunday. We deliver Monday to Saturday. No deliveries on Friday 1 January. Free on orders of GHS 10,000 or more paid before 1:00 pm; a free order paid later goes the next working day.",
+    earlier: ["Inside Greater Accra, delivered today for orders paid before 3:00 pm; later orders go the next working day. Free on orders of GHS 10,000 or more paid before 1:00 pm; a free order paid later goes the next working day."],
     price: 80,
     freeFrom: 10000,
   },
@@ -77,6 +82,7 @@ export const DELIVERY_SERVICES = [
     code: "delivery-station",
     optionName: "Outside Greater Accra, by bus",
     description: "GHS 30 takes it to the Accra station you choose (one that sends goods to your area). The station calls you with its fare to you, which you pay them. If you don't agree with the station, we refund you and take the goods back to our warehouse.",
+    earlier: [],
     price: 30,
     freeFrom: null,
   },

@@ -1,7 +1,7 @@
 // End-to-end check of manual Mobile Money (CM-033) on a NON-production server: an order paid by
 // MoMo is placed with its stock held; the waiting screen's facts; the one extension; proof
 // (transaction ID and screenshot) refused when wrong, accepted when right; a reused transaction
-// ID refused; the limits on unpaid orders (CM-045); staff see it, open the screenshot and confirm it (the payment is captured); an
+// ID refused; the limits on unpaid orders (CM-045); two requests at the same moment (CM-056); staff see it, open the screenshot and confirm it (the payment is captured); an
 // order whose hold runs out is cancelled by the job and its stock freed. Needs psql and
 // DATABASE_URL to move a hold's clock. Usage as smoke-checkout.mjs.
 import { execFileSync } from "node:child_process"
@@ -166,6 +166,42 @@ check(status === "confirmed", `captured on the order itself: the shop shows conf
 const { order: kept } = await call(`/admin/orders/${third.id}?fields=id,status`, { token })
 check(kept.status !== "canceled", "and the job does not cancel it")
 await call(`/admin/orders/${third.id}/cancel`, { method: "POST", token }).catch(() => {})
+
+// Two requests at the same moment (CM-056): one transaction ID is taken for one order only, and one
+// payment gets one decision. Several rounds, so that timing differs.
+const answer = (request) => request.then(() => 200, (e) => e.status)
+for (let round = 1; round <= 3; round++) {
+  const people = [1, 2].map((n) => ({ email: `momo-smoke-${round}${n}@example.test`, phone: `02000001${round}${n}` }))
+  const orders = [await momoOrder(1, people[0]), await momoOrder(1, people[1])]
+  const id = `SAME${Date.now()}`
+  const sent = await Promise.all(orders.map((o, i) => answer(call(`/store/momo/${o.id}/proof`, { method: "POST", store: true, body: { email: people[i].email, transaction_id: id, screenshot: png } }))))
+  check([...sent].sort().join() === "200,409", `round ${round}: one transaction ID sent for two orders at once is taken for one (${sent})`)
+  const taken = orders[sent.indexOf(200)]
+  const record = sql(`select id from momo_payment where order_id = '${taken.id}'`)
+  const decided = await Promise.all(["confirm", "reject"].map((what) => answer(call(`/admin/momo/${record}/${what}`, { method: "POST", token, body: { reason: "Smoke test" } }))))
+  check([...decided].sort().join() === "200,409", `round ${round}: confirmed and rejected at once, one counts (${decided})`)
+  const { order: after } = await call(`/admin/orders/${taken.id}?fields=id,status,payment_collections.payments.captured_at`, { token })
+  const captured = !!after.payment_collections[0].payments[0].captured_at
+  check(decided[0] === 200 ? captured && after.status !== "canceled" : !captured && after.status === "canceled", `round ${round}: and the order agrees (${after.status}, ${captured ? "paid" : "not paid"})`)
+  for (const o of orders) await call(`/admin/orders/${o.id}/cancel`, { method: "POST", token }).catch(() => {})
+}
+
+// Medusa's own Capture button takes its turn too.
+for (const [round, wait] of [0, 60, 120].entries()) {
+  const who = { email: `momo-smoke-own-${round}@example.test`, phone: `020000020${round}` }
+  const own = await momoOrder(1, who)
+  await call(`/store/momo/${own.id}/proof`, { method: "POST", store: true, body: { email: who.email, transaction_id: `OWN${Date.now()}`, screenshot: png } })
+  const record = sql(`select id from momo_payment where order_id = '${own.id}'`)
+  const { order: before } = await call(`/admin/orders/${own.id}?fields=id,payment_collections.payments.id`, { token })
+  const both = await Promise.all([
+    answer(call(`/admin/momo/${record}/reject`, { method: "POST", token, body: { reason: "Smoke test" } })),
+    new Promise((r) => setTimeout(r, wait)).then(() => answer(call(`/admin/payments/${before.payment_collections[0].payments[0].id}/capture`, { method: "POST", token, body: {} }))),
+  ])
+  const { order: after } = await call(`/admin/orders/${own.id}?fields=id,status,payment_collections.payments.captured_at`, { token })
+  const captured = !!after.payment_collections[0].payments[0].captured_at
+  check(both.filter((code) => code === 200).length === 1 && captured === (after.status !== "canceled"), `rejected, and captured on the order ${wait} ms later: one counts (${both}, ${after.status}, ${captured ? "paid" : "not paid"})`)
+  await call(`/admin/orders/${own.id}/cancel`, { method: "POST", token }).catch(() => {})
+}
 
 await call(`/admin/orders/${order.id}/cancel`, { method: "POST", token }).catch(() => {})
 await call(`/admin/products/${product.id}`, { method: "DELETE", token })

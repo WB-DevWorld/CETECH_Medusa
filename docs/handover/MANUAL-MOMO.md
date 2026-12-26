@@ -51,7 +51,7 @@ Still needed: map `pp_momo_momo` to an ERPNext Mode of Payment (for example "MoM
 
 ## Checks
 
-`test/momo.test.ts` covers the rules. `scripts/smoke-momo.mjs` runs in CI: checkout, hold, extension, proof refused and accepted, reused ID refused, staff screenshot and confirm, the limits on unpaid orders, the job's expiry, and stock freed.
+`test/momo.test.ts` covers the rules. `scripts/smoke-momo.mjs` runs in CI: checkout, hold, extension, proof refused and accepted, reused ID refused, staff screenshot and confirm, the limits on unpaid orders, two requests at the same moment (CM-056), the job's expiry, and stock freed.
 
 ## Checking hours and the promise
 

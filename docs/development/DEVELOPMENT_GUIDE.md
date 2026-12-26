@@ -111,6 +111,7 @@ Locally: `pnpm exec medusa exec ./src/scripts/<name>.ts`. On a server, in the `m
 | [channel-company.ts](../../src/scripts/channel-company.ts) | Which company a shop sells |
 | [set-location-erpnext.ts](../../src/scripts/set-location-erpnext.ts) | A location's real ERPNext names |
 | [flat-delivery.ts](../../src/scripts/flat-delivery.ts) | The old GHS 30 delivery, off or on |
+| [delivery-words.ts](../../src/scripts/delivery-words.ts) | New descriptions on delivery choices that already exist |
 | [matlao-plans.ts](../../src/scripts/matlao-plans.ts) | Matlao's plans as products |
 | [bridge-access.ts](../../src/scripts/bridge-access.ts) | The Bridge's user and key |
 | [launch-readiness.ts](../../src/scripts/launch-readiness.ts) | READY or NOT READY. Reads only |

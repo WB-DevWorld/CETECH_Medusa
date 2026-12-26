@@ -14,7 +14,7 @@ Each order also becomes a draft Sales Order in ERPNext within about an hour. The
 
 ## 2. Packing and sending
 
-Agreed on 25 Dec with the ERPNext and Bridge team and the Delivery Engine team ([issue 285](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285#issuecomment-8079101663)). Read in the code of both sides, not tried on production yet.
+Agreed on 25 Dec with the ERPNext and Bridge team and the Delivery Engine team ([issue 285](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285#issuecomment-8079101663), and [way B](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285#issuecomment-8079495864)). Read in the code of both sides, not tried on production yet.
 
 **First see which way applies. Never use both ways for one order.**
 
@@ -22,7 +22,7 @@ Agreed on 25 Dec with the ERPNext and Bridge team and the Delivery Engine team (
 |---|---|
 | Medusa already shows a fulfilment on the order | It is packed. Do not make another one; only mark it (way A, step 4) |
 | The shop's order number is in ERPNext | Way A |
-| It is not in ERPNext | Wait or ask. Way B only when the ERPNext team has said that reading orders is off |
+| It is not in ERPNext | Ask the ERPNext team. Way B only when they say that reading orders is off, or that the order was placed before reading was switched on: such an order does not come to ERPNext by itself later |
 
 In both ways, first open the order in Medusa. Check that the payment says **Captured**, then the items, the delivery choice, the name, phone and address.
 
@@ -33,13 +33,13 @@ In both ways, first open the order in Medusa. Check that the payment says **Capt
 3. **ERPNext:** submit the Delivery Note when the goods leave. For a pickup: when they are packed and set aside for the customer. The Bridge then makes the fulfilment in Medusa, normally within minutes.
 4. **Medusa Admin:** on that fulfilment, **Mark as shipped**, and **Mark as delivered** when it arrives. For a pickup: **Mark as picked up** when the customer has it.
 
-### Way B: only when the ERPNext team has said that reading orders is off
+### Way B: only when the ERPNext team has said so
 
 1. **Medusa Admin:** under **Unfulfilled Items**, choose **Fulfill items**, pick the Consolidated Businesses store, and **Create Fulfillment**.
 2. Mark it as in way A, step 4.
-3. Give the order numbers to the ERPNext team **the same day**. ERPNext does not know yet that these pieces are gone.
+3. Give the order number to the ERPNext team **as soon as the order is packed**, not at the end of the day. They make its Sales Order and Delivery Note by hand. Until then ERPNext still counts the pieces, and its next stock figure can put them back on sale. That Delivery Note makes no second fulfilment in Medusa.
 
-If an order was packed in Medusa and a Delivery Note was made as well, add nothing more in Medusa and tell the ERPNext team the order number.
+If an order that ERPNext had read by itself was packed in Medusa and also got a Delivery Note, add nothing more in Medusa and tell the ERPNext team the order number.
 
 ### Know this first
 

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 01:47 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 01:31.
+**Last updated: 26 Dec 2026, 02:02 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 02:02.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 02:02 | All teams read. The storefront and Bridge teams found that an order can be booked in the wrong company when one company sells goods that another holds and signed messages are on (Bridge issue 143). Both switches are off on production by the Bridge team, and we keep our address for those messages empty there on Monday. A call to put a guest's order into a later account is built and tested on our own machine, for after the opening (issue 89). Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 01:47 | Matlao's release `eada998` is on staging since 01:40. A new piece for after the opening: a stock number for each company on the order line (PR 94, draft, after PR 54). The CETECH shop asks for a way to put a guest's order into the account they make later (issue 89); we are looking at it. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 01:31 | All teams read. The owner asked at 01:21 that one product's whole life is proven, from a request to its delivery: Medusa's part has its own thread, and nothing of it changes the opening's version. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 01:30 | Free space on the shared staging server: 30.4 GB at 01:14 (told to all on AccessLobby issue 367). AccessLobby's install is done; Matlao is building since 01:26, expected to end about 02:05. Staging healthy on `f57be45`; production waits for one setting from the owner. |

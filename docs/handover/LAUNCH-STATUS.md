@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 16:18 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 16:02.
+**Last updated: 26 Dec 2026, 16:32 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 16:32.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 16:32 | **Pull request 85 is merged** (`de0a770`, limits on orders paid by manual Mobile Money), on the owner's yes; GitHub tests it once more and then it goes to staging. CETECH Ghana is a second seller in the CETECH shop on production since 16:18. ERPNext's first hourly round with its final pair sent nothing and was refused nothing. All teams read. |
 | 26 Dec, 16:18 | **The owner's rule that buying is never tied to hours or holidays: checked, and our code keeps it.** Nothing refuses an order or a payment because of the time. The ERPNext team's three questions on cut-off times and closed days are answered on the Delivery Engine's issue 285. Pull request 85 waits for our turn on the shared staging server. |
 | 26 Dec, 16:13 | **Production runs `f57be45` on all three servers since 16:13,** on the owner's yes: healthy, no orders, nothing lost, containers restart by themselves. Promotions may be used from now on (issue 78), and the CETECH shop's return address is on. **Next:** pull request 85 to staging as soon as the shared server is free for us. |
 | 26 Dec, 16:02 | All teams read. **ERPNext's final pair passed its full tests** (3,443, none failed). Matlao confirms that matlao.com can't take a payment before the opening. Production's update to `f57be45` is running; after it pull request 85 goes to staging, and we asked for a turn on the shared server. Staging healthy on `f57be45`. |

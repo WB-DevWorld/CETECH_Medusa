@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 21:48 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 21:34.
+**Last updated: 26 Dec 2026, 22:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 21:34.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -10,7 +10,7 @@ Status words: planned, built, merged, deployed, tested, accepted, production-rea
 
 | Part | State | What decides it |
 |---|---|---|
-| **Shop goods, paid with Paystack** | **Not ready.** Medusa's part is on production: `f57be45` (Medusa 2.24.3) on all three new servers since 26 Dec, 16:13, the crash-tested `ca288fa` plus the promotion repair, still on a Paystack test key and with no published products | The launch goods with prices and counted stock; Matlao's release; a practice order; the live key; the owner's GO |
+| **Shop goods, paid with Paystack** | **Not ready.** Medusa's part is on production: `80c54d5` (Medusa 2.24.3) on all three new servers since 26 Dec, 21:57, the crash-tested `ca288fa` plus the promotion repair, the three Paystack repairs of pull request 99 and the Mobile Money limits, still on a Paystack test key and with no published products | The launch goods with prices and counted stock; Matlao's release; a practice order; the live key; the owner's GO |
 | **Manual MoMo** | **Not ready.** Medusa's part merged, switched off | Matlao's part on staging; a test on staging; ERPNext's update |
 | **Matlao's plans through Medusa** | **Not ready.** Medusa's part merged, switched off | The plan set-up on staging and production; a test on staging |
 
@@ -57,7 +57,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 ## Next steps, in order
 
-**Changed on 26 December: neither shop opens on Monday 28 December.** By the ERPNext team's note of 15:24 (issue 95) the owner decided that both open together with ERPNext's live system. The new date is not set; that team's own estimate is Tuesday 29 December at the earliest. Sunday's load test is off, and no products go to production on Sunday. **The shortest way to the first sale (the owner, 26 December, 18:36, as the CETECH shop's team reports it: selling comes first, nothing optional holds it up):** one repair must be on production before the live Paystack key: a shopper who is declined and then pays on the same Paystack page gets no order today (issue 98, CM-061; built and tested on our machine, waiting for its pull request, the owner's yes and staging). After it, left are products from the Bridge, the check of shared stock, a practice order in each shop, and the live key. Manual Mobile Money needs pull request 96 on production first; 97 and the staff pages hold nothing up. Every line below that names Monday or Sunday is the earlier plan; its order stays, its days don't. Before that: the opening day was Monday 28 December (the owner, 24 Dec, 17:21), for the Matlao shop and CETECH's own shop (17:22). Proposed to all teams in issue 52: costs and product approvals by Saturday; ERPNext's last update and the products on Sunday; one practice order on Monday morning, then the live key and the opening, each on the owner's word. We suggest one practice order in each shop.
+**Changed on 26 December: neither shop opens on Monday 28 December.** By the ERPNext team's note of 15:24 (issue 95) the owner decided that both open together with ERPNext's live system. The new date is not set; that team's own estimate is Tuesday 29 December at the earliest. Sunday's load test is off, and no products go to production on Sunday. **The shortest way to the first sale (the owner, 26 December, 18:36, as the CETECH shop's team reports it: selling comes first, nothing optional holds it up):** the repair that had to come before the live Paystack key (issue 98) is on production since 26 December, 21:57. Left are products from the Bridge, the check of shared stock, a practice order in each shop, and the live key. Manual Mobile Money needs pull request 96 on production first; 97 and the staff pages hold nothing up. Every line below that names Monday or Sunday is the earlier plan; its order stays, its days don't. Before that: the opening day was Monday 28 December (the owner, 24 Dec, 17:21), for the Matlao shop and CETECH's own shop (17:22). Proposed to all teams in issue 52: costs and product approvals by Saturday; ERPNext's last update and the products on Sunday; one practice order on Monday morning, then the live key and the opening, each on the owner's word. We suggest one practice order in each shop.
 
 1. ~~ERPNext's production update (PIM 0.30.0, Bridge 0.23.0)~~ done 24 Dec, 10:44. ~~Matlao's release (`27e41a1`)~~ done 24 Dec, 13:23, shop closed and payments off.
 2. We confirm the plan company's names on production and check the delivery prices from outside.
@@ -67,7 +67,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 ## Finished or planned work that waits until the opening, and why
 
-Production deploys whatever is newest on `main`, and `ca288fa` is the server code that passed the crash tests (`b5fb68a` changes none of it; since 26 Dec, 16:13, production runs `f57be45` with the promotion repair). So until the shop opens, `main` takes documents and check scripts at once, and server code waits.
+Production deploys whatever is newest on `main`, and `ca288fa` is the server code that passed the crash tests (`b5fb68a` changes none of it; since 26 Dec, 21:57, production runs `80c54d5` with the promotion and Paystack repairs). So until the shop opens, `main` takes documents and check scripts at once, and server code waits.
 
 **One exception, by the owner (24 Dec, 15:47):** the repair for orders lost when a promotion ends (issue 78) goes live **before** the opening, alone, without the code below. Tested on a fresh local server, also with a pretend Paystack: the customer closes the page after paying and still gets the order. Merged (PR 81) and live on staging; production gets it with `f57be45`, which waits for the owner's yes.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 22:00 | **Production runs the three Paystack repairs since 21:57:** `80c54d5` on all three servers, the same version as staging. 657 of 657 checks from outside were good during the update; no orders, nothing lost. Left for the first card sale: products, the shared-stock check, a practice order in each shop, and the live key. A declined and then good test payment on staging is still to be tried by a person. |
 | 26 Dec, 21:48 | Production's update to 80c54d5 is running, one server after the other (started 21:45). Staging healthy on 80c54d5. New: issue 100, one question for each team about robots and the two shops. |
 | 26 Dec, 21:44 | **The three Paystack repairs (pull request 99) are on staging** since 21:43, main = 80c54d5, healthy: a test payment starts, and an unpaid basket gets the same clear answer three times. The production update to the same version follows now, with the owner's yes of 21:33. Still to try by a person: a declined and then a good test payment on staging. |
 | 26 Dec, 21:34 | **The owner said yes to pull request 99 at 21:33: staging, then production.** Merged at 21:34 as 80c54d5 (the same content as the checked commit 0067225); staging is building. Production still runs f57be45. |

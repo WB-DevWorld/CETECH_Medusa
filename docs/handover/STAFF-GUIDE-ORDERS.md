@@ -22,7 +22,7 @@ Agreed on 25 Dec with the ERPNext and Bridge team and the Delivery Engine team (
 |---|---|
 | Medusa already shows a fulfilment on the order | It is packed. Do not make another one; only mark it (way A, step 4) |
 | The shop's order number is in ERPNext | Way A |
-| It is not in ERPNext | Ask the ERPNext team. Way B only when they say that reading orders is off, or that the order was placed before reading was switched on: such an order does not come to ERPNext by itself later |
+| It is not in ERPNext | **Do not pack it yet.** Send its number to the ERPNext team. If they make its draft Sales Order, it is way A. Way B only when they say so: reading orders is off, or their store app does not show the order. An order placed before reading was switched on does not come to ERPNext by itself later |
 
 In both ways, first open the order in Medusa. Check that the payment says **Captured**, then the items, the delivery choice, the name, phone and address.
 

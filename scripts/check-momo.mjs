@@ -68,7 +68,9 @@ export async function checkMomo({ base, pk, proof = false, waitExpiry = false, f
   const variant = products.flatMap((p) => p.variants ?? []).find((v) => price(v) > 0 && price(v) < 10_000 && inStock(v))
   if (!variant) throw new Error("nothing under GHS 10,000 is in stock, so no order can be placed")
   const email = `momo-check-${Date.now()}@example.com`
-  let { cart } = await call("/store/carts", { region_id: ghana.id, email, shipping_address: { first_name: "MoMo", last_name: "Check", address_1: "Staging test", city: "Accra", country_code: "gh", phone: TEST_NUMBER } })
+  // A phone of its own each time: one person may have only one unpaid MoMo order (CM-045).
+  const phone = `0200${String(Date.now()).slice(-6)}`
+  let { cart } = await call("/store/carts", { region_id: ghana.id, email, shipping_address: { first_name: "MoMo", last_name: "Check", address_1: "Staging test", city: "Accra", country_code: "gh", phone } })
   ;({ cart } = await call(`/store/carts/${cart.id}/line-items`, { variant_id: variant.id, quantity: 1 }))
   const { shipping_options: options } = await call(`/store/shipping-options?cart_id=${cart.id}`)
   const pickup = options.find((o) => o.type?.code === "cb-pickup")

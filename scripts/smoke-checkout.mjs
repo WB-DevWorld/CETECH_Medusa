@@ -97,9 +97,30 @@ try {
   await sameDayHours(over)
   const late = await offeredNow(cart.id)
   check(!late.some((o) => o.id === sameDay.id) && late.some((o) => o.id === accra.id) && late.length === shipping_options.filter((o) => o.id !== sameDay.id).length, `after its hour, same-day is gone and every other choice stays: ${late.map((o) => o.name).join(", ")}`)
-  // A shopper who chose it in time and pays after the hour is not refused.
-  const { cart: chosen } = await call(`/store/carts/${cart.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: sameDay.id } })
-  check(Number(chosen.shipping_total) === 80, "a basket may still keep it, so nobody is stopped while paying")
+  // Chosen in time, paid after the hour: the order is made at the price the shopper saw. Changing the basket after the hour keeps the delivery.
+  for (const change of [false, true]) {
+    await sameDayHours(open)
+    let { cart: inTime } = await call("/store/carts", { method: "POST", store: true, body: { region_id: region.id, sales_channel_id: channel.id, email: "smoke@example.test", items: [{ variant_id: variant.id, quantity: 1 }], shipping_address: { first_name: "Smoke", last_name: "Test", address_1: "1 Test Road", city: "Accra", country_code: "gh", phone: "0200000000" } } })
+    ;({ cart: inTime } = await call(`/store/carts/${inTime.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: sameDay.id } }))
+    check(Number(inTime.total) === 180, `same-day chosen before its hour: total GHS ${inTime.total}`)
+    if (!change) {
+      // The payment starts before the hour too.
+      const { payment_collection: early } = await call("/store/payment-collections", { method: "POST", store: true, body: { cart_id: inTime.id } })
+      await call(`/store/payment-collections/${early.id}/payment-sessions`, { method: "POST", store: true, body: { provider_id: "pp_system_default" } })
+    }
+    await sameDayHours(over)
+    if (change) {
+      ;({ cart: inTime } = await call(`/store/carts/${inTime.id}/line-items`, { method: "POST", store: true, body: { variant_id: variant.id, quantity: 1, metadata: { note: "a second line" } } }))
+      check(inTime.items.length === 2 && inTime.shipping_methods.length === 1 && Number(inTime.total) === 280, `a line added after the hour keeps same-day: ${inTime.items.length} lines, total GHS ${inTime.total}`)
+      ;({ cart: inTime } = await call(`/store/carts/${inTime.id}/line-items/${inTime.items[0].id}`, { method: "POST", store: true, body: { quantity: 2 } }))
+      check(inTime.shipping_methods.length === 1 && Number(inTime.total) === 380, `and so does a changed quantity: total GHS ${inTime.total}`)
+      const { payment_collection: late } = await call("/store/payment-collections", { method: "POST", store: true, body: { cart_id: inTime.id } })
+      await call(`/store/payment-collections/${late.id}/payment-sessions`, { method: "POST", store: true, body: { provider_id: "pp_system_default" } })
+    }
+    const placed = await call(`/store/carts/${inTime.id}/complete`, { method: "POST", store: true })
+    check(placed.type === "order" && Number(placed.order.total) === (change ? 380 : 180) && Number(placed.order.shipping_total) === 80, `paid after the hour, it becomes an order of GHS ${placed.order?.total}, delivery GHS ${placed.order?.shipping_total}`)
+    await call(`/admin/orders/${placed.order.id}/cancel`, { method: "POST", token })
+  }
 } finally {
   await call(`/admin/shipping-options/${sameDay.id}`, { method: "POST", token, body: { metadata: sameDay.metadata } })
 }

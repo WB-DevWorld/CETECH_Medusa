@@ -9,8 +9,9 @@ import { MOMO_PROVIDER_ID } from "../lib/momo"
 import { paidByMomo, orderFacts, refuseMomo, turnUntilAnswered } from "../lib/momo-store"
 import { shopOfChannel } from "../lib/paystack-reconcile"
 import { SHOP } from "../scripts/ghana"
-import { inTime, withClosed } from "../lib/delivery-holidays"
-import { closedByOption } from "../lib/delivery-holidays-store"
+import { inTime } from "../lib/delivery-holidays"
+import { choicesNow } from "../lib/delivery-promise"
+import { promisingOptions } from "../lib/delivery-holidays-store"
 import { AlertLimiter, errorText, routeShape, sendAlert } from "../lib/alerts"
 
 // Holds the Commerce Bridge's admin access to its allow-list (see ../lib/bridge-access.ts).
@@ -190,18 +191,19 @@ export async function momoCancelTurn(req: MedusaRequest, res: MedusaResponse, ne
 }
 
 /**
- * Adds the coming days without delivery to each delivery choice that promises a day (CM-048), as
- * metadata.cetech_delivery.closed. If they can't be read, the choices go out as Medusa made them.
+ * The delivery choices as they stand now (CM-048, CM-060): next-day and same-day say their hours, their
+ * days without delivery and the day they arrive when paid now, and same-day is left out while it can't
+ * arrive today. If that can't be worked out, the choices go out as Medusa made them.
  */
-export function choicesWithClosedDays(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
+export function choicesForNow(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
   const send = res.json.bind(res)
   res.json = ((body: any) => {
     const options = body?.shipping_options
     if (!Array.isArray(options) || !options.length) return send(body)
-    inTime(closedByOption(req.scope, options.map((o: any) => o.id)))
-      .then((closed) => ({ ...body, shipping_options: options.map((o: any) => (closed.has(o.id) ? { ...o, metadata: withClosed(o.metadata, closed.get(o.id)!) } : o)) }))
+    inTime(promisingOptions(req.scope, options.map((o: any) => o.id)))
+      .then((facts) => ({ ...body, shipping_options: choicesNow(options, facts) }))
       .catch((error) => {
-        req.scope.resolve(ContainerRegistrationKeys.LOGGER).error(`Delivery choices sent without their closed days: ${(error as Error).message}`)
+        req.scope.resolve(ContainerRegistrationKeys.LOGGER).error(`Delivery choices sent without their hours and closed days: ${(error as Error).message}`)
         return body
       })
       .then(send)
@@ -246,7 +248,7 @@ export default defineMiddlewares({
     { matcher: "/matlao*", middlewares: [matlaoGuard] },
     { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [momoMayStart, offersStillStand, paystackShop] },
     { matcher: "/store/carts/:id/complete", methods: ["POST"], middlewares: [momoMayPlace] },
-    { matcher: "/store/shipping-options", methods: ["GET"], middlewares: [choicesWithClosedDays] },
+    { matcher: "/store/shipping-options", methods: ["GET"], middlewares: [choicesForNow] },
     { matcher: "/store/orders/:id/transfer/request", middlewares: [noOrderTransfer] },
     // A MoMo screenshot is up to 3 MB, sent as base64 (CM-033).
     { matcher: "/store/momo/:order_id/proof", methods: ["POST"], bodyParser: { sizeLimit: "5mb" } },

@@ -43,7 +43,7 @@ Paystack payments (card and Paystack's own Mobile Money) are refunded from Medus
 
 ## 4. Delivery choices and the cut-offs you apply
 
-Medusa shows the shopper the price and the rule. It **does not check the clock**, so staff apply the cut-offs when they send the order:
+Medusa offers same-day only while it can still arrive today (CM-060). A shopper may choose it in time and pay later, and a MoMo payment counts from your confirmation, so **staff still apply the cut-offs** when they send the order. Orders and payments are taken at every hour of every day:
 
 | Choice | Price | Your rule |
 |---|---|---|

@@ -1,6 +1,7 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
-import { MedusaError, Modules } from "@medusajs/framework/utils"
-import { closedDays, companyPromisingDay, holidaysOf, withHoliday, type ClosedDay, type Holiday } from "./delivery-holidays"
+import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
+import { closedDays, companyPromisingDay, holidaysOf, inTime, withHoliday, type Holiday } from "./delivery-holidays"
+import type { Facts } from "./delivery-promise"
 
 // Reads and writes the holiday lists (CM-048). Each selling company's list is kept on its own stock
 // location, in metadata.delivery_holidays, beside its ERPNext warehouse.
@@ -47,18 +48,26 @@ export const saveHoliday = (container: MedusaContainer, company: string, entry: 
 export const removeHoliday = (container: MedusaContainer, company: string, date: string) =>
   change(container, company, (list) => list.filter((h) => h.date !== date))
 
-/** The coming closed days for each of these shipping options that promises a day, by option id. */
-export async function closedByOption(container: MedusaContainer, optionIds: string[]): Promise<Map<string, ClosedDay[]>> {
-  const found = new Map<string, ClosedDay[]>()
+/** What is known of each of these shipping options that promises a day, by option id: its code, its own metadata and its coming closed days. */
+export async function promisingOptions(container: MedusaContainer, optionIds: string[]): Promise<Map<string, Facts>> {
+  const found = new Map<string, Facts>()
   if (!optionIds.length) return found
-  const options = await container.resolve(Modules.FULFILLMENT).listShippingOptions({ id: optionIds }, { select: ["id"], relations: ["type"], take: optionIds.length, withDeleted: true } as never)
-  const promising = options.flatMap((o) => { const company = companyPromisingDay(o.type?.code); return company ? [{ id: o.id, company }] : [] })
+  const options = await container.resolve(Modules.FULFILLMENT).listShippingOptions({ id: optionIds }, { select: ["id", "metadata"], relations: ["type"], take: optionIds.length, withDeleted: true } as never)
+  const promising = options.flatMap((o) => { const code = o.type?.code, company = companyPromisingDay(code); return company ? [{ id: o.id, code, company, metadata: o.metadata }] : [] })
   if (!promising.length) return found
   const lists = new Map((await holidayLists(container)).map((l) => [l.company, closedDays(l.holidays)]))
-  // A company without a list is left out: an empty list would say "no holidays", which nobody knows.
-  for (const { id, company } of promising) {
-    const days = lists.get(company)
-    if (days) found.set(id, days)
-  }
+  // A company without a list gets no closed days: an empty list would say "no holidays", which nobody knows.
+  for (const { id, code, company, metadata } of promising) found.set(id, { code, metadata, closed: lists.get(company) })
   return found
+}
+
+/** Every day from `from` on that any selling company keeps closed. Never fails: without an answer there is none. */
+export async function anyClosedDays(container: MedusaContainer, from: string): Promise<string[]> {
+  try {
+    const lists = await inTime(holidayLists(container))
+    return lists.flatMap((l) => closedDays(l.holidays, from).map((d) => d.date))
+  } catch (error) {
+    container.resolve(ContainerRegistrationKeys.LOGGER).error(`Mobile Money words sent without the holidays: ${(error as Error).message}`)
+    return []
+  }
 }

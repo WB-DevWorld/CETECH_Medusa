@@ -23,3 +23,11 @@ test("delivery check: the old GHS 30 Delivery must be gone once it is switched o
   assert.match(deliveryProblems(offered(50, 80), 100, "off").join(), /cb-delivery is offered but should not be/)
   assert.deepEqual(deliveryProblems(offered(50, 80).slice(1), 100, "off"), [])
 })
+
+test("delivery check: same-day may be missing only when it can't arrive today", () => {
+  const withoutSameDay = offered(50, 80).filter((o) => o.type.code !== "cb-delivery-same-day").map((o) => ({ ...o, metadata: { cetech_delivery: { day_if_paid_now: "2026-12-30", closed: [{ date: "2027-01-01", name: "New Year's Day" }] } } }))
+  const missing = (at: string, goods = 100) => deliveryProblems(withoutSameDay, goods, "on", new Date(at)).join()
+  assert.match(missing("2026-12-28T14:00:00Z"), /same-day is offered 0 times/)
+  for (const over of ["2026-12-28T15:00:00Z", "2026-12-27T09:00:00Z", "2027-01-01T09:00:00Z"]) assert.equal(missing(over), "", over)
+  assert.match(deliveryProblems(withoutSameDay.map(({ metadata, ...o }) => o), 100, "on", new Date("2026-12-28T16:00:00Z")).join(), /same-day is offered 0 times/, "an older Medusa always offers it")
+})

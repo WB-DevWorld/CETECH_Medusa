@@ -2,6 +2,7 @@
 // it makes one basket that nobody pays, places no order and changes nothing else. Usage:
 //   MEDUSA_URL=https://... MEDUSA_PUBLISHABLE_KEY=<Matlao API key> [FLAT=on|off] node scripts/check-delivery.mjs
 // FLAT says whether the old GHS 30 "Delivery" should still be offered (src/scripts/flat-delivery.ts); default on.
+// Same-day is offered only while it can arrive today (CM-060), so after its hour the check expects it to be gone.
 // It needs one product in stock. Prices from GHS 10,000 are checked when stock allows; else it says so.
 import { pathToFileURL } from "node:url"
 import { plain } from "./check-live.mjs"
@@ -16,13 +17,22 @@ export const PRICES = {
   "cb-pickup": [0, 0],
 }
 
+/** Whether same-day may be missing now: next-day says the shop's days, and the hour is over, or today has no delivery. */
+export function sameDayIsOver(options, free, now = new Date()) {
+  const terms = options.find((o) => o.type?.code === "cb-delivery-next-day")?.metadata?.cetech_delivery
+  if (!terms?.day_if_paid_now) return false
+  const [day, hour] = [now.toISOString().slice(0, 10), now.toISOString().slice(11, 16)]
+  return hour >= (free ? "13:00" : "15:00") || now.getUTCDay() === 0 || (terms.closed ?? []).some((d) => d.date === day)
+}
+
 /** What is wrong with the options a basket was offered; an empty list means they are right. */
-export function deliveryProblems(options, goods, flat = "on") {
+export function deliveryProblems(options, goods, flat = "on", now = new Date()) {
   const problems = []
   const wanted = { ...PRICES, ...(flat === "on" ? { "cb-delivery": [30, 30] } : {}) }
   const free = goods >= FREE_FROM ? 1 : 0
   for (const [code, prices] of Object.entries(wanted)) {
     const found = options.filter((o) => o.type?.code === code)
+    if (code === "cb-delivery-same-day" && !found.length && sameDayIsOver(options, free === 1, now)) continue
     if (found.length !== 1) { problems.push(`${code} is offered ${found.length} times, not once`); continue }
     const amount = Number(found[0].amount ?? found[0].calculated_price?.calculated_amount)
     if (amount !== prices[free]) problems.push(`${code} costs GHS ${amount}, not GHS ${prices[free]}, for goods of GHS ${goods}`)

@@ -58,13 +58,6 @@ export function companyPromisingDay(code: string | null | undefined): string | u
   return code?.match(/^(.+)-delivery-(?:next|same)-day$/)?.[1]
 }
 
-/** Metadata with `cetech_delivery.closed` set and everything else kept. */
-export function withClosed(metadata: unknown, closed: ClosedDay[]): Record<string, unknown> {
-  const had = (metadata && typeof metadata === "object" ? metadata : {}) as Record<string, unknown>
-  const terms = had.cetech_delivery && typeof had.cetech_delivery === "object" ? (had.cetech_delivery as object) : {}
-  return { ...had, cetech_delivery: { ...terms, closed } }
-}
-
 /** Closed days are help, not a condition: a shopper or a paid order waits at most this long for them. */
 export function inTime<T>(work: Promise<T>, ms = 2000): Promise<T> {
   let timer: NodeJS.Timeout

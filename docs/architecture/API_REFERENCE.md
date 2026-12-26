@@ -45,6 +45,7 @@ Errors have the shape `{"type": "...", "message": "..."}`. `message` is plain En
 | `POST /store/payment-collections/:id/payment-sessions` | A basket with a promotion is worked out again first. If its total changes, 400 "An offer in this basket has changed or ended": read the basket, show the new total, then start the payment again | Issue 78, [middlewares.ts](../../src/api/middlewares.ts) |
 | `POST /store/carts/:id/complete` | A promotion that ended or ran out after the payment started no longer stops the order. The use is counted, also above the limit | Issue 78, [paid-promotions.ts](../../src/lib/paid-promotions.ts) |
 | `POST /store/orders/:id/transfer/request` | Always 400 | CVE-2026-154363, CM-036 |
+| `GET /store/shipping-options` | Next-day and same-day choices carry `metadata.cetech_delivery` (hours, closed days, `day_if_paid_now`), also when `fields` doesn't ask for metadata. Same-day is left out while it can't arrive today, if the same company's next-day is offered | CM-048, CM-060, [delivery-promise.ts](../../src/lib/delivery-promise.ts) |
 | `POST /auth/customer/emailpass/register` | Refused: customers have no passwords here | CM-036 |
 | Customer accounts | Only for a person who came in through a shop's signed note | [shop-customers-only.ts](../../src/workflows/hooks/shop-customers-only.ts) |
 

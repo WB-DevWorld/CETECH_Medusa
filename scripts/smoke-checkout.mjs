@@ -81,7 +81,31 @@ const station = shipping_options.find((o) => /^Outside Greater Accra, by bus fro
 check(station?.amount === 30, `bus station delivery offered at GHS 30: ${names.join(", ")}`)
 check(!shipping_options.some((o) => /^Greater Accra delivery from/.test(o.name)), "no GHS 25 Greater Accra option (withdrawn by the owner, 23 Dec)")
 check(accra?.amount === 50, `next-day delivery offered at GHS 50: ${names.join(", ")}`)
-check(shipping_options.find((o) => /^Same-day delivery in Greater Accra from Consolidated/.test(o.name))?.amount === 80, `same-day delivery offered at GHS 80: ${names.join(", ")}`)
+// CM-060: same-day is offered only while it can arrive today. The hours are written on the choice itself, so
+// that this check gives the same result at every hour; afterwards the choice is as it was.
+const { shipping_options: [sameDay] } = await call("/admin/shipping-options?limit=100&fields=id,metadata,type.code", { token }).then(({ shipping_options: all }) => ({ shipping_options: all.filter((o) => o.type?.code === "cb-delivery-same-day") }))
+const sameDayHours = (hours) => call(`/admin/shipping-options/${sameDay.id}`, { method: "POST", token, body: { metadata: { ...sameDay.metadata, cetech_delivery: hours } } })
+const offeredNow = async (cartId) => (await call(`/store/shipping-options?cart_id=${cartId}`, { store: true })).shipping_options
+const open = { order_by: "23:59", free_before: "23:59", closed_weekdays: [] }
+const over = { order_by: "00:00", free_before: "00:00", closed_weekdays: [] }
+const todayInGhana = () => new Date().toISOString().slice(0, 10)
+const facts = (choice) => choice?.metadata?.cetech_delivery ?? {}
+try {
+  await sameDayHours(open)
+  const during = (await offeredNow(cart.id)).find((o) => o.id === sameDay.id)
+  check(during?.amount === 80 && facts(during).day_if_paid_now === todayInGhana(), `before its hour, same-day is offered at GHS 80 and arrives today: ${facts(during).day_if_paid_now}`)
+  await sameDayHours(over)
+  const late = await offeredNow(cart.id)
+  check(!late.some((o) => o.id === sameDay.id) && late.some((o) => o.id === accra.id) && late.length === shipping_options.filter((o) => o.id !== sameDay.id).length, `after its hour, same-day is gone and every other choice stays: ${late.map((o) => o.name).join(", ")}`)
+  // A shopper who chose it in time and pays after the hour is not refused.
+  const { cart: chosen } = await call(`/store/carts/${cart.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: sameDay.id } })
+  check(Number(chosen.shipping_total) === 80, "a basket may still keep it, so nobody is stopped while paying")
+} finally {
+  await call(`/admin/shipping-options/${sameDay.id}`, { method: "POST", token, body: { metadata: sameDay.metadata } })
+}
+check(facts(accra).order_by === "17:00" && facts(accra).counted_from === "payment" && facts(accra).timezone === "Africa/Accra" && JSON.stringify(facts(accra).closed_weekdays) === '["sunday"]', `next-day says its hour and days: ${JSON.stringify(facts(accra))}`)
+check(facts(accra).day_if_paid_now > todayInGhana(), `next-day says the day it arrives: ${facts(accra).day_if_paid_now}`)
+check(facts(station).order_by === undefined && facts(pickup).order_by === undefined, "bus and pickup say no hour")
 check(closedOf(accra) === JSON.stringify([holiday]), `a holiday nobody has chosen for yet is closed on next-day delivery: ${closedOf(accra)}`)
 check(closedOf(station) === undefined && closedOf(pickup) === undefined, "bus and pickup promise no day, so they carry no closed days")
 await setHoliday(true)
@@ -184,8 +208,24 @@ opts = await priced()
 const free = opts.find((o) => /^Next-day delivery in Greater Accra from Consolidated/.test(o.name))
 check(free?.amount === 0, `GHS 10,000 of goods: next-day delivery free: ${opts.map((o) => `${o.name} ${o.amount}`).join(", ")}`)
 check(opts.find((o) => /^Outside Greater Accra, by bus from Consolidated/.test(o.name))?.amount === 30, "GHS 10,000 of goods: bus station leg still GHS 30")
-check(opts.find((o) => /^Same-day delivery in Greater Accra from Consolidated/.test(o.name))?.amount === 0, "GHS 10,000 of goods: same-day delivery free")
+try {
+  // Free delivery has its own, earlier hour (CM-060).
+  await sameDayHours(open)
+  check((await priced()).find((o) => o.id === sameDay.id)?.amount === 0, "GHS 10,000 of goods: same-day delivery free")
+  await sameDayHours({ ...open, free_before: "00:00" })
+  check(!(await priced()).some((o) => o.id === sameDay.id), "free same-day is gone after its own hour, while a paid one would still go")
+} finally {
+  await call(`/admin/shipping-options/${sameDay.id}`, { method: "POST", token, body: { metadata: sameDay.metadata } })
+}
 ;({ cart: fourth } = await call(`/store/carts/${fourth.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: free.id } }))
 check(Number(fourth.shipping_total) === 0 && Number(fourth.total) === 10000, `free delivery in the total: shipping GHS ${fourth.shipping_total}, total GHS ${fourth.total}`)
+// The order keeps the hours and closed days as the shopper saw them; the day itself is counted from the payment.
+const { payment_collection: fourthPayment } = await call("/store/payment-collections", { method: "POST", store: true, body: { cart_id: fourth.id } })
+await call(`/store/payment-collections/${fourthPayment.id}/payment-sessions`, { method: "POST", store: true, body: { provider_id: "pp_system_default" } })
+const { order: nextDayOrder } = await call(`/store/carts/${fourth.id}/complete`, { method: "POST", store: true })
+const { order: stored } = await call(`/admin/orders/${nextDayOrder.id}?fields=id,*shipping_methods`, { token })
+const onOrder = stored.shipping_methods[0]?.metadata?.cetech_delivery
+check(onOrder?.order_by === "17:00" && Array.isArray(onOrder.closed) && onOrder.day_if_paid_now === undefined, `the order keeps its delivery's rules: ${JSON.stringify(onOrder)}`)
+await call(`/admin/orders/${nextDayOrder.id}/cancel`, { method: "POST", token })
 await call(`/admin/products/${big.id}`, { method: "DELETE", token })
 console.log("smoke checkout passed")

@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { closedDays, companyPromisingDay, holidaysOf, inTime, isDay, readHoliday, withClosed, withHoliday, type Holiday } from "../src/lib/delivery-holidays.ts"
+import { closedDays, companyPromisingDay, holidaysOf, inTime, isDay, readHoliday, withHoliday, type Holiday } from "../src/lib/delivery-holidays.ts"
 
 const newYear: Holiday = { date: "2027-01-01", name: "New Year's Day", deliveries: false }
 
@@ -41,12 +41,10 @@ test("broken entries in the stored list are left out, not shown to a shop", () =
   for (const none of [null, undefined, {}, { delivery_holidays: "x" }]) assert.deepEqual(holidaysOf(none), [])
 })
 
-test("only next-day and same-day choices promise a day; other metadata is kept", () => {
+test("only next-day and same-day choices promise a day", () => {
   assert.equal(companyPromisingDay("cb-delivery-next-day"), "cb")
   assert.equal(companyPromisingDay("cetech-delivery-same-day"), "cetech")
   for (const none of ["cb-delivery", "cb-delivery-station", "cb-pickup", "", null, undefined]) assert.equal(companyPromisingDay(none), undefined)
-  assert.deepEqual(withClosed({ free_from: 10000, cetech_delivery: { order_by: "15:00" } }, []), { free_from: 10000, cetech_delivery: { order_by: "15:00", closed: [] } })
-  assert.deepEqual(withClosed(null, []), { cetech_delivery: { closed: [] } })
 })
 
 test("closed days that come too late are given up, and an error stays an error", async () => {

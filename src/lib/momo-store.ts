@@ -4,6 +4,7 @@ import { ContainerRegistrationKeys, getVariantAvailability, MedusaError, Modules
 import { cancelOrderWorkflow } from "@medusajs/medusa/core-flows"
 import { MOMO_MODULE } from "../modules/momo"
 import type MomoModuleService from "../modules/momo/service"
+import { anyClosedDays } from "./delivery-holidays-store"
 import { holdEnds, MOMO_PROVIDER_ID, momoRefusal, type MomoRecord, type Shopper } from "./momo"
 
 // Reading and changing manual MoMo payments (CM-033); the rules are in ./momo.ts.
@@ -79,6 +80,9 @@ export async function orderFacts(scope: MedusaContainer, orderId: string): Promi
     payments: payments.map((p: any) => ({ id: p.id, provider_id: p.provider_id, captured_at: p.captured_at ?? null, canceled_at: p.canceled_at ?? null })),
   }
 }
+
+/** The days without delivery that matter for a proof sent up to ten days ago: on them nobody is promised a check. */
+export const shutDays = (scope: MedusaContainer) => anyClosedDays(scope, new Date(Date.now() - 10 * 86_400_000).toISOString().slice(0, 10))
 
 export const paidByMomo = (order: OrderFacts) => order.payments.some((p) => p.provider_id === MOMO_PROVIDER_ID)
 

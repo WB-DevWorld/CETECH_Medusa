@@ -49,12 +49,12 @@ test("momo: the screenshot must be a real PNG, JPEG or WebP up to 3 MB", () => {
 test("momo: the shop sees the account, time left and status, never the screenshot", () => {
   const account = accountFrom({ MOMO_ACCOUNT_NAME: "Shop Ltd", MOMO_ACCOUNT_NUMBER: "0200000000" })
   assert.equal(accountFrom({ MOMO_ACCOUNT_NAME: "Shop Ltd" }), null, "no number, no MoMo")
-  const v = view(rec(), account, 330, min(11))
+  const v = view(rec(), account, 330, [], min(11))
   assert.equal(v.seconds_left, 240)
   assert.equal(v.can_extend, true)
   assert.deepEqual(v.account, { name: "Shop Ltd", number: "0200000000", network: "MTN Mobile Money" })
   assert.equal("proof" in v, false)
-  const sent = view(rec({ status: "submitted", transaction_id: "ABC123456" }), account, 330, min(12))
+  const sent = view(rec({ status: "submitted", transaction_id: "ABC123456" }), account, 330, [], min(12))
   assert.equal(sent.seconds_left, 0)
   assert.equal(sent.transaction_id, "ABC123456")
   assert.match(sent.message, /check again within 1 hour|by 9:30 am/)
@@ -67,8 +67,22 @@ test("the promise follows the checking hours, 8:30 am to 5:00 pm, Monday to Satu
   assert.equal(at("2026-12-23T15:59:00Z"), "Please check again within 1 hour.")
   assert.equal(at("2026-12-23T16:00:00Z"), "We will check it by 9:30 am tomorrow.")
   assert.equal(at("2026-12-23T07:00:00Z"), "We will check it by 9:30 am today.")
-  assert.equal(at("2026-12-26T17:30:00Z"), "We will check it by 9:30 am on Monday.") // Saturday evening
+  assert.equal(at("2026-12-26T17:30:00Z"), "We will check it by 9:30 am on Monday 28 December.") // Saturday evening
   assert.equal(at("2026-12-27T12:00:00Z"), "We will check it by 9:30 am tomorrow.") // Sunday
+})
+
+test("momo: no check is promised on a day without delivery, and the words fit the day they are read", () => {
+  const at = (sent: string, now = sent) => confirmBy(new Date(sent), ["2027-01-01"], new Date(now))
+  assert.equal(at("2026-12-31T18:00:00Z"), "We will check it by 9:30 am on Saturday 2 January.")
+  assert.equal(at("2027-01-01T10:00:00Z"), "We will check it by 9:30 am tomorrow.")
+  assert.equal(at("2026-12-31T18:00:00Z", "2027-01-01T08:00:00Z"), "We will check it by 9:30 am tomorrow.", "read the next day")
+  assert.equal(at("2026-12-31T18:00:00Z", "2027-01-02T08:00:00Z"), "We will check it by 9:30 am today.")
+})
+
+test("momo: customers read that delivery counts from the confirmation, before they send money and after", () => {
+  const account = accountFrom({ MOMO_ACCOUNT_NAME: "Shop", MOMO_ACCOUNT_NUMBER: "0200000000" })
+  for (const status of ["awaiting_payment", "submitted"] as const) assert.match(view(rec({ status }), account, 330).message, /count from when we confirm your payment/, status)
+  assert.doesNotMatch(view(rec({ status: "confirmed" }), account, 330).message, /count from/)
 })
 
 test("momo: an order holds a few pieces, and each person has one unpaid order (CM-045)", () => {

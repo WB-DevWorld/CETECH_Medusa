@@ -188,6 +188,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
       - name: Check the staging compose file
         run: |
           docker network create matlao_internal
@@ -213,6 +216,8 @@ jobs:
           docker compose --env-file /tmp/cluster.env -f ops/compose.cluster.yml config -q
           docker compose --env-file /tmp/cluster.env -f ops/compose.cluster.yml build postgres caddy
           bash -n ops/cluster/rehearse.sh && bash -n ops/cluster/setup-server.sh
+      - name: The storage rules against a real Docker (docs/operations/STORAGE.md)
+        run: STORAGE_DOCKER_TEST=1 node --experimental-strip-types --test test/storage-docker.test.ts
       - name: Build the staging image, as released (with the RELEASE file) and as is
         run: |
           docker build -t cetech-medusa:ci .

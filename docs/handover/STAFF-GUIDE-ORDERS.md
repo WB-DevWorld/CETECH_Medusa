@@ -23,6 +23,8 @@ Agree with the ERPNext team first who marks an order as sent. If the Bridge send
 
 **Which returns are accepted** (approved by the owner for the Matlao shop, 23 Dec): 14 days for a change of mind, hair only if unopened. Wrong, faulty or late items are covered even when opened. The Matlao shop's returns page is the full rule; if this differs from it, the page is right.
 
+CETECH's own shop has a different, temporary rule (CM-042 in [DECISION-REGISTER.md](DECISION-REGISTER.md)): 14 days, unused and in the original packaging, and the cost of sending it back is taken off the refund. What happens with faulty or wrong goods is not decided there yet: ask the owner before you refuse one.
+
 **Deadlines promised to customers** (from the same policy pages, which start on 26 Dec):
 
 | What | By when |

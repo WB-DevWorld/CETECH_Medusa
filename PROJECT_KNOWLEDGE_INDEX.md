@@ -80,6 +80,7 @@ CETECH Medusa is the online selling core behind the owner's shops: catalogue for
 | Subject | Document |
 |---|---|
 | Routine, backup and recovery, disasters, incidents | [OPERATIONS_GUIDE.md](docs/operations/OPERATIONS_GUIDE.md) |
+| Disk space: what may be removed, the storage report, the safety tests | [STORAGE.md](docs/operations/STORAGE.md) |
 | The three production servers | [PRODUCTION-CLUSTER.md](docs/handover/PRODUCTION-CLUSTER.md) |
 | Staging, and one-server deployment | [DEPLOYMENT-AND-INFRASTRUCTURE.md](docs/handover/DEPLOYMENT-AND-INFRASTRUCTURE.md) |
 | Watching and alerts | [MONITORING.md](docs/handover/MONITORING.md) |

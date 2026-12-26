@@ -1,6 +1,6 @@
 # Go/no-go checklist and rollback plan
 
-For the production launch (PRODUCTION-LAUNCH-RUNBOOK.md). Written 18 Dec 2026, updated 23 Dec for the 26 Dec launch (LAUNCH-26-DECEMBER.md). Every line is a **yes** before the owner types **GO**. A **no** on a line marked ⛔ stops the launch; a line marked ⚠ may be accepted by the owner in writing, with the reason noted in NEXT-ACTIONS.md.
+For the production launch (PRODUCTION-LAUNCH-RUNBOOK.md). Written 18 Dec 2026, updated 23 Dec for the launch (LAUNCH-26-DECEMBER.md), which is now on Monday 28 Dec (CM-041). Every line is a **yes** before the owner types **GO**. A **no** on a line marked ⛔ stops the launch; a line marked ⚠ may be accepted by the owner in writing, with the reason noted in NEXT-ACTIONS.md.
 
 ## A. Staging accepted (before production is touched)
 

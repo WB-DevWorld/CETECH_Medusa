@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 20:18 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 20:03.
+**Last updated: 26 Dec 2026, 20:31 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 20:31.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 20:31 | **Pull request 99 has one more repair** (commit 8f860d4): when Paystack takes a call and never answers, Medusa stops waiting after 15 seconds; before, there was no limit and the basket stayed locked. One CI check that could not fail is repaired too. Its checks run again; then the owner is asked for this exact version. The Delivery Engine team reports: the owner leaves the CETECH shop's returns rule as it is for now (CM-042). Staging healthy on de0a770. All teams read. |
 | 26 Dec, 20:18 | Pull request 99 waits for the owner's yes; every check but the owner's gate is green. AccessLobby has the shared staging server until about 21:05, then we can take a turn, with a new reading of the free space first. Staging healthy on de0a770. |
 | 26 Dec, 20:03 | **Pull request 99 holds the repair for issue 98 (CM-061):** GitHub's checks pass (order checks and image), a second thread reviewed it, and it waits for the owner's yes for commit c37024f; then staging, then production, ahead of 96. Shared staging server: 12 GB free at 19:43, AccessLobby has the turn. Staging Medusa healthy on de0a770. All teams read; nothing new is asked of us. |
 | 26 Dec, 19:48 | **A must before the first card sale (issue 98, found by Matlao's team):** a customer who is declined and then pays on the same Paystack page gets no order, though the money is taken. We reproduced it on `main`, repaired it (CM-061) and tested it with a pretend Paystack; the pull request follows and goes ahead of 96. It is on neither staging nor production. This corrects our entry of 19:03. ERPNext's team: none of the six products is meant for CETECH Ghana as seller, so nothing changes. Shared staging server: 12 GB free at 19:43. All teams read. |

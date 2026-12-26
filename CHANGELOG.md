@@ -2,7 +2,7 @@
 
 What changed for people who use, run or connect to CETECH Medusa. Newest first. There are no numbered releases yet: staging and production run a commit of `main`, so entries are by date and pull request. The form follows [Keep a Changelog](https://keepachangelog.com). Rebuilt on 24 Dec 2026 from the commit history. "Off" means merged but waiting for a setting.
 
-**On production since 24 Dec 2026:** `b5fb68a`, everything up to and including PR 70. Production's alerts reach the owner since the same day. The shop is not open yet.
+**On production since 26 Dec 2026:** `f57be45`, everything up to and including PR 83. Production's alerts reach the owner since 24 Dec. The shop is not open yet.
 
 ## Unreleased (on `main`, not on production)
 
@@ -10,9 +10,13 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 - Limits on orders paid by manual Mobile Money (CM-045): at most 10 pieces of one product, one unpaid order for each person, and a message to staff when an order holds the last pieces.
 
 ### Fixed
+- The written restore steps put a backup beside the live database and swap the names, so a damaged or older backup can't harm the shop. A list says what to check after any restore.
+
+## On production since 26 Dec, 16:13
+
+### Fixed
 - A basket that was paid while its promotion ended still becomes an order ([#81](https://github.com/WB-DevWorld/CETECH_Medusa/pull/81)).
 - The three production servers' programs start again by themselves after Docker alone crashes ([#83](https://github.com/WB-DevWorld/CETECH_Medusa/pull/83)).
-- The written restore steps keep the live database when the backup file is damaged. A list says what to check after any restore.
 
 ### Added
 - A storage report for our own servers. It removes nothing and is not installed anywhere ([#75](https://github.com/WB-DevWorld/CETECH_Medusa/pull/75)).

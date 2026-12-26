@@ -148,6 +148,13 @@ Matlao needed to know so that a test payment could not start a real plan.
 Paystack holds one webhook address for each mode of an account, and refuses `.test` emails.
 **Do:** let one system own the account's webhook and pass events on. Use a real domain in test emails. Compare amount and currency yourself before accepting "success".
 
+### LL-079
+**"Declined" is not the end of a payment. The customer may still pay on the same page.** *Medusa, Storefront, anyone with a payment page.* [Issue 98](https://github.com/WB-DevWorld/CETECH_Medusa/issues/98), found by the Matlao team, 26 Dec.
+- **What happened:** a first try was declined, the shop asked Medusa to finish the basket, and the customer then paid on the page that was still open. The money was taken and no order was made. Both shop teams and we saw it with a pretend Paystack; nobody has tried the real one, and no real customer was affected.
+- **Root cause:** the payment package turns "failed" into an error, and Medusa never accepts a payment in that state again. Our tests had a payment that works and one that fails, never one that fails first.
+- **Outcome:** a repair answers "still waiting" instead, with a check that runs on every change ([PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99), not merged on 26 Dec). It goes in before real payments start. An hour before the report we had told the other teams that nothing was missing in Medusa's code.
+**Do:** test each payment as a story: declined, asked, paid, and the message arriving first or alone. Say "nothing that we know of" when you mean that.
+
 ## Checks, releases and security
 
 ### LL-024
@@ -179,6 +186,18 @@ CI starts Postgres, Redis, Medusa and a [pretend Paystack](../../scripts/fake-pa
 **An approval tied to an exact commit is strong, and it expires with every push.** *Anyone.* Tasks 13 to 15.
 Three approved branches changed the same files, and each merge made the next approval invalid.
 **Do:** decide the merge order first, bring the branch up to date, and ask **last**.
+
+### LL-080
+**A check that starts with `!` or ends in `| tee` may never fail.** *Anyone with shell steps in CI.* Reading DonLoft's lesson on `tee`, 26 Dec.
+- **What happened:** after a third seed, our CI looks for words that would mean that something was changed: `! grep -q "…" file`. Bash does not stop on a line that begins with `!`, unless it is the last one. The seed before it was written to that file through `tee`, whose own success hides a failure. We tried both in a shell: the script went on. So this check could not fail since 18 Dec.
+- **Outcome:** it had hidden nothing: the last run's log shows the third seed ending well, without any of those words. The repair waits, because workflow files need the owner's approval ([known issues](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md)).
+**Do:** write `if grep -q "…" file; then exit 1; fi`, and put `set -o pipefail` first (in GitHub, `shell: bash` does it). Break each new check once and see it fail ([LL-035](#ll-035)).
+
+### LL-081
+**Pieces that each pass can stop the server together. Join them before you release them.** *Medusa, anyone with waiting work.* 25 and 26 Dec.
+- **What happened:** more than ten finished pieces wait for the opening, each tested alone. Joined on one machine, Medusa did not start: two of them answered the same hook (`orderCreated`), and Medusa allows one answer for each. Other pieces only worked together after small repairs. POII met the same on its main branch, with eight merges in eight minutes ([their lesson 67](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8100812712)).
+- **Outcome:** all waiting pieces are kept joined and tested on one local branch, with the order and the solved conflicts written down.
+**Do:** join waiting work often, not on the day of release. In Medusa, look for a second user of the same hook first.
 
 ## Servers and running it
 
@@ -256,15 +275,22 @@ A copy repeats a mistake at once. Also, a dump made before the first migration i
 ### LL-075
 **A damaged backup can empty the database you are trying to save.** *Anyone with PostgreSQL.* Reading the other teams' lessons, 25 Dec. The [Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/batch/m3-m8-2026-11/LESSONS_LEARNED.md#61-try-the-way-back-with-a-backup-that-is-broken) had met it with another database.
 - **What happened:** we tried our own written restore command with a cut-off file, on a throwaway PostgreSQL 16 with 50,000 test orders. `pg_restore --clean` removed the live tables first, then failed on the file: 0 orders left. Listing the same file with `pg_restore -l` had reported no problem.
-- **Outcome:** with `--single-transaction` the same three damaged files left all 50,000 orders in place. The [restore steps](../handover/DEPLOYMENT-AND-INFRASTRUCTURE.md#backups-and-restore) now use it. Tried on test tables, not on a copy of a real shop.
-**Do:** restore into a scratch database first and count. Then restore over the live one in a single transaction. Rehearse with a broken file as well as a good one.
+- **Outcome:** with `--single-transaction` the same three damaged files left all 50,000 orders in place. Tried on test tables, not on a copy of a real shop.
+- **26 Dec 2026:** that option alone is not enough. [LL-078](#ll-078) has the better way, and the restore steps follow it.
+**Do:** restore into a scratch database first and count. Then follow [LL-078](#ll-078). Rehearse with a broken file as well as a good one.
 
 ### LL-076
 **A restore brings back what people had ended, and leaves behind what came later.** *Anyone.* Same test, 25 Dec. DonLoft, AccessLobby and POII each learned the first half separately.
 - **What happened:** after a good dump we revoked a key, cancelled an order, took a new order and added a table. The restore reported success. The key worked again, the order was no longer cancelled, the new order was gone, and the new table was still there with its old rows.
 - **Root cause:** a dump knows only its own moment. `--clean` removes only the tables that the dump contains.
 - **Outcome:** a list of what to check after a restore stands in the [restore steps](../handover/DEPLOYMENT-AND-INFRASTRUCTURE.md#backups-and-restore).
-**Do:** before a restore, save what changed since the dump: revoked keys, cancelled and refunded orders, new orders. Afterwards apply it again before opening. If an update has added tables since, restore into an empty database instead.
+**Do:** before a restore, save what changed since the dump: revoked keys, cancelled and refunded orders, new orders. Afterwards apply it again before opening. Always restore into a new database ([LL-078](#ll-078)).
+
+### LL-078
+**Never restore over the database in use. Restore beside it, compare, then swap the names.** *Anyone with PostgreSQL.* 26 Dec, after [AccessLobby's test](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8077874026). Corrects the advice of LL-075.
+- **What happened:** we had just added `--single-transaction` and thought the steps were right. AccessLobby tried a backup from before an update. We repeated it on a throwaway PostgreSQL 16, with a newer table that points at the orders. Over the live database the restore failed, because the old table could not be replaced. Without `--single-transaction`, deleted customers came back while the orders stayed new: a mixture of two days. With it, nothing was lost, and nothing was restored either.
+- **Outcome:** into a new database the same backup went in completely, and the swap of names worked. The [restore steps](../handover/DEPLOYMENT-AND-INFRASTRUCTURE.md#backups-and-restore) say so now. Not tried on a copy of a real shop.
+**Do:** rehearse with the mess that a real accident leaves: a newer version, a cut file, the wrong file. A lesson you have just published is worth testing again when another team adds a case.
 
 ## Working with people, teams and agents
 
@@ -363,3 +389,9 @@ All of the author's tests passed for LL-068 and LL-069. A second thread, given t
 - **What happened:** nine teams wrote lessons, and most reviewed their own every three days. [POII](https://github.com/WB-DevWorld/POII/issues/446) looked and found the same lessons learned separately by up to six teams. Not one of our own documents linked to another team's lessons either. Our first evening of reading them led to LL-075 and LL-076 and a corrected restore command.
 - **Outcome:** one [shared noticeboard](https://github.com/WB-DevWorld/POII/issues/446) for all teams, and [our record of what we took over](LESSONS_FROM_OTHER_TEAMS.md).
 **Do:** read the others' lessons on a schedule. For each one that fits, try it on your own system the same day, and write down what you did with it. A lesson that costs others money, data or a day goes on the noticeboard the day you learn it.
+
+### LL-082
+**Look at the switch before you agree who does what.** *Anyone.* [Who packs an order](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285#issuecomment-8078964692), 25 Dec.
+- **What happened:** three teams agreed that staff pack every order in Medusa Admin. That fitted a switch in ERPNext that we all took to be off on production. Its team read it: it was on, so each order would have been sent twice. The staff guide had to be written three times in two hours.
+- **Outcome:** two clear ways, with a table that tells staff which one applies ([guide](../handover/STAFF-GUIDE-ORDERS.md#2-packing-and-sending)). Nothing had gone to staff yet.
+**Do:** let the team that owns a setting read it on the live system and write the time beside it, before anybody writes instructions on top of it.

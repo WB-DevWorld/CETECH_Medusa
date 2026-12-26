@@ -86,6 +86,10 @@ etcd came from Google's registry in the rehearsal and comes from Quay (same vers
 - With `always`, a container stopped by hand (also with Stop in Dokploy) starts again when Docker or the server restarts. See "Keep something stopped" under [Everyday](#everyday).
 - **Never run `docker buildx history` on these servers.** It crashed Docker on staging.
 
+### All three off at once
+
+25 Dec 2026, on the three pretend servers. They come back without help: in about 22 seconds when all start together, and 25 to 45 seconds after the **second** one when they start apart. One server alone never serves the shop, on purpose: two must agree which database is the main one. While all three are off, nothing on them can send an alert.
+
 ## Volumes
 
 None now: each server keeps its own full copy on its own 50 GB disk, and the copies are the protection. Add one block storage volume **per server** (never one shared) when:
@@ -104,7 +108,7 @@ Do it one server at a time, copies first. A volume lives in the same region, so 
 5. **Dokploy:** add the three as remote servers, then one Compose service on each: this repository, Compose path `./ops/compose.cluster.yml`, Autodeploy off, **Isolated Deployments off** (the services use the server's own network), no domain. Dokploy only deploys; the shop keeps running and taking over if it is down.
 6. **Environment:** the same on all three except `NODE_NAME` (`node1`, `node2`, `node3`) and `NODE_IP`. Everything in the production list, plus `NODE1_IP`, `NODE2_IP`, `NODE3_IP`, `PRIVATE_NET=10.77.0.0/24`, `CLUSTER_PASSWORD` (`openssl rand -hex 32`), `SHOP_DOMAIN`, and the `S3_*` settings before anyone uploads a picture in Admin. The owner types every key.
 7. **Fetch every image on every server first**, which shows a refusing registry early. Then **deploy all three within a few minutes**: the first start needs two of them to vote.
-8. **Data:** stop the old Medusa and dump its database. On **all three** new servers stop `medusa` and `medusa-worker`, so nothing holds locks or writes during the restore. From one server's `backup` container: `pg_restore -h 127.0.0.1 -p 5000 -U medusa -d cetech_medusa --clean --if-exists --no-owner --single-transaction <file>`. Port 5000 is always the main database. Compare the row counts with the old database, then start both services on all three.
+8. **Data:** stop the old Medusa and dump its database. On **all three** new servers stop `medusa` and `medusa-worker`, so nothing holds locks or writes during the restore. From one server's `backup` container: `pg_restore -h 127.0.0.1 -p 5000 -U medusa -d cetech_medusa --clean --if-exists --no-owner --single-transaction <file>`. Port 5000 is always the main database. This is for the first set-up only. Once the shop has orders, restore beside the live database instead ([steps](DEPLOYMENT-AND-INFRASTRUCTURE.md#backups-and-restore), with this address and port). Compare the row counts with the old database, then start both services on all three.
 9. **Off-site:** a Dokploy volume backup of each server's `backups` volume.
 10. **Drills on the real servers**, before the go/no-go: power off each one in turn from the OVHcloud console, for at least two minutes. Record the pause, the alert, the rejoin and the row counts.
 

@@ -194,3 +194,12 @@ This repository is the selling engine behind the Matlao shop. Products, prices, 
 - **Built, not merged.** Delivery words (CM-047) and a holiday list (CM-048); no uploads in Medusa Admin (CM-046, [PR 87](https://github.com/WB-DevWorld/CETECH_Medusa/pull/87)); rules for amounts and stopped products. Most wait until after the opening, so that the opening version stays small.
 - **With the other teams.** Nine teams agreed a storage plan. The storage and product texts are proposals; the owner has not approved them.
 - **Better next time.** One setting held up everything behind it for more than 18 hours. Ask for settings the day before they are needed ([LL-050](LESSONS_LEARNED.md#ll-050)). New lessons: LL-067 to LL-074.
+
+## 21. The opening moves, and all teams read each other (26 Dec)
+
+- **Task and reason.** Get the opening version onto production, and close what the teams find while they walk through whole orders.
+- **Done.** Production runs `f57be45` on all three servers since 16:13, updated one server at a time. The limits on Mobile Money orders (CM-045, [PR 85](https://github.com/WB-DevWorld/CETECH_Medusa/pull/85)) were merged at 16:31 and are on staging.
+- **Decisions.** The two shops do not open on Monday 28 December. They open together with ERPNext's live system, and the new date is not set (*Reported* by the ERPNext team in [issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95)). The owner's rule for delivery: ordering and paying are open day and night; hours and holidays only change the delivery choices.
+- **Trouble.** A declined payment that is then paid on the same page makes no order ([issue 98](https://github.com/WB-DevWorld/CETECH_Medusa/issues/98)). The repair goes before everything else that waits.
+- **With the other teams.** All nine teams, and a tenth, CashNarra, now write on one [shared noticeboard](https://github.com/WB-DevWorld/POII/issues/446).
+- **Better next time.** LL-078 to LL-082.

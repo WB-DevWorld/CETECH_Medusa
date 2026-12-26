@@ -18,9 +18,10 @@ type PaystackApi = { requestPaystackAPI(request: { path: string; method: string;
 /**
  * Paystack for CETECH's shop (M-117). The maintained community provider
  * (medusa-payment-paystack 2.1.1, reviewed 14 Dec 2026) does the Paystack calls,
- * webhooks and refunds. Matlao adds three things it lacks:
+ * webhooks and refunds. Matlao adds four things it lacks:
  * - it records the exact pesewas and currency each session asked for, and a paid
  *   transaction for any other amount or currency is refused, not captured;
+ * - a declined try leaves the payment open, so a later good one on the same page makes the order (CM-061);
  * - the hosted page offers MoMo and card only;
  * - the shopper returns to the shop they bought from (CM-035), not to Paystack's default: Matlao's
  *   (callback_url) or CETECH's own (cetech_callback_url). A member paying for a Matlao plan (CM-032)
@@ -97,6 +98,9 @@ class MatlaoPaystackService extends PaystackPaymentProcessor {
 
   async authorizePayment(input: AuthorizePaymentInput): Promise<AuthorizePaymentOutput> {
     const result = await super.authorizePayment(input)
+    // CM-061: a declined try is not the end, because the shopper can still pay on the same Paystack page.
+    // Medusa never completes a basket whose payment session is in `error`, so that money would have no order.
+    if (result.status === PaymentSessionStatus.ERROR) return { ...result, status: PaymentSessionStatus.PENDING }
     if (result.status !== PaymentSessionStatus.CAPTURED && result.status !== PaymentSessionStatus.AUTHORIZED) return result
     const tx = (result.data?.paystackTxData ?? {}) as Record<string, unknown>
     const check = chargeMatches(input.data as Record<string, unknown>, tx)

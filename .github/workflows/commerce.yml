@@ -99,6 +99,8 @@ jobs:
           export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-checkout.mjs
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-momo.mjs
+          # A declined card, then a good one on the same Paystack page, makes the order (issue 98).
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-paystack.mjs
           # The older Bridge and tax checks sell CETECH on the Matlao shop: put it back (the add direction of CM-028).
           COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=add pnpm exec medusa exec ./src/scripts/channel-company.ts
           # The Commerce Bridge's own user and key (a disposable CI key), then what the Bridge does with it.

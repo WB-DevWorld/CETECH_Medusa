@@ -1,0 +1,112 @@
+// CI and local work only: a shopper's card is declined, then they pay on the same Paystack page (issue 98).
+// Plays Paystack itself (scripts/fake-paystack.cjs sends the server's calls here), so nothing is ever paid:
+//   MEDUSA_URL=http://localhost:9000 MEDUSA_PUBLISHABLE_KEY=pk_... PAYSTACK_SECRET_KEY=sk_test_... \
+//   MEDUSA_ADMIN_EMAIL=... MEDUSA_ADMIN_PASSWORD=... node scripts/smoke-paystack.mjs
+import { createHmac, randomUUID } from "node:crypto"
+import { createServer } from "node:http"
+
+const base = process.env.MEDUSA_URL ?? "http://localhost:9000"
+const pk = process.env.MEDUSA_PUBLISHABLE_KEY
+const paystackKey = process.env.PAYSTACK_SECRET_KEY
+if (!pk || !paystackKey) throw new Error("MEDUSA_PUBLISHABLE_KEY and PAYSTACK_SECRET_KEY are needed")
+if (process.env.MEDUSA_ENV === "production" || !/^http:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(base)) throw new Error("Refusing to run: this check is for a server on this machine only")
+
+const check = (cond, msg) => { if (!cond) throw new Error("FAILED: " + msg); console.log("ok  " + msg) }
+
+// ---- The pretend Paystack ----
+const txs = new Map()
+const paystack = createServer(async (req, res) => {
+  const answer = (code, data) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify({ status: code < 400, message: "ok", data, meta: { pageCount: 1 } })) }
+  const path = req.url.split("?")[0]
+  if (req.method === "POST" && path === "/transaction/initialize") {
+    const parts = []
+    for await (const part of req) parts.push(part)
+    const body = JSON.parse(Buffer.concat(parts).toString())
+    const tx = { id: Date.now() + txs.size, reference: `ref${randomUUID().slice(0, 8)}`, status: "abandoned", amount: body.amount, currency: body.currency, metadata: JSON.parse(body.metadata) }
+    txs.set(tx.reference, tx)
+    return answer(200, { reference: tx.reference, access_code: "code", authorization_url: `https://checkout.paystack.com/${tx.reference}` })
+  }
+  if (path.startsWith("/transaction/verify/")) { const tx = txs.get(path.split("/").pop()); return answer(tx ? 200 : 404, tx) }
+  if (/^\/transaction\/\d+$/.test(path)) return answer(200, [...txs.values()].find((t) => String(t.id) === path.split("/").pop()))
+  answer(200, [])
+})
+await new Promise((resolve, reject) => paystack.once("error", reject).listen(9922, "127.0.0.1", resolve))
+
+async function call(path, { method = "GET", body, token } = {}) {
+  const res = await fetch(base + path, { method, headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : { "x-publishable-api-key": pk }) }, body: body ? JSON.stringify(body) : undefined })
+  const text = await res.text()
+  return { status: res.status, body: text ? JSON.parse(text) : {} }
+}
+const must = async (path, init) => { const r = await call(path, init); if (r.status !== 200) throw new Error(`${path} -> ${r.status} ${JSON.stringify(r.body).slice(0, 300)}`); return r.body }
+const complete = (cart) => call(`/store/carts/${cart}/complete`, { method: "POST" })
+const paystackSays = async (tx) => {
+  const body = JSON.stringify({ event: "charge.success", data: tx })
+  const res = await fetch(`${base}/hooks/payment/matlao-paystack_paystack`, { method: "POST", headers: { "content-type": "application/json", "x-paystack-signature": createHmac("sha512", paystackKey).update(body).digest("hex") }, body })
+  check(res.status === 200, "Paystack's message is taken")
+}
+
+let token, product
+try {
+  ;({ token } = await must("/auth/user/emailpass", { method: "POST", body: { email: process.env.MEDUSA_ADMIN_EMAIL, password: process.env.MEDUSA_ADMIN_PASSWORD } }))
+  const { sales_channels: [channel] } = await must("/admin/sales-channels?name=Matlao%20shop", { token })
+  const { shipping_profiles: [profile] } = await must("/admin/shipping-profiles?type=default", { token })
+  const { regions: [region] } = await must("/store/regions")
+  const handle = `smoke-paystack-${Date.now()}`
+  ;({ product } = await must("/admin/products", { method: "POST", token, body: {
+    title: "Smoke test, declined then paid", handle, status: "published",
+    options: [{ title: "Size", values: ["One"] }],
+    variants: [{ title: "One", sku: handle, options: { Size: "One" }, manage_inventory: false, prices: [{ currency_code: "ghs", amount: 100 }] }],
+    shipping_profile_id: profile.id, sales_channels: [{ id: channel.id }], metadata: { smoke_test: true, company: "cb" },
+  } }))
+
+  // A basket whose Paystack page is open: the basket's id and Paystack's side of the payment.
+  const atPaystack = async () => {
+    const { cart } = await must("/store/carts", { method: "POST", body: { region_id: region.id, sales_channel_id: channel.id, items: [{ variant_id: product.variants[0].id, quantity: 1 }] } })
+    await must(`/store/carts/${cart.id}`, { method: "POST", body: { email: "smoke@example.test", shipping_address: { first_name: "Smoke", last_name: "Test", address_1: "1 Test Road", city: "Accra", country_code: "gh", phone: "0200000000" } } })
+    const { shipping_options } = await must(`/store/shipping-options?cart_id=${cart.id}`)
+    await must(`/store/carts/${cart.id}/shipping-methods`, { method: "POST", body: { option_id: shipping_options.find((o) => /^Pick up/.test(o.name)).id } })
+    const { payment_collection } = await must("/store/payment-collections", { method: "POST", body: { cart_id: cart.id } })
+    const started = await must(`/store/payment-collections/${payment_collection.id}/payment-sessions`, { method: "POST", body: { provider_id: "pp_matlao-paystack_paystack", data: { email: "smoke@example.test" } } })
+    return { cart: cart.id, tx: txs.get(started.payment_collection.payment_sessions[0].data.paystackTxRef) }
+  }
+
+  for (const asked of [0, 1, 2]) {
+    const { cart, tx } = await atPaystack()
+    tx.status = "failed"
+    for (let i = 0; i < asked; i++) {
+      const r = await complete(cart)
+      check(r.status !== 200 || r.body.type === "cart", `declined, basket completed (${i + 1}): no order (${r.status} ${r.body.message ?? r.body.error?.message})`)
+    }
+    tx.status = "success"
+    const r = await complete(cart)
+    check(r.body.type === "order", `declined, asked ${asked} times, then paid on the same page: ${r.body.type === "order" ? `order ${r.body.order.display_id}` : `${r.status} ${r.body.message}`}`)
+    check((await complete(cart)).body.order?.id === r.body.order.id, "asked again: the same order")
+    const { order } = await must(`/admin/orders/${r.body.order.id}?fields=id,payment_status`, { token })
+    check(order.payment_status === "captured", "the order is paid")
+  }
+
+  // The shopper never comes back: only Paystack's message says that the second try worked.
+  const away = await atPaystack()
+  away.tx.status = "failed"
+  await complete(away.cart)
+  away.tx.status = "success"
+  await paystackSays(away.tx)
+  let order = null
+  for (let i = 0; i < 60 && !order; i++) {
+    order = (await must(`/admin/orders?limit=5&order=-created_at&fields=id,display_id,cart.id,payment_status`, { token })).orders.find((o) => o.cart?.id === away.cart) ?? null
+    if (!order) await new Promise((r) => setTimeout(r, 500))
+  }
+  check(order, `declined, then paid, shopper gone: Paystack's message makes order ${order?.display_id}`)
+
+  // A payment of another amount stays refused, also after a declined try.
+  const wrong = await atPaystack()
+  wrong.tx.status = "failed"
+  await complete(wrong.cart)
+  Object.assign(wrong.tx, { status: "success", amount: wrong.tx.amount - 1 })
+  for (let i = 0; i < 2; i++) check((await complete(wrong.cart)).body.type !== "order", "one pesewa short: refused, no order")
+  console.log("smoke paystack passed")
+} finally {
+  if (product) await call(`/admin/products/${product.id}`, { method: "DELETE", token })
+  paystack.close()
+  paystack.closeAllConnections()
+}

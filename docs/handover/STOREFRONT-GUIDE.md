@@ -67,7 +67,7 @@ Never write a delivery price or a tax rate into the shop.
 | 400, `invalid_data` | Something is missing, for example the delivery choice or a payment | What to do next, in your words |
 | No answer, or 5xx | **Unknown.** The payment may have gone through | "We are checking your payment." Never "nothing was charged" |
 
-5. Calling `complete` again is safe. Two at the same moment, and a third later, all gave the same order.
+5. Calling `complete` again is safe. **Ask again also after a declined payment** (CM-061): the customer can still pay on the same Paystack page, and then this answer gives the order. Two at the same moment, and a third later, all gave the same order.
 6. Also call it from your server for baskets whose payment was started and never finished: some customers pay and close the page. Medusa's team is alerted to a payment without an order, but only your shop can finish it quickly.
 7. **MoMo by hand** (`pp_momo_momo`) gives an order **before** any money arrives. See [MANUAL-MOMO.md](MANUAL-MOMO.md), and keep the order as "waiting for payment" until it is `confirmed`. A basket outside its limits (10 pieces of one product, one unpaid order for each person) is refused with 400 `not_allowed` and a `message` to show; offer Paystack then.
 

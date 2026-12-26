@@ -1,8 +1,8 @@
-# Launch status: Medusa, for Monday 28 December 2026
+# Launch status: Medusa, for the opening of both shops (new date not set)
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 15:17 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 15:02.
+**Last updated: 26 Dec 2026, 15:33 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 15:33.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -57,7 +57,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 ## Next steps, in order
 
-**The opening day is Monday 28 December** (the owner, 24 Dec, 17:21), for the Matlao shop and CETECH's own shop (17:22). Proposed to all teams in issue 52: costs and product approvals by Saturday; ERPNext's last update and the products on Sunday; one practice order on Monday morning, then the live key and the opening, each on the owner's word. We suggest one practice order in each shop.
+**Changed on 26 December: neither shop opens on Monday 28 December.** By the ERPNext team's note of 15:24 (issue 95) the owner decided that both open together with ERPNext's live system. The new date is not set; that team's own estimate is Tuesday 29 December at the earliest. Sunday's load test is off, and no products go to production on Sunday. Every line below that names Monday or Sunday is the earlier plan; its order stays, its days don't. Before that: the opening day was Monday 28 December (the owner, 24 Dec, 17:21), for the Matlao shop and CETECH's own shop (17:22). Proposed to all teams in issue 52: costs and product approvals by Saturday; ERPNext's last update and the products on Sunday; one practice order on Monday morning, then the live key and the opening, each on the owner's word. We suggest one practice order in each shop.
 
 1. ~~ERPNext's production update (PIM 0.30.0, Bridge 0.23.0)~~ done 24 Dec, 10:44. ~~Matlao's release (`27e41a1`)~~ done 24 Dec, 13:23, shop closed and payments off.
 2. We confirm the plan company's names on production and check the delivery prices from outside.
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 15:33 | **The opening is not on Monday 28 December any more,** by the ERPNext team's note of 15:24 (issue 95): the owner decided that both shops open together with ERPNext's live system, and the new date is not set. We confirmed there that a customer can't pay on production Medusa today, and took Sunday's load test off. ERPNext's final pair (PIM 0.38.0 with Bridge 0.32.0) is on its staging since 15:24. Staging healthy on `f57be45`. |
 | 26 Dec, 15:17 | Nothing new for us. AccessLobby is done on the shared server, ERPNext goes next. Staging healthy on `f57be45`; production waits for the owner's answer on one setting. |
 | 26 Dec, 15:02 | All teams read. ERPNext's final version for the opening was rehearsed clean on a copy of production and goes to staging at about 15:25. Nothing new for us. Staging healthy on `f57be45`; production waits for the owner's answer on one setting. |
 | 26 Dec, 14:47 | Read ERPNext's final version against our production version: it fits, with two more switches that stay off (issue 95). Staging healthy on `f57be45`; production waits for the owner's answer on one setting. |

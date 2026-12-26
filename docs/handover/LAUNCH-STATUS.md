@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 06:17 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 06:02.
+**Last updated: 26 Dec 2026, 06:32 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 06:32.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 06:32 | All teams read, nothing new for us before the opening. The ERPNext and CETECH shop teams walked one product through its whole life, all 12 parts passed; only "Collected" waits for our repair, which comes after the opening. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 06:17 | Nothing new. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 06:02 | All teams read, nothing new for us. Staging healthy on `f57be45`; production waits for one setting from the owner. |
 | 26 Dec, 05:47 | Nothing new. Staging healthy on `f57be45`; production waits for one setting from the owner. |

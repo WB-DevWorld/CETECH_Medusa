@@ -45,7 +45,12 @@ Set-up on the CETECH_Medusa project's staging environment (production the same, 
 - **Restore** (staging first; never over production without the owner's word), in the `medusa-backup` container's terminal:
   1. `ls -lt /backups` and pick a file.
   2. Restore into a scratch database to prove it: `createdb -h medusa-postgres -U medusa restore_check && pg_restore -h medusa-postgres -U medusa -d restore_check --no-owner /backups/<file>`, then `psql -h medusa-postgres -U medusa -d restore_check -c "select count(*) from \"order\""` and compare with the live count. Drop it after: `dropdb -h medusa-postgres -U medusa restore_check`.
-  3. A real restore: stop `medusa`, then `pg_restore -h medusa-postgres -U medusa -d cetech_medusa --clean --if-exists --no-owner /backups/<file>`, then start `medusa`.
+  3. A real restore: **never over the database in use** ([LL-078](../knowledge/LESSONS_LEARNED.md#ll-078)). Put the dump into a new database beside it, then swap the names:
+     1. `createdb -h medusa-postgres -U medusa cetech_medusa_restore && pg_restore -h medusa-postgres -U medusa -d cetech_medusa_restore --no-owner --exit-on-error --single-transaction /backups/<file>`. It must end without an error.
+     2. Compare the counts of orders, customers and products with the live database, and look for one order that you know is in this dump. A dump of another database also restores "without an error".
+     3. Stop `medusa`. Then `psql -h medusa-postgres -U medusa -d postgres -c "alter database cetech_medusa rename to cetech_medusa_before"` and `… -c "alter database cetech_medusa_restore rename to cetech_medusa"`.
+     4. Start `medusa`. It brings an older database up to its own version by itself. To go back, stop it and swap the names again. Delete `cetech_medusa_before` only when the owner says so.
+  4. A restore undoes everything since the dump ([LL-076](../knowledge/LESSONS_LEARNED.md#ll-076)). Before opening again, check: revoked API keys and staff accounts, cancelled and refunded orders, confirmed Mobile Money payments, promotions that were ended, and orders paid since the dump (Paystack dashboard, ERPNext).
 
 ### Original suggestion (for reference)
 

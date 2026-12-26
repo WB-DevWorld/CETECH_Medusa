@@ -104,7 +104,8 @@ CETECH Medusa is the online selling core behind the owner's shops: catalogue for
 
 | Subject | Document |
 |---|---|
-| **Lessons (LL-xxx).** The one lessons file, updated every 3 days | [LESSONS_LEARNED.md](docs/knowledge/LESSONS_LEARNED.md) |
+| **Lessons (LL-xxx).** The one lessons file, looked at every day | [LESSONS_LEARNED.md](docs/knowledge/LESSONS_LEARNED.md) |
+| What other teams learned, and what we took over | [LESSONS_FROM_OTHER_TEAMS.md](docs/knowledge/LESSONS_FROM_OTHER_TEAMS.md) |
 | What another team should learn, reuse, avoid and adopt | [KNOWLEDGE_TRANSFER.md](docs/knowledge/KNOWLEDGE_TRANSFER.md) |
 | How the lessons are kept, and what was reviewed | [docs/knowledge/README.md](docs/knowledge/README.md) |
 | An honest judgement of the work | [PROJECT_RETROSPECTIVE.md](docs/knowledge/PROJECT_RETROSPECTIVE.md) |

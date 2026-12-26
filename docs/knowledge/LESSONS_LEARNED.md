@@ -89,6 +89,43 @@ The Paystack module has one return address and one source label ([service.ts](..
 **Do:** before another shop takes a payment, give each channel its own return address and label, and add the label to the check. Without that its payments return to the wrong shop and are not watched.
 **24 Dec 2026:** done here ([PR 49](https://github.com/WB-DevWorld/CETECH_Medusa/pull/49), CM-035). A shop without its own address is now refused, not sent to Matlao. One region is still true.
 
+### LL-067
+**Before payment starts, check again everything that can change after the basket was priced.** *Anyone who takes money.* Found 24 Dec, tests before the opening.
+- **What happened:** a promotion that ended while the customer was on the payment page made Medusa refuse the order after the money was taken ([issue 78](https://github.com/WB-DevWorld/CETECH_Medusa/issues/78)). A basket with a pack and loose pieces of the same item was sold above the stock, because each line is checked alone ([issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63)). The Complicated Storefront team found both on local copies; no customer was affected.
+- **Root cause:** Medusa checks parts of a basket at different moments, and payment happens between them.
+- **Outcome:** the promotion is repaired ([PR 81](https://github.com/WB-DevWorld/CETECH_Medusa/pull/81)): a changed total is refused once **before** the payment page, and after that the price stands. The stock repair is built, not merged; packs stay off until it is live.
+**Do:** list what can change between basket and order (offer, price, stock, product withdrawn, delivery choice). Check the whole basket once when payment starts. After payment, keep the promise and never refuse.
+
+### LL-068
+**An extra step on a paid order needs a time limit, not only error handling.** *Anyone.* Review of the delivery holidays (CM-048, not merged), 25 Dec.
+- **What happened:** a new step copies the list of holidays onto each order. It handled an error well. When the reviewer blocked its database read for 12 seconds, completing the paid order took 11.7 seconds.
+- **Outcome:** the step now gives up after about 2 seconds and adds the list later. The same test took 2.4 seconds.
+**Do:** test each optional step twice: once failing, once **hanging**. Say too how "nothing to report" differs from "could not read": here an empty list means no holidays, and a missing field means unknown.
+
+### LL-069
+**Running the set-up script again can undo what staff changed.** *Medusa, anyone with a seed.* Review of the delivery words (CM-047, not merged), 25 Dec.
+- **What happened:** the plan was to run the seed on production to change four descriptions. The reviewer compared a whole local database before and after. The seed also put back our currency, tax rate, store name and default channel: 15% tax became 20%, and a second currency was gone.
+- **Outcome:** not run. A small script now changes only our own earlier words, shows what it would do first, and leaves words typed by hand.
+**Do:** once a shop is live, change data with a script for that one thing. Before any script runs on production, compare a full copy before and after, not only the rows you meant.
+
+### LL-070
+**Try the platform on a throwaway copy before you design on what you think it does.** *Medusa, Storefront.* Product data and architecture talks, 24 and 25 Dec. Worked well.
+Tried on local copies of Medusa 2.24.3. Each of these would have been a wrong assumption:
+
+| Subject | What Medusa does |
+|---|---|
+| Part quantities | Rounds them without a word: 0.5 and 1.4 both become 1 |
+| A sale and quantity prices together | Charges the lower one. The sale's end date can't be read by a shop |
+| Product metadata | All of it is public, it is not translated, and a shop can't filter by it |
+| A category | Listing by `category_id` leaves out the products of its child categories |
+| Barcodes | The same one on two variants is refused |
+| Countries | A country belongs to one region only |
+| Stock changes | Do not move the product's `updated_at`, so a copy kept by date misses them |
+| Admin API, pictures | Drops metadata on a picture without an error |
+| Services | One sent with the default shipping profile is refused at checkout |
+
+**Do:** write the test down with the version, and run it again after an update. Never put anything private in product metadata.
+
 ## Money and access
 
 ### LL-020
@@ -110,6 +147,13 @@ Matlao needed to know so that a test payment could not start a real plan.
 **A payment provider's limits are part of the design.** *Anyone on Paystack.* Tasks 3, 14.
 Paystack holds one webhook address for each mode of an account, and refuses `.test` emails.
 **Do:** let one system own the account's webhook and pass events on. Use a real domain in test emails. Compare amount and currency yourself before accepting "success".
+
+### LL-079
+**"Declined" is not the end of a payment. The customer may still pay on the same page.** *Medusa, Storefront, anyone with a payment page.* [Issue 98](https://github.com/WB-DevWorld/CETECH_Medusa/issues/98), found by the Matlao team, 26 Dec.
+- **What happened:** a first try was declined, the shop asked Medusa to finish the basket, and the customer then paid on the page that was still open. The money was taken and no order was made. Both shop teams and we saw it with a pretend Paystack; nobody has tried the real one, and no real customer was affected.
+- **Root cause:** the payment package turns "failed" into an error, and Medusa never accepts a payment in that state again. Our tests had a payment that works and one that fails, never one that fails first.
+- **Outcome:** a repair answers "still waiting" instead, with a check that runs on every change ([PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99), not merged on 26 Dec). It goes in before real payments start. An hour before the report we had told the other teams that nothing was missing in Medusa's code.
+**Do:** test each payment as a story: declined, asked, paid, and the message arriving first or alone. Say "nothing that we know of" when you mean that.
 
 ## Checks, releases and security
 
@@ -143,6 +187,18 @@ CI starts Postgres, Redis, Medusa and a [pretend Paystack](../../scripts/fake-pa
 Three approved branches changed the same files, and each merge made the next approval invalid.
 **Do:** decide the merge order first, bring the branch up to date, and ask **last**.
 
+### LL-080
+**A check that starts with `!` or ends in `| tee` may never fail.** *Anyone with shell steps in CI.* Reading DonLoft's lesson on `tee`, 26 Dec.
+- **What happened:** after a third seed, our CI looks for words that would mean that something was changed: `! grep -q "…" file`. Bash does not stop on a line that begins with `!`, unless it is the last one. The seed before it was written to that file through `tee`, whose own success hides a failure. We tried both in a shell: the script went on. So this check could not fail since 18 Dec.
+- **Outcome:** it had hidden nothing: the last run's log shows the third seed ending well, without any of those words. The repair waits, because workflow files need the owner's approval ([known issues](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md)).
+**Do:** write `if grep -q "…" file; then exit 1; fi`, and put `set -o pipefail` first (in GitHub, `shell: bash` does it). Break each new check once and see it fail ([LL-035](#ll-035)).
+
+### LL-081
+**Pieces that each pass can stop the server together. Join them before you release them.** *Medusa, anyone with waiting work.* 25 and 26 Dec.
+- **What happened:** more than ten finished pieces wait for the opening, each tested alone. Joined on one machine, Medusa did not start: two of them answered the same hook (`orderCreated`), and Medusa allows one answer for each. Other pieces only worked together after small repairs. POII met the same on its main branch, with eight merges in eight minutes ([their lesson 67](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8100812712)).
+- **Outcome:** all waiting pieces are kept joined and tested on one local branch, with the order and the solved conflicts written down.
+**Do:** join waiting work often, not on the day of release. In Medusa, look for a second user of the same hook first.
+
 ## Servers and running it
 
 ### LL-030
@@ -165,11 +221,13 @@ A check set for every few minutes ran 19 times in four days ([PR 25](https://git
 **A shared staging server is a shared risk.** *Anyone.* Task 16.
 Builds of several teams filled its disk, and releases stopped for all of them.
 **Do:** alert on disk space, clean old images on a schedule, and name who may clean up.
+**25 Dec 2026:** what worked was taking turns. Teams write "started" and "done" in one shared issue and look at the free space first. Three of our merges went in together, so staging built once, not three times.
 
 ### LL-034
 **A skipped check must say it was skipped.** *Anyone.* Task 5.
 The outside check was green while its most useful part did not run, because a secret was missing. We believed it was set.
 **Do:** a missing setting is a warning in the result, or a failure on production.
+**24 Dec 2026:** it happened again in a new way. The secrets were added while a release was already waiting in GitHub's queue, and that release ran without the check. The next one was checked. After adding a secret, look at a run that **started** later.
 
 ### LL-035
 **Rehearse failure on one machine first, then again on the real servers.** *Anyone.* Task 18. Worked well.
@@ -201,6 +259,38 @@ A copy repeats a mistake at once. Also, a dump made before the first migration i
 - **Root cause:** in that version, containers set to `unless-stopped` are not started again after such a crash. On three pretend servers with the same versions, `always` brought all ten services back within 30 seconds ([PR 83](https://github.com/WB-DevWorld/CETECH_Medusa/pull/83)). A crash of the whole server is another case: production passed that.
 - **Outcome:** the existing containers were started again, database first, without a new build. No data was lost.
 **Do:** kill only Docker in the rehearsal, not just the server. Start the old containers; do not deploy, because that builds. Hold any nightly clean-up until all are back: it removes stopped containers. Watch a server from outside it. Never run `docker buildx history` on a shared server with this version.
+
+### LL-071
+**Find what gives way first before adding a cache or a server.** *Anyone.* Load test on throwaway copies, 24 Dec (Reported).
+- **What happened:** under load the limit was one processor core for each Medusa program, not the database. Medusa's product cache made pages much faster, but a sale planned for a set time did not appear on time, and the cache shares its memory with orders and background jobs.
+- **Outcome:** the cache stays off. Nothing on a server was changed.
+**Do:** measure first, on a copy. Test a cache with a **planned** price change, not only a manual one, and give it memory of its own.
+
+### LL-072
+**Delete an old backup only after a new one has succeeded.** *Anyone.* [Issue 74](https://github.com/WB-DevWorld/CETECH_Medusa/issues/74), found by the Complicated Storefront team, 24 Dec.
+- **What happened:** our script removes dumps past their keep time after every attempt, also a failed one. If dumps kept failing, it would delete the last good one. It was found by reading; it has not happened.
+- **Outcome:** a repair is built and tested with a failing dump, not merged. Until then the alert for a too old dump covers it.
+**Do:** put the clean-up in the success branch, and always keep the newest few whatever their age. Let another team read your scripts.
+
+### LL-075
+**A damaged backup can empty the database you are trying to save.** *Anyone with PostgreSQL.* Reading the other teams' lessons, 25 Dec. The [Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/batch/m3-m8-2026-11/LESSONS_LEARNED.md#61-try-the-way-back-with-a-backup-that-is-broken) had met it with another database.
+- **What happened:** we tried our own written restore command with a cut-off file, on a throwaway PostgreSQL 16 with 50,000 test orders. `pg_restore --clean` removed the live tables first, then failed on the file: 0 orders left. Listing the same file with `pg_restore -l` had reported no problem.
+- **Outcome:** with `--single-transaction` the same three damaged files left all 50,000 orders in place. Tried on test tables, not on a copy of a real shop.
+- **26 Dec 2026:** that option alone is not enough. [LL-078](#ll-078) has the better way, and the restore steps follow it.
+**Do:** restore into a scratch database first and count. Then follow [LL-078](#ll-078). Rehearse with a broken file as well as a good one.
+
+### LL-076
+**A restore brings back what people had ended, and leaves behind what came later.** *Anyone.* Same test, 25 Dec. DonLoft, AccessLobby and POII each learned the first half separately.
+- **What happened:** after a good dump we revoked a key, cancelled an order, took a new order and added a table. The restore reported success. The key worked again, the order was no longer cancelled, the new order was gone, and the new table was still there with its old rows.
+- **Root cause:** a dump knows only its own moment. `--clean` removes only the tables that the dump contains.
+- **Outcome:** a list of what to check after a restore stands in the [restore steps](../handover/DEPLOYMENT-AND-INFRASTRUCTURE.md#backups-and-restore).
+**Do:** before a restore, save what changed since the dump: revoked keys, cancelled and refunded orders, new orders. Afterwards apply it again before opening. Always restore into a new database ([LL-078](#ll-078)).
+
+### LL-078
+**Never restore over the database in use. Restore beside it, compare, then swap the names.** *Anyone with PostgreSQL.* 26 Dec, after [AccessLobby's test](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8077874026). Corrects the advice of LL-075.
+- **What happened:** we had just added `--single-transaction` and thought the steps were right. AccessLobby tried a backup from before an update. We repeated it on a throwaway PostgreSQL 16, with a newer table that points at the orders. Over the live database the restore failed, because the old table could not be replaced. Without `--single-transaction`, deleted customers came back while the orders stayed new: a mixture of two days. With it, nothing was lost, and nothing was restored either.
+- **Outcome:** into a new database the same backup went in completely, and the swap of names worked. The [restore steps](../handover/DEPLOYMENT-AND-INFRASTRUCTURE.md#backups-and-restore) say so now. Not tried on a copy of a real shop.
+**Do:** rehearse with the mess that a real accident leaves: a newer version, a cut file, the wrong file. A lesson you have just published is worth testing again when another team adds a case.
 
 ## Working with people, teams and agents
 
@@ -282,3 +372,26 @@ A promised check was done late and not reported, and the owner had to ask.
 - **What happened:** the [Dockerfile](../../Dockerfile) removes the development packages in the same step that builds our code, and copies the result. A one-line change to our code therefore writes all packages again: 788 MB in the image, 1.7 GB on disk with the build cache, measured on a test machine. Emptying the cache each night hid it.
 - **Outcome:** with the packages in a stage of their own, the same change wrote 42 MB and built in 15 seconds, not 55. The two images held the same files. Proposed as the next step in [STORAGE.md](../operations/STORAGE.md); not in the Dockerfile yet.
 **Do:** before cleaning up, change one line, build, and look at which layers are new. What changes daily must not share a step with what changes monthly.
+
+### LL-073
+**One place, one voice and one owner for each question between teams.** *Anyone.* Shared storage and product data talks, 24 and 25 Dec.
+- **What happened:** six teams each built a storage tool for the same servers on one day. Two shared discussions were then opened at the same minute. Later, two of our own branches used the field name `closed` with different meanings, one a weekday and one a list of dates.
+- **Outcome:** one issue became the only place ([issue 77](https://github.com/WB-DevWorld/CETECH_Medusa/issues/77) points to it), and all nine teams answered there in half a day. The field was renamed before a shop relied on it.
+**Do:** search for an open discussion before you build or open one. Let one thread answer for the team. Write a shared field's name, shape and "empty" meaning in one table first. When every team is an agent on the same model, agreement is weak evidence: ask for tests. And teams agreeing is not the owner's yes.
+
+### LL-074
+**Let someone who did not write it try to break it.** *Anyone, agents most of all.* Reviews of 25 Dec. Worked well.
+All of the author's tests passed for LL-068 and LL-069. A second thread, given the change and asked where to look hardest, found four faults in the first and changed the plan of the second, in minutes.
+**Do:** for money, orders and production data, give the change to a fresh reader who **runs** it. Name what worries you. Ask for findings, not for a yes.
+
+### LL-077
+**Writing lessons down is half the work. Somebody has to read them.** *Anyone.* The owner's request of 25 Dec to all teams.
+- **What happened:** nine teams wrote lessons, and most reviewed their own every three days. [POII](https://github.com/WB-DevWorld/POII/issues/446) looked and found the same lessons learned separately by up to six teams. Not one of our own documents linked to another team's lessons either. Our first evening of reading them led to LL-075 and LL-076 and a corrected restore command.
+- **Outcome:** one [shared noticeboard](https://github.com/WB-DevWorld/POII/issues/446) for all teams, and [our record of what we took over](LESSONS_FROM_OTHER_TEAMS.md).
+**Do:** read the others' lessons on a schedule. For each one that fits, try it on your own system the same day, and write down what you did with it. A lesson that costs others money, data or a day goes on the noticeboard the day you learn it.
+
+### LL-082
+**Look at the switch before you agree who does what.** *Anyone.* [Who packs an order](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285#issuecomment-8078964692), 25 Dec.
+- **What happened:** three teams agreed that staff pack every order in Medusa Admin. That fitted a switch in ERPNext that we all took to be off on production. Its team read it: it was on, so each order would have been sent twice. The staff guide had to be written three times in two hours.
+- **Outcome:** two clear ways, with a table that tells staff which one applies ([guide](../handover/STAFF-GUIDE-ORDERS.md#2-packing-and-sending)). Nothing had gone to staff yet.
+**Do:** let the team that owns a setting read it on the live system and write the time beside it, before anybody writes instructions on top of it.

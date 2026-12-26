@@ -15,9 +15,11 @@ const check = (cond, msg) => { if (!cond) throw new Error("FAILED: " + msg); con
 
 // ---- The pretend Paystack ----
 const txs = new Map()
+let silent = false
 const paystack = createServer(async (req, res) => {
   const answer = (code, data) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify({ status: code < 400, message: "ok", data, meta: { pageCount: 1 } })) }
   const path = req.url.split("?")[0]
+  if (silent) return // Paystack takes the call and never answers
   if (req.method === "POST" && path === "/transaction/initialize") {
     const parts = []
     for await (const part of req) parts.push(part)
@@ -97,6 +99,17 @@ try {
     if (!order) await new Promise((r) => setTimeout(r, 500))
   }
   check(order, `declined, then paid, shopper gone: Paystack's message makes order ${order?.display_id}`)
+
+  // Paystack stops answering for a while: the basket is let go in time, and the order comes when it answers again.
+  const quiet = await atPaystack()
+  quiet.tx.status = "success"
+  silent = true
+  const asked = Date.now()
+  const unanswered = await complete(quiet.cart)
+  const waited = Math.round((Date.now() - asked) / 1000)
+  silent = false
+  check(unanswered.body.type !== "order" && waited < 25, `Paystack silent: an answer after ${waited} seconds, no order (${unanswered.status})`)
+  check((await complete(quiet.cart)).body.type === "order", "Paystack answers again: the paid basket becomes an order")
 
   // A payment of another amount stays refused, also after a declined try.
   const wrong = await atPaystack()

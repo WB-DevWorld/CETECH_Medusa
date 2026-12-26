@@ -15,7 +15,11 @@ import { CHANNELS, chargeMatches, keyMode, safeCallback, toSubunit, type Paystac
 type Options = { secret_key: string; callback_url?: string; cetech_callback_url?: string; plans_callback_url?: string; disable_retries?: boolean; debug?: boolean }
 type PaystackApi = { requestPaystackAPI(request: { path: string; method: string; body?: unknown }): Promise<{ status: boolean; message?: string; data: any }> }
 
+type Call = { url?: string; timeout?: number }
+type AxiosLike = { defaults: { timeout?: number }; interceptors: { request: { use(change: (call: Call) => Call): unknown } } }
+
 const PAYSTACK_WAIT_MS = 15_000
+const PAYSTACK_REFUND_WAIT_MS = 60_000
 
 /**
  * Paystack for CETECH's shop (M-117). The maintained community provider
@@ -40,7 +44,11 @@ class MatlaoPaystackService extends PaystackPaymentProcessor {
   constructor(cradle: Record<string, unknown>, options: Options) {
     super(cradle, options)
     // The provider waits for Paystack without an end, and a basket stays locked meanwhile. All tries together get this long.
-    ;(this as unknown as { paystack: { axiosInstance: { defaults: { timeout?: number } } } }).paystack.axiosInstance.defaults.timeout = PAYSTACK_WAIT_MS
+    const http = (this as unknown as { paystack: { axiosInstance: AxiosLike } }).paystack.axiosInstance
+    http.defaults.timeout = PAYSTACK_WAIT_MS
+    // A refund is asked once only: the provider repeats it after a cut connection, and Paystack may have made the first one.
+    // It also waits longer, because an answer that is given up on leaves a refund that Medusa does not know.
+    http.interceptors.request.use((call) => call.url === "/refund" ? { ...call, timeout: PAYSTACK_REFUND_WAIT_MS, "axios-retry": { retries: 0 } } : call)
     this.shopCallbackUrls = {
       "matlao-shop": safeCallback(options.callback_url),
       "cetech-shop": safeCallback(options.cetech_callback_url),

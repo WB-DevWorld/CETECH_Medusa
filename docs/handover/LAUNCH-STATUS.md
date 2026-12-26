@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 26 Dec 2026, 19:03 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 19:03.
+**Last updated: 26 Dec 2026, 19:17 Ghana time (UTC).** Other teams' repositories last read, branches included: 26 Dec, 19:03.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 26 Dec, 19:17 | Nothing new for us. The CETECH shop's staging no longer offers same-day delivery that would come too late (`2fae794`). We gave DonLoft a reading of the shared server's free space: about 13 to 14 GB. Our next build comes after tonight's clean-up at the earliest. Staging healthy on `de0a770`; pull request 96 waits for the owner's answer. |
 | 26 Dec, 19:03 | All teams read. The CETECH shop's team sorted what has to be done before the first sale. **For payment by Paystack nothing is missing in Medusa's code on production;** we answered its question about the seller shown on six products (issue 95). Matlao and probably other builds wait for tonight's clean-up of the shared server. |
 | 26 Dec, 18:47 | Nothing new for us. 14 GB free on the shared server at 18:37, enough for our next build, but Docker's nightly clean-up comes only at 23:50. Staging healthy on `de0a770`; pull request 96 waits for the owner's answer. |
 | 26 Dec, 18:32 | All teams read, nothing needed from us now. For after the opening the CETECH shop asks Medusa to pass on single days that are open although their weekday is closed (issue 285). Staging healthy on `de0a770`; pull request 96 waits for the owner's answer. |

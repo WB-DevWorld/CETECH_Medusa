@@ -30,7 +30,11 @@ This replaces the earlier rule that a customer on Matlao chooses the currency. I
 {"sc_...": {"ghs": {"company": "cb", "company_name": "Consolidated Businesses"}, "usd": {"company": "intl", "company_name": "Intl Buyers Company"}}}
 ```
 
+**A SKU for each company (CM-057, agreed with the ERPNext team on 26 December):** a seller may also carry `sku`, that company's own code, such as `{"company": "cb", "company_name": "Consolidated Businesses", "sku": "CB-000123"}`. Letters, digits and `. _ / -`, at most 64. Medusa copies it to the line's `cetech_seller`. A code it can't read is left out and the item still sells. The variant's own `sku` stays the shared code by which the Bridge finds the Item.
+
 `metadata.cetech_seller` on each basket and order line, written by Medusa. `metadata.cetech_rate` on the dollar region: `{from, to, rate, date, valid_until, source}`.
+
+**What a shop reads (CM-057):** the product addresses give a shop's key only its own channel's part of `cetech_sellers`, `cetech_media_by_channel` and `cetech_words_by_channel`. The last holds the title, texts and search words that one shop alone has (agreed with the ERPNext team on 26 December, [issue 204](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/204)): `{sales channel id: {language: {"title", "short_description", "long_description", "seo_title", "meta_description", "search_words"}}}`, only the boxes that differ. `cetech_delivery_wish` is trimmed the same way when it is an object by channel; one word for every shop is left as it is. An item sold only in other shops comes with an empty entry for the asking shop. The Bridge's key reads everything.
 
 ## Settled with the teams (24 December, 02:21 to 02:45)
 

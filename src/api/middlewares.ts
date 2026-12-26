@@ -10,6 +10,7 @@ import { isMatlao } from "../lib/matlao-plans"
 import { shopOfChannel } from "../lib/paystack-reconcile"
 import { SHOP } from "../scripts/ghana"
 import { refuseUnsold } from "../workflows/hooks/sales-channel-guard"
+import { forShop } from "../lib/shop-view"
 import { AlertLimiter, errorText, routeShape, sendAlert } from "../lib/alerts"
 
 // Holds the Commerce Bridge's admin access to its allow-list (see ../lib/bridge-access.ts).
@@ -160,6 +161,14 @@ export function noOrderTransfer(_req: MedusaRequest, res: MedusaResponse) {
   res.status(400).json({ type: "not_allowed", message: "Orders are not moved between customers." })
 }
 
+/** A shop reads its own words, pictures and sellers of a product, not another shop's (CM-057, ../lib/shop-view.ts). */
+export function ownShopView(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
+  const channels = (req as unknown as { publishable_key_context?: { sales_channel_ids?: string[] } }).publishable_key_context?.sales_channel_ids ?? []
+  const send = res.json.bind(res)
+  res.json = ((body: unknown) => send(forShop(body, channels))) as typeof res.json
+  next()
+}
+
 // Medusa's own error handler answers as before; afterwards a server error (5xx) is reported to
 // ALERT_WEBHOOK_URL when it is set (../lib/alerts.ts, docs/handover/MONITORING.md).
 const medusaErrorHandler = errorHandler()
@@ -186,6 +195,7 @@ export default defineMiddlewares({
     { matcher: "/admin*", middlewares: [bridgeGuard] },
     { matcher: "/matlao*", middlewares: [matlaoGuard] },
     { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [sellersBeforePayment, offersStillStand, paystackShop] },
+    ...["/store/products", "/store/products/:id", "/store/product-variants", "/store/product-variants/:id"].map((matcher) => ({ matcher, methods: ["GET" as const], middlewares: [ownShopView] })),
     { matcher: "/store/orders/:id/transfer/request", middlewares: [noOrderTransfer] },
     // A MoMo screenshot is up to 3 MB, sent as base64 (CM-033).
     { matcher: "/store/momo/:order_id/proof", methods: ["POST"], bodyParser: { sizeLimit: "5mb" } },

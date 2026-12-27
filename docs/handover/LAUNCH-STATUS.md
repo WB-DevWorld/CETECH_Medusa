@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 27 Dec 2026, 19:05 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 19:05.
+**Last updated: 27 Dec 2026, 19:20 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 19:05.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -183,6 +183,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 27 Dec, 19:20 | Nothing new for us. ERPNext restarts its own containers on staging at about 22:45 UTC tonight (Bridge 0.37.3); no objection from us. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 19:05 | All teams read. ERPNext updates its production on Monday 28 December, 06:00 UTC (the owner's decision); afterwards we check production Medusa. ERPNext confirms from the code that messages about Medusa's payments do no harm in the WooCommerce shops. The CETECH shop's walk on staging moves to about Tuesday 29 December, 10:00 UTC. The staging server has 18 GB free; no release of ours before Monday 12:00 UTC. Staging healthy (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 18:51 | The two WooCommerce shops (CETECH Ghana and FLAIROC Ghana) open on Monday 28 December, 11:00, by the ERPNext team's note on issue 367. Medusa has no part in it. We answered on issues 95 and 285 that Paystack takes several message addresses, so the shops can add theirs and must replace none. Until Monday 12:00 UTC we release nothing on the shared staging server, at ERPNext's request; pull request 96 waits for that and for the owner's yes. Staging healthy (80c54d5). |
 | 27 Dec, 18:35 | All teams read; nothing new for us. ERPNext's production update waits for the owner. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |

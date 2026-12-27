@@ -1,8 +1,8 @@
-# Launch status: Medusa, for the opening of both shops (new date not set)
+# Launch status: Medusa, for the opening of Matlao (date not set) and the new CETECH shop (January 2028)
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 27 Dec 2026, 17:20 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 17:05.
+**Last updated: 27 Dec 2026, 17:36 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 17:36.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -56,6 +56,8 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Practice order, a Paystack test payment during a takeover | Products on production, and Matlao's shop switched on for the test |
 
 ## Next steps, in order
+
+**Changed on 27 December: the new CETECH shop (`cetechbpa.com/intl`) opens in January 2028,** no day named; the owner decided it at 17:27, as the CETECH storefront team reports on issue 95. Nothing was said about Matlao or ERPNext's production update; the Matlao team asks the owner for Matlao's day. Until a day is named, nothing of the CETECH shop's channel goes live on production. The paragraph below still counts for Matlao.
 
 **Changed on 26 December: neither shop opens on Monday 28 December.** By the ERPNext team's note of 15:24 (issue 95) the owner decided that both open together with ERPNext's live system. The new date is not set; that team's own estimate is Tuesday 29 December at the earliest. Sunday's load test is off, and no products go to production on Sunday. **The shortest way to the first sale (the owner, 26 December, 18:36, as the CETECH shop's team reports it: selling comes first, nothing optional holds it up):** the repair that had to come before the live Paystack key (issue 98) is on production since 26 December, 21:57. Left are products from the Bridge, the check of shared stock, a practice order in each shop, and the live key. Manual Mobile Money needs pull request 96 on production first; 97 and the staff pages hold nothing up. Every line below that names Monday or Sunday is the earlier plan; its order stays, its days don't. Before that: the opening day was Monday 28 December (the owner, 24 Dec, 17:21), for the Matlao shop and CETECH's own shop (17:22). Proposed to all teams in issue 52: costs and product approvals by Saturday; ERPNext's last update and the products on Sunday; one practice order on Monday morning, then the live key and the opening, each on the owner's word. We suggest one practice order in each shop.
 
@@ -181,6 +183,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 27 Dec, 17:36 | All teams read. **The new CETECH shop opens in January 2028,** as its team reports the owner's decision of 17:27 (issue 95); no day is named, and nothing was said about Matlao. We answered there: nothing of that shop goes live on production until a day is named, and preparations for Matlao go on. Monday's walk on staging, 10:00 UTC, stays. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 17:20 | Nothing new for us. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 17:05 | All teams read; nothing new is asked of us. ERPNext rehearsed all 16 steps of its production update on a copy of production. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 16:50 | Nothing new for us. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |

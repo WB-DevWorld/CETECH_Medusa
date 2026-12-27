@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 27 Dec 2026, 21:20 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 21:05.
+**Last updated: 27 Dec 2026, 21:35 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 21:35.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -185,6 +185,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 27 Dec, 21:35 | All teams read. ERPNext's staging runs PIM 0.43.0 with Bridge 0.37.3 and is reported clean; the same version is meant for its production on Monday 28 December, 06:00 UTC. We look at production Medusa after that. Nothing new is asked of Medusa; ours is unchanged on `80c54d5`. |
 | 27 Dec, 21:20 | ERPNext's staging update is done (21:20), healthy, 16 GB free on the shared staging server. Staging Medusa answers and is unchanged on `80c54d5`. AccessLobby's monitoring agent is next there. |
 | 27 Dec, 21:05 | All teams read. ERPNext's small staging update moves to about 21:40 UTC. AccessLobby then starts its monitoring agent on the staging server. Nothing new is asked of Medusa; staging and production unchanged on `80c54d5`. |
 | 27 Dec, 20:50 | **Matlao's own words for Mobile Money refusals are on matlao.com since 20:32** (its pull request 308, version `d4d79da`, reported on issue 52). Our later Mobile Money update of production no longer waits for it. Its shop and payments there stay closed, and a real refusal has not been tried yet. Medusa unchanged on `80c54d5`; staging answers. |

@@ -2,15 +2,23 @@
 
 What changed for people who use, run or connect to CETECH Medusa. Newest first. There are no numbered releases yet: staging and production run a commit of `main`, so entries are by date and pull request. The form follows [Keep a Changelog](https://keepachangelog.com). Rebuilt on 24 Dec 2026 from the commit history. "Off" means merged but waiting for a setting.
 
-**On production since 26 Dec 2026:** `f57be45`, everything up to and including PR 83. Production's alerts reach the owner since 24 Dec. The shop is not open yet.
+**On production since 26 Dec 2026, 21:57:** `80c54d5`, everything up to and including PR 99. Production's alerts reach the owner since 24 Dec. The shop is not open yet.
 
-## Unreleased (on `main`, not on production)
+## Unreleased (not on `main` yet, documents only)
+
+### Fixed
+- The written restore steps put a backup beside the live database and swap the names, so a damaged or older backup can't harm the shop. A list says what to check after any restore.
+- The Paystack steps say to add Medusa's webhook address beside the others and never to replace one.
+
+## On production since 26 Dec, 21:57
 
 ### Added
 - Limits on orders paid by manual Mobile Money (CM-045): at most 10 pieces of one product, one unpaid order for each person, and a message to staff when an order holds the last pieces.
 
 ### Fixed
-- The written restore steps put a backup beside the live database and swap the names, so a damaged or older backup can't harm the shop. A list says what to check after any restore.
+- A shopper whose first try is declined, and who then pays on the same Paystack page, gets their order ([#98](https://github.com/WB-DevWorld/CETECH_Medusa/issues/98)). Before, Medusa took the money and made no order.
+- When Paystack does not answer, Medusa stops waiting after 15 seconds; before, there was no limit and the basket stayed locked meanwhile.
+- A refund is sent to Paystack once only. Before, a broken connection could send it up to four times.
 
 ## On production since 26 Dec, 16:13
 

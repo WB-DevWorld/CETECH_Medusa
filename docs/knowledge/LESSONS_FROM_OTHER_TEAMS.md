@@ -14,7 +14,7 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 | Restore beside the database in use, never over it | [AccessLobby 73 and 74](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/LESSONS_LEARNED.md) | Tested, true for ours. The restore steps are changed again: [LL-078](LESSONS_LEARNED.md#ll-078) |
 | Output through `tee` hides a failure | [DonLoft 37](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md) | Looked, and found a check of ours that could not fail: [LL-080](LESSONS_LEARNED.md#ll-080). Repair waits for the owner's approval |
 | Rehearse everything off, then on | [AccessLobby 21](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/LESSONS_LEARNED.md) | Done on pretend servers on 25 Dec; they come back by themselves ([result](../handover/PRODUCTION-CLUSTER.md#all-three-off-at-once)) |
-| Declined, then paid on the same page | [Matlao, issue 98](https://github.com/WB-DevWorld/CETECH_Medusa/issues/98) | True for ours. Repaired in [PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99), not merged on 26 Dec: [LL-079](LESSONS_LEARNED.md#ll-079) |
+| Declined, then paid on the same page | [Matlao, issue 98](https://github.com/WB-DevWorld/CETECH_Medusa/issues/98) | True for ours. Repaired in [PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99), on production since 26 Dec, 21:57: [LL-079](LESSONS_LEARNED.md#ll-079) |
 
 ## Checked, and already in place here
 

@@ -145,14 +145,15 @@ Matlao needed to know so that a test payment could not start a real plan.
 
 ### LL-023
 **A payment provider's limits are part of the design.** *Anyone on Paystack.* Tasks 3, 14.
-Paystack holds one webhook address for each mode of an account, and refuses `.test` emails.
-**Do:** let one system own the account's webhook and pass events on. Use a real domain in test emails. Compare amount and currency yourself before accepting "success".
+Paystack refuses `.test` emails. One account has one secret key for each mode, shared by every shop on it, so renewing it for one shop stops payments in the others.
+- **Corrected 27 Dec:** we wrote here that Paystack holds one webhook address for each mode. That is out of date. By [its guide](https://paystack.com/docs/payments/webhooks/) an account can have several, separately for test and live, and each gets its own copy of an event. Read, not tried. Our own steps still told people to point the one address at Medusa, which could have cut off another shop.
+**Do:** add your address beside the others and never replace one. Leave alone the payments you don't know. Before you renew a key, ask who else uses it. Read a provider's limit again before you act on an old note about it. Use a real domain in test emails. Compare amount and currency yourself before accepting "success".
 
 ### LL-079
 **"Declined" is not the end of a payment. The customer may still pay on the same page.** *Medusa, Storefront, anyone with a payment page.* [Issue 98](https://github.com/WB-DevWorld/CETECH_Medusa/issues/98), found by the Matlao team, 26 Dec.
 - **What happened:** a first try was declined, the shop asked Medusa to finish the basket, and the customer then paid on the page that was still open. The money was taken and no order was made. Both shop teams and we saw it with a pretend Paystack; nobody has tried the real one, and no real customer was affected.
 - **Root cause:** the payment package turns "failed" into an error, and Medusa never accepts a payment in that state again. Our tests had a payment that works and one that fails, never one that fails first.
-- **Outcome:** a repair answers "still waiting" instead, with a check that runs on every change ([PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99), not merged on 26 Dec). It goes in before real payments start. An hour before the report we had told the other teams that nothing was missing in Medusa's code.
+- **Outcome:** a repair answers "still waiting" instead, with a check that runs on every change ([PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99), on production since 26 Dec, 21:57). Still open: a real test payment, declined first and then good, to see what the real Paystack does. An hour before the report we had told the other teams that nothing was missing in Medusa's code.
 **Do:** test each payment as a story: declined, asked, paid, and the message arriving first or alone. Say "nothing that we know of" when you mean that.
 
 ## Checks, releases and security

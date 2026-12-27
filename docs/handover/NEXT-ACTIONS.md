@@ -9,7 +9,7 @@ One current page: what is live, what is off, what comes next. Replace lines when
 | Place | State |
 |---|---|
 | Staging | Live, from `main`. Paystack test key; products, stock and tax from the Bridge |
-| Production | Three servers (CM-034) at `f57be45` since 26 Dec, Medusa 2.24.3, alerts on, on the Paystack test key. Not launched: no published products yet |
+| Production | Three servers (CM-034) at `80c54d5` since 26 Dec, 21:57, Medusa 2.24.3, alerts on, on the Paystack test key. Not launched: no published products yet |
 
 **Built and switched off, or waiting for set-up**
 
@@ -25,7 +25,7 @@ One current page: what is live, what is off, what comes next. Replace lines when
 - Matlao's plan payments (CM-032): built in Medusa, off until `MATLAO_PLANS_SECRET` is set. Matlao's side is merged, off (MATLAO-PLAN-PAYMENTS.md).
 - The CETECH shop's Paystack payments (CM-035): built, off until `PAYSTACK_CETECH_CALLBACK_URL` is set (PAYMENTS-AND-PAYSTACK.md). The shop runs on staging. **It has no production server yet** (its team, 24 Dec), and can't open without one. Consolidated Businesses and CETECH Ghana both sell there (CM-043): set up on staging; production waits for the owner's yes.
 - Delivery paid to the rider, a second choice in CETECH's own shop (CM-040, [PR 79](https://github.com/WB-DevWorld/CETECH_Medusa/pull/79), not merged): switched on at staging 24 Dec, 21:01, and seen in the shop's checkout. Waits for a test order from each seller, ERPNext's check of them, and the owner's yes for production.
-- Production has the promotion repair (PR 81) and starts again by itself after Docker alone crashes (PR 83) since 26 Dec. Before the live Paystack key it also needs the repair for a declined payment ([PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99), not merged on 26 Dec).
+- Production has the promotion repair (PR 81) and starts again by itself after Docker alone crashes (PR 83) since 26 Dec, and the repair for a declined payment ([PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99)) since 21:57 that evening. Left before the live Paystack key: one real test payment on staging, declined first and then good on the same page ([issue 98](https://github.com/WB-DevWorld/CETECH_Medusa/issues/98)).
 - Merging without the owner (owner, 23 Dec, until the launch): allowed for our own work that needs no input, approval, key or decision and has green checks. Paths in `.github/owner-paths` and every production step still wait for the owner.
 - Three-server production (CM-034, PRODUCTION-CLUSTER.md): runs on the real servers and passed the crash tests on 24 Dec. Alerts are on, and the owner confirmed the test alert. Left: monthly billing (owner).
 

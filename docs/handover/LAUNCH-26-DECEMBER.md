@@ -153,7 +153,7 @@ Place, pay with a Paystack test card, check, then cancel (PRODUCTION-LAUNCH-RUNB
 ## Part 5. Go live
 
 1. The go/no-go list, then the owner's typed **GO**. **No promotions in Medusa Admin** until the repair of issue 78 is on production: a customer who pays just as a promotion ends would get no order. There were none on 24 Dec, 14:58; look once more before GO.
-2. The owner types the live Paystack key, deletes `PAYSTACK_ALLOW_TEST_KEY`, and sets the live webhook and callback in Paystack (runbook steps 7 and 10). Paystack keeps **one** live webhook address, and it is Medusa's. Deploy.
+2. The owner types the live Paystack key, deletes `PAYSTACK_ALLOW_TEST_KEY`, and sets the live webhook and callback in Paystack (runbook steps 7 and 10). Add Medusa's address beside any that are there, and replace none (runbook step 7). Deploy.
 3. Readiness: READY, with no test-mode warning.
 4. The Matlao team switches the shop on (runbook step 11). The ERPNext team switches on order reading.
 5. The first real order: one low-priced item. Check Paystack, Medusa, Matlao and the draft Sales Order. Then refund it in Medusa Admin and see the refund in Paystack.

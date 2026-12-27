@@ -87,7 +87,7 @@ A copy is not a backup: a deletion reaches all three servers at once ([LL-039](.
 6. **Put the money right:** compare Paystack with orders for the whole period.
 7. **Write it down within two days:** what happened, why, what was changed. A lesson goes to [LESSONS_LEARNED.md](../knowledge/LESSONS_LEARNED.md), a gap to the [backlog](../project/BACKLOG.md).
 
-**A key was exposed:** replace it first, investigate second. Paystack secret key: new key at Paystack. The Bridge's key: revoke it in Admin. `JWT_SECRET` or `COOKIE_SECRET`: new values on all servers, which signs everyone out. A shared message secret: new value on both sides. A shop's sign-in key: new pair, and the shop sends the public half.
+**A key was exposed:** replace it first, investigate second. Paystack secret key: new key at Paystack; it stops payments in every other shop on the same account until they have it too, so tell those teams. The Bridge's key: revoke it in Admin. `JWT_SECRET` or `COOKIE_SECRET`: new values on all servers, which signs everyone out. A shared message secret: new value on both sides. A shop's sign-in key: new pair, and the shop sends the public half.
 
 **Personal data was exposed:** level 1. The owner decides, with an adviser, who has to be told and how soon; Act 843 has duties on this, and no legal review is recorded here.
 

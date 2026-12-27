@@ -103,7 +103,7 @@ The takeover is automatic: do nothing first. Check `/health`, the takeover alert
 
 **How:** R0. Then compare the Paystack live dashboard (Transactions) with Medusa Admin orders for the period. A customer who paid without an order is **refunded in the Paystack dashboard** (Medusa has no order to refund; with an order, refund in Medusa Admin, STAFF-GUIDE-ORDERS.md) or the order is completed by hand with the owner. A webhook failing after a key change: check that the key in Dokploy is the live key whose webhook it is, and redeploy.
 
-**Key exposed:** in the Paystack dashboard generate a new live secret key, type it into Dokploy, Deploy. The old key stops at once.
+**Key exposed:** in the Paystack dashboard generate a new live secret key, type it into Dokploy, Deploy. The old key stops at once, **for every shop on that Paystack account**: give the other teams the new key by a private channel in the same hour.
 
 ### R3. Data damaged (an hour)
 

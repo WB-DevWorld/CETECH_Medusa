@@ -24,7 +24,8 @@
 - Medusa reads the shop from the basket's sales channel. Anything the request says about it is overwritten.
 - With `PAYSTACK_CETECH_CALLBACK_URL` empty, Paystack is refused in the CETECH shop ("Paystack is not set up for this shop yet"), because Paystack would otherwise send the customer to the account's default page. The same goes for a channel that is no known shop.
 - The provider and the paid-without-order check read one list, `PAYSTACK_SHOPS` in `src/lib/paystack-reconcile.ts`. A new shop is a line there, its address in `medusa-config.ts`, the compose files and a test.
-- All shops share one Paystack account and one webhook.
+- All shops on this Medusa share one Paystack account and one webhook address of Medusa's. Other systems on the same account keep their own addresses beside it ([Paystack's guide](https://paystack.com/docs/payments/webhooks/), read 27 Dec): add, never replace.
+- **One account has one secret key for every shop on it**, in each mode. Renewing it for one stops payments in all the others until they have the new key. Tell every team on the account first.
 
 ## Not done
 

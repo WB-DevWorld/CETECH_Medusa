@@ -1,8 +1,8 @@
 # Next actions
 
-One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 25 Dec 2026. Everything else is in the [index](../../PROJECT_KNOWLEDGE_INDEX.md).
+One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 27 Dec 2026. Everything else is in the [index](../../PROJECT_KNOWLEDGE_INDEX.md).
 
-**Matlao's shop and CETECH's own shop no longer open on Monday 28 December 2026.** Both open together with ERPNext's live system; the new date is not set ([issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95), 26 Dec; replaces the date in CM-041). The launch has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
+**Matlao's shop and CETECH's own shop no longer open on Monday 28 December 2026.** Matlao's new date is not set. CETECH's own new shop opens in January 2028, as its team [reported on 27 Dec](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95) ([issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95), 26 Dec; replaces the date in CM-041). The launch has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
 
 ## Now
 

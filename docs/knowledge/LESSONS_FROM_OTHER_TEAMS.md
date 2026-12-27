@@ -15,6 +15,8 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 | Output through `tee` hides a failure | [DonLoft 37](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md) | Looked, and found a check of ours that could not fail: [LL-080](LESSONS_LEARNED.md#ll-080). Repaired in [PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99) |
 | Rehearse everything off, then on | [AccessLobby 21](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/LESSONS_LEARNED.md) | Done on pretend servers on 25 Dec; they come back by themselves ([result](../handover/PRODUCTION-CLUSTER.md#all-three-off-at-once)) |
 | Declined, then paid on the same page | [Matlao, issue 98](https://github.com/WB-DevWorld/CETECH_Medusa/issues/98) | True for ours. Repaired in [PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99), on production since 26 Dec, 21:57: [LL-079](LESSONS_LEARNED.md#ll-079) |
+| An error message can carry customers' data | [AccessLobby, 27 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8125989734) | Tested, true for ours, also with a cut-off file: [LL-084](LESSONS_LEARNED.md#ll-084) |
+| What another team tells you directly is private until they say it may be posted | [ERPNext L-94](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8103135591) | Taken over as a rule for [this folder and the noticeboard](README.md#the-daily-look-at-lessons) |
 
 ## Checked, and already in place here
 
@@ -27,6 +29,11 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 | A green check must prove which version runs | [DonLoft 11](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md) | The staging release waits until the server names the new commit |
 | Limit container logs from the first day | [AccessLobby 78](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/LESSONS_LEARNED.md) | Every service in our compose files keeps at most five files of 20 MB |
 | A command that fails inside `<( … )` is not noticed | [Delivery Engine](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8086806255) | None of our scripts uses that form |
+| A database update that fails leaves the app switched off | [Tool Tracker](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8102500654), [AccessLobby](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8102540612), [DonLoft 38](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md) | Half true for ours. Medusa undoes the failed change and the version before starts again ([tested](LESSONS_LEARNED.md#ll-070)). Until somebody puts that version back, one server alone is down. Production's three are updated one at a time, the standbys first, so the others keep selling (read, not tried with a failing change) |
+| Everything that waits needs a limit; a partner can stay silent | [POII L-21](https://github.com/WB-DevWorld/POII/blob/main/docs/lessons/LESSONS_LEARNED.md), [Matlao, 26 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8101996734) | True for our Paystack calls until 26 Dec, repaired: [LL-083](LESSONS_LEARNED.md#ll-083) |
+| Look every day for money without an order | [ERPNext, 27 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8129085630) | A job compares Paystack with our orders every 15 minutes ([LL-021](LESSONS_LEARNED.md#ll-021)) |
+| Count how often a planned job really runs | [CETECH shop, 27 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8129358838) | Known since 18 Dec: GitHub ran our 15-minute check four or five times a day. It is the second opinion only; our own servers do the watching ([LL-032](LESSONS_LEARNED.md#ll-032)) |
+| A message is only a hint; read the record itself | [ERPNext L-13](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/knowledge/LESSONS_LEARNED.md) | Our order messages carry the order's number and states, and the receiver reads the order |
 
 ## To do, after the opening
 
@@ -37,6 +44,8 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 | Prove an erase by searching everything | [Delivery Engine 52](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/batch/m3-m8-2026-11/LESSONS_LEARNED.md) | When a customer asks to be erased: use an unmistakable name on staging and search every text column |
 | Throw away the answer, not the request | [CETECH shop](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#try-again-after-a-lost-answer) | Try each address that saves something twice, with the first answer lost |
 | Test approved changes together before they merge | [POII 67](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8100812712) | Done by hand on one local branch ([LL-081](LESSONS_LEARNED.md#ll-081)). A merge queue would do it for us |
+| Try the first day on a shop that already sells | [Delivery Engine 85](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/batch/m3-m8-2026-11/LESSONS_LEARNED.md) | Before a larger update of an open shop: rehearse it on a copy with old orders, not only on a fresh database |
+| A charge of nothing is a case of its own | [Delivery Engine 57](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/batch/m3-m8-2026-11/LESSONS_LEARNED.md) | Add free delivery **with tax** to the order with everything in it, above |
 
 ## Reported about Medusa, not tried by us
 
@@ -51,4 +60,4 @@ Lessons about WordPress, screens, prototypes and uploads belong to the teams tha
 
 ## How far we read
 
-26 Dec 2026. Read: the shared noticeboard, all of it; AccessLobby's lessons, all; ERPNext's of 26 December; the storefront's newest. Read in part: Matlao, DonLoft, the Delivery Engine, POII and Tool Tracker. The next looks finish those.
+27 Dec 2026. Read: the shared noticeboard up to 20:08 UTC; AccessLobby's lessons up to 26 December; ERPNext's of 26 and 27 December; the storefront's newest. Of Matlao, DonLoft, the Delivery Engine, POII and Tool Tracker: every title, and in full those that could touch a backend, payments, data, releases or work between teams. Lessons about screens, WordPress and pictures we know by title only.

@@ -121,6 +121,8 @@ Tried on local copies of Medusa 2.24.3. Each of these would have been a wrong as
 | Barcodes | The same one on two variants is refused |
 | Countries | A country belongs to one region only |
 | Stock changes | Do not move the product's `updated_at`, so a copy kept by date misses them |
+| Taking a payment in full | Moves the payment's time, not the order's `updated_at`. *Reported* by the [CETECH shop's team](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#an-orders-last-change-didnt-move-when-it-was-paid), who tried it on our code, 27 Dec |
+| A database change that fails half-way | Is undone as a whole, and the version before starts again without help. Tried on 27 Dec with a change of our own that had three steps, the last one wrong. Teams on Prisma and on Compose's one-time migration service saw [the opposite](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8102500654) |
 | Admin API, pictures | Drops metadata on a picture without an error |
 | Services | One sent with the default shipping profile is refused at checkout |
 
@@ -155,6 +157,12 @@ Paystack refuses `.test` emails. One account has one secret key for each mode, s
 - **Root cause:** the payment package turns "failed" into an error, and Medusa never accepts a payment in that state again. Our tests had a payment that works and one that fails, never one that fails first.
 - **Outcome:** a repair answers "still waiting" instead, with a check that runs on every change ([PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99), on production since 26 Dec, 21:57). Still open: a real test payment, declined first and then good, to see what the real Paystack does. An hour before the report we had told the other teams that nothing was missing in Medusa's code.
 **Do:** test each payment as a story: declined, asked, paid, and the message arriving first or alone. Say "nothing that we know of" when you mean that.
+
+### LL-083
+**The package that talks to your payment company may repeat a refund, and may wait for ever.** *Anyone who takes money.* Reading `medusa-payment-paystack` 2.1.1 while repairing LL-079, 26 Dec.
+- **What happened:** the package asks again up to three times when the connection breaks, for every call. For a question that is right. A refund that was already made, but whose answer was lost, would have been sent again, up to four times in all. The package also had no time limit, so a silent Paystack kept the basket locked.
+- **Outcome:** each call ends after 15 seconds, a refund after 60, and a refund is sent once only ([PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99), on production since 26 Dec). Tried with a pretend Paystack that cuts the line or says nothing. No real refund was sent twice; the shop has had no real payments.
+**Do:** for each call to a payment company, look up two things in the package you use: how long it waits, and what it repeats. Repeat questions, never a payment or a refund. When the answer to a refund is lost, look at the payment company's list before anybody presses again.
 
 ## Checks, releases and security
 
@@ -293,6 +301,13 @@ A copy repeats a mistake at once. Also, a dump made before the first migration i
 - **Outcome:** into a new database the same backup went in completely, and the swap of names worked. The [restore steps](../handover/DEPLOYMENT-AND-INFRASTRUCTURE.md#backups-and-restore) say so now. Not tried on a copy of a real shop.
 **Do:** rehearse with the mess that a real accident leaves: a newer version, a cut file, the wrong file. A lesson you have just published is worth testing again when another team adds a case.
 
+### LL-084
+**A failed restore writes your customers' details into a log.** *Anyone who restores real data.* 27 Dec, after [AccessLobby's warning](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8125989734).
+- **What happened:** we repeated it with invented customers on a throwaway PostgreSQL 16. With a wrong type, `pg_restore` printed the email on the screen and the server wrote it to its log. With a doubled number, both named that number. With a **cut-off file** the screen showed only "end of file", but the server's own log held a whole customer: number, email and phone.
+- **Root cause:** PostgreSQL says which row it was working on, to help. A clean screen is no proof of a clean log.
+- **Outcome:** the [restore steps](../handover/DEPLOYMENT-AND-INFRASTRUCTURE.md#backups-and-restore) say what not to copy. None of our real restores is known to have failed this way.
+**Do:** never paste the output of a failed restore or the database's log into a chat, an issue or a build log. Say in your own words which table and what kind of error. `log_error_verbosity=terse` leaves some of it out, not all: a value of the wrong type still appears.
+
 ## Working with people, teams and agents
 
 ### LL-061
@@ -396,3 +411,9 @@ All of the author's tests passed for LL-068 and LL-069. A second thread, given t
 - **What happened:** three teams agreed that staff pack every order in Medusa Admin. That fitted a switch in ERPNext that we all took to be off on production. Its team read it: it was on, so each order would have been sent twice. The staff guide had to be written three times in two hours.
 - **Outcome:** two clear ways, with a table that tells staff which one applies ([guide](../handover/STAFF-GUIDE-ORDERS.md#2-packing-and-sending)). Nothing had gone to staff yet.
 **Do:** let the team that owns a setting read it on the live system and write the time beside it, before anybody writes instructions on top of it.
+
+### LL-085
+**Agree who makes a thing visible before the first one arrives.** *Anyone whose products come from another system.* [issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95), 27 Dec.
+- **What happened:** the first product for a planned walk through an order reached staging as a draft, as designed. Then nobody was there to publish it: the team that sends products never changes the status afterwards, and neither shop's team knew of a person of theirs with a sign-in to Medusa Admin. The sending team noticed it less than five hours before the walk, and saw that the same question was open for production.
+- **Outcome:** published within half an hour of the question. Four teams then agreed on two stages: the first products arrive as drafts, are checked, and are published together on the owner's word; later ones are published at once, because a person has already approved them. The owner's yes was still open on 27 Dec.
+**Do:** for each state in which something waits (draft, paid, packed), write down who ends it and where that person sees it. Ask it when the connection is designed, not when the first item gets stuck.

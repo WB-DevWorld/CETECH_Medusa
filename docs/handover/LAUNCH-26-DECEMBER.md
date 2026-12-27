@@ -1,6 +1,6 @@
 # Production update and launch, 26 December 2026
 
-> **Opening day: Monday 28 December 2026**, for Matlao's shop and CETECH's own shop (the owner, 24 Dec; CM-041). It was Saturday 26 December, and this page still uses that date in places.
+> **Opening day: not set.** It was Saturday 26 December, then Monday 28 December (CM-041), and this page still uses both in places. Matlao's new date is open; CETECH's own new shop opens in January 2028, as its team reported ([issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95), 27 Dec). The order of the steps stays.
 
 The order of work that takes production from what it runs today (`560d7c9`, 19 Dec, Paystack test key, no products) to a shop that takes real money. The first set-up of the server is done (PRODUCTION-LAUNCH-RUNBOOK.md, steps 1 to 6 and 9); this page is what is left. Live state: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
 

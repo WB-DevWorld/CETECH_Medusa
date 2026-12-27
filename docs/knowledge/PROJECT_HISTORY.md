@@ -203,3 +203,11 @@ This repository is the selling engine behind the Matlao shop. Products, prices, 
 - **Trouble.** A declined payment that is then paid on the same page makes no order ([issue 98](https://github.com/WB-DevWorld/CETECH_Medusa/issues/98)). The repair ([PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99)) went before everything else that waited: on staging at 21:43 and on all three production servers at 21:57, with the limits of PR 85. Production now runs `80c54d5`.
 - **With the other teams.** All nine teams, and a tenth, CashNarra, now write on one [shared noticeboard](https://github.com/WB-DevWorld/POII/issues/446).
 - **Better next time.** LL-078 to LL-082.
+
+## 22. One product walks the way, and the dates part (27 Dec)
+
+- **Task and reason.** The first real order from the shop to the hand-over on staging, planned by the ERPNext and CETECH shop teams, and quiet days before anything opens.
+- **Done.** The test product was published on staging. Four teams agreed how products become visible on production ([issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95), [LL-085](LESSONS_LEARNED.md#ll-085)). Nothing was merged to `main`: the teams keep the shared staging server quiet until Monday 28 December, 12:00 UTC.
+- **Decisions.** *Reported* by the CETECH shop's team: its new shop opens in January 2028. Matlao's day is not set.
+- **Trouble.** Our documents still said that Paystack keeps one webhook address. Matlao's team read it and asked two other teams to wait for our answer. The statement had been true when it was written, and nobody had looked at it again ([LL-023](LESSONS_LEARNED.md#ll-023)).
+- **Better next time.** LL-083 to LL-085.

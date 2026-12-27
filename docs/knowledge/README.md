@@ -65,6 +65,8 @@ Asked for by the owner on 25 Dec 2026: share all the time, between all teams, an
 2. **Reads** what is new in the other teams' lessons and on the [shared noticeboard](https://github.com/WB-DevWorld/POII/issues/446), and tests what fits us. The result goes into [LESSONS_FROM_OTHER_TEAMS.md](LESSONS_FROM_OTHER_TEAMS.md).
 3. **Tells** the noticeboard the same day when a lesson of ours could cost another team money, data or a day. If it concerns one team only, it tells that team.
 
+**What another team tells us directly is private until they say it may be posted.** Before posting anywhere public, take out where a system runs, how it is reached, its backups and its weak points. If something slips through, delete the comment instead of editing it, because GitHub keeps the old text, and tell the owner.
+
 A day with nothing new ends without a log line. A weakness that is still open on a running system is never written here or on the noticeboard.
 
 ## The update every 3 days
@@ -87,3 +89,4 @@ Rules for whoever does it, person or agent:
 | 25 Dec 2026 | `f57be45` ([PR 83](https://github.com/WB-DevWorld/CETECH_Medusa/pull/83)) | LL-067 to LL-074, dated notes in LL-033 and LL-034, project history of 25 Dec, known issues. Read: merged and open pull requests, issues, failed checks, project notes, and the latest messages of the opening, review, storage, product and CETECH shop threads. Not read in full: the other threads, and the start of the longest ones |
 | 25 Dec 2026, late | other teams' lessons | LL-075 to LL-077, corrected restore steps, [LESSONS_FROM_OTHER_TEAMS.md](LESSONS_FROM_OTHER_TEAMS.md), and the daily look |
 | 26 Dec 2026 | daily look, up to `de0a770` ([PR 85](https://github.com/WB-DevWorld/CETECH_Medusa/pull/85)) | LL-078 to LL-082; the restore steps changed again; what the other teams answered; production's version and the moved opening. Read: the noticeboard, open pull requests, new issues, failed checks, project notes and the launch thread's latest messages |
+| 27 Dec 2026 | daily look, up to `80c54d5` ([PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99)) | LL-083 to LL-085; LL-023 corrected (several webhook addresses); two rows about Medusa in LL-070; the restore steps say what not to copy; the rest of the five long lessons pages, by title. Tried: a failed restore and a failed database change, on throwaway copies |

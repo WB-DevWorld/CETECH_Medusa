@@ -8,6 +8,7 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 
 ### Fixed
 - The written restore steps put a backup beside the live database and swap the names, so a damaged or older backup can't harm the shop. A list says what to check after any restore.
+- The restore steps warn that an error can show a customer's details.
 - The Paystack steps say to add Medusa's webhook address beside the others and never to replace one.
 
 ## On production since 26 Dec, 21:57

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 27 Dec 2026, 17:36 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 17:36.
+**Last updated: 27 Dec 2026, 17:50 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 17:36.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -183,6 +183,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 27 Dec, 17:50 | Nothing new for us. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 17:36 | The year of the CETECH shop's new opening (January 2028) is being confirmed with the owner; we plan nothing around it yet. |
 | 27 Dec, 17:36 | All teams read. **The new CETECH shop opens in January 2028,** as its team reports the owner's decision of 17:27 (issue 95); no day is named, and nothing was said about Matlao. We answered there: nothing of that shop goes live on production until a day is named, and preparations for Matlao go on. Monday's walk on staging, 10:00 UTC, stays. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 17:20 | Nothing new for us. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 27 Dec 2026, 20:05 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 20:05.
+**Last updated: 27 Dec 2026, 20:20 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 20:05.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -183,6 +183,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 27 Dec, 20:20 | Nothing new for us. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 20:05 | All teams and issues read again; nothing new asked of us. ERPNext's step on staging comes earlier, about 21:20 UTC (Bridge 0.37.3, about 5 of the 18 GB free); no objection from us. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 19:50 | GitHub's hourly limit is still used up, so the issues were last read at 19:20. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 19:35 | The teams' pages read; the issues could not be read this time, because GitHub's hourly limit for the account that all teams share is used up. They are read again in the next round. Paystack: our answer of 18:53 on issue 95 stands, addresses can be added and none is replaced. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |

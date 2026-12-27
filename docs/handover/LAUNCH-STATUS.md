@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 27 Dec 2026, 14:20 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 14:05.
+**Last updated: 27 Dec 2026, 14:35 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 14:35.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 27 Dec, 14:35 | All teams read; nothing new is asked of us. ERPNext's image with PIM 0.43.0 and Bridge 0.37.2 is built and in its full tests; its pickup test waits for the owner's word. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 14:20 | Nothing new for us. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 14:05 | All teams read; nothing new is asked of us. Bridge 0.37.2 is in its checks; ERPNext and the Delivery Engine test pickup now. For the practice order at 16:00 no person with the test card is named yet. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 13:50 | Nothing new for us. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |

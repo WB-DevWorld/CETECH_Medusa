@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 27 Dec 2026, 03:48 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 03:33.
+**Last updated: 27 Dec 2026, 04:03 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 04:03.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 27 Dec, 04:03 | All teams read; nothing new is asked of us. ERPNext's next image (PIM 0.41.0, Bridge 0.35.0) is in its full tests and comes to staging at about 05:15 at the earliest. 15 GB free on the shared server at 03:58. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 03:48 | Nothing new for us. Tool Tracker has the shared staging server until about 04:05; ERPNext from 04:30, then AccessLobby. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 03:33 | All teams read; nothing new is asked of us. The CETECH shop's team tried AccessLobby's new account switch with staging Medusa (80c54d5): sign-in 13 of 13 and 19 of 19 steps pass, and the second person sees none of the first person's orders. Pull request 96 waits for the owner's yes. |
 | 27 Dec, 03:18 | Nothing new for us. AccessLobby's install on staging is done; Tool Tracker is next. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 27 Dec 2026, 23:05 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 23:05.
+**Last updated: 27 Dec 2026, 23:20 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 23:05.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -185,6 +185,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 27 Dec, 23:20 | No change. Staging answers on `80c54d5`; no new messages for us. |
 | 27 Dec, 23:05 | All teams read. Nothing new is asked of Medusa. On the WooCommerce staging shop a payment was marked paid by Paystack's message alone, by the ERPNext team's report. That is their plugin, not Medusa: our own practice payment (issue 98) is still to be made by a person. Medusa unchanged on `80c54d5`. |
 | 27 Dec, 22:50 | No change. Staging answers on `80c54d5`; no new messages for us. |
 | 27 Dec, 22:35 | All teams read. Nothing new is asked of Medusa. Monday 28 December, 06:00 UTC: ERPNext's production update, which reads WooCommerce orders only; then we look at production Medusa. Card payment on the live WooCommerce shop is planned after it, with its Paystack address added beside the others. Medusa unchanged on `80c54d5`. |

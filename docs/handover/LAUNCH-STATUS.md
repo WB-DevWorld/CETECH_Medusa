@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 27 Dec 2026, 20:20 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 20:05.
+**Last updated: 27 Dec 2026, 20:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 20:05.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -101,9 +101,11 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 
 ## Blocked: needs the owner
 
-1. cetechbpa.com must allow its pictures on matlao.com, or 25 of the 29 launch products have no main picture there. The ERPNext team gave the owner the exact step.
-2. A yes to mark the plan company's names as confirmed on production (asked 11:14).
+1. ~~cetechbpa.com must allow its pictures on matlao.com~~ **Done**: all 39 launch pictures opened there on 24 Dec, 16:09.
+2. A yes to mark the plan company's names as confirmed on production (asked 24 Dec, 11:14; needed before plans are sold).
 3. The plan secret on staging, and a sign-in to staging's admin.
+4. A yes to pull request 96 (asked 26 Dec; merged no earlier than Monday 28 December, 12:00 UTC).
+5. One practice payment on staging by a person: Paystack's declined test card first, then the good one (issue 98).
 
 [LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md) is the full list.
 
@@ -169,7 +171,7 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 
 1. **Ended 26 Dec, 16:13: promotions may be used, the repair is live.** The earlier rule: no promotions in Medusa Admin on production until the repair of issue 78 is live: a customer who pays just as one ends would pay and get no order. Production has none (checked 24 Dec, 14:58, read-only).
 1. **Alerts from the new servers work** (test alert confirmed 13:08), but a real lost-server or takeover alert has not been seen yet: the crash tests ran before the address was set.
-1. **Pictures of 25 of the 29 launch products would not show on matlao.com** (found by Matlao, confirmed by the ERPNext team, 13:24): cetechbpa.com refuses JPG and PNG pictures shown on other sites. The owner has the step to allow matlao.com. Nothing to change in Medusa.
+1. **Solved 24 Dec, 16:09.** Earlier: **pictures of 25 of the 29 launch products would not show on matlao.com** (found by Matlao, confirmed by the ERPNext team, 13:24): cetechbpa.com refuses JPG and PNG pictures shown on other sites. The owner has the step to allow matlao.com. Nothing to change in Medusa.
 2. **Time.** Booking the counted goods, the practice orders and the staging tests are still to do, with a public holiday on 25 Dec.
 3. **The shop at launch may show only the old GHS 30 Delivery**, if Matlao's new version is not released to production in time.
 4. **Nothing has been ordered from end to end on the launch versions** of all the systems together.
@@ -183,6 +185,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 27 Dec, 20:30 | The list of what waits for the owner is brought up to date: the picture step is long done, pull request 96 and the practice payment are added. |
 | 27 Dec, 20:20 | Nothing new for us. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 20:05 | All teams and issues read again; nothing new asked of us. ERPNext's step on staging comes earlier, about 21:20 UTC (Bridge 0.37.3, about 5 of the 18 GB free); no objection from us. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 19:50 | GitHub's hourly limit is still used up, so the issues were last read at 19:20. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |

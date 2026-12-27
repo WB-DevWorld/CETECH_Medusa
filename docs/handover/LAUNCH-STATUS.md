@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 27 Dec 2026, 11:20 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 11:05.
+**Last updated: 27 Dec 2026, 11:39 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 11:39.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -181,6 +181,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 27 Dec, 11:39 | We published ERPNext's test product on staging at 11:45, for the walk from order to hand-over at 16:00. On issue 95 all teams agree that new products are published at once after the opening; the owner's yes is still needed. Our condition: the first products arrive as drafts, we check them, and publish them together when the owner says to open. Pull request 96 waits for the owner's yes. |
 | 27 Dec, 11:20 | Nothing new for us. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 11:05 | All teams read; nothing new is asked of us. ERPNext prepares the first 50 products on its staging (stock, weights, pictures; product pages next). The CETECH shop updates its dashboard at about 11:25. Medusa healthy on staging (80c54d5). Pull request 96 waits for the owner's yes. |
 | 27 Dec, 10:48 | Nothing new for us. The shared staging server is free. Medusa healthy there (80c54d5). Pull request 96 waits for the owner's yes. |

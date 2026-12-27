@@ -191,7 +191,7 @@ Three approved branches changed the same files, and each merge made the next app
 ### LL-080
 **A check that starts with `!` or ends in `| tee` may never fail.** *Anyone with shell steps in CI.* Reading DonLoft's lesson on `tee`, 26 Dec.
 - **What happened:** after a third seed, our CI looks for words that would mean that something was changed: `! grep -q "…" file`. Bash does not stop on a line that begins with `!`, unless it is the last one. The seed before it was written to that file through `tee`, whose own success hides a failure. We tried both in a shell: the script went on. So this check could not fail since 18 Dec.
-- **Outcome:** it had hidden nothing: the last run's log shows the third seed ending well, without any of those words. The repair waits, because workflow files need the owner's approval ([known issues](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md)).
+- **Outcome:** it had hidden nothing: the last run's log shows the third seed ending well, without any of those words. Repaired in [PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99), 26 Dec.
 **Do:** write `if grep -q "…" file; then exit 1; fi`, and put `set -o pipefail` first (in GitHub, `shell: bash` does it). Break each new check once and see it fail ([LL-035](#ll-035)).
 
 ### LL-081

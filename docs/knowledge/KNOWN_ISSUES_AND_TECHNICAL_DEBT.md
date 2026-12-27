@@ -34,7 +34,6 @@ As of 25 Dec 2026. What stops the launch is kept in [OPEN-ISSUES-AND-BLOCKERS.md
 | Mobile Money screenshots stay in the database; nothing deletes them yet | Speed of building | Personal data and size | A clean-up job after the opening: 90 days after the order is closed (CM-039) |
 | Delivery cut-off times are words | Medusa's options have no clock | Same-day chosen too late | With the later delivery service |
 | Order messages to the Bridge are off (MX-012) | Both sides wait for a secret | Orders arrive hourly | After the launch |
-| A check in CI can't fail: `! grep` and `\| tee` after the third seed in commerce.yml ([LL-080](LESSONS_LEARNED.md#ll-080)) | Written 18 Dec, never broken on purpose | A seed that changes something would not be noticed. The last run was read and is good | `if grep …; then exit 1; fi` and `pipefail`; the file needs the owner's approval |
 | No error-tracking service (MX-009) | Not decided | Faults are found in logs | After the launch |
 | Launch documents overlap | Each thread added one | Out-of-date copies. The [index](../../PROJECT_KNOWLEDGE_INDEX.md) now says which page owns what | Merge them after the launch |
 

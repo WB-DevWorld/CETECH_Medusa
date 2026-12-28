@@ -5,12 +5,13 @@ The owner asked on 23 Dec 2026 for a "pay on your phone" option, for the shop to
 ## How it works
 
 1. **Checkout.** The shopper picks "Pay with MoMo on your phone". The shop completes the cart with the payment provider `pp_momo_momo`. The order is placed at once, so its stock is held, but the payment is only authorised: no money has been checked.
+   **Limits (CM-045).** At most **10 pieces of one product**, and **one unpaid MoMo order for each person** (the same email or phone), which counts until staff have confirmed or rejected it. A basket outside the limits is refused when the payment starts, and again when the order is placed. It can still be paid with Paystack.
 2. **The waiting screen.** The order is held for **15 minutes** from when it was placed. It shows the amount, the account name, number and network, and a countdown. When **5 minutes or fewer** are left, the shopper can press "Extend" **once** for 15 more minutes.
 3. **"I have made payment".** The shopper enters the **transaction ID** and adds a **screenshot** (PNG, JPEG or WebP, up to 3 MB). Both are required. A transaction ID already given for another order is refused. The shop then says the payment was sent for confirmation and to check again within 1 hour. Staff get an alert at `ALERT_WEBHOOK_URL`, with no customer details.
 4. **Staff check.** In the admin, under **MoMo payments**, staff compare each payment with the MoMo account's own statement, never the screenshot alone.
    - **Confirm** captures the payment, so the order is paid. The transaction ID becomes the payment's `data.reference`.
    - **Reject** (with a reason the shopper sees) cancels the order, and its stock goes back on sale.
-5. **No proof in time.** The `momo-expire` job, which runs every minute, cancels the order and frees its stock. A payment already sent for confirmation is never cancelled by the job.
+5. **No proof in time.** The `momo-expire` job, which runs every minute, cancels the order and frees its stock. It also finds an unpaid order that has no MoMo record, for example after a restart, so that its hold ends too. A payment already sent for confirmation is never cancelled by the job.
 6. **Money that arrives after the order was cancelled.** Decision D5 of the Delivery Engine applies, and Matlao does the same: honour the payment if the stock is still there, otherwise refund it by hand from the MoMo account.
 
 ## Settings (Dokploy, typed by the owner)
@@ -33,6 +34,7 @@ All calls use the publishable key and need the order's email.
 | Call | Use | Answer |
 |---|---|---|
 | `POST /store/payment-collections/:id/payment-sessions` `{provider_id: "pp_momo_momo"}`, then `POST /store/carts/:id/complete` | Checkout with MoMo | The order, as with any provider |
+| The same two calls, outside the limits (CM-045) | More than 10 pieces of one product, or the person already has an unpaid MoMo order | 400, `type: "not_allowed"`, with a `message` to show. No order is made and nothing is paid; offer Paystack |
 | `GET /store/momo/:order_id?email=` | The waiting screen; poll it, for example every 30 s | `momo: {status, amount, currency_code, expires_at, seconds_left, can_extend, extended, transaction_id, reason, account: {name, number, network}, check_hours, message}` |
 | `POST /store/momo/:order_id/extend` `{email}` | The one extension | `momo`, or 409 with `message` |
 | `POST /store/momo/:order_id/proof` `{email, transaction_id, screenshot}` | "I have made payment". `screenshot` is a data URL or base64 | `momo` with `status: "submitted"`, or 400/409 with a `message` to show |
@@ -49,7 +51,7 @@ Still needed: map `pp_momo_momo` to an ERPNext Mode of Payment (for example "MoM
 
 ## Checks
 
-`test/momo.test.ts` covers the rules. `scripts/smoke-momo.mjs` runs in CI: checkout, hold, extension, proof refused and accepted, reused ID refused, staff screenshot and confirm, the job's expiry, and stock freed.
+`test/momo.test.ts` covers the rules. `scripts/smoke-momo.mjs` runs in CI: checkout, hold, extension, proof refused and accepted, reused ID refused, staff screenshot and confirm, the limits on unpaid orders, the job's expiry, and stock freed.
 
 ## Checking hours and the promise
 

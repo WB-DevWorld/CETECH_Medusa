@@ -1,7 +1,7 @@
 // End-to-end check of manual Mobile Money (CM-033) on a NON-production server: an order paid by
 // MoMo is placed with its stock held; the waiting screen's facts; the one extension; proof
 // (transaction ID and screenshot) refused when wrong, accepted when right; a reused transaction
-// ID refused; staff see it, open the screenshot and confirm it (the payment is captured); an
+// ID refused; the limits on unpaid orders (CM-045); staff see it, open the screenshot and confirm it (the payment is captured); an
 // order whose hold runs out is cancelled by the job and its stock freed. Needs psql and
 // DATABASE_URL to move a hold's clock. Usage as smoke-checkout.mjs.
 import { execFileSync } from "node:child_process"
@@ -44,27 +44,52 @@ const { product } = await call("/admin/products", { method: "POST", token, body:
 } })
 const { variants: [withInv] } = await call(`/admin/products/${product.id}/variants?fields=id,inventory_items.inventory_item_id`, { token })
 const inventoryItemId = withInv.inventory_items[0].inventory_item_id
-await call(`/admin/inventory-items/${inventoryItemId}/location-levels`, { method: "POST", token, body: { location_id: location.id, stocked_quantity: 10 } })
+await call(`/admin/inventory-items/${inventoryItemId}/location-levels`, { method: "POST", token, body: { location_id: location.id, stocked_quantity: 13 } })
 const level = async () => (await call(`/admin/inventory-items/${inventoryItemId}?fields=location_levels.*`, { token })).inventory_item.location_levels.find((l) => l.location_id === location.id)
 
 const email = "momo-smoke@example.test"
-async function momoOrder(quantity) {
+const phone = "0200000000"
+async function momoBasket(quantity, who = {}) {
   let { cart } = await call("/store/carts", { method: "POST", store: true, body: { region_id: region.id, sales_channel_id: channel.id } })
   ;({ cart } = await call(`/store/carts/${cart.id}/line-items`, { method: "POST", store: true, body: { variant_id: product.variants[0].id, quantity } }))
-  ;({ cart } = await call(`/store/carts/${cart.id}`, { method: "POST", store: true, body: { email, shipping_address: { first_name: "Smoke", last_name: "Test", address_1: "1 Test Road", city: "Accra", country_code: "gh", phone: "0200000000" } } }))
+  ;({ cart } = await call(`/store/carts/${cart.id}`, { method: "POST", store: true, body: { email: who.email ?? email, shipping_address: { first_name: "Smoke", last_name: "Test", address_1: "1 Test Road", city: "Accra", country_code: "gh", phone: who.phone ?? phone } } }))
   const { shipping_options } = await call(`/store/shipping-options?cart_id=${cart.id}`, { store: true })
   const pickup = shipping_options.find((o) => o.amount === 0 && /Consolidated Businesses/.test(o.name))
   await call(`/store/carts/${cart.id}/shipping-methods`, { method: "POST", store: true, body: { option_id: pickup.id } })
   const { payment_collection } = await call("/store/payment-collections", { method: "POST", store: true, body: { cart_id: cart.id } })
-  await call(`/store/payment-collections/${payment_collection.id}/payment-sessions`, { method: "POST", store: true, body: { provider_id: "pp_momo_momo" } })
-  const done = await call(`/store/carts/${cart.id}/complete`, { method: "POST", store: true })
+  return { cart: cart.id, collection: payment_collection.id }
+}
+const pay = (basket, provider_id = "pp_momo_momo") => call(`/store/payment-collections/${basket.collection}/payment-sessions`, { method: "POST", store: true, body: { provider_id } })
+const complete = (basket) => call(`/store/carts/${basket.cart}/complete`, { method: "POST", store: true })
+async function momoOrder(quantity, who) {
+  const basket = await momoBasket(quantity, who)
+  await pay(basket)
+  const done = await complete(basket)
   check(done.type === "order", `MoMo checkout placed order ${done.order?.display_id} before any money is checked`)
   return done.order
 }
 
+// The limits (CM-045), while this person has nothing unpaid yet.
+const large = await momoBasket(11)
+const tooMany = await refused(() => pay(large))
+check(tooMany.status === 400 && /at most 10 pieces/.test(tooMany.data?.message), `11 pieces of one product: refused (${tooMany.data?.message})`)
+await pay(large, "pp_system_default")
+check(true, "the same basket may be paid another way")
+const early = await momoBasket(1)
+await pay(early)
+
 const order = await momoOrder(3)
 const after = await level()
 check(after.reserved_quantity === 3, `its stock is held: reserved ${after.reserved_quantity}`)
+const again = await refused(() => complete(early))
+check(again.status === 400 && /already have a Mobile Money order/.test(again.data?.message), "a second unpaid order of this person is refused, also when its payment had started before")
+for (const written of ["complete/", "COMPLETE"]) {
+  const other = await refused(() => call(`/store/carts/${early.cart}/${written}`, { method: "POST", store: true }))
+  check(other.status === 400 && /already have/.test(other.data?.message), `also when the address is written /${written}`)
+}
+const samePhone = await momoBasket(1, { email: "momo-smoke-2@example.test", phone: "+233 20 000 0000" })
+check((await refused(() => pay(samePhone))).status === 400, "and with another email but the same phone")
+check((await level()).reserved_quantity === 3, "what was refused holds no stock")
 const path = `/store/momo/${order.id}`
 check((await refused(() => call(`${path}?email=someone@else.test`, { store: true }))).status === 404, "another email sees nothing")
 let { momo } = await call(`${path}?email=${encodeURIComponent(email)}`, { store: true })
@@ -85,8 +110,11 @@ check((await refused(() => call(`${path}/proof`, { method: "POST", store: true, 
 check(momo.status === "submitted" && /within 1 hour|by 9:30 am/.test(momo.message), `"I have made payment": ${momo.message}`)
 check((await refused(() => call(`${path}/proof`, { method: "POST", store: true, body: { email, transaction_id: txn, screenshot: png } }))).status === 409, "proof cannot be sent twice")
 
-const second = await momoOrder(1)
-const reuse = await refused(() => call(`/store/momo/${second.id}/proof`, { method: "POST", store: true, body: { email, transaction_id: txn, screenshot: png } }))
+check((await refused(() => pay(early))).status === 400, "still one at a time after the proof was sent, until staff decide")
+
+const other = { email: "momo-smoke-3@example.test", phone: "0200000003" }
+const second = await momoOrder(10, other) // the last pieces: staff are told
+const reuse = await refused(() => call(`/store/momo/${second.id}/proof`, { method: "POST", store: true, body: { email: other.email, transaction_id: txn, screenshot: png } }))
 check(reuse.status === 409 && /already used/.test(reuse.data?.message), "the same transaction ID for another order is refused")
 
 const { momo_payments } = await call("/admin/momo?status=submitted", { token })
@@ -102,8 +130,10 @@ check(paid.payment_collections[0].payments[0].data?.reference === txn, "the MoMo
 ;({ momo } = await call(`${path}?email=${encodeURIComponent(email)}`, { store: true }))
 check(momo.status === "confirmed", `the shop shows: ${momo.message}`)
 
-// The second order never got proof: its hold runs out and the job cancels it.
-sql(`update momo_payment set expires_at = now() - interval '1 second' where order_id = '${second.id}'`)
+// The second order never got proof: its hold runs out and the job cancels it. Its record is taken away
+// first, as if the server had stopped before making it: it is made again, from the order's own time.
+sql(`delete from momo_payment where order_id = '${second.id}'`)
+sql(`update "order" set created_at = created_at - interval '16 minutes' where id = '${second.id}'`)
 let status = ""
 for (let i = 0; i < 50 && status !== "expired"; i++) {
   await new Promise((r) => setTimeout(r, 2000))
@@ -118,6 +148,7 @@ check(freed.reserved_quantity === 3, `its stock freed: reserved ${freed.reserved
 // Staff can also press Medusa's own "Capture payment" on the order, before any proof arrives. That order
 // is paid: when its hold runs out it is kept, never cancelled and refunded, and it can't be rejected.
 const third = await momoOrder(1)
+check(true, "after staff confirmed the first order, this person can order again")
 const { order: held } = await call(`/admin/orders/${third.id}?fields=id,payment_collections.payments.id`, { token })
 await call(`/admin/payments/${held.payment_collections[0].payments[0].id}/capture`, { method: "POST", token, body: {} })
 // The hold's record is made just after the order is placed; reading the waiting screen makes sure it is there.

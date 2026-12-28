@@ -5,6 +5,8 @@ import { refreshCartItemsWorkflow } from "@medusajs/medusa/core-flows"
 import { bridgeMayCall, isBridgeKey, isBridgeUser } from "../lib/bridge-access"
 import { plansConfig } from "../lib/launch-checks"
 import { isMatlao } from "../lib/matlao-plans"
+import { MOMO_PROVIDER_ID } from "../lib/momo"
+import { refuseMomo } from "../lib/momo-store"
 import { shopOfChannel } from "../lib/paystack-reconcile"
 import { SHOP } from "../scripts/ghana"
 import { AlertLimiter, errorText, routeShape, sendAlert } from "../lib/alerts"
@@ -127,6 +129,37 @@ export async function offersStillStand(req: MedusaRequest, _res: MedusaResponse,
   }
 }
 
+/**
+ * Keeps an order paid by manual MoMo small, and one at a time for each person (CM-045). Looked at when
+ * the payment starts, and again when the order is placed (momoMayPlace), because a basket can change in
+ * between. No money has moved at either moment.
+ */
+export async function momoMayStart(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+  try {
+    if ((req.body as { provider_id?: unknown } | undefined)?.provider_id !== MOMO_PROVIDER_ID) return next()
+    const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+    const { data: [collection] } = await query.graph({ entity: "payment_collection", fields: ["id", "cart.id"], filters: { id: req.params.id } })
+    const cartId = (collection as { cart?: { id: string } | null } | undefined)?.cart?.id
+    if (cartId) await refuseMomo(req.scope, cartId)
+    next()
+  } catch (error) {
+    next(error)
+  }
+}
+
+// The same check when the order is placed. Its own function, so that it does not depend on how the address is written.
+export async function momoMayPlace(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+  try {
+    const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+    const { data: [cart] } = await query.graph({ entity: "cart", fields: ["id", "payment_collection.payment_sessions.provider_id"], filters: { id: req.params.id } })
+    const sessions = (cart as { payment_collection?: { payment_sessions?: ({ provider_id?: string } | null)[] } | null } | undefined)?.payment_collection?.payment_sessions ?? []
+    if (sessions.some((session) => session?.provider_id === MOMO_PROVIDER_ID)) await refuseMomo(req.scope, req.params.id)
+    next()
+  } catch (error) {
+    next(error)
+  }
+}
+
 // Medusa 2.24.0 lets one customer ask for another's order and shows it to them (CVE-2026-154363, fixed
 // in 2.24.2). No shop moves orders between customers, so asking is closed (CM-036).
 export function noOrderTransfer(_req: MedusaRequest, res: MedusaResponse) {
@@ -158,7 +191,8 @@ export default defineMiddlewares({
   routes: [
     { matcher: "/admin*", middlewares: [bridgeGuard] },
     { matcher: "/matlao*", middlewares: [matlaoGuard] },
-    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [offersStillStand, paystackShop] },
+    { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [momoMayStart, offersStillStand, paystackShop] },
+    { matcher: "/store/carts/:id/complete", methods: ["POST"], middlewares: [momoMayPlace] },
     { matcher: "/store/orders/:id/transfer/request", middlewares: [noOrderTransfer] },
     // A MoMo screenshot is up to 3 MB, sent as base64 (CM-033).
     { matcher: "/store/momo/:order_id/proof", methods: ["POST"], bodyParser: { sizeLimit: "5mb" } },

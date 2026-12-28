@@ -85,6 +85,7 @@ A result with a pretend Paystack is not "works with Paystack". Say which one it 
 | [smoke-checkout.mjs](../../scripts/smoke-checkout.mjs) | Basket, delivery, order, stock, prices | No, see below |
 | [smoke-momo.mjs](../../scripts/smoke-momo.mjs) | Manual Mobile Money, start to end | No, see below |
 | [smoke-rider.mjs](../../scripts/smoke-rider.mjs) | Delivery paid to the rider, from the list of choices to the sent order (CM-040) | No, see below |
+| [smoke-paystack.mjs](../../scripts/smoke-paystack.mjs) | Declined, then paid on the same Paystack page | No, see below |
 | [smoke-bridge.mjs](../../scripts/smoke-bridge.mjs) | What the Bridge does, and what it may not | No, see below |
 | [smoke-tax.mjs](../../scripts/smoke-tax.mjs) | Tax lines from the Bridge | No, see below |
 | [smoke-plans.mjs](../../scripts/smoke-plans.mjs) | Matlao's plans, and each shop's Paystack page | No, see below |

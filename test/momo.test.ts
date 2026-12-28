@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { accountFrom, canExtend, confirmBy, cleanTransactionId, extendedEnd, holdEnds, isExpired, open, readProof, view, type MomoRecord } from "../src/lib/momo.ts"
+import { accountFrom, canExtend, confirmBy, cleanTransactionId, extendedEnd, holdEnds, isExpired, MAX_PIECES, momoRefusal, open, readProof, sameShopper, view, type MomoRecord } from "../src/lib/momo.ts"
 
 const T0 = Date.parse("2026-12-24T10:00:00Z")
 const rec = (over: Partial<MomoRecord> = {}): MomoRecord => ({ id: "momo_1", order_id: "order_1", status: "awaiting_payment", expires_at: holdEnds(new Date(T0)), extended: false, ...over })
@@ -69,4 +69,16 @@ test("the promise follows the checking hours, 8:30 am to 5:00 pm, Monday to Satu
   assert.equal(at("2026-12-23T07:00:00Z"), "We will check it by 9:30 am today.")
   assert.equal(at("2026-12-26T17:30:00Z"), "We will check it by 9:30 am on Monday.") // Saturday evening
   assert.equal(at("2026-12-27T12:00:00Z"), "We will check it by 9:30 am tomorrow.") // Sunday
+})
+
+test("momo: an order holds a few pieces, and each person has one unpaid order (CM-045)", () => {
+  const me = { email: "Ama@example.test", phone: "+233 24 123 4567" }
+  const line = (variant_id: string, quantity: number) => ({ variant_id, quantity })
+  assert.equal(momoRefusal([line("a", MAX_PIECES), line("b", MAX_PIECES)], me, []), null, "the limit is per product")
+  assert.match(momoRefusal([line("a", 6), line("a", 5)], me, []) ?? "", /at most 10 pieces/, "two lines of one product count together")
+  assert.match(momoRefusal([line("a", 1)], me, [{ email: "ama@example.test " }]) ?? "", /already have a Mobile Money order/)
+  assert.match(momoRefusal([line("a", 1)], me, [{ email: "other@example.test", phone: "0241234567" }]) ?? "", /already have/, "the same phone, written another way")
+  assert.equal(momoRefusal([line("a", 1)], me, [{ email: "other@example.test", phone: "0241234568" }]), null)
+  assert.equal(sameShopper({ email: null, phone: null }, { email: null, phone: "" }), false, "nothing known is nobody")
+  assert.equal(sameShopper({ phone: "123" }, { phone: "123" }), false, "too short to be a phone")
 })

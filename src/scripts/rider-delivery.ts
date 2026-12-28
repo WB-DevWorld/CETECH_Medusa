@@ -61,7 +61,9 @@ export default async function riderDelivery({ container }: ExecArgs) {
       logger.info(`Switched ${typeCode} ${action}`)
       continue
     }
-    const company = String(location.metadata?.erpnext_company ?? location.name)
+    // The seller's name as the customer already reads it on this company's next-day delivery (it may differ from ERPNext's).
+    const [nextDay] = await fulfillment.listShippingOptions({ type: { code: `${code}-delivery-next-day` } } as never)
+    const company = String(nextDay?.name.split(" from ")[1] ?? location.metadata?.erpnext_company ?? location.name)
     const name = `${location.name}: Delivery paid to the rider`
     // A run that stopped halfway left its set behind: use it.
     let [set] = await fulfillment.listFulfillmentSets({ name }, { relations: ["service_zones"] })

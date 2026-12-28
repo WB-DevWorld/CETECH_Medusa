@@ -2,7 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { CHANNELS } from "../src/scripts/ghana.ts"
 import { BUILT_IN_SHOPS as SHOPS, paystackShops } from "../src/lib/launch-checks.ts"
-import { decideAlerts, describeGap, factsByRef, findGaps, listSuccessful, shopOfChannel, sourceOf, type GapState, type PaystackTx } from "../src/lib/paystack-reconcile.ts"
+import { decideAlerts, describeGap, factsByRef, findGaps, listSuccessful, shopOfChannel, sourceOf, storeSource, type GapState, type PaystackTx } from "../src/lib/paystack-reconcile.ts"
 
 const NOW = Date.parse("2026-12-21T12:00:00Z")
 const GRACE = 20 * 60_000
@@ -67,6 +67,14 @@ test("a shop of PAYSTACK_SHOPS is found by its channel's id, whatever its name, 
   const paid = [tx("ref_acme", "2026-12-21T10:00:00Z", { metadata: { source: "acme-shop" } })]
   assert.match(describeGap(findGaps(paid, new Map(), NOW, GRACE, shops)[0]), /^ref_acme \(acme-shop\): GHS 215\.00/)
   assert.deepEqual(findGaps(paid, new Map(), NOW, GRACE, SHOPS), [])
+})
+
+test("a store of the storefront platform is known by its label alone (CM-071)", () => {
+  const paid = tx("ref_store", "2026-12-21T10:00:00Z", { metadata: { source: "store:ama-shop" } })
+  assert.match(describeGap(findGaps([paid], new Map(), NOW, GRACE, SHOPS)[0]), /^ref_store \(Store ama-shop\): GHS 215\.00/)
+  assert.equal(storeSource("ama-shop"), "store:ama-shop")
+  for (const label of [undefined, "", "Ama shop", "a".repeat(61)]) assert.equal(storeSource(label), null)
+  assert.equal(sourceOf({ metadata: { source: "store:" } }, SHOPS), null)
 })
 
 test("a reference with two sessions counts as ordered when either has the order", () => {

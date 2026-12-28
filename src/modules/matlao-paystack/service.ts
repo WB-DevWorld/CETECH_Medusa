@@ -13,6 +13,8 @@ import type {
 } from "@medusajs/framework/types"
 import { PLAN_PURPOSE } from "../../lib/matlao-plans"
 import type { PaystackShop } from "../../lib/launch-checks"
+import { paystackSplit, take } from "../../lib/paystack-division"
+import { storeSource } from "../../lib/paystack-reconcile"
 import { CHANNELS, chargeMatches, emailRefused, keyMode, knownRefunds, safeCallback, toSubunit, unknownRefund, type PaystackMode } from "./checks"
 
 type Options = { secret_key: string; callback_url?: string; cetech_callback_url?: string; plans_callback_url?: string; shops?: PaystackShop[]; disable_retries?: boolean; debug?: boolean }
@@ -21,18 +23,20 @@ type PaystackApi = { requestPaystackAPI(request: { path: string; method: string;
 type Call = { url?: string; method?: string; timeout?: number }
 type AxiosLike = { defaults: { timeout?: number }; interceptors: { request: { use(change: (call: Call) => Call): unknown } } }
 
+const AGAIN = "This payment has to begin again"
 const PAYSTACK_WAIT_MS = 15_000
 const PAYSTACK_REFUND_WAIT_MS = 60_000
 
 /**
  * Paystack for CETECH's shop (M-117). The maintained community provider
  * (medusa-payment-paystack 2.1.1, reviewed 14 Dec 2026) does the Paystack calls,
- * webhooks and refunds. Matlao adds six things it lacks:
+ * webhooks and refunds. Matlao adds seven things it lacks:
  * - it records the exact pesewas and currency each session asked for, and a paid
  *   transaction for any other amount or currency is refused, not captured;
  * - a declined try leaves the payment open, so a later good one on the same page makes the order (CM-061);
  * - a call that Paystack does not answer ends after 15 seconds (CM-061);
  * - a refund that Paystack has made already, but whose answer was lost, is written down and not made again (CM-068);
+ * - a payment in a store of the storefront platform is divided (CM-071, src/lib/paystack-division.ts);
  * - the hosted page offers MoMo and card only;
  * - the shopper returns to the shop they bought from (CM-035), not to Paystack's default: Matlao's
  *   (callback_url), CETECH's own (cetech_callback_url) or that of a shop in PAYSTACK_SHOPS (CM-051).
@@ -67,17 +71,21 @@ class MatlaoPaystackService extends PaystackPaymentProcessor {
 
   async initiatePayment(input: InitiatePaymentInput): Promise<InitiatePaymentOutput> {
     const { data, amount, currency_code } = input
-    const { email, session_id, purpose, matlao_invoice, shop: asked } = (data ?? {}) as { email?: string; session_id?: string; purpose?: string; matlao_invoice?: string; shop?: string | null }
+    const { email, session_id, purpose, matlao_invoice, shop: asked, division: ticket } = (data ?? {}) as { division?: unknown; email?: string; session_id?: string; purpose?: string; matlao_invoice?: string; shop?: string | null }
     const plan = purpose === PLAN_PURPOSE
     if (!email) throw new MedusaError(MedusaError.Types.INVALID_DATA, "An email address is needed to pay with Paystack")
     // No shop at all: started inside Medusa, not by a storefront. Null: a channel that is no Paystack shop.
     const shop = asked === undefined ? "matlao-shop" : asked && this.shopCallbackUrls.has(asked) ? asked : null
-    const callbackUrl = plan ? this.plansCallbackUrl : shop ? this.shopCallbackUrls.get(shop) : undefined
+    const subunit = toSubunit(amount)
+    const going = plan || ticket === undefined ? null : take(String(ticket))
+    // Never the whole amount to our own account by mistake, and never a division of another amount.
+    if (!plan && ticket !== undefined && going?.total !== subunit) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, AGAIN)
+    const source = going ? storeSource(going.label) : shop
+    const callbackUrl = going ? safeCallback(going.returnTo) : plan ? this.plansCallbackUrl : shop ? this.shopCallbackUrls.get(shop) : undefined
     // Without its own address Paystack would send the shopper to the account's default page: another shop's.
-    if (!plan && (!shop || (shop !== "matlao-shop" && !callbackUrl))) {
+    if (!plan && (!source || (source !== "matlao-shop" && !callbackUrl))) {
       throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Paystack is not set up for this shop yet")
     }
-    const subunit = toSubunit(amount)
     const currency = String(currency_code).toUpperCase()
     const result = await this.api().requestPaystackAPI({
       path: "/transaction/initialize",
@@ -88,7 +96,8 @@ class MatlaoPaystackService extends PaystackPaymentProcessor {
         currency,
         channels: CHANNELS,
         callback_url: callbackUrl,
-        metadata: JSON.stringify(plan ? { session_id, source: PLAN_PURPOSE, matlao_invoice } : { session_id, source: shop }),
+        metadata: JSON.stringify(plan ? { session_id, source: PLAN_PURPOSE, matlao_invoice } : { session_id, source }),
+        ...(going ? paystackSplit(going, currency, String(session_id)) : {}),
       },
     }).catch((error: unknown) => {
       if (emailRefused(error)) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Paystack does not accept this email address. Please check it.")
@@ -106,12 +115,15 @@ class MatlaoPaystackService extends PaystackPaymentProcessor {
         matlaoCurrency: currency,
         matlaoMode: this.mode,
         session_id,
-        ...(plan ? {} : { shop }),
+        ...(plan ? {} : { shop: source }),
+        ...(going ? { divided: true } : {}),
       },
     }
   }
 
   async updatePayment(input: UpdatePaymentInput): Promise<UpdatePaymentOutput> {
+    // Another amount needs another division, and only the request that begins a payment gets one.
+    if (input.data?.divided) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, AGAIN)
     const session = await this.initiatePayment(input as unknown as InitiatePaymentInput)
     return { data: session.data, status: session.status }
   }

@@ -12,12 +12,13 @@
 // - Everywhere: AUTH_MFA_ENCRYPTION_KEY, when set, is long and used for nothing else; STAFF_SECOND_STEP=required needs it.
 // - Everywhere: SHOP_SIGN_IN_KEYS, when set, holds only public keys; a private one is refused.
 // - Everywhere: PAYSTACK_SHOPS, when set, names each further shop once, with its own label and return address.
+// - Everywhere: CORE_PUBLIC_KEYS, when set, holds only public keys, and CORE_URL comes with CORE_QUOTE_KEY (CM-071).
 // - Everywhere: CETECH_ORDER_WEBHOOK_TOPICS, when set, names only messages that exist.
 // - Everywhere: SHOP_TOTALS_SECRETS, when set, holds a long secret of its own for each shop it names.
 //
 // This file needs no Medusa, so the tests can run it directly.
 
-import { createPublicKey, type JsonWebKey } from "node:crypto"
+import { createPublicKey, type JsonWebKey, type KeyObject } from "node:crypto"
 
 export type Env = Record<string, string | undefined>
 export type LaunchCheck = { production: boolean; problems: string[]; warnings: string[] }
@@ -57,6 +58,7 @@ export function launchCheck(env: Env): LaunchCheck {
   problems.push(...plansProblems(env, production))
   problems.push(...signInProblems(env))
   problems.push(...paystackShopsProblems(env, production))
+  problems.push(...coreProblems(env))
   problems.push(...shopTopicProblems(env))
   problems.push(...totalsProblems(env))
   problems.push(...secondStepProblems(env))
@@ -85,6 +87,8 @@ export function launchCheck(env: Env): LaunchCheck {
 
   // CETECH's own shop (CM-035): empty means its Paystack payments are refused, so only a wrong address is a problem.
   const cetechReturn = env.PAYSTACK_CETECH_CALLBACK_URL?.trim()
+  const coreUrlProblem = env.CORE_URL?.trim() ? urlProblem("CORE_URL", env.CORE_URL.trim()) : undefined
+  if (coreUrlProblem) problems.push(coreUrlProblem)
   const cetechProblem = cetechReturn ? urlProblem("PAYSTACK_CETECH_CALLBACK_URL", cetechReturn) : undefined
   if (cetechProblem) problems.push(cetechProblem)
 
@@ -213,6 +217,37 @@ export const paystackShopsProblems = (env: Env, production = env.MEDUSA_ENV === 
 export function paystackShops(env: Env = process.env): PaystackShop[] {
   const { shops, problems } = readPaystackShops(env, env.MEDUSA_ENV === "production")
   return problems.length ? [...BUILT_IN_SHOPS] : [...BUILT_IN_SHOPS, ...shops]
+}
+
+// Stores of the storefront platform (CM-071, ./paystack-core.ts): the public half of the key it signs with.
+function readCoreKeys(env: Env): { keys: KeyObject[]; problems: string[] } {
+  const text = env.CORE_PUBLIC_KEYS?.trim()
+  if (!text) return { keys: [], problems: [] }
+  let list: unknown
+  try { list = JSON.parse(text) } catch { list = null }
+  if (!Array.isArray(list) || !list.length) return { keys: [], problems: [`CORE_PUBLIC_KEYS must be one line of JSON: [{"kty":"OKP","crv":"Ed25519","x":"..."}]`] }
+  const keys: KeyObject[] = [], problems: string[] = []
+  list.forEach((jwk: JsonWebKey | null, i) => {
+    if (jwk?.d) return void problems.push(`CORE_PUBLIC_KEYS, key ${i + 1} is a PRIVATE key. Only the public half belongs here; make a new pair, because this one has been shown`)
+    try {
+      if (jwk?.kty !== "OKP" || jwk.crv !== "Ed25519") throw new Error()
+      keys.push(createPublicKey({ key: jwk, format: "jwk" }))
+    } catch { problems.push(`CORE_PUBLIC_KEYS, key ${i + 1} is not a public Ed25519 key`) }
+  })
+  return { keys, problems }
+}
+
+/** The platform's public keys: more than one only while the key is being changed. None when a key is wrong. */
+export const coreKeys = (env: Env = process.env): KeyObject[] => { const { keys, problems } = readCoreKeys(env); return problems.length ? [] : keys }
+
+/** What is wrong with the platform's settings; empty when right, or when off. Never repeats a key. */
+export function coreProblems(env: Env): string[] {
+  const { problems } = readCoreKeys(env)
+  const url = env.CORE_URL?.trim(), key = env.CORE_QUOTE_KEY?.trim()
+  if (!url !== !key) problems.push("CORE_URL and CORE_QUOTE_KEY belong together: set both, or neither")
+  if (url && !/^https?:$/.test(URL.canParse(url) ? new URL(url).protocol : "")) problems.push("CORE_URL is not a full address")
+  if (key && key.length < 32) problems.push("CORE_QUOTE_KEY must be at least 32 characters")
+  return problems
 }
 
 /** What is wrong with the shops' sign-in keys (CM-036, ./shop-sign-in.ts); empty when right, or when off. Never repeats a key. */

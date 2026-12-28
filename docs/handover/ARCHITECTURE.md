@@ -56,6 +56,7 @@ One store, one region (Ghana, cedis, prices with tax inside). One stock location
 | `ghana-tax` | VAT, NHIL and GETFund as separate lines (`tp_ghana_ghana`) | CM-022, CM-023 |
 | `shop-sign-in` | Customers who arrive with a shop's signed note | CM-036 |
 | `staff-change` | The table of who changed what in Admin | CM-049 |
+| `store-core` | The newest payment rules seen for each store of the storefront platform | CM-071 |
 
 Medusa's own Redis modules (events, workflows, cache, locks) are used when `REDIS_URL` is set, and its S3 file module when `S3_BUCKET` is set.
 
@@ -103,7 +104,7 @@ Subscribers don't wait for another system's answer: `src/modules/outgoing` keeps
 
 ### In front of every request (middleware)
 
-In [middlewares.ts](../../src/api/middlewares.ts): the Bridge's allow-list, Matlao's shared secret, each shop's key held to its own baskets, orders and payments ([shop-scope.ts](../../src/lib/shop-scope.ts)), the shop for a Paystack payment, a basket's prices looked up again when a payment starts (CM-052), the closed order-transfer address, the delivery choices as they stand at that hour (CM-060), a larger limit for screenshots, the limits on wrong staff passwords, the longest list for shops, the record of staff changes (CM-049), and alerts on server errors.
+In [middlewares.ts](../../src/api/middlewares.ts): the Bridge's allow-list, Matlao's shared secret, each shop's key held to its own baskets, orders and payments ([shop-scope.ts](../../src/lib/shop-scope.ts)), the shop for a Paystack payment, how a payment in a store of the storefront platform is divided (CM-071), a basket's prices looked up again when a payment starts (CM-052), the closed order-transfer address, the delivery choices as they stand at that hour (CM-060), a larger limit for screenshots, the limits on wrong staff passwords, the longest list for shops, the record of staff changes (CM-049), and alerts on server errors.
 
 ### In the Admin
 

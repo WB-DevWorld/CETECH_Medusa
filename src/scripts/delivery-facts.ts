@@ -1,11 +1,12 @@
 import { isDeepStrictEqual } from "node:util"
 import type { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
-import { factsFor, withFacts } from "../lib/delivery-facts"
+import { factsFor, namesFor, withFacts } from "../lib/delivery-facts"
 
 /**
  * Writes each delivery choice's rules as values into its `metadata.cetech_delivery`, so that a shop
- * can say "order within 2 hours" (../lib/delivery-facts.ts). Usage:
+ * can say "order within 2 hours", and its short names and French text (../lib/delivery-facts.ts).
+ * The French text follows the English one, so run this again whenever a choice's text changes. Usage:
  *   ACTION=show pnpm exec medusa exec ./src/scripts/delivery-facts.ts   (changes nothing)
  *   ACTION=on   pnpm exec medusa exec ./src/scripts/delivery-facts.ts
  *   ACTION=off  pnpm exec medusa exec ./src/scripts/delivery-facts.ts   (undo)
@@ -24,7 +25,7 @@ export default async function deliveryFacts({ container }: ExecArgs) {
     const facts = factsFor(option.type?.code)
     if (!facts) continue
     const has = option.metadata?.cetech_delivery ?? null
-    const wanted = withFacts(has, action === "off" ? null : facts)
+    const wanted = withFacts(has, action === "off" ? null : { ...facts, ...namesFor(option.type) })
     if (action === "show" || isDeepStrictEqual(has, wanted)) {
       logger.info(`${option.type?.code}: ${JSON.stringify(has)}`)
       continue

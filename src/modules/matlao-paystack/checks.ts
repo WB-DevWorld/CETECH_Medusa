@@ -30,6 +30,21 @@ export function paymentMode(session: Record<string, any> | null | undefined): Pa
   return said === "test" || said === "live" ? said : null
 }
 
+type OrderPayment = { data?: Record<string, unknown> | null; canceled_at?: unknown } | null
+type PaidOrder = { payment_collections?: ({ payments?: OrderPayment[] | null } | null)[] | null }
+
+/**
+ * Whether an order was paid with test or real money. Any real payment makes it `live`. It is `test`
+ * only when every payment says so. Null when nobody knows, as for manual Mobile Money, which has no
+ * such mark, or when nothing was paid.
+ */
+export function modeOfOrder(order: PaidOrder): PaystackMode | null {
+  const payments = (order.payment_collections ?? []).flatMap((c) => c?.payments ?? []).filter((p) => p && !p.canceled_at)
+  const modes = payments.map((p) => paymentMode(p?.data))
+  if (modes.includes("live")) return "live"
+  return modes.length && modes.every((mode) => mode === "test") ? "test" : null
+}
+
 /**
  * A successful Paystack transaction counts only if it is for exactly the amount and
  * currency this payment session asked for. Paystack's hosted page fixes the amount,

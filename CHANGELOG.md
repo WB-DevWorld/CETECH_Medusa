@@ -7,6 +7,9 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 ## Unreleased (on `main`, not on production)
 
 ### Added
+- Pieces sold for each product of a shop, and its best sellers, at `/store/sold` (off until `SOLD_COUNTS=true`).
+- Delivery choices say their rules, short names and French text as values, once `delivery-facts.ts` has run on a server.
+- A shop can read whether an order was paid with test or real money, at `/store/orders/:id/payment-mode`.
 - Limits on orders paid by manual Mobile Money (CM-045): at most 10 pieces of one product, one unpaid order for each person, and a message to staff when an order holds the last pieces.
 
 ### Fixed

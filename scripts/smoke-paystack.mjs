@@ -87,6 +87,9 @@ try {
     check((await complete(cart)).body.order?.id === r.body.order.id, "asked again: the same order")
     const { order } = await must(`/admin/orders/${r.body.order.id}?fields=id,payment_status`, { token })
     check(order.payment_status === "captured", "the order is paid")
+    // The word a shop's figures need (M18), and nothing of the payment beside it.
+    const mode = await must(`/store/orders/${order.id}/payment-mode`)
+    check(JSON.stringify(mode) === '{"payment_mode":"test"}', "the shop reads that it was test money")
   }
 
   // A refund whose answer is lost is asked once: Paystack may have made it, and a second one is real money.

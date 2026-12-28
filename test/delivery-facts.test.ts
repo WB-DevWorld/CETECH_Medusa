@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { DELIVERY_FACTS, factsFor, withFacts } from "../src/lib/delivery-facts.ts"
+import { DELIVERY_FACTS, factsFor, namesFor, withFacts } from "../src/lib/delivery-facts.ts"
 import { DELIVERY_SERVICES, SHOP } from "../src/scripts/ghana.ts"
 
 const said = (time: string | null) => time && `${Number(time.slice(0, 2)) - 12}:${time.slice(3)} pm`
@@ -41,8 +41,34 @@ test("writing the values keeps other keys, and takes away only our own", () => {
   const facts = DELIVERY_FACTS.pickup
   const holidays = [{ date: "2027-01-01", name: "New Year's Day" }]
   assert.deepEqual(withFacts(null, facts), facts)
-  assert.deepEqual(withFacts({ short_name: { en: "x" }, closed: holidays, fare_later: true }, facts), { short_name: { en: "x" }, closed: holidays, ...facts })
-  assert.deepEqual(withFacts({ ...facts, short_name: { en: "x" } }, null), { short_name: { en: "x" } })
+  assert.deepEqual(withFacts({ theirs: 1, closed: holidays, fare_later: true }, facts), { theirs: 1, closed: holidays, ...facts })
+  const names = namesFor({ code: "cb-pickup", description: SHOP.pickup.description })!
+  assert.deepEqual(withFacts({ ...facts, ...names, theirs: 1 }, null), { theirs: 1 })
+  // A text that changed to words we have no French for takes the old French away.
+  assert.equal(withFacts({ ...facts, ...names }, { ...facts, ...namesFor({ code: "cb-pickup", description: "Closed today." })! })!.description_fr, undefined)
   assert.equal(withFacts(facts, null), null)
   for (const old of [["sunday"], []]) assert.deepEqual(withFacts({ closed: old, timezone: "Africa/Accra" }, facts), facts)
+})
+
+test("each choice has its names, its seller and the French of the text that stands on it", () => {
+  const texts = [...DELIVERY_SERVICES.flatMap((s) => [s.description, ...((s as { earlier?: string[] }).earlier ?? [])].map((d) => [s.code, d])), ["pickup", SHOP.pickup.description]]
+  for (const [service, description] of texts) {
+    const names = namesFor({ code: `cetech-${service}`, description })!
+    assert.equal(names.seller, "cetech")
+    assert.ok(names.short_name.en && names.short_name.fr, service)
+    assert.ok(names.description_fr, `${service} has French for: ${description}`)
+    // The same hours and amounts in both languages.
+    const hours = [...description.matchAll(/(\d+):00 pm/g)].map((m) => Number(m[1]) + 12)
+    assert.deepEqual([...names.description_fr!.matchAll(/(\d+) h\b/g)].map((m) => Number(m[1])), hours, service)
+    const numbers = (text: string) => (text.replace(/(\d)[,\s](?=\d{3})/g, "$1").match(/GHS \d+|\d+ GHS/g) ?? []).map((n) => n.replace(/\D/g, ""))
+    assert.deepEqual(numbers(names.description_fr!), numbers(description), service)
+  }
+  assert.deepEqual(Object.keys(DELIVERY_FACTS).filter((service) => !namesFor({ code: `cb-${service}` })), [])
+})
+
+test("words typed by hand get no French, and an unknown choice no names", () => {
+  assert.equal(namesFor({ code: "cb-delivery-same-day", description: "We deliver Monday to Saturday. Back soon." })!.description_fr, undefined)
+  assert.equal(namesFor({ code: "cb-pickup", description: null })!.description_fr, undefined)
+  for (const none of ["cb-delivery", "", null]) assert.equal(namesFor({ code: none }), undefined)
+  assert.equal(namesFor(null), undefined)
 })

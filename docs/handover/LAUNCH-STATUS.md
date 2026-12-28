@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 28 Dec 2026, 17:13 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 16:43.
+**Last updated: 28 Dec 2026, 17:14 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 17:14.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 17:14 | All teams read after the production update; nothing new asks for work from us. The data platform and the storefront are taking their turns on the staging server. Next for us: a small follow-up release (Matlao wallet top-ups, documents that still call the January pieces "held", one more check script). |
 | 28 Dec, 17:13 | **Production runs the January release (`c72c2a7`) on all three servers since 17:11.** By the servers thread's checks: 1,329 checks of the public address during the update, none bad; 1,628 baskets and 0 orders as before; a Paystack test payment starts for both shops. No shop is open and no live payment is on. The nine pull requests it contains are closed, and the other teams are told (issue 95 and others). Not tried on production: a whole purchase, as no product is there yet. |
 | 28 Dec, 16:57 | Production: a fresh backup was made and read to the end, and the first of the three servers (server 2) runs the January release and is healthy, by the servers thread's record of 16:55. Server 3 is next, then server 1. The shop's address answered every check meanwhile. |
 | 28 Dec, 16:43 | Every test we ran of the January release on staging has passed, and the CETECH shop team walked its shop with it without a fault. **Production is being updated to `c72c2a7` from now, about an hour.** Not tested yet: a payment completed by a person on Paystack's page. Other teams read: Matlao moves its next staging build to Tuesday; the data platform and then the storefront have the staging server. |

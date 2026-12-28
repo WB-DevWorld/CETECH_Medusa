@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 28 Dec 2026, 18:29 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 18:14.
+**Last updated: 28 Dec 2026, 18:44 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 18:44.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 18:44 | Other teams read: the data platform's staging release is done and the shared server is free (18:39). Matlao reads our delivery promise as we send it; it reaches its staging with a later release. Our follow-up release (112) waits for the owner's yes. Reviewing pull request 113 (divided payments) meanwhile. |
 | 28 Dec, 18:29 | The follow-up release ([112](https://github.com/WB-DevWorld/CETECH_Medusa/pull/112), `c88d84b`) passed every technical check at 18:26, with the tax repair in it. Pull request 107 is closed because 112 holds it. **The owner has been asked for a yes for exactly this version.** AccessLobby measured 13 GB free on the shared staging server at 18:21. |
 | 28 Dec, 18:14 | The tax repair is in pull request 112 (`c88d84b`): the image check passed, the full test run is going. Other teams read: the CETECH shop's own release and its dashboard are on staging (`4f45fae`); nobody can read the shared server's free space right now, so our merge waits for a measured number. Not released yet: this needs the owner's yes. |
 | 28 Dec, 18:07 | **A fault in the tax lines, found by the CETECH shop team on staging, is repaired in code:** when a basket changes, an item could show VAT, NHIL and GETFund mixed up (the total was right). Cause: Medusa itself; production has it too, with no shop open and 0 orders. The repair goes into the follow-up release ([112](https://github.com/WB-DevWorld/CETECH_Medusa/pull/112)). |

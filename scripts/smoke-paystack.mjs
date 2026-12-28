@@ -101,12 +101,15 @@ try {
   await complete(away.cart)
   away.tx.status = "success"
   await paystackSays(away.tx)
+  // Paystack's message waits in line behind the events of the orders the earlier checks made, a few seconds
+  // each where no Bridge listens.
   let order = null
-  for (let i = 0; i < 60 && !order; i++) {
+  const since = Date.now()
+  while (!order && Date.now() - since < 240_000) {
     order = (await must(`/admin/orders?limit=5&order=-created_at&fields=id,display_id,cart.id,payment_status`, { token })).orders.find((o) => o.cart?.id === away.cart) ?? null
     if (!order) await new Promise((r) => setTimeout(r, 500))
   }
-  check(order, `declined, then paid, shopper gone: Paystack's message makes order ${order?.display_id}`)
+  check(order, `declined, then paid, shopper gone: Paystack's message makes order ${order?.display_id} (${Math.round((Date.now() - since) / 1000)} s)`)
 
   // Paystack stops answering for a while: the basket is let go in time, and the order comes when it answers again.
   const quiet = await atPaystack()

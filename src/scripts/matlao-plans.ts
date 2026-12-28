@@ -1,7 +1,7 @@
 import type { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules, ProductStatus } from "@medusajs/framework/utils"
 import { createProductsWorkflow, createSalesChannelsWorkflow, updateProductsWorkflow } from "@medusajs/medusa/core-flows"
-import { PLANS_CHANNEL, planSku } from "../lib/matlao-plans"
+import { PLANS_CHANNEL, WALLET, planSku } from "../lib/matlao-plans"
 import type { ChannelCompanies } from "./channels"
 
 /**
@@ -18,7 +18,7 @@ import type { ChannelCompanies } from "./channels"
 export default async function matlaoPlans({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const company = process.env.COMPANY_CODE?.trim()
-  const plans = (process.env.PLANS ?? "Basic,Plus,Pro,Max,Ultra").split(",").map((p) => p.trim()).filter(Boolean)
+  const plans = (process.env.PLANS ?? "Basic,Plus,Pro,Max,Ultra,Wallet").split(",").map((p) => p.trim()).filter(Boolean)
   const locations = await container.resolve(Modules.STOCK_LOCATION).listStockLocations({}, { take: 500 })
   const home = locations.find((l) => company && l.metadata?.company === company)
   if (!company || !home) {
@@ -53,7 +53,7 @@ export default async function matlaoPlans({ container }: ExecArgs) {
       await createProductsWorkflow(container).run({
         input: {
           products: [{
-            title: `Matlao ${plan} plan`, handle: sku.toLowerCase(), status: ProductStatus.PUBLISHED, discountable: false, metadata,
+            title: plan === WALLET ? "Matlao wallet top-up" : `Matlao ${plan} plan`, handle: sku.toLowerCase(), status: ProductStatus.PUBLISHED, discountable: false, metadata,
             options: [{ title: "Plan", values: [plan] }],
             variants: [{ title: plan, sku, options: { Plan: plan }, manage_inventory: false, prices: [] }],
             sales_channels: [{ id: channel.id }],

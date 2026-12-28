@@ -10,7 +10,7 @@ What exists and how we know. Rewritten 24 Dec 2026 from the code at `7a90af6`; t
 | Ghana set-up: region, tax, companies, locations, delivery choices, channels, keys (`src/scripts/`) | Deployed | VERIFIED locally: a second run makes nothing twice |
 | Paystack provider with our checks, for each shop | Deployed; tested with test cards on staging. **No live payment has ever run** | VERIFIED with a pretend Paystack; the staging payments are HISTORICAL (18 Dec) |
 | Paid-without-order check | Deployed | VERIFIED locally; its first staging run is recorded (21 Dec) |
-| Divided payments for stores of the storefront platform (CM-069) | Built 28 Dec, not merged, off | VERIFIED locally with a pretend Paystack; UNVERIFIED at the real one |
+| Divided payments for stores of the storefront platform (CM-071) | Built 28 Dec, not merged, off | VERIFIED locally with a pretend Paystack; UNVERIFIED at the real one |
 | Manual Mobile Money | Deployed. Staff's half is not tested on staging | VERIFIED locally: hold, proof, confirm, reject, expiry |
 | Matlao's plan payments | Deployed, off | VERIFIED locally with a pretend Paystack |
 | Customer sign-in through a shop | On at staging, off on production | VERIFIED locally |

@@ -20,13 +20,13 @@
 | Matlao shop | `PAYSTACK_CALLBACK_URL` | `matlao-shop` |
 | CETECH Next.js shop | `PAYSTACK_CETECH_CALLBACK_URL` | `cetech-shop` |
 | A further shop (CM-051) | its part of `PAYSTACK_SHOPS` | its own |
-| A store of the storefront platform (CM-069) | `core.returnTo` in its channel, signed | `store:` and `core.label` |
+| A store of the storefront platform (CM-071) | `core.returnTo` in its channel, signed | `store:` and `core.label` |
 | Matlao plans (CM-032) | `MATLAO_PLANS_RETURN_URL` | `matlao-plan` |
 
 - Medusa reads the shop from the basket's sales channel. Anything the request says about it is overwritten.
 - With `PAYSTACK_CETECH_CALLBACK_URL` empty, Paystack is refused in the CETECH shop ("Paystack is not set up for this shop yet"), because Paystack would otherwise send the customer to the account's default page. The same goes for a channel that is no known shop.
 - The provider and the paid-without-order check read one list, `paystackShops()` in `src/lib/launch-checks.ts`: the two shops above and those of `PAYSTACK_SHOPS`.
-- All shops on this Medusa share one Paystack account and one webhook address of Medusa's. Only a store of the storefront platform has its payments divided (CM-069, below). Other systems on the same account keep their own addresses beside it ([Paystack's guide](https://paystack.com/docs/payments/webhooks/), read 27 Dec): add, never replace.
+- All shops on this Medusa share one Paystack account and one webhook address of Medusa's. Only a store of the storefront platform has its payments divided (CM-071, below). Other systems on the same account keep their own addresses beside it ([Paystack's guide](https://paystack.com/docs/payments/webhooks/), read 27 Dec): add, never replace.
 - **One account has one secret key for every shop on it**, in each mode. Renewing it for one stops payments in all the others until they have the new key. Tell every team on the account first.
 
 ### A further shop, by a setting (CM-051)
@@ -43,7 +43,7 @@ PAYSTACK_SHOPS='[{"channel":"sc_...","label":"brand-shop","return_url":"https://
 - **Try the value first.** Any script refuses a wrong value in the same way and leaves the running server alone. In the `medusa` container: `PAYSTACK_SHOPS='[...]' SHOP_NAME="..." COMPANY_CODE=... /srv/node_modules/.bin/medusa exec ./src/scripts/new-shop.js`. This matters most on staging: it has one server, and a deploy stops the old one before the new one starts. On production deploy one server at a time; when the first refuses to start, the other two go on serving.
 - Tell the shop's team to open only when all three production servers have the setting. Until then some of its payments are refused.
 
-### A store of the storefront platform (CM-069)
+### A store of the storefront platform (CM-071)
 
 Businesses open such stores by themselves, so they need no code, setting or restart here. The platform writes `core` into the store's sales channel (`metadata.core`):
 

@@ -12,7 +12,7 @@
 // - Everywhere: AUTH_MFA_ENCRYPTION_KEY, when set, is long and used for nothing else; STAFF_SECOND_STEP=required needs it.
 // - Everywhere: SHOP_SIGN_IN_KEYS, when set, holds only public keys; a private one is refused.
 // - Everywhere: PAYSTACK_SHOPS, when set, names each further shop once, with its own label and return address.
-// - Everywhere: CORE_PUBLIC_KEYS, when set, holds only public keys, and CORE_URL comes with CORE_QUOTE_KEY (CM-069).
+// - Everywhere: CORE_PUBLIC_KEYS, when set, holds only public keys, and CORE_URL comes with CORE_QUOTE_KEY (CM-071).
 // - Everywhere: CETECH_ORDER_WEBHOOK_TOPICS, when set, names only messages that exist.
 // - Everywhere: SHOP_TOTALS_SECRETS, when set, holds a long secret of its own for each shop it names.
 //
@@ -219,7 +219,7 @@ export function paystackShops(env: Env = process.env): PaystackShop[] {
   return problems.length ? [...BUILT_IN_SHOPS] : [...BUILT_IN_SHOPS, ...shops]
 }
 
-// Stores of the storefront platform (CM-069, ./paystack-core.ts): the public half of the key it signs with.
+// Stores of the storefront platform (CM-071, ./paystack-core.ts): the public half of the key it signs with.
 function readCoreKeys(env: Env): { keys: KeyObject[]; problems: string[] } {
   const text = env.CORE_PUBLIC_KEYS?.trim()
   if (!text) return { keys: [], problems: [] }

@@ -1,7 +1,7 @@
 import { verify, type KeyObject } from "node:crypto"
 
 /**
- * A store of the storefront platform (CM-069). The platform writes `core` into the store's sales channel: who gets the
+ * A store of the storefront platform (CM-071). The platform writes `core` into the store's sales channel: who gets the
  * money, the platform's fee, the page a shopper returns to and the label of its payments. Everybody with an admin login
  * can change a channel, so the platform signs `core` with a key that only it has, and Medusa takes a payment only when
  * the signature is right. A channel without `core` is not one of its stores, and nothing here applies to it.

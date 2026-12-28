@@ -74,7 +74,7 @@ One row for each change made in Admin by a person, or by a key that is not the B
 
 ### `store_core` ([model](../../src/modules/store-core/models/store-core.ts))
 
-The newest version of `core` seen on a sales channel of the storefront platform (CM-069): `id` is the channel's, `version` a whole number kept as text. Written with SQL in one step ([store-core.ts](../../src/lib/store-core.ts)), so that two servers never disagree. Never delete a row: an older `core` would count again.
+The newest version of `core` seen on a sales channel of the storefront platform (CM-071): `id` is the channel's, `version` a whole number kept as text. Written with SQL in one step ([store-core.ts](../../src/lib/store-core.ts)), so that two servers never disagree. Never delete a row: an older `core` would count again.
 
 ## Information kept in `metadata`
 
@@ -95,7 +95,7 @@ The newest version of `core` seen on a sales channel of the storefront platform 
 | Stock location | `placeholder` | `true` until a person confirms the names | Seed, then that script |
 | Store | `channel_companies` | Channel id to the companies it sells | Seed, `channel-company.ts`, `add-company.ts` |
 | Store | `fixed_channels` | Channels that scripts may not widen | Seed |
-| Sales channel | `core` | A store of the storefront platform: who gets the money of its sales, signed (CM-069) | The platform |
+| Sales channel | `core` | A store of the storefront platform: who gets the money of its sales, signed (CM-071) | The platform |
 | User | `commerce_bridge` | The Bridge's own user | `bridge-access.ts` |
 | Payment `data` | `reference`, `method` | The MoMo transaction ID, for ERPNext | Staff's Confirm |
 

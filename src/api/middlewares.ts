@@ -171,7 +171,7 @@ export function matlaoGuard(req: MedusaRequest, res: MedusaResponse, next: Medus
  * over anything the request says. It decides the page the shopper returns to and the payment's
  * label. A plan payment (CM-032) never starts here, so its marks are taken off too.
  *
- * A store of the storefront platform (CM-069) has `core` on its channel, which also says who gets the money. It is
+ * A store of the storefront platform (CM-071) has `core` on its channel, which also says who gets the money. It is
  * read last, after the prices were looked up again. A channel that is a shop of ours as well is refused: nobody could
  * say whose money it is.
  */
@@ -195,7 +195,7 @@ export async function paystackShop(req: MedusaRequest, _res: MedusaResponse, nex
     if (channel && hasCore(channel.metadata)) {
       const core = shop ? null : await coreInForce(req.scope, channel)
       if (!core) {
-        req.scope.resolve(ContainerRegistrationKeys.LOGGER).error(`No payment for channel ${channel.id}: ${shop ? `it is ${shop} and a store of the platform at once` : "its `core` is not signed by the platform, or is an older one"} (CM-069)`)
+        req.scope.resolve(ContainerRegistrationKeys.LOGGER).error(`No payment for channel ${channel.id}: ${shop ? `it is ${shop} and a store of the platform at once` : "its `core` is not signed by the platform, or is an older one"} (CM-071)`)
         throw new MedusaError(MedusaError.Types.NOT_ALLOWED, NOT_YET)
       }
       body.data.division = keep(await divided(req, channel.id, core))
@@ -243,7 +243,7 @@ async function divided(req: MedusaRequest, channel: string, core: Core) {
   }))
 }
 
-/** Remembers a new `core` as soon as the platform writes it, so that the one before it never counts again (CM-069). */
+/** Remembers a new `core` as soon as the platform writes it, so that the one before it never counts again (CM-071). */
 export async function newCoreSeen(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
   try {
     const { id } = req.params

@@ -50,7 +50,7 @@ export type Gap = {
 
 const PLAN = "matlao-plan"
 
-/** A store of the storefront platform (CM-069) names itself on its payments, so no list here knows it. */
+/** A store of the storefront platform (CM-071) names itself on its payments, so no list here knows it. */
 const STORE = /^store:[a-z0-9-]{1,60}$/
 export const storeSource = (label: unknown): string | null => typeof label === "string" && STORE.test(`store:${label}`) ? `store:${label}` : null
 

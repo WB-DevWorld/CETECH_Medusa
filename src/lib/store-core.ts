@@ -6,7 +6,7 @@ import { type Core, signedCore } from "./paystack-core"
 type Raw = { raw(sql: string, values: unknown[]): Promise<{ rows: unknown[] }> }
 
 /**
- * Remembers the newest `core` seen on a channel (CM-069), and says whether this one is at least as new. In one step, so
+ * Remembers the newest `core` seen on a channel (CM-071), and says whether this one is at least as new. In one step, so
  * that two servers never disagree. Without it, an old `core` with its right signature could be written back, and the
  * money would go to an account the store has left.
  */

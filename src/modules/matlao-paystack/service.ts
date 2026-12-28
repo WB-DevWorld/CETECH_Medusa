@@ -36,7 +36,7 @@ const PAYSTACK_REFUND_WAIT_MS = 60_000
  * - a declined try leaves the payment open, so a later good one on the same page makes the order (CM-061);
  * - a call that Paystack does not answer ends after 15 seconds (CM-061);
  * - a refund that Paystack has made already, but whose answer was lost, is written down and not made again (CM-068);
- * - a payment in a store of the storefront platform is divided (CM-069, src/lib/paystack-division.ts);
+ * - a payment in a store of the storefront platform is divided (CM-071, src/lib/paystack-division.ts);
  * - the hosted page offers MoMo and card only;
  * - the shopper returns to the shop they bought from (CM-035), not to Paystack's default: Matlao's
  *   (callback_url), CETECH's own (cetech_callback_url) or that of a shop in PAYSTACK_SHOPS (CM-051).

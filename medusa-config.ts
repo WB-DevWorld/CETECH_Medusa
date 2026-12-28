@@ -35,7 +35,7 @@ const modules: Record<string, unknown>[] = [
 modules.push({ resolve: "./src/modules/momo" })
 // Who changed what in the admin (CM-049); see src/lib/staff-changes.ts.
 modules.push({ resolve: "./src/modules/staff-change" })
-// The newest payment rules seen for each store of the storefront platform (CM-069); see src/lib/store-core.ts.
+// The newest payment rules seen for each store of the storefront platform (CM-071); see src/lib/store-core.ts.
 modules.push({ resolve: "./src/modules/store-core" })
 
 const paymentProviders: Record<string, unknown>[] = []

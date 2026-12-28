@@ -69,7 +69,7 @@ test("a shop of PAYSTACK_SHOPS is found by its channel's id, whatever its name, 
   assert.deepEqual(findGaps(paid, new Map(), NOW, GRACE, SHOPS), [])
 })
 
-test("a store of the storefront platform is known by its label alone (CM-069)", () => {
+test("a store of the storefront platform is known by its label alone (CM-071)", () => {
   const paid = tx("ref_store", "2026-12-21T10:00:00Z", { metadata: { source: "store:ama-shop" } })
   assert.match(describeGap(findGaps([paid], new Map(), NOW, GRACE, SHOPS)[0]), /^ref_store \(Store ama-shop\): GHS 215\.00/)
   assert.equal(storeSource("ama-shop"), "store:ama-shop")

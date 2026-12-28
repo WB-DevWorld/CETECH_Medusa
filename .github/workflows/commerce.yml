@@ -51,7 +51,7 @@ jobs:
       CETECH_ORDER_WEBHOOK_URL: http://localhost:9911/shop
       CETECH_ORDER_WEBHOOK_SECRET: test-only-shop-webhook-secret-000000000002
       CETECH_ORDER_WEBHOOK_TOPICS: order.paid,order.ready_to_collect,order.sent,order.canceled,order.refunded
-      # Stores of the storefront platform (CM-069): scripts/smoke-platform-store.mjs plays the platform. The key is an example of RFC 8032.
+      # Stores of the storefront platform (CM-071): scripts/smoke-platform-store.mjs plays the platform. The key is an example of RFC 8032.
       CORE_PUBLIC_KEYS: '[{"kty":"OKP","crv":"Ed25519","x":"11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"}]'
       CORE_URL: http://127.0.0.1:9933
       CORE_QUOTE_KEY: test-only-core-quote-key-000000000000001
@@ -262,7 +262,7 @@ jobs:
           out=$(MEDUSA_ENV=production node scripts/smoke-journey.mjs 2>&1 || true)
           echo "$out" | grep -q "Refusing to run"
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-journey.mjs
-      - name: A store of the storefront platform, whose payments are divided (CM-069)
+      - name: A store of the storefront platform, whose payments are divided (CM-071)
         run: |
           key() { PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='$1' and deleted_at is null limit 1"; }
           export CETECH_KEY=$(key "CETECH Next.js API")

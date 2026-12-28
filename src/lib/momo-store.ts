@@ -228,7 +228,7 @@ export async function refuseMomo(scope: MedusaContainer, cartId: string): Promis
   })
   const cart = found as any
   if (!cart || cart.completed_at) return
-  // The MoMo account is ours, and a store of the storefront platform is somebody else's (CM-069).
+  // The MoMo account is ours, and a store of the storefront platform is somebody else's (CM-071).
   const [channel] = cart.sales_channel_id ? await scope.resolve(Modules.SALES_CHANNEL).listSalesChannels({ id: cart.sales_channel_id }) : []
   if (hasCore(channel?.metadata)) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This shop doesn't take manual Mobile Money")
   // This basket's own payment doesn't count: "place order" pressed twice gives the same order, not a refusal.

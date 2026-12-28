@@ -3,7 +3,7 @@ import { MedusaError } from "@medusajs/framework/utils"
 import type { Core } from "./paystack-core"
 
 /**
- * How a payment in a store of the storefront platform is divided (CM-069). A store with one seller is never asked about:
+ * How a payment in a store of the storefront platform is divided (CM-071). A store with one seller is never asked about:
  * its account and the platform's fee are in `core`, so it sells while the platform is away. For a marketplace the
  * platform is asked once, for this basket. Without a good answer no payment begins.
  */

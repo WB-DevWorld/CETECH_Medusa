@@ -1,4 +1,4 @@
-// A store of the storefront platform (CM-069) on a CI or local server: who gets the money of a sale stands in its
+// A store of the storefront platform (CM-071) on a CI or local server: who gets the money of a sale stands in its
 // sales channel, signed by the platform. This script plays the platform and Paystack. No real money or account.
 //   Start the server with NODE_OPTIONS="--require ./scripts/fake-paystack.cjs", CORE_URL=http://127.0.0.1:9933,
 //   CORE_QUOTE_KEY and CORE_PUBLIC_KEYS (the public half of the key below), then

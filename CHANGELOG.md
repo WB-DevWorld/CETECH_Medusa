@@ -4,6 +4,17 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 
 **On production since 24 Dec 2026:** `b5fb68a`, everything up to and including PR 70. Production's alerts reach the owner since the same day. The shop is not open yet.
 
+## Unreleased (on `main`, not on production)
+
+### Added
+- Limits on orders paid by manual Mobile Money (CM-045): at most 10 pieces of one product, one unpaid order for each person, and a message to staff when an order holds the last pieces.
+
+### Fixed
+- A shopper whose first try is declined, and who then pays on the same Paystack page, gets their order ([#98](https://github.com/WB-DevWorld/CETECH_Medusa/issues/98)). Before, Medusa took the money and made no order.
+- When Paystack does not answer, Medusa stops waiting after 15 seconds; before, there was no limit and the basket stayed locked meanwhile.
+- A refund is sent to Paystack once only. Before, a broken connection could send it up to four times.
+- A basket that was paid while its promotion ended still becomes an order ([#81](https://github.com/WB-DevWorld/CETECH_Medusa/pull/81)).
+
 ## On production since 24 Dec, 13:04 (documents and checks only)
 
 - One place to start for every document, rules that keep documents true, and an automatic check. The tests also fail when a new setting reaches no server.

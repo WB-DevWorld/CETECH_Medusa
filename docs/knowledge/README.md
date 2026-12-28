@@ -72,3 +72,4 @@ Rules for whoever does it, person or agent:
 |---|---|---|
 | 23 Dec 2026 | `1dfe477` ([PR 46](https://github.com/WB-DevWorld/CETECH_Medusa/pull/46)) | First version: the whole project from 14 Dec |
 | 24 Dec 2026 | corrections only | Statements made out of date by PRs 49, 57, 58 and 60; LL-061 to LL-064; [KNOWLEDGE_TRANSFER.md](KNOWLEDGE_TRANSFER.md) |
+| 24 Dec 2026, evening | corrections only | LL-066 (LL-065 is in [PR 75](https://github.com/WB-DevWorld/CETECH_Medusa/pull/75)); project history up to 24 Dec |

@@ -65,6 +65,8 @@ Every setting, what it does and which servers receive it. Taken from the code an
 | `WATCH_PUBLIC_URL`, `WATCH_PUBLISHABLE_KEY`, `WATCH_NAME` | Staging's server watches production from outside | yes, name not passed | no | no |
 | `WATCH_EVERY_SECONDS`, `WATCH_FIRST_DELAY_SECONDS` | The cluster watcher's rhythm | no | no | defaults only |
 
+**Storage report** ([STORAGE.md](../operations/STORAGE.md)), given on its own command line and in no compose file: `STORAGE_OWN_PROJECTS` and `STORAGE_OWN_REPOSITORIES` (comma-separated exact names of our Compose projects and image repositories; empty: nothing counts as ours), `STORAGE_LOGS_DIR` (where it can see container logs), `STORAGE_DOCKER_SOCKET` (default `/var/run/docker.sock`).
+
 **Cluster only:** `NODE_NAME` (`node1`, `node2`, `node3`) and `NODE_IP` differ on each server. `NODE1_IP`, `NODE2_IP`, `NODE3_IP`, `PRIVATE_NET`, `CLUSTER_PASSWORD`, `SHOP_DOMAIN` are the same on all three. `ETCD_STATE` is `existing` only while replacing a server. `CADDY_EXTRA`, `ETCD_IMAGE`, `RELEASE_TAG` and `NODE_NETWORK` are for the rehearsal and special cases. `HEALTH_PORT` is fixed in the file.
 
 ## GitHub (Settings, Secrets and variables, Actions)

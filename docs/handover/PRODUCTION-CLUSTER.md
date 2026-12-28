@@ -72,6 +72,20 @@ The servers are equal, not one job each, because then losing any one is the same
 
 etcd came from Google's registry in the rehearsal and comes from Quay (same version) on the servers.
 
+### Docker alone crashes
+
+24 Dec 2026, after Docker crashed on the staging server and its containers stayed stopped. Three pretend servers, each with its own Docker 28.5.0 and containerd 2.4.3 as on the real ones. Docker was killed while the server itself stayed up, and it started again after 2 seconds.
+
+| Restart setting | Failed tries of the shopper | The server that crashed |
+|---|---|---|
+| `unless-stopped` (before) | for 10 to 11 s, never longer than 1 s in a row | **All ten services stayed stopped**, also after a normal restart of Docker. They came back only when started by hand |
+| `always` (now in the file) | for 5 to 8 s, never longer than 1 s in a row | All ten were running again when first checked, 30 s later, and the database rejoined by itself |
+
+- Both times the crashed server held the main database, and another took over by itself. Alerts went out 12 to 18 seconds after the crash, to a stand-in for the alert channel. With `unless-stopped` a second alert said the server did not answer.
+- The first deploy with the changed setting makes all ten services on that server anew, the database included, and keeps the data. On the pretend servers that took 33 s each; the longest pause was 10 s, in saving, on the server with the main database.
+- With `always`, a container stopped by hand (also with Stop in Dokploy) starts again when Docker or the server restarts. See "Keep something stopped" under [Everyday](#everyday).
+- **Never run `docker buildx history` on these servers.** It crashed Docker on staging.
+
 ## Volumes
 
 None now: each server keeps its own full copy on its own 50 GB disk, and the copies are the protection. Add one block storage volume **per server** (never one shared) when:
@@ -100,6 +114,7 @@ Until the switch, the new servers hold the Paystack **test** key and no `BRIDGE_
 
 - **See who is in charge** (`postgres` container of any server): `patronictl -c /tmp/patroni.yml list`
 - **Update Medusa:** deploy one server, wait until its `medusa` is healthy, then the next. Deploy the one holding the main database last. A deploy only restarts services whose image or settings changed, so after a change to a file under `ops/cluster/`, restart the service that reads it (`watch`, `caddy`, `haproxy`). Check the version with `git rev-parse HEAD` in the service's code folder: `/release` names the commit on staging only.
+- **Keep something stopped** (step 8 of the set-up, or a server that must stay out): on that server, `docker stop <container>`, then `docker update --restart=no <container>`. It then stays stopped when Docker or the server restarts. A Deploy starts it again, so don't deploy meanwhile. Afterwards: `docker update --restart=always <container>` and `docker start <container>`. While a whole server is out, a second loss stops the shop.
 - **Move the main database on purpose:** `patronictl -c /tmp/patroni.yml switchover`
 - **Alerts** (`watch` service, to `ALERT_WEBHOOK_URL`): a server or part missing, TAKEN OVER, a copy stopped or behind, no second copy confirming saves, disk, dumps, and FIXED. Treat a missing server as work for the same day: until it is back, a second loss stops the shop.
 

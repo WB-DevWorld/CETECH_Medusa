@@ -10,7 +10,7 @@ How this project compares with current practice. Checked 24 Dec 2026 by the team
 
 | Standard | Why it matters here | Status | Most important gap | Priority |
 |---|---|---|---|---|
-| OWASP Top 10:2025 | A public shop that takes money | Partly | Alerts on production reach nobody yet | High |
+| OWASP Top 10:2025 | A public shop that takes money | Partly | Admin open to the internet, no roles for staff | High |
 | OWASP ASVS 5.0.0 | A checklist for the server and sign-in | Partly, not assessed line by line | No line-by-line review | Medium |
 | PCI DSS 4.0.1 | Card payments | Card data never reaches us | Ask Paystack which form applies | Medium |
 | Ghana's Data Protection Act, 2012 (Act 843) | Customers' personal data | Weak | Registration unknown, deletion decided but not built, no request procedure | High |

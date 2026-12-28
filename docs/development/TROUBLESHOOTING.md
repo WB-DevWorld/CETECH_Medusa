@@ -29,6 +29,7 @@ Problems that really happened here, or that the code is written to report. Look 
 | Paystack is not offered | No key when the server started, or the seed has not run since | Set the key, deploy, run the seed: it adds the provider |
 | `Paystack is not set up for this shop yet` | That shop has no return page setting | Set it for that shop ([payments](../handover/PAYMENTS-AND-PAYSTACK.md#each-shops-return-page-and-label-cm-035)) |
 | 400 `Session: ... was not authorized with the provider.` on completing | **Not paid** | Offer the payment again. It is not a refusal by the bank |
+| 400 `Payment sessions are required to complete cart` on a basket whose payment was started | The payment session is in `error`: Paystack's payment has another amount or currency. Before CM-061 also after any declined try ([issue 98](https://github.com/WB-DevWorld/CETECH_Medusa/issues/98)) | If money was taken: [staff guide, section 4](../handover/STAFF-GUIDE-ORDERS.md#4-paid-but-no-order). Otherwise start a new payment |
 | 500 `An unknown error occurred` when starting a payment | Paystack refused the email address, for example one ending in `.test` | Use a real address. Known, in the [backlog](../project/BACKLOG.md#our-own) |
 | Alert: a payment without an order | Completion failed after payment | [Staff guide, section 4](../handover/STAFF-GUIDE-ORDERS.md#4-paid-but-no-order) |
 | Mobile Money order cancelled by itself | No proof within the time | Correct. If money was sent, refund from the account's records |
@@ -52,6 +53,7 @@ Problems that really happened here, or that the code is written to report. Look 
 | `docker logs --since` stops early after a crash | A damaged line | `docker logs --tail 50` |
 | A changed file under `ops/` has no effect after a deploy | Dokploy does not restart services that only read a file | Restart `caddy` or `watch` |
 | A Dokploy restore ends without a message and without data | The new volume's name does not start with the service's own name | Name it `<service name>_<something>` |
+| Every container on a server is stopped, though the server runs | Docker itself crashed; `unless-stopped` containers do not come back | `docker ps -a`, then start them, or Deploy. The three production servers use `always` once [this change](../handover/PRODUCTION-CLUSTER.md#docker-alone-crashes) is deployed |
 | Disk nearly full | Old images | Dokploy's clean-up of **images**. Never delete a volume |
 
 ## Still stuck

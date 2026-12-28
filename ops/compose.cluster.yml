@@ -9,7 +9,9 @@
 # - Every setting comes from the Environment tab / .env, the same on all three; never git.
 # - Never `down -v` and never delete the volumes without the owner's word.
 x-common: &common
-  restart: unless-stopped
+  # Not unless-stopped: when Docker alone crashes, Docker 28.5 leaves those stopped and the server
+  # stays out until a person starts it (tried 24 Dec 2026).
+  restart: always
   network_mode: ${NODE_NETWORK:-host}
   logging: {driver: json-file, options: {max-size: "20m", max-file: "5"}}
 

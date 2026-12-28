@@ -9,9 +9,10 @@ As of 24 Dec 2026. What stops the launch is kept in [OPEN-ISSUES-AND-BLOCKERS.md
 | A real payment | Never taken. Paystack was used in test mode only |
 | A refund of a real shop payment | Never tried. Refunding from Medusa Admin exists |
 | On the real servers: a cut private network, a wiped disk, a payment during a takeover | Rehearsed on pretend servers only. Losing each server was tested 24 Dec ([results](../handover/PRODUCTION-CLUSTER.md)), and an off-site copy was restored |
-| Alerts from production reaching a person | The address is not set yet |
+| A real loss reported to a person's phone | The alert address is set and a test message arrived (24 Dec). No real loss since |
 | Mobile Money: staff confirm, reject, refund | *In progress* on staging. Passed in automatic tests |
 | A plan paid with Paystack | Tested against a pretend Paystack only |
+| Two sellers, and delivery paid to the rider, in CETECH's own shop | Offered on staging since 24 Dec; no order with either has been placed |
 | Undoing a bad staging release | Tested against a scratch repository only |
 | Speed and load | Measured 24 Dec: good for one shopper, locally and on staging with 11 products; locally, over budget for ten who never pause (MX-008) |
 | Admin pages with a keyboard or screen reader | Never tested (MX-010) |
@@ -24,6 +25,8 @@ As of 24 Dec 2026. What stops the launch is kept in [OPEN-ISSUES-AND-BLOCKERS.md
 | 25 known weaknesses in packages that Medusa itself brings (`pnpm audit`, 24 Dec) | Only Medusa can move them | Low, read 24 Dec: they are in four packages, and by the code no visitor can reach them. `tar` (22) comes with Medusa's bundler, which only the build command loads; `ajv` and `semver` come with the database migration tool; `cron-parser` reads job times, which are written in our code | With each Medusa update; read the list then ([dependencies](../development/DEPENDENCIES.md)) |
 | `PAYSTACK_RECONCILE` is passed by no compose file | Missed when written ([LL-061](LESSONS_LEARNED.md#ll-061)) | The paid-without-order check can't be switched off from Dokploy | With the next change to `ops/` |
 | The three servers' watcher does not check Paystack or products | Written for takeovers | An empty shop is seen only from outside | After the launch |
+| Containers stay stopped after Docker alone crashes (`restart: unless-stopped` with Docker 28.5) | Seen on staging 24 Dec, 20:02 | On production another server takes over, but the crashed one stays out until a person starts it | [PR 83](https://github.com/WB-DevWorld/CETECH_Medusa/pull/83) for production |
+| Stock that runs out while a payment page is open: the customer pays and gets no order | Medusa reserves stock when the order is made | Our 15-minute check tells staff, who refund in Paystack's dashboard ([staff guide](../handover/STAFF-GUIDE-ORDERS.md)) | A check of late payments, not planned yet |
 | Uploaded files need a bucket on three servers | Local disk was enough for one | A picture uploaded in Admin exists on one server only, until `S3_*` is set | Before staff upload anything |
 | Mobile Money screenshots stay in the database; nothing deletes them yet | Speed of building | Personal data and size | A clean-up job after the opening: 90 days after the order is closed (CM-039) |
 | Delivery cut-off times are words | Medusa's options have no clock | Same-day chosen too late | With the later delivery service |

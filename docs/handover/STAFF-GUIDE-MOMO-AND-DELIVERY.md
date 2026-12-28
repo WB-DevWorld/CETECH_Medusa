@@ -22,6 +22,8 @@ During checking hours, look at least every 30 minutes. The shopper was promised 
 
 **Always confirm here**, not with "Capture payment" on the order: only Confirm records the transaction ID. If someone does capture it on the order, Medusa keeps the order and shows it as confirmed.
 
+**A message that a MoMo order holds the last pieces of a product** means that nobody else can buy that product until the order is paid, rejected or runs out. Look at that order first.
+
 **Not sure?** Don't reject yet. Call or WhatsApp the shopper with the order number. If the money comes in less than the total, reject it and send the money back (section 3).
 
 ## 2. Holds that run out

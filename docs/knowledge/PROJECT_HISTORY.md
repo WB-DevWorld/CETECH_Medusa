@@ -185,3 +185,29 @@ This repository is the selling engine behind the Matlao shop. Products, prices, 
 - **Trouble.** At 20:02 Docker crashed on the shared staging server and many teams' sites stopped; ours were back at 20:15 with the same data. Production was not affected. The same server was short of disk space for most of the day, so merges had to wait.
 - **With the other teams.** Shared rules for storage, product data and the whole architecture were discussed in the teams' repositories. The results are proposals; the owner has not approved them.
 - **Better next time.** Rehearse a crash of Docker alone, and keep the monitor on another server. LL-066.
+
+## 20. Christmas Day: the opening version is ready and waits (25 Dec)
+
+- **Task and reason.** Finish the version for Monday 28 December, and prepare what comes after it.
+- **Done.** The record of 24 December, the storage report and the restart setting were merged together at 01:30 (PRs [82](https://github.com/WB-DevWorld/CETECH_Medusa/pull/82), [75](https://github.com/WB-DevWorld/CETECH_Medusa/pull/75), [83](https://github.com/WB-DevWorld/CETECH_Medusa/pull/83)). Staging runs `f57be45` and passed its checks from outside at 01:40. The teams' engineers agreed one text on product kinds.
+- **Decisions.** The owner approved production's update to exactly `f57be45`. By 20:20 it had not started: it waits for one setting that only the owner types. The owner also wants Paystack and manual Mobile Money both open on Monday, and agreed to merge the limits on Mobile Money orders (CM-045, [PR 85](https://github.com/WB-DevWorld/CETECH_Medusa/pull/85)) after that update.
+- **Built, not merged.** Delivery words (CM-047) and a holiday list (CM-048); no uploads in Medusa Admin (CM-046, [PR 87](https://github.com/WB-DevWorld/CETECH_Medusa/pull/87)); rules for amounts and stopped products. Most wait until after the opening, so that the opening version stays small.
+- **With the other teams.** Nine teams agreed a storage plan. The storage and product texts are proposals; the owner has not approved them.
+- **Better next time.** One setting held up everything behind it for more than 18 hours. Ask for settings the day before they are needed ([LL-050](LESSONS_LEARNED.md#ll-050)). New lessons: LL-067 to LL-074.
+
+## 21. The opening moves, and all teams read each other (26 Dec)
+
+- **Task and reason.** Get the opening version onto production, and close what the teams find while they walk through whole orders.
+- **Done.** Production runs `f57be45` on all three servers since 16:13, updated one server at a time. The limits on Mobile Money orders (CM-045, [PR 85](https://github.com/WB-DevWorld/CETECH_Medusa/pull/85)) were merged at 16:31 and are on staging.
+- **Decisions.** The two shops do not open on Monday 28 December. They open together with ERPNext's live system, and the new date is not set (*Reported* by the ERPNext team in [issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95)). The owner's rule for delivery: ordering and paying are open day and night; hours and holidays only change the delivery choices.
+- **Trouble.** A declined payment that is then paid on the same page makes no order ([issue 98](https://github.com/WB-DevWorld/CETECH_Medusa/issues/98)). The repair ([PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99)) went before everything else that waited: on staging at 21:43 and on all three production servers at 21:57, with the limits of PR 85. Production now runs `80c54d5`.
+- **With the other teams.** All nine teams, and a tenth, CashNarra, now write on one [shared noticeboard](https://github.com/WB-DevWorld/POII/issues/446).
+- **Better next time.** LL-078 to LL-082.
+
+## 22. One product walks the way, and the dates part (27 Dec)
+
+- **Task and reason.** The first real order from the shop to the hand-over on staging, planned by the ERPNext and CETECH shop teams, and quiet days before anything opens.
+- **Done.** The test product was published on staging. Four teams agreed how products become visible on production ([issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95), [LL-085](LESSONS_LEARNED.md#ll-085)). Nothing was merged to `main`: the teams keep the shared staging server quiet until Monday 28 December, 12:00 UTC.
+- **Decisions.** *Reported* by the CETECH shop's team: its new shop opens in January 2028. Matlao's day is not set.
+- **Trouble.** Our documents still said that Paystack keeps one webhook address. Matlao's team read it and asked two other teams to wait for our answer. The statement had been true when it was written, and nobody had looked at it again ([LL-023](LESSONS_LEARNED.md#ll-023)).
+- **Better next time.** LL-083 to LL-085.

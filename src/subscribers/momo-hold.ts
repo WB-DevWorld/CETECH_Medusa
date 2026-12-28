@@ -8,7 +8,8 @@ import { ensureRecord, lastPiecesHeld, orderFacts, paidByMomo } from "../lib/mom
 export default async function momoHold({ event: { data }, container }: SubscriberArgs<{ id: string }>) {
   const order = await orderFacts(container, data.id)
   if (!order || !paidByMomo(order)) return
-  await ensureRecord(container, order)
+  const record = await ensureRecord(container, order)
+  if (order.status === "canceled" || (record.status !== "awaiting_payment" && record.status !== "submitted")) return // a late run: decided already
   try {
     const last = await lastPiecesHeld(container, order.id)
     if (!last.length) return

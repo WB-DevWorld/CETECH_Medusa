@@ -30,6 +30,21 @@ export function paymentMode(session: Record<string, any> | null | undefined): Pa
   return said === "test" || said === "live" ? said : null
 }
 
+type OrderPayment = { data?: Record<string, unknown> | null; canceled_at?: unknown } | null
+type PaidOrder = { payment_collections?: ({ payments?: OrderPayment[] | null } | null)[] | null }
+
+/**
+ * Whether an order was paid with test or real money. Any real payment makes it `live`. It is `test`
+ * only when every payment says so. Null when nobody knows, as for manual Mobile Money, which has no
+ * such mark, or when nothing was paid.
+ */
+export function modeOfOrder(order: PaidOrder): PaystackMode | null {
+  const payments = (order.payment_collections ?? []).flatMap((c) => c?.payments ?? []).filter((p) => p && !p.canceled_at)
+  const modes = payments.map((p) => paymentMode(p?.data))
+  if (modes.includes("live")) return "live"
+  return modes.length && modes.every((mode) => mode === "test") ? "test" : null
+}
+
 /**
  * A successful Paystack transaction counts only if it is for exactly the amount and
  * currency this payment session asked for. Paystack's hosted page fixes the amount,
@@ -47,6 +62,14 @@ export function chargeMatches(expected: ExpectedCharge, tx: PaystackTransaction)
   return { ok: true }
 }
 
+/**
+ * Whether Paystack refused to start a payment because of the shopper's email address. The provider's
+ * client throws a plain Error with Paystack's status code and words; only a 400 about the email counts.
+ */
+export function emailRefused(error: unknown): boolean {
+  return /status code 400:.*\bemail\b/i.test(error instanceof Error ? error.message : "")
+}
+
 /** Only these Paystack channels are offered: MoMo and card (M-117 default). */
 export const CHANNELS = ["mobile_money", "card"] as const
 
@@ -59,4 +82,21 @@ export function safeCallback(url: unknown): string | undefined {
     if (parsed.protocol === "http:" && (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")) return parsed.toString()
   } catch { /* fall through */ }
   return undefined
+}
+
+type RefundAtPaystack = { id?: unknown; transaction?: unknown; amount?: unknown; status?: unknown }
+
+/** Paystack's ids of the refunds this payment knows. Before CM-068 only the newest was kept, in the place of the transaction. */
+export function knownRefunds(data: Record<string, any> | null | undefined): string[] {
+  if (Array.isArray(data?.matlaoRefunds)) return data.matlaoRefunds.map(String)
+  const newest = data?.paystackTxData?.id
+  return newest && String(newest) !== String(data?.paystackTxId) ? [String(newest)] : []
+}
+
+/**
+ * A refund of this amount that Paystack has made and this payment doesn't know, because its answer was lost
+ * or because somebody made it in Paystack's dashboard (CM-068). It is the refund that is asked for now.
+ */
+export function unknownRefund<T extends RefundAtPaystack>(list: T[], asked: { transaction: unknown; amount: number; known: string[] }): T | undefined {
+  return list.find((r) => r.id && r.status !== "failed" && String(r.transaction) === String(asked.transaction) && Number(r.amount) === asked.amount && !asked.known.includes(String(r.id)))
 }

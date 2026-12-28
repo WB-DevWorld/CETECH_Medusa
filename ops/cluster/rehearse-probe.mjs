@@ -1,6 +1,6 @@
 // The pretend shopper of rehearse.sh: twice a second, through the load balancer, it reads the Store
 // API and saves a basket. It keeps the id of every basket the shop confirmed, and when it was refused.
-//   run <address> <host> <publishable key> | mark | outages | ids
+//   run <address> <host> <publishable key> | mark | outages | ids | answers
 import { appendFileSync, readFileSync, writeFileSync, existsSync } from "node:fs"
 import { request } from "node:https"
 
@@ -34,6 +34,8 @@ if (what === "run") {
   writeFileSync(MARK, String(Date.now()))
 } else if (what === "ids") {
   for (const l of lines()) if (l.id) console.log(l.id)
+} else if (what === "answers") { // did the last four tries all work?
+  process.exit(lines().slice(-4).every((l) => l.ok) ? 0 : 1)
 } else if (what === "outages") {
   const from = existsSync(MARK) ? Number(readFileSync(MARK, "utf8")) : 0
   for (const k of ["read", "save"]) {

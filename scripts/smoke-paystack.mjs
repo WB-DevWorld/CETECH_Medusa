@@ -31,13 +31,18 @@ const paystack = createServer(async (req, res) => {
   }
   if (path.startsWith("/transaction/verify/")) { const tx = txs.get(path.split("/").pop()); return answer(tx ? 200 : 404, tx) }
   if (/^\/transaction\/\d+$/.test(path)) return answer(200, [...txs.values()].find((t) => String(t.id) === path.split("/").pop()))
+  if (path === "/refund" && req.method === "GET") return answer(200, []) // none made that Medusa doesn't know (CM-068)
   if (path === "/refund") { refunds++; return req.socket.destroy() } // the connection breaks after the refund reached Paystack
   answer(200, [])
 })
 await new Promise((resolve, reject) => paystack.once("error", reject).listen(9922, "127.0.0.1", resolve))
+// A Commerce Bridge that takes every call and never answers, where this server sends its order messages (CM-066).
+let heldByBridge = 0
+const deafBridge = process.env.BRIDGE_WEBHOOK_URL?.startsWith("http://localhost:9911/") ? createServer(() => { heldByBridge++ }) : null
+if (deafBridge) await new Promise((resolve, reject) => deafBridge.once("error", reject).listen(9911, resolve))
 
-async function call(path, { method = "GET", body, token } = {}) {
-  const res = await fetch(base + path, { method, headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : { "x-publishable-api-key": pk }) }, body: body ? JSON.stringify(body) : undefined })
+async function call(path, { method = "GET", body, token, key = pk } = {}) {
+  const res = await fetch(base + path, { method, headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : { "x-publishable-api-key": key }) }, body: body ? JSON.stringify(body) : undefined })
   const text = await res.text()
   return { status: res.status, body: text ? JSON.parse(text) : {} }
 }
@@ -53,6 +58,7 @@ let token, product
 try {
   ;({ token } = await must("/auth/user/emailpass", { method: "POST", body: { email: process.env.MEDUSA_ADMIN_EMAIL, password: process.env.MEDUSA_ADMIN_PASSWORD } }))
   const { sales_channels: [channel] } = await must("/admin/sales-channels?name=Matlao%20shop", { token })
+  const { sales_channels: cetechShop } = await must("/admin/sales-channels?name=CETECH%20Next.js%20shop", { token })
   const { shipping_profiles: [profile] } = await must("/admin/shipping-profiles?type=default", { token })
   const { regions: [region] } = await must("/store/regions")
   const handle = `smoke-paystack-${Date.now()}`
@@ -60,12 +66,13 @@ try {
     title: "Smoke test, declined then paid", handle, status: "published",
     options: [{ title: "Size", values: ["One"] }],
     variants: [{ title: "One", sku: handle, options: { Size: "One" }, manage_inventory: false, prices: [{ currency_code: "ghs", amount: 100 }] }],
-    shipping_profile_id: profile.id, sales_channels: [{ id: channel.id }], metadata: { smoke_test: true, company: "cb" },
+    shipping_profile_id: profile.id, sales_channels: [{ id: channel.id }, ...cetechShop.map(({ id }) => ({ id }))], metadata: { smoke_test: true, company: "cb" },
   } }))
 
   // A basket whose Paystack page is open: the basket's id and Paystack's side of the payment.
-  const atPaystack = async () => {
-    const { cart } = await must("/store/carts", { method: "POST", body: { region_id: region.id, sales_channel_id: channel.id, items: [{ variant_id: product.variants[0].id, quantity: 1 }] } })
+  const atPaystack = async (key = pk) => {
+    const must = async (path, init) => { const r = await call(path, { ...init, key }); if (r.status !== 200) throw new Error(`${path} -> ${r.status} ${JSON.stringify(r.body).slice(0, 300)}`); return r.body }
+    const { cart } = await must("/store/carts", { method: "POST", body: { region_id: region.id, items: [{ variant_id: product.variants[0].id, quantity: 1 }] } })
     await must(`/store/carts/${cart.id}`, { method: "POST", body: { email: "smoke@example.test", shipping_address: { first_name: "Smoke", last_name: "Test", address_1: "1 Test Road", city: "Accra", country_code: "gh", phone: "0200000000" } } })
     const { shipping_options } = await must(`/store/shipping-options?cart_id=${cart.id}`)
     await must(`/store/carts/${cart.id}/shipping-methods`, { method: "POST", body: { option_id: shipping_options.find((o) => /^Pick up/.test(o.name)).id } })
@@ -87,6 +94,9 @@ try {
     check((await complete(cart)).body.order?.id === r.body.order.id, "asked again: the same order")
     const { order } = await must(`/admin/orders/${r.body.order.id}?fields=id,payment_status`, { token })
     check(order.payment_status === "captured", "the order is paid")
+    // The word a shop's figures need (M18), and nothing of the payment beside it.
+    const mode = await must(`/store/orders/${order.id}/payment-mode`)
+    check(JSON.stringify(mode) === '{"payment_mode":"test"}', "the shop reads that it was test money")
   }
 
   // A refund whose answer is lost is asked once: Paystack may have made it, and a second one is real money.
@@ -95,6 +105,23 @@ try {
   await new Promise((r) => setTimeout(r, 2000))
   check(refund.status !== 200 && refunds === 1, `a refund whose answer is lost: asked ${refunds} time, staff see an error (${refund.status})`)
 
+  // From here the Bridge holds a message of the orders above and doesn't answer. No payment may wait for it.
+  if (deafBridge) {
+    for (let i = 0; i < 80 && !heldByBridge; i++) await new Promise((r) => setTimeout(r, 500))
+    check(heldByBridge > 0, "the Bridge has a message and doesn't answer")
+  }
+
+  // The same receiver plays CETECH's own shop. Eight paid orders there are sixteen messages it never answers.
+  if (deafBridge && process.env.CETECH_KEY) {
+    for (let i = 0; i < 8; i++) {
+      const { cart, tx } = await atPaystack(process.env.CETECH_KEY)
+      tx.status = "success"
+      const done = await call(`/store/carts/${cart}/complete`, { method: "POST", key: process.env.CETECH_KEY })
+      if (done.body.type !== "order") throw new Error(`FAILED: CETECH's shop: no order (${done.status} ${JSON.stringify(done.body).slice(0, 200)})`)
+    }
+    console.log("ok  eight orders paid in CETECH's shop, which doesn't answer either")
+  }
+
   // The shopper never comes back: only Paystack's message says that the second try worked.
   const away = await atPaystack()
   away.tx.status = "failed"
@@ -102,11 +129,12 @@ try {
   away.tx.status = "success"
   await paystackSays(away.tx)
   let order = null
-  for (let i = 0; i < 60 && !order; i++) {
+  const since = Date.now()
+  while (!order && Date.now() - since < 10_000) {
     order = (await must(`/admin/orders?limit=5&order=-created_at&fields=id,display_id,cart.id,payment_status`, { token })).orders.find((o) => o.cart?.id === away.cart) ?? null
     if (!order) await new Promise((r) => setTimeout(r, 500))
   }
-  check(order, `declined, then paid, shopper gone: Paystack's message makes order ${order?.display_id}`)
+  check(order, `declined, then paid, shopper gone: Paystack's message makes order ${order?.display_id} (${Math.round((Date.now() - since) / 1000)} s)`)
 
   // Paystack stops answering for a while: the basket is let go in time, and the order comes when it answers again.
   const quiet = await atPaystack()
@@ -129,5 +157,7 @@ try {
 } finally {
   if (product) await call(`/admin/products/${product.id}`, { method: "DELETE", token })
   paystack.close()
+  deafBridge?.close()
+  deafBridge?.closeAllConnections()
   paystack.closeAllConnections()
 }

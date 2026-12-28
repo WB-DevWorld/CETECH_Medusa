@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { chargeMatches, keyMode, paymentMode, safeCallback, toSubunit } from "../src/modules/matlao-paystack/checks.ts"
+import { chargeMatches, emailRefused, keyMode, paymentMode, safeCallback, toSubunit } from "../src/modules/matlao-paystack/checks.ts"
 
 test("amounts become whole pesewas without float drift", () => {
   assert.equal(toSubunit(19.99), 1999)
@@ -36,4 +36,13 @@ test("a payment says whether it was test or real money, and never guesses", () =
   assert.equal(paymentMode({ paystackTxRef: "abc" }), null)
   assert.equal(paymentMode({ paystackTxData: { domain: "something else" } }), null)
   assert.equal(paymentMode(null), null)
+})
+
+test("only Paystack's refusal of the email address counts as the shopper's mistake", () => {
+  const said = (code: number, words: string) => new Error(`Error from Paystack API with status code ${code}: ${words}`)
+  assert.equal(emailRefused(said(400, "Invalid Email Address Passed")), true)
+  assert.equal(emailRefused(said(400, "Invalid amount passed")), false)
+  assert.equal(emailRefused(said(401, "Invalid key")), false)
+  assert.equal(emailRefused(said(500, "email service down")), false)
+  assert.equal(emailRefused(undefined), false)
 })

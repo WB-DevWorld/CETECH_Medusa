@@ -1,5 +1,8 @@
 // Pure helper for the sales channel guard (CM-026); no Medusa imports, so tests run it directly.
 
+/** The fixed code beside the refusal's words, so that a shop needn't read English. */
+export const NOT_IN_SHOP = "not_in_this_shop"
+
 /** A variant as Query returns it with `product.sales_channels.id`. */
 export type VariantChannels = { id: string; product?: { sales_channels?: ({ id: string } | null)[] | null } | null }
 
@@ -14,7 +17,7 @@ export function variantsOutsideChannel(variants: VariantChannels[], channelId: s
 }
 
 /** A variant with the names a shopper recognises (product title, variant title). */
-export type NamedVariant = VariantChannels & { title?: string | null; product?: (VariantChannels["product"] & { title?: string | null }) | null }
+export type NamedVariant = VariantChannels & { title?: string | null; product?: (VariantChannels["product"] & { title?: string | null; status?: string | null }) | null }
 
 /**
  * The message a storefront can show as it is (MX-006): product names, never ids. Starts with

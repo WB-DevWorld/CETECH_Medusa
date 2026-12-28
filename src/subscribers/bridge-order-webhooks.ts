@@ -1,16 +1,18 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
-import { BRIDGE_TOPICS, buildEvent, sendEvent, webhookConfig } from "../lib/bridge-webhook"
+import { BRIDGE_TOPICS, buildEvent, webhookConfig } from "../lib/bridge-webhook"
+import { orderFacts } from "../lib/order-facts"
+import { OUTGOING_MODULE } from "../modules/outgoing"
+import type OutgoingModuleService from "../modules/outgoing/service"
 
 // Tells the Commerce Bridge about an order's changes (see ../lib/bridge-webhook.ts).
+// It only puts the message in the Bridge's own line, so a Bridge that doesn't answer holds up nothing here (CM-066).
 // Off unless BRIDGE_WEBHOOK_URL and BRIDGE_WEBHOOK_SECRET are set.
 type Data = { id?: string; order_id?: string; fulfillment_id?: string }
 
 export default async function bridgeOrderWebhooks({ event: { name, data }, container }: SubscriberArgs<Data>) {
-  const config = webhookConfig()
-  if (!config) return
+  if (!webhookConfig()) return
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
-  const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
 
   let orderId = data.order_id ?? data.id
   let paymentId: string | undefined
@@ -21,15 +23,9 @@ export default async function bridgeOrderWebhooks({ event: { name, data }, conta
     if (!orderId) return // a payment that belongs to no order (yet): nothing for the Bridge
   }
   if (!orderId) return
-  const { data: [order] } = await query.graph({
-    entity: "order",
-    fields: ["id", "display_id", "status", "payment_status", "fulfillment_status", "sales_channel_id", "currency_code", "created_at", "updated_at", "canceled_at"],
-    filters: { id: orderId },
-  })
-  if (!order) return
-  const event = buildEvent(name, order as any, { payment_id: paymentId, fulfillment_id: data.fulfillment_id })
-  const result = await sendEvent(config, event)
-  if (!result.ok) logger.warn(`The Commerce Bridge did not take ${name} for order ${order.id} (HTTP ${result.status}). Its hourly read will pick the order up.`)
+  const order = await orderFacts(container, orderId)
+  const event = buildEvent(name, order, { payment_id: paymentId, fulfillment_id: data.fulfillment_id })
+  await container.resolve<OutgoingModuleService>(OUTGOING_MODULE).send("bridge", event)
 }
 
 export const config: SubscriberConfig = { event: [...BRIDGE_TOPICS] }

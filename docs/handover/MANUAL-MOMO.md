@@ -7,9 +7,10 @@ The owner asked on 23 Dec 2026 for a "pay on your phone" option, for the shop to
 1. **Checkout.** The shopper picks "Pay with MoMo on your phone". The shop completes the cart with the payment provider `pp_momo_momo`. The order is placed at once, so its stock is held, but the payment is only authorised: no money has been checked.
    **Limits (CM-045).** At most **10 pieces of one product**, and **one unpaid MoMo order for each person** (the same email or phone), which counts until staff have confirmed or rejected it. A basket outside the limits is refused when the payment starts, and again when the order is placed. It can still be paid with Paystack.
 2. **The waiting screen.** The order is held for **15 minutes** from when it was placed. It shows the amount, the account name, number and network, and a countdown. When **5 minutes or fewer** are left, the shopper can press "Extend" **once** for 15 more minutes.
-3. **"I have made payment".** The shopper enters the **transaction ID** and adds a **screenshot** (PNG, JPEG or WebP, up to 3 MB). Both are required. A transaction ID already given for another order is refused. The shop then says the payment was sent for confirmation and to check again within 1 hour. Staff get an alert at `ALERT_WEBHOOK_URL`, with no customer details.
+3. **"I have made payment".** The shopper enters the **transaction ID** and adds a **screenshot** (PNG, JPEG or WebP, up to 3 MB). Both are required. A transaction ID that another order was **confirmed** with is refused. One that another order only gave, and that staff have not decided yet, is taken (CM-050, below). The shop then says the payment was sent for confirmation and to check again within 1 hour. Staff get an alert at `ALERT_WEBHOOK_URL`, with no customer details.
 4. **Staff check.** In the admin, under **MoMo payments**, staff compare each payment with the MoMo account's own statement, never the screenshot alone.
-   - **Confirm** captures the payment, so the order is paid. The transaction ID becomes the payment's `data.reference`.
+   - **Confirm** captures the payment, so the order is paid. The transaction ID becomes the payment's `data.reference`. **One transaction ID confirms one order:** a second order with the same ID can't be confirmed, also when two people press at the same moment, until the first order is cancelled.
+   - **Two orders with the same transaction ID:** the list says so on both, the question before Confirm repeats it, and the alert names the other order. The account's statement shows whose money it is. Neither shopper is refused, because the one who really paid may be the second to send it, and a refusal would let their order run out.
    - **Reject** (with a reason the shopper sees) cancels the order, and its stock goes back on sale.
 5. **No proof in time.** The `momo-expire` job, which runs every minute, cancels the order and frees its stock. It also finds an unpaid order that has no MoMo record, for example after a restart, so that its hold ends too. A payment already sent for confirmation is never cancelled by the job.
 6. **Money that arrives after the order was cancelled.** Decision D5 of the Delivery Engine applies, and Matlao does the same: honour the payment if the stock is still there, otherwise refund it by hand from the MoMo account.
@@ -37,7 +38,7 @@ All calls use the publishable key and need the order's email.
 | The same two calls, outside the limits (CM-045) | More than 10 pieces of one product, or the person already has an unpaid MoMo order | 400, `type: "not_allowed"`, with a `message` to show. No order is made and nothing is paid; offer Paystack |
 | `GET /store/momo/:order_id?email=` | The waiting screen; poll it, for example every 30 s | `momo: {status, amount, currency_code, expires_at, seconds_left, can_extend, extended, transaction_id, reason, account: {name, number, network}, check_hours, message}` |
 | `POST /store/momo/:order_id/extend` `{email}` | The one extension | `momo`, or 409 with `message` |
-| `POST /store/momo/:order_id/proof` `{email, transaction_id, screenshot}` | "I have made payment". `screenshot` is a data URL or base64 | `momo` with `status: "submitted"`, or 400/409 with a `message` to show |
+| `POST /store/momo/:order_id/proof` `{email, transaction_id, screenshot}` | "I have made payment". `screenshot` is a data URL or base64 | `momo` with `status: "submitted"`, or 400/409 with a `message` to show. 409 `duplicate_error`: another order was already confirmed with this ID; the message asks the shopper to check it, or to contact us if it is right |
 
 `status` is one of `awaiting_payment`, `submitted`, `confirmed`, `rejected` or `expired`. `message` is plain English ready to show.
 
@@ -51,11 +52,13 @@ Still needed: map `pp_momo_momo` to an ERPNext Mode of Payment (for example "MoM
 
 ## Checks
 
-`test/momo.test.ts` covers the rules. `scripts/smoke-momo.mjs` runs in CI: checkout, hold, extension, proof refused and accepted, reused ID refused, staff screenshot and confirm, the limits on unpaid orders, the job's expiry, and stock freed.
+`test/momo.test.ts` covers the rules. `scripts/smoke-momo.mjs` runs in CI: checkout, hold, extension, proof refused and accepted, reused ID refused, staff screenshot and confirm, the limits on unpaid orders, two requests at the same moment (CM-056), the job's expiry, and stock freed.
 
 ## Checking hours and the promise
 
-The owner's hours are 8:30 am to 5:00 pm, Monday to Saturday, Ghana time. Proof sent on a checking day from 8:30 am up to 4:00 pm is promised a check within 1 hour. Proof sent later, before 8:30 am, or on a Sunday is promised a check by 9:30 am on the next checking day (`confirmBy` in `src/lib/momo.ts`). Changing the hours is a code change; `MOMO_CHECK_HOURS` only changes the words shown. Public holidays are not known, so staff who don't check on a holiday must tell customers themselves.
+The owner's hours are 8:30 am to 5:00 pm, Monday to Saturday, Ghana time. Proof sent on a checking day from 8:30 am up to 4:00 pm is promised a check within 1 hour. Proof sent later, before 8:30 am, or on a Sunday is promised a check by 9:30 am on the next checking day (`confirmBy` in `src/lib/momo.ts`). Changing the hours is a code change; `MOMO_CHECK_HOURS` only changes the words shown. A day without delivery in Settings, Delivery holidays (of any selling company) counts as a day without checks, so nobody is promised an answer on it (CM-060). Orders and proofs are accepted at every hour.
+
+The delivery clock starts when staff confirm. The `message` says so while the customer is asked to pay and after the proof was sent (CM-060).
 
 ## Settings reach the server
 

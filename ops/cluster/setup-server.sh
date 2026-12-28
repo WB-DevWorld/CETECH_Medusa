@@ -55,7 +55,9 @@ if [ ! -f /swapfile ]; then
     echo "no swap: carrying on without it"; rm -f /swapfile
   fi
 fi
-echo 'vm.swappiness=10' > /etc/sysctl.d/90-cetech.conf
+# ip_nonlocal_bind: if the database starts while the private address is missing for a moment, it would
+# otherwise listen on 127.0.0.1 only and stay unreachable for the other two servers (28 Dec 2026).
+printf 'vm.swappiness=10\nnet.ipv4.ip_nonlocal_bind=1\n' > /etc/sysctl.d/90-cetech.conf
 sysctl -q --system
 timedatectl set-timezone UTC || true
 echo "setup finished $(date -u)"

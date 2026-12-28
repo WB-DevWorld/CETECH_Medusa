@@ -34,6 +34,10 @@ const http = async (url) => {
   const res = await fetch(url, { signal: AbortSignal.timeout(4000) })
   return res.ok ? res : Promise.reject(new Error(String(res.status)))
 }
+// A made-up key is refused only after Medusa has looked it up, so any answer under 500 proves that the
+// shop reaches the main database. /health answers without it, also when nobody can buy.
+const sells = (ip) => fetch(`http://${ip}:9000/store/regions`, { headers: { "x-publishable-api-key": "pk_watch" }, signal: AbortSignal.timeout(8000) })
+  .then((res) => (res.status < 500 ? res : Promise.reject(new Error(String(res.status)))))
 const answers = (promise) => promise.then(() => true, () => false)
 const port = (host, p) => new Promise((resolve, reject) => {
   const s = connect({ host, port: p, timeout: 4000 }, () => { s.destroy(); resolve() })
@@ -45,8 +49,8 @@ async function look(env) {
   const servers = await Promise.all([1, 2, 3].map(async (n) => {
     const ip = env[`NODE${n}_IP`]
     const [vote, database, queue, shop, worker, web] = await Promise.all([
-      answers(http(`http://${ip}:2379/health`)), answers(http(`http://${ip}:8008/health`)), answers(port(ip, 6379)),
-      answers(http(`http://${ip}:9000/health`)), answers(http(`http://${ip}:9001/health`)), answers(port(ip, 8443)),
+      answers(http(`http://${ip}:2379/health`)), answers(Promise.all([http(`http://${ip}:8008/health`), port(ip, 5432)])), answers(port(ip, 6379)),
+      answers(sells(ip)), answers(http(`http://${ip}:9001/health`)), answers(port(ip, 8443)),
     ])
     return { name: `node${n}`, ip, parts: { vote, database, Redis: queue, shop, worker, https: web } }
   }))

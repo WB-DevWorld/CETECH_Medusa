@@ -10,6 +10,7 @@ What the system is built from, why, and how it is kept current. **Exact versions
 | Language, runtime | TypeScript on Node.js 24 | Medusa's own |
 | Database | PostgreSQL 17 | Required by Medusa; copied between servers by Patroni |
 | Events, workflows, cache, locks | Redis 7 | Needed once more than one process runs |
+| The shared count of wrong staff passwords | `ioredis`, at the exact version Medusa's own Redis modules install | Medusa offers no counter that several servers can raise in one step (CM-049). It adds no package to the server |
 | Paystack | `medusa-payment-paystack`, a community plugin, wrapped by [our module](../../src/modules/matlao-paystack/) | It works, but did not compare amount and currency |
 | Admin pages | React with Medusa's UI kit | Looks and behaves like the rest of Medusa Admin |
 | Tests | Node's own test runner | No extra tool |
@@ -18,16 +19,17 @@ What the system is built from, why, and how it is kept current. **Exact versions
 | Production servers | Patroni, etcd, HAProxy, Redis Sentinel, Caddy | CM-034 |
 | Deploys | Dokploy with Docker Compose; GitHub Actions for checks | CM-002, CM-030 |
 
-**The free edition's limits we work around:** no limited admin keys and no roles (every Admin user can do everything), no check that a product belongs to the shop's channel, no check for payments without an order.
+**The free edition's limits we work around:** no limited admin keys and no roles (every Admin user can do everything), no record of what staff change (Medusa's own audit module needs a paid licence, read in 2.24.3), no check that a product belongs to the shop's channel, no check for payments without an order.
 
 ## Rules for dependencies
 
 1. All `@medusajs/*` packages move together, at one exact version.
 2. `medusa-payment-paystack` is updated alone. Read its whole change first: it handles money.
-3. Install with `--frozen-lockfile`. Build scripts run only for the packages listed in [pnpm-workspace.yaml](../../pnpm-workspace.yaml).
-4. GitHub Actions are pinned to a full commit.
-5. A new package needs a reason that a few lines of our own would not meet.
-6. `package.json` and the lockfile are owner paths.
+3. `ioredis` follows the version Medusa asks for, so that only one is installed.
+4. Install with `--frozen-lockfile`. Build scripts run only for the packages listed in [pnpm-workspace.yaml](../../pnpm-workspace.yaml).
+5. GitHub Actions are pinned to a full commit.
+6. A new package needs a reason that a few lines of our own would not meet.
+7. `package.json` and the lockfile are owner paths.
 
 ## Updating
 
@@ -40,6 +42,8 @@ For Medusa itself, also:
 - keep a fresh dump. Its migrations cannot be undone.
 
 The types for Node follow the Node version on the servers, so [PR 30](https://github.com/WB-DevWorld/CETECH_Medusa/pull/30) (Node 26) waits.
+
+**A patch to Medusa.** [patches/](../../patches/) limits how long a list in a web address may be, as Medusa itself does from 2.25.4. Remove the file and its entry in [pnpm-workspace.yaml](../../pnpm-workspace.yaml) with the update to 2.25.4 or newer. pnpm stops the installation if the patch no longer fits.
 
 ## Known weaknesses
 

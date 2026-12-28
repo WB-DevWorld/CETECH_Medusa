@@ -66,8 +66,8 @@ test("only an order with the exact amount captured is paid", () => {
 
 test("the paid-without-order alert covers plans and names them", () => {
   const tx = { reference: "r1", status: "success", amount: 3317, currency: "GHS", paid_at: "2026-12-23T08:00:00Z", metadata: JSON.stringify({ source: "matlao-plan" }) }
-  assert.equal(sourceOf(tx), "matlao-plan")
-  const [gap] = findGaps([tx], new Map(), Date.parse("2026-12-23T10:00:00Z"), 20 * 60_000)
+  assert.equal(sourceOf(tx, []), "matlao-plan")
+  const [gap] = findGaps([tx], new Map(), Date.parse("2026-12-23T10:00:00Z"), 20 * 60_000, [])
   assert.match(describeGap(gap), /^r1 \(Matlao plan\): GHS 33\.17/)
 })
 

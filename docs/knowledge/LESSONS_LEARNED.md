@@ -93,17 +93,17 @@ The Paystack module has one return address and one source label ([service.ts](..
 **Before payment starts, check again everything that can change after the basket was priced.** *Anyone who takes money.* Found 24 Dec, tests before the opening.
 - **What happened:** a promotion that ended while the customer was on the payment page made Medusa refuse the order after the money was taken ([issue 78](https://github.com/WB-DevWorld/CETECH_Medusa/issues/78)). A basket with a pack and loose pieces of the same item was sold above the stock, because each line is checked alone ([issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63)). The Complicated Storefront team found both on local copies; no customer was affected.
 - **Root cause:** Medusa checks parts of a basket at different moments, and payment happens between them.
-- **Outcome:** the promotion is repaired ([PR 81](https://github.com/WB-DevWorld/CETECH_Medusa/pull/81)): a changed total is refused once **before** the payment page, and after that the price stands. The stock repair is built, not merged; packs stay off until it is live.
+- **Outcome:** the promotion is repaired ([PR 81](https://github.com/WB-DevWorld/CETECH_Medusa/pull/81)): a changed total is refused once **before** the payment page, and after that the price stands. The stock repair came with [the January release](https://github.com/WB-DevWorld/CETECH_Medusa/pull/105), on production since 28 Dec.
 **Do:** list what can change between basket and order (offer, price, stock, product withdrawn, delivery choice). Check the whole basket once when payment starts. After payment, keep the promise and never refuse.
 
 ### LL-068
-**An extra step on a paid order needs a time limit, not only error handling.** *Anyone.* Review of the delivery holidays (CM-048, not merged), 25 Dec.
+**An extra step on a paid order needs a time limit, not only error handling.** *Anyone.* Review of the delivery holidays (CM-048), 25 Dec, before they were merged.
 - **What happened:** a new step copies the list of holidays onto each order. It handled an error well. When the reviewer blocked its database read for 12 seconds, completing the paid order took 11.7 seconds.
 - **Outcome:** the step now gives up after about 2 seconds and adds the list later. The same test took 2.4 seconds.
 **Do:** test each optional step twice: once failing, once **hanging**. Say too how "nothing to report" differs from "could not read": here an empty list means no holidays, and a missing field means unknown.
 
 ### LL-069
-**Running the set-up script again can undo what staff changed.** *Medusa, anyone with a seed.* Review of the delivery words (CM-047, not merged), 25 Dec.
+**Running the set-up script again can undo what staff changed.** *Medusa, anyone with a seed.* Review of the delivery words (CM-047), 25 Dec, before they were merged.
 - **What happened:** the plan was to run the seed on production to change four descriptions. The reviewer compared a whole local database before and after. The seed also put back our currency, tax rate, store name and default channel: 15% tax became 20%, and a second currency was gone.
 - **Outcome:** not run. A small script now changes only our own earlier words, shows what it would do first, and leaves words typed by hand.
 **Do:** once a shop is live, change data with a script for that one thing. Before any script runs on production, compare a full copy before and after, not only the rows you meant.
@@ -124,6 +124,10 @@ Tried on local copies of Medusa 2.24.3. Each of these would have been a wrong as
 | Taking a payment in full | Moves the payment's time, not the order's `updated_at`. *Reported* by the [CETECH shop's team](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#an-orders-last-change-didnt-move-when-it-was-paid), who tried it on our code, 27 Dec |
 | A database change that fails half-way | Is undone as a whole, and the version before starts again without help. Tried on 27 Dec with a change of our own that had three steps, the last one wrong. Teams on Prisma and on Compose's one-time migration service saw [the opposite](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8102500654) |
 | Admin API, pictures | Drops metadata on a picture without an error |
+| Admin API, words of a delivery choice | `POST /admin/shipping-options/:id` with a changed `type` answers 200 and changes nothing. `POST /admin/shipping-option-types/:id` does it. Seen by the [CETECH shop's team](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#a-change-that-medusa-took-and-didnt-make), true for ours, 28 Dec |
+| Admin API, list of orders | Ignores a filter it doesn't know, without an error: `?display_id=999` and `?email=x` returned all orders. The Store API's product list refuses an unknown one with 400. 28 Dec |
+| An order's `total` after a refund | Falls by the refund, down to 0, while the lines and their taxes keep the full amounts. `total` + `credit_line_total` is what was ordered. 28 Dec |
+| The amounts of an order's lines | Come only when the order's `total` is asked for too: `fields=id,*items` gives lines without a total. 28 Dec |
 | Services | One sent with the default shipping profile is refused at checkout |
 
 **Do:** write the test down with the version, and run it again after an update. Never put anything private in product metadata.
@@ -163,6 +167,25 @@ Paystack refuses `.test` emails. One account has one secret key for each mode, s
 - **What happened:** the package asks again up to three times when the connection breaks, for every call. For a question that is right. A refund that was already made, but whose answer was lost, would have been sent again, up to four times in all. The package also had no time limit, so a silent Paystack kept the basket locked.
 - **Outcome:** each call ends after 15 seconds, a refund after 60, and a refund is sent once only ([PR 99](https://github.com/WB-DevWorld/CETECH_Medusa/pull/99), on production since 26 Dec). Tried with a pretend Paystack that cuts the line or says nothing. No real refund was sent twice; the shop has had no real payments.
 **Do:** for each call to a payment company, look up two things in the package you use: how long it waits, and what it repeats. Repeat questions, never a payment or a refund. When the answer to a refund is lost, look at the payment company's list before anybody presses again.
+
+### LL-091
+**"Cancelled" does not mean "paid back".** *Medusa, anyone who refunds.* Walking the whole journey of an order, 28 Dec ([CM-068](../handover/DECISION-REGISTER.md)).
+- **What happened:** when the payment company did not make the refund, Medusa cancelled a paid order all the same and only wrote the refusal to its log. The order said cancelled while the customer's money was not on its way back. Seen with a pretend Paystack; no real order was affected.
+- **Root cause:** cancelling and refunding are two steps, and the second was allowed to fail quietly. Two people working on one order could also cross each other.
+- **Outcome:** in [the January release](https://github.com/WB-DevWorld/CETECH_Medusa/pull/105), on production since 28 Dec. Without a confirmed refund the order stays open, staff read why, and an alert goes out. Changes to one order take turns. Before each refund Medusa looks at the refunds that Paystack already has. Not tried yet with a real refund.
+**Do:** make the payment company refuse a refund in a test, and look at what the order, the staff and the customer are told. Look at the provider's list before anybody refunds again ([LL-083](#ll-083)).
+
+### LL-092
+**One receiver that stays silent can hold up everybody's payments.** *Medusa, anyone who sends messages to other systems.* Joining the January release, 28 Dec ([CM-066](../handover/DECISION-REGISTER.md)).
+- **What happened:** Medusa's workers take one event at a time. With the Commerce Bridge silent on a local copy, each order's message waited 6 to 36 seconds, and Paystack's "paid" stood behind them all: 146 seconds.
+- **Outcome:** each receiver has a waiting line of its own, beside Medusa's events, in [the January release](https://github.com/WB-DevWorld/CETECH_Medusa/pull/105), on production since 28 Dec. A restart loses no message; one may be sent twice, with the same id.
+**Do:** switch each receiver off in a test and measure how long a **payment** takes. A message to another system never belongs in the line that carries payments. A receiver drops repeats by their id.
+
+### LL-093
+**A shop's key says which goods it shows. It does not say whose basket it may open.** *Medusa with several shops.* 28 Dec ([CM-065](../handover/DECISION-REGISTER.md)).
+- **What happened:** Medusa's publishable key chooses the sales channel for products. Medusa's own calls for baskets, orders and payments look only at the id. For one shop that is enough; for several shops with separate owners it is not.
+- **Outcome:** our Medusa now answers another shop's id like an id that nobody has, in [the January release](https://github.com/WB-DevWorld/CETECH_Medusa/pull/105), on production since 28 Dec.
+**Do:** with more than one shop on a Medusa, test each call with the other shop's key before a second business gets one. A customer record is still one for all shops: decide early whether that is right.
 
 ## Checks, releases and security
 
@@ -207,6 +230,12 @@ Three approved branches changed the same files, and each merge made the next app
 - **What happened:** more than ten finished pieces wait for the opening, each tested alone. Joined on one machine, Medusa did not start: two of them answered the same hook (`orderCreated`), and Medusa allows one answer for each. Other pieces only worked together after small repairs. POII met the same on its main branch, with eight merges in eight minutes ([their lesson 67](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8100812712)).
 - **Outcome:** all waiting pieces are kept joined and tested on one local branch, with the order and the solved conflicts written down.
 **Do:** join waiting work often, not on the day of release. In Medusa, look for a second user of the same hook first.
+
+### LL-094
+**Tie waiting work to a reason, not to a date. When the date moves, ask again.** *Anyone.* The January release, 28 Dec. Worked well in the end.
+- **What happened:** nine finished pull requests waited with the words "after the opening". That was right while the opening was days away. Then the opening moved, and the words stayed: the shops would have opened without repairs that were ready. The [CETECH shop's team](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#after-the-opening-had-come-to-mean-a-year) met the same.
+- **Outcome:** one joined release, tested as a whole, one question to the owner instead of nine, and live on staging and production the same day, before any customer.
+**Do:** write "waits because …" beside each held piece. When a date moves, read that list first. Closed shops are the best time for a large release.
 
 ## Servers and running it
 
@@ -278,7 +307,7 @@ A copy repeats a mistake at once. Also, a dump made before the first migration i
 ### LL-072
 **Delete an old backup only after a new one has succeeded.** *Anyone.* [Issue 74](https://github.com/WB-DevWorld/CETECH_Medusa/issues/74), found by the Complicated Storefront team, 24 Dec.
 - **What happened:** our script removes dumps past their keep time after every attempt, also a failed one. If dumps kept failing, it would delete the last good one. It was found by reading; it has not happened.
-- **Outcome:** a repair is built and tested with a failing dump, not merged. Until then the alert for a too old dump covers it.
+- **Outcome:** repaired and tested with a failing dump, in [the January release](https://github.com/WB-DevWorld/CETECH_Medusa/pull/105), on production since 28 Dec. An alert for a too old dump covers the rest.
 **Do:** put the clean-up in the success branch, and always keep the newest few whatever their age. Let another team read your scripts.
 
 ### LL-075
@@ -306,7 +335,8 @@ A copy repeats a mistake at once. Also, a dump made before the first migration i
 - **What happened:** we repeated it with invented customers on a throwaway PostgreSQL 16. With a wrong type, `pg_restore` printed the email on the screen and the server wrote it to its log. With a doubled number, both named that number. With a **cut-off file** the screen showed only "end of file", but the server's own log held a whole customer: number, email and phone.
 - **Root cause:** PostgreSQL says which row it was working on, to help. A clean screen is no proof of a clean log.
 - **Outcome:** the [restore steps](../handover/DEPLOYMENT-AND-INFRASTRUCTURE.md#backups-and-restore) say what not to copy. None of our real restores is known to have failed this way.
-**Do:** never paste the output of a failed restore or the database's log into a chat, an issue or a build log. Say in your own words which table and what kind of error. `log_error_verbosity=terse` leaves some of it out, not all: a value of the wrong type still appears.
+- **28 Dec, a better setting:** `log_error_verbosity=terse` leaves a value of the wrong type in the log. [AccessLobby's newer advice](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8129713271) held in our test: `PGOPTIONS='-c log_min_messages=fatal' pg_restore … 2>/dev/null; echo "exit $?"`. A doubled number, a wrong type and a cut-off file left nothing of a customer in the server's log or on the screen, and the exit code still said 1. It needs the **database's administrator**: for an ordinary user the connection is refused and nothing is restored.
+**Do:** use that line for every restore of real data. Never paste the output of a failed restore or the database's log into a chat, an issue or a build log. Say in your own words which table and what kind of error.
 
 ## Working with people, teams and agents
 

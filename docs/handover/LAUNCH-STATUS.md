@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 28 Dec 2026, 19:14 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 19:14.
+**Last updated: 28 Dec 2026, 19:29 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 19:14.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 19:29 | No change since 19:14. Staging answers with `c72c2a7`. The follow-up release (112) waits for the owner's yes. |
 | 28 Dec, 19:14 | Other teams read, nothing asks for a change from us. The storefront team's three questions on the tax repair are answered: it covers the taxes on delivery, a test guards it against updates, and Matlao's practice orders on staging from before it can have a wrong tax split. The follow-up release (112) waits for the owner's yes. |
 | 28 Dec, 18:59 | Pull request 113 (divided payments for stores of the storefront platform) is read by us: nothing to change; it follows after 112 and needs two answers and a yes from the owner. The follow-up release (112) still waits for the owner's yes. Nothing else changed on our side. |
 | 28 Dec, 18:44 | Other teams read: the data platform's staging release is done and the shared server is free (18:39). Matlao reads our delivery promise as we send it; it reaches its staging with a later release. Our follow-up release (112) waits for the owner's yes. Reviewing pull request 113 (divided payments) meanwhile. |

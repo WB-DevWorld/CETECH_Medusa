@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from "@medusajs/framework/utils"
-import { assertLaunchSettings } from "./src/lib/launch-checks"
+import { EVENT_JOBS, EVENT_WORKER } from "./src/lib/event-retries"
+import { assertLaunchSettings, paystackShops } from "./src/lib/launch-checks"
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd())
 
@@ -26,10 +27,14 @@ const modules: Record<string, unknown>[] = [
   { resolve: "@medusajs/medusa/tax", options: { providers: [{ resolve: "./src/modules/ghana-tax", id: "ghana" }] } },
   // Which cart pays which Matlao plan invoice (CM-032); see src/lib/matlao-plans.ts.
   { resolve: "./src/modules/matlao-plan-payment" },
+  // Messages to the Commerce Bridge and Matlao, in lines of their own (CM-066).
+  { resolve: "./src/modules/outgoing", dependencies: ["fulfillment"], options: { redisUrl } },
 ]
 
 // Manual Mobile Money (CM-033): its own table, always present so its migration runs everywhere.
 modules.push({ resolve: "./src/modules/momo" })
+// Who changed what in the admin (CM-049); see src/lib/staff-changes.ts.
+modules.push({ resolve: "./src/modules/staff-change" })
 
 const paymentProviders: Record<string, unknown>[] = []
 if (process.env.PAYSTACK_SECRET_KEY) {
@@ -40,6 +45,7 @@ if (process.env.PAYSTACK_SECRET_KEY) {
       secret_key: process.env.PAYSTACK_SECRET_KEY,
       callback_url: process.env.PAYSTACK_CALLBACK_URL,
       cetech_callback_url: process.env.PAYSTACK_CETECH_CALLBACK_URL,
+      shops: paystackShops(process.env),
       plans_callback_url: process.env.MATLAO_PLANS_RETURN_URL,
     },
   })
@@ -52,19 +58,25 @@ if (paymentProviders.length) {
   modules.push({ resolve: "@medusajs/medusa/payment", options: { providers: paymentProviders } })
 }
 
-// Customers who signed in to one of our shops with AccessLobby (CM-036); see src/lib/shop-sign-in.ts.
+// Signing in. Staff: a password and, once a person has switched it on in their profile, a code from their phone
+// (CM-067). Its secrets are kept in the database, locked with AUTH_MFA_ENCRYPTION_KEY; without that key nobody
+// can switch it on. Switching it off asks for a code too, so an open screen is not enough.
+// Customers who signed in to one of our shops with AccessLobby (CM-036): src/lib/shop-sign-in.ts.
 const shopSignInKeys = process.env.SHOP_SIGN_IN_KEYS?.trim()
-if (shopSignInKeys) {
-  modules.push({
-    resolve: "@medusajs/medusa/auth",
-    options: {
-      providers: [
-        { resolve: "@medusajs/medusa/auth-emailpass", id: "emailpass" },
-        { resolve: "./src/modules/shop-sign-in", id: "shop", options: { keys: shopSignInKeys } },
-      ],
+modules.push({
+  resolve: "@medusajs/medusa/auth",
+  options: {
+    mfa: {
+      encryption_key: process.env.AUTH_MFA_ENCRYPTION_KEY?.trim() || undefined,
+      disable_policy: "challenge",
+      providers: [{ id: "totp", options: { issuer: process.env.MEDUSA_ENV === "production" ? "CETECH Medusa" : "CETECH Medusa (test)" } }],
     },
-  })
-}
+    providers: [
+      { resolve: "@medusajs/medusa/auth-emailpass", id: "emailpass" },
+      ...(shopSignInKeys ? [{ resolve: "./src/modules/shop-sign-in", id: "shop", options: { keys: shopSignInKeys } }] : []),
+    ],
+  },
+})
 
 // Uploaded pictures and files in a bucket (S3-compatible), needed once Medusa runs on more than one
 // server (CM-034). Without S3_BUCKET, Medusa's own default: a folder on this server.
@@ -92,7 +104,7 @@ if (process.env.S3_BUCKET) {
 // processes, which production needs. Without it (local work), Medusa's in-memory ones.
 if (redisUrl) {
   modules.push(
-    { resolve: "@medusajs/medusa/event-bus-redis", options: { redisUrl, jobOptions: { removeOnComplete: { age: 3600, count: 1000 }, removeOnFail: { age: 86400, count: 5000 } } } },
+    { resolve: "@medusajs/medusa/event-bus-redis", options: { redisUrl, jobOptions: EVENT_JOBS, workerOptions: EVENT_WORKER } },
     { resolve: "@medusajs/medusa/workflow-engine-redis", options: { redis: { redisUrl } } },
     { resolve: "@medusajs/medusa/caching", options: { providers: [{ resolve: "@medusajs/caching-redis", id: "caching-redis", is_default: true, options: { redisUrl } }] } },
     { resolve: "@medusajs/medusa/locking", options: { providers: [{ resolve: "@medusajs/medusa/locking-redis", id: "locking-redis", is_default: true, options: { redisUrl } }] } },

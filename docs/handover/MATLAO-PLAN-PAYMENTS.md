@@ -89,7 +89,7 @@ Read against `apps/api/src/billing/` at `d64bc6a` (23 Dec 2026).
 5. Add the message address, for example `POST /api/billing/medusa/webhook`: check the signature on the raw body, make call C, then apply.
 6. In `reconcileInvoice` and the five-minute cycle, use call C for these invoices. Apply only `paid`, with `amount_minor`, `captured_minor` and `currency` equal to the invoice, through the existing `applyPayment`, which already works once per invoice.
 7. An invoice replaced or closed in Matlao can still be paid on Paystack's page. Medusa takes that money and makes the order, and Matlao's existing "paid after it was replaced" review handles it. Staff refund it in Medusa Admin.
-8. Wallet top-ups, bookings and Data & Intelligence plans still charge Paystack directly. Keep them off while Paystack's one live webhook address points to Medusa.
+8. Wallet top-ups, bookings and Data & Intelligence plans still charge Paystack directly. Paystack can send events to several addresses ([its guide](https://paystack.com/docs/payments/webhooks/), read 27 Dec), so Medusa's live address is no reason to keep them off any more. Matlao then needs its own address beside Medusa's, and each side must leave alone the payments it doesn't know. Not tried.
 
 ## 5. Request to the ERPNext and Bridge team
 

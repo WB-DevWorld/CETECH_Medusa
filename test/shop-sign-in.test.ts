@@ -65,10 +65,12 @@ test("the server refuses to start with wrong sign-in keys, and never repeats one
   assert.deepEqual(signInProblems({}), [])
   assert.deepEqual(signInProblems({ SHOP_SIGN_IN_KEYS: " " }), [])
   assert.deepEqual(signInProblems({ SHOP_SIGN_IN_KEYS: SETTING }), [])
+  assert.deepEqual(signInProblems({ SHOP_SIGN_IN_KEYS: JSON.stringify({ cetech: { ...jwk(cetech.publicKey), channels: ["sc_01A", "sc_01B"] } }) }), [])
   const good = jwk(cetech.publicKey)
   const wrong = {
     "one line of JSON": ["{oops", "[]", "{}", "null", '"x"'],
     "not a public P-256 key": [{ cetech: null }, { cetech: { ...good, crv: "P-384" } }, { cetech: { ...good, y: good.x } }, { cetech: { kty: "oct", k: "abc" } }].map((k) => JSON.stringify(k)),
+    "list of its sales channels' ids": [[], ["Matlao shop"], "sc_1", [null]].map((channels) => JSON.stringify({ cetech: { ...good, channels } })),
     "small letters": [JSON.stringify({ "CETECH shop": good })],
   }
   for (const [says, values] of Object.entries(wrong)) for (const value of values) {

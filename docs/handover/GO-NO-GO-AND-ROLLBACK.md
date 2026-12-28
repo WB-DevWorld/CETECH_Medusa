@@ -1,6 +1,6 @@
 # Go/no-go checklist and rollback plan
 
-For the production launch (PRODUCTION-LAUNCH-RUNBOOK.md). Written 18 Dec 2026, updated 23 Dec for the launch (LAUNCH-26-DECEMBER.md), which is now on Monday 28 Dec (CM-041). Every line is a **yes** before the owner types **GO**. A **no** on a line marked ⛔ stops the launch; a line marked ⚠ may be accepted by the owner in writing, with the reason noted in NEXT-ACTIONS.md.
+For the production launch (PRODUCTION-LAUNCH-RUNBOOK.md). Written 18 Dec 2026, updated 23 Dec for the launch (LAUNCH-26-DECEMBER.md), whose new date is not set. Every line is a **yes** before the owner types **GO**. A **no** on a line marked ⛔ stops the launch; a line marked ⚠ may be accepted by the owner in writing, with the reason noted in NEXT-ACTIONS.md.
 
 ## A. Staging accepted (before production is touched)
 
@@ -59,6 +59,7 @@ Backups and monitoring
 
 People
 - [ ] ⛔ Admin users on production: the owner and only the people the owner named; no test users.
+- [ ] ⚠ Every admin user has the second sign-in step, and `STAFF_SECOND_STEP=required` is set (STAFF-SECOND-STEP.md).
 - [ ] ⛔ The Matlao team has the production URL and "Matlao API" key (handed privately) and is ready to switch `MATLAO_SHOP_STORES` on Matlao production.
 - [ ] ⛔ Someone from each team is reachable for the next two hours: the owner, the Matlao team, the Bridge team, and the agent.
 - [ ] ⛔ The owner types **GO** in the project thread.
@@ -103,13 +104,13 @@ The takeover is automatic: do nothing first. Check `/health`, the takeover alert
 
 **How:** R0. Then compare the Paystack live dashboard (Transactions) with Medusa Admin orders for the period. A customer who paid without an order is **refunded in the Paystack dashboard** (Medusa has no order to refund; with an order, refund in Medusa Admin, STAFF-GUIDE-ORDERS.md) or the order is completed by hand with the owner. A webhook failing after a key change: check that the key in Dokploy is the live key whose webhook it is, and redeploy.
 
-**Key exposed:** in the Paystack dashboard generate a new live secret key, type it into Dokploy, Deploy. The old key stops at once.
+**Key exposed:** in the Paystack dashboard generate a new live secret key, type it into Dokploy, Deploy. The old key stops at once, **for every shop on that Paystack account**: give the other teams the new key by a private channel in the same hour.
 
 ### R3. Data damaged (an hour)
 
 **When:** orders, products or settings in Medusa are wrong in a way that cannot be fixed in the admin.
 
-**How** (commands for today's single server; on the new ones restore only on the database in charge, by their own steps, and never while a takeover can happen): R0; stop the Bridge's production connection (Bridge team). Take a fresh dump first (in `medusa-backup`: `pg_dump -h medusa-postgres -U medusa -d cetech_medusa -Fc -f /backups/before-restore-$(date -u +%Y%m%dT%H%M%SZ).dump`). With the owner's word: stop `medusa` (Stop, not Delete), restore the chosen dump (`pg_restore … --clean --if-exists --no-owner`, DEPLOYMENT-AND-INFRASTRUCTURE.md, "Backups and restore"), start `medusa`. Orders paid after that dump must be found again from the Paystack dashboard and ERPNext's draft Sales Orders. Products and stock come back from the Bridge on its next run.
+**How** (commands for today's single server; on the new ones restore only on the database in charge, by their own steps, and never while a takeover can happen): R0; stop the Bridge's production connection (Bridge team). Take a fresh dump first (in `medusa-backup`: `pg_dump -h medusa-postgres -U medusa -d cetech_medusa -Fc -f /backups/before-restore-$(date -u +%Y%m%dT%H%M%SZ).dump`). With the owner's word: restore the chosen dump into a new database beside the live one, compare, stop `medusa` (Stop, not Delete), swap the two names, start `medusa` (the exact steps: DEPLOYMENT-AND-INFRASTRUCTURE.md, "Backups and restore", step 3; never restore over the live database). Orders paid after that dump must be found again from the Paystack dashboard and ERPNext's draft Sales Orders. Products and stock come back from the Bridge on its next run. Work through step 4 of those restore steps before opening again.
 
 ### R4. Full stop (minutes)
 

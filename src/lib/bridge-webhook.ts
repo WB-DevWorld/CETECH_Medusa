@@ -54,10 +54,13 @@ export const MIN_SECRET_LENGTH = 32
 
 const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1|host\.docker\.internal)(:\d+)?(\/|$)/
 
-/** Off unless BRIDGE_WEBHOOK_URL (https) and BRIDGE_WEBHOOK_SECRET (32 characters or more) are set. */
-export function webhookConfig(env: Record<string, string | undefined> = process.env): WebhookConfig | null {
-  const url = env.BRIDGE_WEBHOOK_URL?.trim()
-  const secret = env.BRIDGE_WEBHOOK_SECRET?.trim()
+/**
+ * Off unless BRIDGE_WEBHOOK_URL (https) and BRIDGE_WEBHOOK_SECRET (32 characters or more) are set.
+ * CETECH's own shop has the same two settings under its own name (../subscribers/shop-order-webhook.ts).
+ */
+export function webhookConfig(env: Record<string, string | undefined> = process.env, receiver: "BRIDGE" | "CETECH_ORDER" = "BRIDGE"): WebhookConfig | null {
+  const url = env[`${receiver}_WEBHOOK_URL`]?.trim()
+  const secret = env[`${receiver}_WEBHOOK_SECRET`]?.trim()
   if (!url || !secret || secret.length < MIN_SECRET_LENGTH) return null
   if (!url.startsWith("https://") && !LOCAL.test(url)) return null
   return { url, secret }
@@ -104,39 +107,48 @@ export function buildEvent(topic: string, order: OrderFacts, extra: { payment_id
   }
 }
 
-/**
- * Sends one message. Any 2xx is done. A redirect or other 4xx (401: the secrets differ; 404: the store is
- * off at the Bridge) will not improve by trying again and are returned; network errors, 429
- * and 5xx are tried up to 3 times. Every try carries the same event id, so the Bridge keeps
- * one. Redirects are not followed.
- */
-export async function sendEvent(config: WebhookConfig, event: { id: string; topic: string }, fetcher: Fetch = fetch as unknown as Fetch, wait = (ms: number) => new Promise((r) => setTimeout(r, ms)), clock = () => Math.floor(Date.now() / 1000)): Promise<{ ok: boolean; status: number; body: string }> {
+type Answer = { ok: boolean; status: number; body: string }
+const seconds = () => Math.floor(Date.now() / 1000)
+
+/** Sends one message once. Any 2xx is taken; status 0 is no answer at all. Redirects are not followed. */
+export async function sendOnce(config: WebhookConfig, event: { id: string; topic: string }, fetcher: Fetch = fetch as unknown as Fetch, clock = seconds): Promise<Answer> {
   const body = JSON.stringify(event)
-  let last = { ok: false, status: 0, body: "" }
+  const timestamp = String(clock())
+  try {
+    const response = await fetcher(config.url, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "user-agent": "CETECH-Medusa-Webhooks",
+        "x-medusa-topic": event.topic,
+        "x-medusa-event-id": event.id,
+        "x-medusa-timestamp": timestamp,
+        "x-medusa-signature": signatureOf(config.secret, timestamp, body),
+      },
+      body,
+      signal: AbortSignal.timeout(10_000),
+      redirect: "manual",
+    })
+    return { ok: response.status >= 200 && response.status < 300, status: response.status, body: (await response.text()).slice(0, 300) }
+  } catch (error) {
+    return { ok: false, status: 0, body: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+/**
+ * Sends one message, trying up to 3 times. A redirect or other 4xx (401: the secrets differ; 404: the store is
+ * off at the Bridge) will not improve by trying again and is returned; network errors, 429
+ * and 5xx are tried again. Every try carries the same event id, so the Bridge keeps one.
+ */
+export async function sendEvent(config: WebhookConfig, event: { id: string; topic: string }, fetcher: Fetch = fetch as unknown as Fetch, wait = (ms: number) => new Promise((r) => setTimeout(r, ms)), clock = seconds): Promise<Answer> {
+  let last: Answer = { ok: false, status: 0, body: "" }
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const timestamp = String(clock())
-    try {
-      const response = await fetcher(config.url, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "user-agent": "CETECH-Medusa-Webhooks",
-          "x-medusa-topic": event.topic,
-          "x-medusa-event-id": event.id,
-          "x-medusa-timestamp": timestamp,
-          "x-medusa-signature": signatureOf(config.secret, timestamp, body),
-        },
-        body,
-        signal: AbortSignal.timeout(10_000),
-        redirect: "manual",
-      })
-      const ok = response.status >= 200 && response.status < 300
-      last = { ok, status: response.status, body: (await response.text()).slice(0, 300) }
-      if (ok || (response.status >= 300 && response.status < 500 && response.status !== 429)) return last
-    } catch (error) {
-      last = { ok: false, status: 0, body: error instanceof Error ? error.message : String(error) }
-    }
+    last = await sendOnce(config, event, fetcher, clock)
+    if (last.ok || !mayImprove(last.status)) return last
     if (attempt < 3) await wait(1000 * 2 ** attempt)
   }
   return last
 }
+
+/** Whether sending again later can help: no answer (0), too busy, or an error on the receiver's side. */
+export const mayImprove = (status: number): boolean => status === 0 || status === 429 || status >= 500

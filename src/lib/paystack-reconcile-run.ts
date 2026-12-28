@@ -1,4 +1,5 @@
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { paystackShops } from "./launch-checks"
 import { SESSION_FACTS_SQL, factsByRef, findGaps, listSuccessful, type Gap } from "./paystack-reconcile"
 
 // The part of MX-001 that needs Medusa: reads Paystack and the database. Read-only.
@@ -21,5 +22,5 @@ export async function findPaidWithoutOrder(container: Container, now = Date.now(
     const result = await pg.raw(SESSION_FACTS_SQL, [refs])
     rows = result.rows ?? result
   }
-  return { checked: txs.length, gaps: findGaps(txs, factsByRef(rows), now, GRACE_MINUTES * 60_000) }
+  return { checked: txs.length, gaps: findGaps(txs, factsByRef(rows), now, GRACE_MINUTES * 60_000, paystackShops()) }
 }

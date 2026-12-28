@@ -1,6 +1,8 @@
-# Production update and launch, 26 December 2026
+# Production update and launch, Monday 28 December 2026
 
-> **Opening day: Monday 28 December 2026**, for Matlao's shop and CETECH's own shop (the owner, 24 Dec; CM-041). It was Saturday 26 December, and this page still uses that date in places.
+**The opening moved from 26 to 28 December** (the owner, 24 Dec, 17:21). The file keeps its old name because other teams link to it. ERPNext makes its last production update just before the opening, and before our practice order.
+
+> **Opening day: not set.** It was Saturday 26 December, then Monday 28 December (CM-041), and this page still uses both in places. Matlao's new date is open; CETECH's own new shop opens in January 2028, as its team reported ([issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95), 27 Dec). The order of the steps stays.
 
 The order of work that takes production from what it runs today (`560d7c9`, 19 Dec, Paystack test key, no products) to a shop that takes real money. The first set-up of the server is done (PRODUCTION-LAUNCH-RUNBOOK.md, steps 1 to 6 and 9); this page is what is left. Live state: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
 
@@ -146,6 +148,8 @@ Not covered: automatic takeover, real servers, production's real data, Dokploy, 
 
 ## Part 4. Practice order (test money)
 
+**First, all of these are on production** (24 Dec, 04:18), so that the order proves what customers will use: Medusa `ca288fa` or newer, ERPNext's update (PIM 0.30.0, Bridge 0.23.0), and a Matlao release with its PR 281 (`27e41a1` or newer; `fdbbec5` doesn't have it).
+
 Place, pay with a Paystack test card, check, then cancel (PRODUCTION-LAUNCH-RUNBOOK.md step 8). Keep the Bridge's hourly order reading **off** until this order is cancelled. The ERPNext team then sets "Only Orders Placed From" to the launch day, so practice orders never reach the books.
 
 **Cancelling a paid order also refunds it** (read in Medusa 2.24.0's code; 2.24.3 runs now). For the first real order this is the refund test: see part 5.
@@ -153,7 +157,7 @@ Place, pay with a Paystack test card, check, then cancel (PRODUCTION-LAUNCH-RUNB
 ## Part 5. Go live
 
 1. The go/no-go list, then the owner's typed **GO**. **No promotions in Medusa Admin** until the repair of issue 78 is on production: a customer who pays just as a promotion ends would get no order. There were none on 24 Dec, 14:58; look once more before GO.
-2. The owner types the live Paystack key, deletes `PAYSTACK_ALLOW_TEST_KEY`, and sets the live webhook and callback in Paystack (runbook steps 7 and 10). Paystack keeps **one** live webhook address, and it is Medusa's. Deploy.
+2. The owner types the live Paystack key, deletes `PAYSTACK_ALLOW_TEST_KEY`, and sets the live webhook and callback in Paystack (runbook steps 7 and 10). Add Medusa's address beside any that are there, and replace none (runbook step 7). Deploy.
 3. Readiness: READY, with no test-mode warning.
 4. The Matlao team switches the shop on (runbook step 11). The ERPNext team switches on order reading.
 5. The first real order: one low-priced item. Check Paystack, Medusa, Matlao and the draft Sales Order. Then refund it in Medusa Admin and see the refund in Paystack.

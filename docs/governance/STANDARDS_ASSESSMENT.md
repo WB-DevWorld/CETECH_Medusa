@@ -35,9 +35,9 @@ How this project compares with current practice. Checked 24 Dec 2026 by the team
 | A04 Cryptographic failures | HTTPS at the edge; HMAC-SHA256 on messages; ES256 sign-in notes | Private network between the servers is not encrypted (accepted, CM-034) |
 | A05 Injection | Medusa's data layer; request bodies checked for shape; screenshot type read from its bytes | None known |
 | A06 Insecure design | Decisions and risks written down; "paid but no order" designed for | No threat model as a document |
-| A07 Authentication failures | Customers have no passwords here; strong secrets enforced | Staff: password only; our own sign-in limits not found |
+| A07 Authentication failures | Customers have no passwords here; strong secrets enforced | Staff: a second step is built (CM-067), off until the owner enters its key; limits on wrong passwords are built (CM-049) |
 | A08 Software or data integrity failures | Signed messages; owner approves exact commits for risky files | None known. `main` is protected since 24 Dec, so this can't be passed by |
-| A09 Security logging and alerting failures | Error, payment and takeover alerts built | Production's alerts reach the owner since 24 Dec. No audit log of staff actions |
+| A09 Security logging and alerting failures | Error, payment and takeover alerts built | Production's alerts reach the owner since 24 Dec. A record of staff changes is built (CM-049), not deployed yet |
 | A10 Mishandling of exceptional conditions | Unclear payment answers never become orders; side work never breaks a sale; failure paths tested | A refused email at Paystack answers 500 instead of 400 ([backlog](../project/BACKLOG.md)) |
 
 ## Payment cards (PCI DSS 4.0.1)

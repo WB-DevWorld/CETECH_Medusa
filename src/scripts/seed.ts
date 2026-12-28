@@ -10,7 +10,7 @@ import {
   updateRegionsWorkflow,
   updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows"
-import { CHANNELS, COMPANIES, GHANA, SHOP } from "./ghana"
+import { CHANNELS, COMPANIES, DOLLARS, GHANA, SHOP } from "./ghana"
 import { channelCompanies, ensureCompany, renameCompany } from "./company"
 import { GHANA_TAX } from "../lib/ghana-tax"
 
@@ -51,14 +51,15 @@ export default async function seedMatlaoShop({ container }: ExecArgs) {
   }
   const channel = { id: channelIds[SHOP.defaultChannel] }
 
-  // Store: cedis only, tax-inclusive shelf prices, the Matlao channel as default.
-  const [store] = await stores.listStores()
+  // Store: cedis, and any currency added later (src/scripts/dollars.ts) is kept; tax-inclusive shelf prices, the Matlao channel as default.
+  const [store] = await stores.listStores({}, { relations: ["supported_currencies"] })
+  const otherCurrencies = (store.supported_currencies ?? []).map((c) => c.currency_code).filter((c) => c === DOLLARS.currency)
   await updateStoresWorkflow(container).run({
     input: {
       selector: { id: store.id },
       update: {
         name: SHOP.storeName,
-        supported_currencies: [{ currency_code: GHANA.currency, is_default: true, is_tax_inclusive: true }],
+        supported_currencies: [{ currency_code: GHANA.currency, is_default: true, is_tax_inclusive: true }, ...otherCurrencies.map((currency_code) => ({ currency_code, is_default: false, is_tax_inclusive: true }))],
         default_sales_channel_id: channel.id,
         // The companies setting of each channel (which companies' products it sells). Kept
         // when already set, so a change made by staff is never undone by a later seed.

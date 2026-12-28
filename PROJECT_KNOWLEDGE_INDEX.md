@@ -60,8 +60,9 @@ CETECH Medusa is the online selling core behind the owner's shops: catalogue for
 | Manual Mobile Money | [MANUAL-MOMO.md](docs/handover/MANUAL-MOMO.md) | CM-033 |
 | Matlao's plans | [MATLAO-PLAN-PAYMENTS.md](docs/handover/MATLAO-PLAN-PAYMENTS.md) | CM-032 |
 | Ghana's taxes | [GHANA-TAX.md](docs/handover/GHANA-TAX.md) | CM-022, CM-023 |
-| Delivery choices and prices | [STAFF-GUIDE-MOMO-AND-DELIVERY.md](docs/handover/STAFF-GUIDE-MOMO-AND-DELIVERY.md#4-delivery-choices-and-the-cut-offs-you-apply) | CM-031 |
+| Delivery choices and prices | [STAFF-GUIDE-MOMO-AND-DELIVERY.md](docs/handover/STAFF-GUIDE-MOMO-AND-DELIVERY.md#4-delivery-choices-and-the-cut-offs-you-apply) | CM-031, CM-040 |
 | Customer sign-in | [SHOP-SIGN-IN.md](docs/handover/SHOP-SIGN-IN.md) | CM-036 |
+| Staff sign-in, the second step, joining and leaving | [STAFF-SECOND-STEP.md](docs/handover/STAFF-SECOND-STEP.md) | CM-067 |
 | Several sellers and dollars (planned) | [SELLERS-AND-CURRENCIES.md](docs/handover/SELLERS-AND-CURRENCIES.md) | CM-037 |
 
 ## Building and changing it
@@ -104,7 +105,8 @@ CETECH Medusa is the online selling core behind the owner's shops: catalogue for
 
 | Subject | Document |
 |---|---|
-| **Lessons (LL-xxx).** The one lessons file, updated every 3 days | [LESSONS_LEARNED.md](docs/knowledge/LESSONS_LEARNED.md) |
+| **Lessons (LL-xxx).** The one lessons file, looked at every day | [LESSONS_LEARNED.md](docs/knowledge/LESSONS_LEARNED.md) |
+| What other teams learned, and what we took over | [LESSONS_FROM_OTHER_TEAMS.md](docs/knowledge/LESSONS_FROM_OTHER_TEAMS.md) |
 | What another team should learn, reuse, avoid and adopt | [KNOWLEDGE_TRANSFER.md](docs/knowledge/KNOWLEDGE_TRANSFER.md) |
 | How the lessons are kept, and what was reviewed | [docs/knowledge/README.md](docs/knowledge/README.md) |
 | An honest judgement of the work | [PROJECT_RETROSPECTIVE.md](docs/knowledge/PROJECT_RETROSPECTIVE.md) |

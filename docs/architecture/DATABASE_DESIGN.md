@@ -4,10 +4,10 @@ Checked on 24 Dec 2026 by building the database from `573801e` and reading it. *
 
 ## The short version
 
-One PostgreSQL 17 database holds everything Medusa knows. It has 153 tables. Medusa owns 151 of them. This project adds **two**. Our other information sits in Medusa's own `metadata` fields, by the conventions below, which makes those conventions as important as a table.
+One PostgreSQL 17 database holds everything Medusa knows. It had 153 tables. Medusa owns 151 of them. This project adds **three** (two on that day, and `staff_change` on 25 Dec). Our other information sits in Medusa's own `metadata` fields, by the conventions below, which makes those conventions as important as a table.
 
-- Medusa's tables are reached through Medusa's modules and queries. One exception reads them with SQL: `SESSION_FACTS_SQL` in [paystack-reconcile.ts](../../src/lib/paystack-reconcile.ts). It is read-only, and CI runs it against the real tables, so a Medusa update that changes them is noticed.
-- Redis holds events, workflow state, cache and locks. Nothing in Redis is the only record of an order or a payment.
+- Medusa's tables are reached through Medusa's modules and queries. Two exceptions read them with SQL: `SESSION_FACTS_SQL` in [paystack-reconcile.ts](../../src/lib/paystack-reconcile.ts) and `LONE_ORDERS_SQL` in [lone-orders.ts](../../src/lib/lone-orders.ts). They are read-only, and CI runs them against the real tables, so a Medusa update that changes them is noticed.
+- Redis holds events, workflow state, cache, locks and the counts of wrong staff passwords. Nothing in Redis is the only record of an order or a payment.
 - Medusa's own tables are described at [docs.medusajs.com](https://docs.medusajs.com).
 
 ## Our tables
@@ -23,6 +23,7 @@ erDiagram
     timestamptz expires_at
     boolean extended
     text transaction_id
+    text confirmed_transaction_id UK
     text proof
     text proof_type
     timestamptz submitted_at
@@ -42,7 +43,7 @@ erDiagram
   }
 ```
 
-Both also have `created_at`, `updated_at` and `deleted_at`. Rows are marked deleted, not removed, and the unique rules ignore marked rows. The lines to `ORDER` and `CART` are ids only: modules in Medusa do not share database keys, so the database does not enforce them.
+Both, and `staff_change` below, also have `created_at`, `updated_at` and `deleted_at`. Rows are marked deleted, not removed, and the unique rules ignore marked rows. The lines to `ORDER` and `CART` are ids only: modules in Medusa do not share database keys, so the database does not enforce them.
 
 ### `momo_payment` ([model](../../src/modules/momo/models/momo-payment.ts))
 
@@ -58,11 +59,18 @@ stateDiagram-v2
   submitted --> rejected: staff, with a reason, order cancelled
 ```
 
+`proof` holds the screenshot itself as base64 text (PNG, JPEG or WebP, at most 3 MB). It is **personal data**, deleted by the daily job `momo-proof-cleanup` 90 days after the order is closed (CM-039). Closed means completed, cancelled or fully refunded, counted from the last change; an open order keeps its picture and the job's log says how many there are.
+`transaction_id` is what the shopper typed, and several orders may have the same one. `confirmed_transaction_id` is filled when staff confirm; it is unique, so one ID confirms one order (CM-050). It is empty again when the ID goes to another order because the first was cancelled.
+
 `proof` holds the screenshot itself as base64 text (PNG, JPEG or WebP, at most 3 MB). It is **personal data**, to be deleted 90 days after the order is closed (CM-039); the job that does it is not built yet ([R-11](../project/RISKS_AND_MITIGATIONS.md)).
 
 ### `matlao_plan_payment` ([model](../../src/modules/matlao-plan-payment/models/plan-payment.ts))
 
 Which basket pays which Matlao invoice. The unique invoice makes a repeated request safe. Amounts are whole pesewas, unlike Medusa's own amounts, which are in cedis.
+
+### `staff_change` ([model](../../src/modules/staff-change/models/staff-change.ts))
+
+One row for each change made in Admin by a person, or by a key that is not the Bridge's (CM-049): `actor_id`, `actor_type`, `method`, `route` (the address without ids), `object_id` (the ids from the address, or of what was made), `status`, and `created_at` for when. What was typed or answered is never kept. The `staff-changes-clean` job really removes rows after 180 days; a copy stays in dumps up to 30 days longer.
 
 ## Information kept in `metadata`
 
@@ -77,6 +85,9 @@ Which basket pays which Matlao invoice. The unique invoice makes a repeated requ
 | Order | `lines_not_in_shop` | Lines sold after the product left the shop (MX-002) | Our subscriber |
 | Stock location | `company` | Which company it belongs to | Seed |
 | Stock location | `erpnext_company`, `erpnext_warehouse`, `erpnext_cost_center`, `erpnext_tax_account`, `erpnext_delivery_account` | What the Bridge writes on the Sales Order | `set-location-erpnext.ts` |
+| Stock location | `delivery_holidays` | The company's public holidays (CM-048) | Staff, Settings > Delivery holidays |
+| Stock location | `erpnext_delivery` | The last document of delivery days and hours from ERPNext (CM-064), as it was sent | The Bridge, through `/admin/bridge/delivery-settings` |
+| Delivery choice (optional), order's delivery | `cetech_delivery` | Hours, days of the week and closed days (CM-048, CM-060). A value on the choice replaces the usual one; an order keeps what held when it was made | Our order hook |
 | Stock location | `placeholder` | `true` until a person confirms the names | Seed, then that script |
 | Store | `channel_companies` | Channel id to the companies it sells | Seed, `channel-company.ts`, `add-company.ts` |
 | Store | `fixed_channels` | Channels that scripts may not widen | Seed |

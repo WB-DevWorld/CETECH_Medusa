@@ -99,7 +99,7 @@ When a Medusa store is connected to Matlao in `redirect` mode and pays commissio
 
 - `MATLAO_TRACKING_URL` (https, or http on localhost for testing), `MATLAO_TRACKING_STORE_KEY` (the store's key in Matlao), `MATLAO_TRACKING_TOKEN` (`mts_…`, made in Matlao › Admin › Shop › Connected stores).
 
-Network errors and 5xx are tried three times; other refusals are logged as a warning. Tested on 14 Dec 2026 with a local Medusa and Matlao API: an order after a Matlao click was reported (GHS 900 tax-inclusive, GHS 750 goods, fixed GHS 15 commission charged from the owner wallet), and cancelling it credited the commission back. The same run placed a Matlao sell-here checkout as a real Medusa order (simulate mode, manual provider) and charged the 10% sale commission.
+Network errors and 5xx are tried three times, and then again by the event bus after 15 and 30 seconds; other refusals are logged as a warning. Tested on 14 Dec 2026 with a local Medusa and Matlao API: an order after a Matlao click was reported (GHS 900 tax-inclusive, GHS 750 goods, fixed GHS 15 commission charged from the owner wallet), and cancelling it credited the commission back. The same run placed a Matlao sell-here checkout as a real Medusa order (simulate mode, manual provider) and charged the 10% sale commission.
 
 ## On Matlao's old staging server (historical, 15 Dec 2026)
 

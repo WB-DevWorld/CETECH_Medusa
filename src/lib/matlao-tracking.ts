@@ -42,6 +42,9 @@ export function goodsMinor(order: { item_subtotal?: unknown; discount_subtotal?:
   return Math.max(0, Math.round(goods * 100))
 }
 
+/** Whether sending again later can help: no answer (0), too busy, or an error on Matlao's side. */
+export const mayImprove = (status: number): boolean => status === 0 || status === 429 || status >= 500
+
 /**
  * Sends one report. 200 is done (Matlao answers 200 for a repeat too). Other 4xx will not
  * improve by trying again and are returned; network errors and 5xx are tried up to 3 times.

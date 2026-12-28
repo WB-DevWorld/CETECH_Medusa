@@ -6,7 +6,7 @@ import { MedusaError } from "@medusajs/framework/utils"
 // whole order when the promotion is no longer active or its limit or budget is used up. By then the
 // money is at Paystack. Here that refusal becomes a count above the limit. Whether a promotion may
 // still be used is decided earlier: when it is put in the basket, and once more when a payment
-// starts (offersStillStand in ../api/middlewares.ts).
+// starts (pricesStillStand in ../api/middlewares.ts).
 //
 // This leans on private parts of Medusa's promotion module (seen in 2.24.3). scripts/smoke-promotions.mjs
 // shows whether it still works after an update.

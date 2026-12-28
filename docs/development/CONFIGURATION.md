@@ -13,6 +13,8 @@ Every setting, what it does and which servers receive it. Taken from the code an
 | `DATABASE_URL` | PostgreSQL address. The compose files build it from `POSTGRES_PASSWORD` | yes | yes | yes |
 | `REDIS_URL` | Redis address. Empty: memory only, for local work | yes | yes | yes |
 | `JWT_SECRET`, `COOKIE_SECRET` | Sign sessions. On production: 32 characters or more, and different | yes | yes | yes |
+| `AUTH_MFA_ENCRYPTION_KEY` | Staff's second sign-in step, 32 characters or more. Empty: off. **Never change it, and keep a copy** ([STAFF-SECOND-STEP.md](../handover/STAFF-SECOND-STEP.md)) | yes | yes | yes |
+| `STAFF_SECOND_STEP` | `required`: staff without the second step reach only their profile. Empty: each person's choice | yes | yes | yes |
 | `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS` | Web addresses whose browsers may call each part, separated by commas | yes | yes | yes |
 | `MEDUSA_BACKEND_URL` | Medusa's own public address, built into the Admin | yes | yes | yes |
 | `NODE_ENV` | `production` on every server. The staging seed is run with `staging` | fixed | fixed | fixed |
@@ -29,6 +31,7 @@ Every setting, what it does and which servers receive it. Taken from the code an
 | `PAYSTACK_ALLOW_TEST_KEY` | `true` lets production start with a test key, for rehearsal. **Remove at launch** | no | yes | yes |
 | `PAYSTACK_CALLBACK_URL` | Matlao's return page | yes | yes | yes |
 | `PAYSTACK_CETECH_CALLBACK_URL` | CETECH's shop's return page. Empty: Paystack is refused in that shop | yes | yes | yes |
+| `PAYSTACK_SHOPS` | JSON list of further shops: each one's sales channel id, payment label and return page (CM-051). Empty: only the two above. A wrong value stops the start. [The form](../handover/PAYMENTS-AND-PAYSTACK.md#a-further-shop-by-a-setting-cm-051) | yes | yes | yes |
 | `PAYSTACK_RECONCILE` | `off` stops the paid-without-order check. **No compose file passes it, so it cannot be switched off on a server** ([backlog](../project/BACKLOG.md#our-own)) | **no** | **no** | **no** |
 | `MOMO_ACCOUNT_NAME`, `MOMO_ACCOUNT_NUMBER` | The shop's Mobile Money account. Both set: manual MoMo is offered after a seed | yes | yes | yes |
 | `MOMO_NETWORK`, `MOMO_CHECK_HOURS` | Shown to the shopper; optional | yes | yes | yes |
@@ -40,10 +43,14 @@ Every setting, what it does and which servers receive it. Taken from the code an
 | Setting | What it does | Staging | Single | Cluster |
 |---|---|---|---|---|
 | `BRIDGE_WEBHOOK_URL`, `BRIDGE_WEBHOOK_SECRET` | Signed order messages to the Bridge. Both needed; 32 characters or more | yes | yes | yes |
+| `CETECH_ORDER_WEBHOOK_URL`, `CETECH_ORDER_WEBHOOK_SECRET` | The same signed message to CETECH's own shop, for its new orders only. Both needed; a secret of its own | yes | yes | yes |
+| `CETECH_ORDER_WEBHOOK_TOPICS` | What else that shop hears, with commas between: `order.paid,order.ready_to_collect,order.sent,order.canceled,order.refunded` (CM-053). Empty: `order.placed` only. A wrong name stops the start | yes | yes | yes |
 | `MATLAO_PLANS_SECRET` | Switches on Matlao's plan payments; then the two below are required | yes | yes | yes |
 | `MATLAO_PLANS_RETURN_URL`, `MATLAO_PLANS_WEBHOOK_URL` | Where the member returns; where our messages go | yes | yes | yes |
 | `MATLAO_TRACKING_URL`, `MATLAO_TRACKING_STORE_KEY`, `MATLAO_TRACKING_TOKEN` | Report sales Matlao sent here. All three needed | yes | yes | yes |
-| `SHOP_SIGN_IN_KEYS` | JSON of shops' **public** keys. Empty: customers can't sign in. A private key is refused | yes | yes | yes |
+| `SHOP_SIGN_IN_KEYS` | JSON of shops' **public** keys. Empty: customers can't sign in. A private key is refused. `channels` beside a key lets that shop put guests' orders into accounts (CM-058) | yes | yes | yes |
+| `SHOP_TOTALS_SECRETS` | JSON of each shop's own secret for reading its totals of a day (CM-054): `{"cetech-shop":"...","matlao-shop":"..."}`, in single quotes in Dokploy. 32 characters or more, each a different one. Empty: off | yes | yes | yes |
+| `SOLD_COUNTS` | `true` lets each shop show how many of a product it sold, at `/store/sold`. Everybody can then see it | yes | yes | yes |
 | `ALERT_WEBHOOK_URL` | Where alerts go. Empty: they are only in the log | yes | yes | yes |
 | `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_FILE_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | A bucket for uploaded files. Without `S3_BUCKET`, files stay on one server's disk and are lost when it is replaced | **no** | **no** | yes |
 
@@ -66,7 +73,7 @@ Every setting, what it does and which servers receive it. Taken from the code an
 
 **Storage report** ([STORAGE.md](../operations/STORAGE.md)), given on its own command line and in no compose file: `STORAGE_OWN_PROJECTS` and `STORAGE_OWN_REPOSITORIES` (comma-separated exact names of our Compose projects and image repositories; empty: nothing counts as ours), `STORAGE_LOGS_DIR` (where it can see container logs), `STORAGE_DOCKER_SOCKET` (default `/var/run/docker.sock`).
 
-**Cluster only:** `NODE_NAME` (`node1`, `node2`, `node3`) and `NODE_IP` differ on each server. `NODE1_IP`, `NODE2_IP`, `NODE3_IP`, `PRIVATE_NET`, `CLUSTER_PASSWORD`, `SHOP_DOMAIN` are the same on all three. `ETCD_STATE` is `existing` only while replacing a server. `CADDY_EXTRA`, `ETCD_IMAGE`, `RELEASE_TAG` and `NODE_NETWORK` are for the rehearsal and special cases. `HEALTH_PORT` is fixed in the file.
+**Cluster only:** `NODE_NAME` (`node1`, `node2`, `node3`) and `NODE_IP` differ on each server. `NODE1_IP`, `NODE2_IP`, `NODE3_IP`, `PRIVATE_NET`, `CLUSTER_PASSWORD`, `SHOP_DOMAIN` are the same on all three. `ETCD_STATE` is `existing` only while replacing a server. `CADDY_EXTRA`, `ETCD_IMAGE`, `RELEASE_TAG` and `NODE_NETWORK` are for the rehearsal and special cases. `HEALTH_PORT` is fixed in the file. `NO_LIMIT_ADDRESSES` holds the internet addresses of our own servers that ask a lot (the shops' and the Bridge's), with a space between; empty is safe ([limits](../handover/PRODUCTION-CLUSTER.md#limits-for-robots)).
 
 ## GitHub (Settings, Secrets and variables, Actions)
 
@@ -83,15 +90,17 @@ Every setting, what it does and which servers receive it. Taken from the code an
 
 | Settings | Script |
 |---|---|
-| `MEDUSA_URL`, `MEDUSA_PUBLISHABLE_KEY`, `MEDUSA_ADMIN_EMAIL`, `MEDUSA_ADMIN_PASSWORD`, `BRIDGE_SECRET_KEY`, `WEBHOOK_PORT`, `PLANS_COMPANY`, `SHOP_ID`, `SHOP_KEY_FILE` | The smoke tests |
+| `MEDUSA_URL`, `MEDUSA_PUBLISHABLE_KEY`, `MEDUSA_ADMIN_EMAIL`, `MEDUSA_ADMIN_PASSWORD`, `BRIDGE_SECRET_KEY`, `WEBHOOK_PORT`, `PLANS_COMPANY`, `SHOP_ID`, `SHOP_KEY_FILE`, `OTHER_PUBLISHABLE_KEY`, `SALES_CHANNEL_ID`, `NEW_PUBLISHABLE_KEY`, `MATLAO_KEY`, `CETECH_KEY` | The smoke tests |
+| `KEEP` | `yes`: `smoke-staff-steps.mjs` leaves its products and orders, to look at in Admin |
 | `EXPECT_COMMIT`, `WAIT_MINUTES` | `check-live.mjs` |
 | `FLAT` | `check-delivery.mjs` |
 | `PROOF`, `WAIT_EXPIRY` | `check-momo.mjs` |
 | `SELLER` | `check-storefront.mjs` |
 | `ROUNDS`, `SHOPPERS` | `measure-speed.mjs` |
-| `ACTION`, `CHANNEL`, `COMPANY_CODE`, `COMPANY_NAME`, `COMPANY_WAREHOUSE`, `COMPANY_COST_CENTER`, `SELL_ON`, `PLANS` | Set-up scripts in `src/scripts/` |
+| `ACTION`, `CHANNEL`, `COMPANY_CODE`, `COMPANY_CODES`, `COMPANY_NAME`, `COMPANY_WAREHOUSE`, `COMPANY_COST_CENTER`, `SELL_ON`, `PLANS`, `SHOP_NAME` | Set-up scripts in `src/scripts/` |
 | `LOCATION_COMPANY`, `ERPNEXT_COMPANY`, `ERPNEXT_WAREHOUSE`, `ERPNEXT_COST_CENTER`, `ERPNEXT_TAX_ACCOUNT`, `ERPNEXT_DELIVERY_ACCOUNT`, `CONFIRMED` | `set-location-erpnext.ts` |
 | `BRIDGE_NEW_KEY` | `bridge-access.ts` |
+| `RESET` | `staff-second-step.ts` |
 
 ## Historical
 

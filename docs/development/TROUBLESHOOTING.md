@@ -41,6 +41,8 @@ Problems that really happened here, or that the code is written to report. Look 
 | `Not enough stock available` when sending part of an order | Medusa lowers stock before it shrinks the hold | Send the whole line, or follow [issue 59](https://github.com/WB-DevWorld/CETECH_Medusa/issues/59) |
 | Cancelling a paid order also refunded it | Medusa does both | Expected. Tell staff before they press Cancel |
 | An order never reached ERPNext | Hourly read not due, or the location lacks its ERPNext accounts | Wait an hour; then the Bridge's own screens |
+| 429 `Too many attempts` when staff sign in | The limits on wrong passwords (CM-049) | Wait the minutes it names, or sign in where you usually do. [The numbers](../../SECURITY.md#limits-on-staff-sign-in) |
+| 400 `limit can be at most 500` in a shop | It asked for too long a list | Read page after page with `offset` |
 | 403 for the Bridge's key | Outside its list | [MEDUSA-FOR-THE-BRIDGE.md](../handover/MEDUSA-FOR-THE-BRIDGE.md#what-the-key-may-do); add an address only on purpose, with a test |
 
 ## Releases and servers
@@ -54,6 +56,7 @@ Problems that really happened here, or that the code is written to report. Look 
 | A changed file under `ops/` has no effect after a deploy | Dokploy does not restart services that only read a file | Restart `caddy` or `watch` |
 | A Dokploy restore ends without a message and without data | The new volume's name does not start with the service's own name | Name it `<service name>_<something>` |
 | Every container on a server is stopped, though the server runs | Docker itself crashed; `unless-stopped` containers do not come back | `docker ps -a`, then start them, or Deploy. The three production servers use `always` once [this change](../handover/PRODUCTION-CLUSTER.md#docker-alone-crashes) is deployed |
+| All three servers are up, a database is named Leader, and still nobody can buy | The main database started while the server's private address was missing, so it listens on `127.0.0.1` only (`could not bind` in the `postgres` log) | Restart that server's `postgres` container. Check that `sysctl net.ipv4.ip_nonlocal_bind` says 1 ([why](../handover/PRODUCTION-CLUSTER.md#28-dec-longer-list-real-orders-three-faults)) |
 | Disk nearly full | Old images | Dokploy's clean-up of **images**. Never delete a volume |
 
 ## Still stuck

@@ -39,7 +39,7 @@ const send = (body) => raw("/admin/bridge/tax-lines", { method: "POST", body, ..
 const { stock_locations } = await call("/admin/stock-locations?limit=100&fields=id,name,metadata", { token })
 const { sales_channels: [channel] } = await call("/admin/sales-channels?name=Matlao%20shop", { token })
 const { shipping_profiles: [profile] } = await call("/admin/shipping-profiles?type=default", { token })
-const { regions: [region] } = await call("/store/regions", { store: true })
+const region = (await call("/store/regions", { store: true })).regions.find((r) => r.currency_code === "ghs")
 
 const made = []
 async function product(company) {

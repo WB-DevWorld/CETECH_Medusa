@@ -24,6 +24,44 @@
 	{$CADDY_EXTRA}
 }
 {$SHOP_DOMAIN} {
+	# What one internet address may ask in a minute (CM-062). A robot that asks more gets 429 here and
+	# costs Medusa nothing. Each server counts for itself, so through the load balancer an address can
+	# reach up to three times as much. High on purpose: a shop's server asks for all its customers from one
+	# address, and an office shares one. NO_LIMIT_ADDRESSES are never counted for `everything`.
+	route {
+		rate_limit {
+			# Checking a password is slow by design. Shop customers don't sign in here.
+			zone staff_sign_in {
+				match {
+					method POST
+					path /auth/user/*
+				}
+				key {client_ip}
+				window 1m
+				events 20
+			}
+			# Paystack sends from these three addresses only (paystack.com/docs/payments/webhooks), never limited.
+			zone payment_messages {
+				match {
+					path /hooks/*
+					not client_ip 52.31.139.75 52.49.173.169 52.214.14.220
+				}
+				key {client_ip}
+				window 1m
+				events 60
+			}
+			zone everything {
+				match {
+					not client_ip 52.31.139.75 52.49.173.169 52.214.14.220 {$NO_LIMIT_ADDRESSES}
+				}
+				key {client_ip}
+				window 1m
+				events 3000
+			}
+		}
+	}
+	# A browser that was here once never tries plain http again, so nobody on the way can catch a staff sign-in.
+	header Strict-Transport-Security "max-age=31536000"
 	reverse_proxy {$NODE_IP}:9000 {$NODE1_IP}:9000 {$NODE2_IP}:9000 {$NODE3_IP}:9000 {
 		lb_policy first
 		lb_try_duration 5s

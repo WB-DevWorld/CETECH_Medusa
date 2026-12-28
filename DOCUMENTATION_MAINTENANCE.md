@@ -65,6 +65,7 @@ It cannot tell whether a sentence is true. People do that, below. If it is wrong
 |---|---|---|
 | Every pull request | Author and reviewer | The table above |
 | Every 15 minutes until the launch | The launch thread | The live launch status, on GitHub and in the owner's local folder |
+| Every day | The scheduled look at lessons ([rules](docs/knowledge/README.md#the-daily-look-at-lessons)) | Write down the day's lessons; read the other teams' new ones; tell the shared noticeboard what matters to others |
 | Every 3 days | The scheduled lessons update ([rules](docs/knowledge/README.md#the-update-every-3-days)) | Run the check; read the pull requests merged since the last run; correct what they made out of date; add what was learned |
 | Every month (RECOMMENDED) | This team | Read [CURRENT-STATE-AUDIT.md](docs/handover/CURRENT-STATE-AUDIT.md), the risks and the backlog against the code |
 | Every release of Medusa | Whoever updates it | [DEPENDENCIES.md](docs/development/DEPENDENCIES.md), and every page that describes Medusa's own behaviour |

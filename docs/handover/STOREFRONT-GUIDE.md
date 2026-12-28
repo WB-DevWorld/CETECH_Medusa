@@ -16,7 +16,7 @@ Tried on 24 Dec 2026 against `main` at `6a3b246` on a local server and a pretend
 | Call | Rely on |
 |---|---|
 | `GET /store/regions?fields=id,currency_code,*countries` | One region today: Ghana, `ghs`. A country that is in no region can't be sold to |
-| `GET /store/products?region_id=…&limit=…&offset=…&fields=…` | `products` and the full `count`. **Without `region_id` there are no prices** |
+| `GET /store/products?region_id=…&limit=…&offset=…&fields=…` | `products` and the full `count`. **Without `region_id` there are no prices.** In every list, `limit` is at most 500 (CM-049); a larger one is refused with 400 |
 | the same with `&handle=…` | One product, or an empty list for an unknown handle (not 404) |
 | `GET /store/product-categories`, `GET /store/collections` | They answer. The Bridge does not send categories yet, so expect them empty |
 
@@ -28,6 +28,15 @@ The fields we test with are `PRODUCT_FIELDS` in `scripts/check-storefront.mjs`.
 - `metadata.company` is the seller, `metadata.owner_name` the business that owns the goods.
 - Ids stay the same; titles and handles can change. Keep ids in baskets and saved lists.
 - Read every page until you have `count` products. Don't stop at a fixed number.
+
+### Trade prices
+
+For a customer in a group (CM-052, built, not on any server yet). Both calls come from **your server**, with your key and the customer's token (`Authorization: Bearer …`, from [SHOP-SIGN-IN.md](SHOP-SIGN-IN.md)):
+
+- `GET /store/customers/me/groups` gives `{"groups": [{"name": "Installers"}]}`, empty for a customer without a group, and 401 without a valid token.
+- `GET /store/quantity-prices?region_id=…&ids=prod_1,prod_2` (at most 20) gives `{"currency_code": "ghs", "products": [{"id", "variants": [{"id", "prices": [{"min_quantity": 1, "max_quantity": 9, "amount": 90}]}]}]}`. The last step has `max_quantity: null`. A product your shop doesn't sell is left out.
+
+The steps are what the basket charges for one line of that many pieces, sales included; the lower price wins as Medusa decides it. **Without a token, or with one that is no longer valid, you get the public steps**, so ask for the groups before you write "your price". `variants[].prices` stays the public list and knows no sale. Never keep these answers for another visitor.
 
 ## 3. Basket
 
@@ -44,9 +53,19 @@ Keep the cart id in a cookie the page's scripts can't read. Whoever has it can r
 
 1. Set `email` and `shipping_address` (`first_name`, `last_name`, `address_1`, `city`, `phone`, `country_code`).
 2. `GET /store/shipping-options?cart_id=…`. Show `name`, `amount` and `type.description`, which carries the timing. `type.code` starts with the seller's short word, for example `cb-pickup`.
+   Next-day and same-day choices also carry `metadata.cetech_delivery.closed`: the public holidays without delivery from today to 30 days ahead, as `[{"date": "2027-01-01", "name": "New Year's Day"}]`, Ghana dates, empty when there are none (CM-048). Count such a day like a Sunday when you show a delivery day. Sundays are not in the list. If the field is missing, count Sundays only.
+   For the same rules as values, `metadata` also has `free_from`, and once [delivery-facts.ts](../../src/scripts/delivery-facts.ts) has run on that server `metadata.cetech_delivery` also has the area and what is promised. It also has `short_name` and `description_fr` for the page, and `seller`, the company's code (CM-063). `description_fr` is missing when the English text was changed by hand: then show the English one. Public holidays are a separate list there, `closed` (CM-048). An empty basket without an address already gets the list. Next-day and same-day always say their rules (CM-060): `order_by` (same-day: paid before it; next-day: that whole minute still counts) and, on same-day, `free_before` ("HH:MM", the hour when the delivery is free for this basket), `counted_from` (`"payment"`), `closed_weekdays` (`["sunday"]`) and `timezone`. Two more came with CM-064: `included` (whether the minute named still counts: `false` on same-day, `true` on next-day) and `open`, single days **with** delivery in the form of `closed`, `[]` when there are none. Read `open` before `closed` and `closed_weekdays`: it wins over both. All these values can change without a release, and differ between shops, once ERPNext sends them. **`day_if_paid_now` is the day it arrives when paid at this moment,** as `"2027-01-02"`: show it, and don't work it out yourself. It is missing, like `closed`, while the company has no holiday list yet: then name no day. Same-day is not in the list while it can't arrive today, so **a choice can disappear while a page is open.** Read the list again before the payment starts, show the new day if it moved, and let the customer choose again if their choice is gone. Never close the checkout: a basket that already holds same-day can still be paid, and then goes on the next delivery day. With manual MoMo the day counts from staff's confirmation, so say that it can move.
 3. `POST /store/carts/:id/shipping-methods` `{option_id}`. Choosing again replaces the first choice.
 4. **After every change of the basket, read the choices and the cart again.** Delivery is free from GHS 10,000 of goods for some choices.
 5. `GET /store/carts/:id/tax-split` gives `net`, `taxes[]` and `total`, which add up to the pesewa. Show whatever lines come; the list can be empty.
+
+**Send the region as `shipping_address.province`,** for example `Greater Accra`. With another region, Medusa refuses same-day and next-day delivery (400 "Same-day and next-day delivery are only for Greater Accra...", a sentence you can show), when they are chosen and again when the payment starts (CM-044). Without a region Medusa can't tell and lets them through, so a shop that sends none must check the area itself. The list in step 2 still names them for every address: hide what doesn't fit.
+**Delivery paid to the rider** (CM-040, CETECH's own shop; off until your page can show it). A choice whose `type.code` ends in `-delivery-rider` has `amount` 0, but it is **not free**: the customer pays the rider. Rely on this:
+
+- Never show "Free" or "GHS 0" for it, at the choice, in the summary or on the order. Show "Paid to the rider". A pickup, or a fee that is 0 from GHS 10,000, is free.
+- It is listed only when `shipping_address.province` is exactly `Greater Accra`. So let the customer pick the region from a list; a typed "Accra" will not match.
+- When the address leaves Greater Accra, Medusa takes the choice off the basket. Ask for a delivery choice again before payment. Choosing it for another region is refused with 400.
+- The basket and the order keep only the name, in `shipping_methods[].name`, not the code. The name always contains `paid to the rider`; the shop and the Bridge rely on those words, so they don't change without asking both.
 
 Never write a delivery price or a tax rate into the shop.
 
@@ -55,7 +74,8 @@ Never write a delivery price or a tax rate into the shop.
 1. `GET /store/payment-providers?region_id=…` says what can be paid with now. Offer only what is in it and what your shop has built. Never offer `pp_system_default` to customers: it is the pretend payment on test servers.
 2. `POST /store/payment-collections` `{cart_id}`, then `POST /store/payment-collections/:id/payment-sessions` `{provider_id, data: {email}}`. Changing the basket removes the payment session, so do both again for the new amount.
    **Once a customer has been sent to a payment page, leave that basket alone.** The page may still be open, and money paid there for the old amount belongs to no order. Let the customer go on with a copy, and still ask about the first basket (step 6).
-   **If this answers 400 "An offer in this basket has changed or ended"**, read the basket again, show the new total and let the customer decide. Once a payment has started, the customer gets the order at that price, even if the offer ends meanwhile (issue 78).
+   **If this answers 400 with `code: total_changed`**, a price in the basket or an offer has changed since the item was added (for example, the customer left a trade group). Read the basket again, show the new total and let the customer decide. Once a payment has started, the customer gets the order at that price, even if the price or offer changes meanwhile (issue 78). Starting the payment again looks the prices up again. Compare `payment_collection.amount` in the answer with the total the customer saw: after a double click or a lost answer, the "once" may have gone to the other request.
+   **`code: no_delivery`** (400) means that the basket has no delivery choice, or that staff have switched the chosen one off. Show the choices again.
 3. **Paystack** (`pp_matlao-paystack_paystack`): send the customer to the session's `data.paystackTxAuthorizationUrl`. The address they return to is a server setting for each shop. In a shop whose address is not set, Medusa refuses Paystack (CM-035, [PAYMENTS-AND-PAYSTACK.md](PAYMENTS-AND-PAYSTACK.md)).
 4. When they return, `POST /store/carts/:id/complete`. **Coming back proves nothing; this answer does:**
 
@@ -81,6 +101,9 @@ A refusal is `{type, message}`, sometimes with `code`. Decide by `type` and `cod
 |---|---|---|
 | More than is in stock | 400 `not_allowed`, `code: insufficient_inventory` | The message is not written for customers. Say how many are left; the basket has not changed |
 | Not sold in this shop | 400 `not_allowed`, "Not sold in this shop: …" | Can be shown as it is. Offer to remove the item |
+| No delivery choice, or one that is no longer offered | 400 `not_allowed`, `code: no_delivery` | Show the delivery choices again |
+| A price or offer changed before paying | 400 `not_allowed`, `code: total_changed` | Read the basket again, show the new total, let the customer start the payment again |
+| A product has no price any more | 400 `not_allowed`, `code: no_price`, when the payment starts | Can be shown as it is. Offer to remove the item |
 | Basket is already an order | 400 `invalid_data` on a change | Start a new basket |
 | Unknown basket, product or order | 404 `not_found` | Start a new basket, or a "not found" page |
 

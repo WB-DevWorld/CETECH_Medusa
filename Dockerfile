@@ -8,6 +8,7 @@ RUN corepack enable
 RUN printf '%s\n' 'public-hoist-pattern[]=*@medusajs/*' 'public-hoist-pattern[]=@tanstack/react-query' \
       'public-hoist-pattern[]=react-i18next' 'public-hoist-pattern[]=react-router-dom' > .npmrc
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 RUN pnpm install --frozen-lockfile
 COPY medusa-config.ts tsconfig.json ./
 COPY src ./src

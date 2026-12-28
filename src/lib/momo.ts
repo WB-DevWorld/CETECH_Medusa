@@ -90,6 +90,30 @@ export function cleanTransactionId(raw: unknown): string | null {
   return /^[A-Za-z0-9.\-]{6,40}$/.test(id) ? id.toUpperCase() : null
 }
 
+export type SameId = { id: string; order_id: string; status: string; transaction_id?: string | null; confirmed_transaction_id?: string | null }
+export type SharedId = { id: string; order: string; status: string; cancelled: boolean; used: boolean }
+
+/**
+ * The other orders that gave the same transaction ID, for staff to compare (CM-050). Two unpaid orders
+ * may both give it, because only the MoMo account's statement shows whose money it is. `used` is an
+ * order that was confirmed with it: no other order can be. An order cancelled since doesn't count as
+ * used, and one that was never confirmed doesn't count at all once it is cancelled.
+ */
+export function sharedId(record: { id: string; transaction_id?: string | null }, same: SameId[], orders: Map<string, { display_id: number | null; status: string; payments?: { provider_id: string; captured_at: string | null }[] }>): SharedId[] {
+  if (!record.transaction_id) return []
+  return same
+    .filter((r) => r.id !== record.id && r.transaction_id === record.transaction_id && (r.status === "submitted" || r.status === "confirmed"))
+    .map((r) => {
+      const order = orders.get(r.order_id)
+      const cancelled = !order || order.status === "canceled"
+      // Staff can also press Medusa's own "Capture payment" on the order: that is confirmed too.
+      const captured = !!order?.payments?.some((p) => p.provider_id === MOMO_PROVIDER_ID && p.captured_at)
+      const confirmed = captured || r.status === "confirmed" || !!r.confirmed_transaction_id
+      return { id: r.id, order: String(order?.display_id ?? r.order_id), status: confirmed ? "confirmed" : r.status, cancelled, used: confirmed && !cancelled }
+    })
+    .filter((o) => !o.cancelled || o.status === "confirmed")
+}
+
 const SIGNATURES: { type: string; test: (b: Uint8Array) => boolean }[] = [
   { type: "image/png", test: (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 },
   { type: "image/jpeg", test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
@@ -127,8 +151,33 @@ export function accountFrom(env: Record<string, string | undefined>): Account | 
   }
 }
 
+/** How long a screenshot is kept once its order is closed (CM-039, the owner, 24 Dec 2026). */
+export const PROOF_KEEP_DAYS = 90
+
+export type ClosingFacts = { status: string; canceled_at?: string | Date | null; updated_at?: string | Date | null; paid?: number; refunds?: { amount: number; created_at: string | Date }[] }
+
+/**
+ * When the order was closed: completed, cancelled or fully refunded, and nothing changed since. Null while
+ * it is open, however old: its screenshot stays. An order that no longer exists closed with staff's decision.
+ */
+export function closedAt(record: { status: string; decided_at?: string | Date | null }, order: ClosingFacts | null): Date | null {
+  if (!record.decided_at || record.status === "awaiting_payment" || record.status === "submitted") return null
+  const refunds = order?.refunds ?? []
+  const refunded = !!order?.paid && refunds.reduce((sum, r) => sum + r.amount, 0) >= order.paid - 0.005
+  if (order && !["completed", "canceled", "archived"].includes(order.status) && !refunded) return null
+  const times = [record.decided_at, order?.canceled_at, order?.updated_at, ...refunds.map((r) => r.created_at)]
+  return new Date(Math.max(...times.filter(Boolean).map((t) => new Date(t as string | Date).getTime())))
+}
+
+export function proofIsOld(closed: Date | null, now = Date.now()): boolean {
+  return !!closed && now - closed.getTime() >= PROOF_KEEP_DAYS * 24 * 60 * 60_000
+}
+
+/** For a customer whose order was cancelled after the payment was confirmed (CM-068). */
+export const CANCELLED_AFTER_PAYMENT = "The shop cancelled this order, and pays your money back. If it has not arrived within 2 working days, contact us with the transaction ID."
+
 /** What the shop shows. Never the screenshot, and the transaction ID only once sent. */
-export function view(record: MomoRecord, account: Account | null, amount: number, now = Date.now()) {
+export function view(record: MomoRecord, account: Account | null, amount: number, closed: string[] = [], now = Date.now()) {
   const left = Math.max(0, Math.round((ms(record.expires_at) - now) / 1000))
   return {
     order_id: record.order_id,
@@ -143,32 +192,38 @@ export function view(record: MomoRecord, account: Account | null, amount: number
     reason: record.status === "rejected" ? record.reason ?? null : null,
     account: account ? { name: account.name, number: account.number, network: account.network } : null,
     check_hours: account?.hours ?? null,
-    message: messageFor(record.status, account, record.submitted_at ? new Date(record.submitted_at) : new Date(now)),
+    message: messageFor(record.status, account, record.submitted_at ? new Date(record.submitted_at) : new Date(now), closed, new Date(now)),
   }
 }
 
 // The owner's checking hours (23 Dec): 8:30 am to 5:00 pm, Monday to Saturday, Ghana time (UTC).
 // A proof sent by 4:00 pm on a checking day is promised within 1 hour; any later, or outside the
-// hours, by 9:30 am on the next checking day. Public holidays are not known here.
+// hours, by 9:30 am on the next checking day. A day without delivery (CM-048) counts as one without
+// checks, so nobody is promised an answer on a holiday.
 const OPEN_MIN = 8 * 60 + 30
 const LAST_PROMISE_MIN = 16 * 60
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+const DAY_MS = 86_400_000
+const dateOf = (time: Date | number) => new Date(time).toISOString().slice(0, 10)
 
-/** When a proof sent at `sent` will have been checked, in words. */
-export function confirmBy(sent: Date): string {
+/** When a proof sent at `sent` will have been checked, in words for somebody who reads them at `now`. */
+export function confirmBy(sent: Date, closed: string[] = [], now: Date = sent): string {
   const minute = sent.getUTCHours() * 60 + sent.getUTCMinutes()
-  const day = sent.getUTCDay()
-  if (day !== 0 && minute >= OPEN_MIN && minute < LAST_PROMISE_MIN) return "Please check again within 1 hour."
-  if (day !== 0 && minute < OPEN_MIN) return "We will check it by 9:30 am today."
-  const next = (day + 1) % 7 === 0 ? 1 : (day + 1) % 7
-  const ahead = (next - day + 7) % 7
-  return `We will check it by 9:30 am ${ahead === 1 ? "tomorrow" : `on ${DAYS[next]}`}.`
+  const checks = (time: number) => new Date(time).getUTCDay() !== 0 && !closed.includes(dateOf(time))
+  if (checks(sent.getTime()) && minute >= OPEN_MIN && minute < LAST_PROMISE_MIN) return "Please check again within 1 hour."
+  let day = sent.getTime()
+  if (!checks(day) || minute >= OPEN_MIN) do day += DAY_MS; while (!checks(day))
+  const ahead = Math.round((Date.parse(dateOf(day)) - Date.parse(dateOf(now))) / DAY_MS)
+  const named = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(day).replace(",", "")
+  return `We will check it by 9:30 am ${ahead <= 0 ? "today" : ahead === 1 ? "tomorrow" : `on ${named}`}.`
 }
 
-export function messageFor(status: MomoStatus, account: Account | null, sent: Date = new Date()): string {
+/** The delivery clock starts when staff confirm the payment, which customers must know before they send money. */
+const COUNTS_FROM = "Same-day and next-day delivery count from when we confirm your payment, not from when you order."
+
+export function messageFor(status: MomoStatus, account: Account | null, sent: Date = new Date(), closed: string[] = [], now: Date = sent): string {
   switch (status) {
-    case "awaiting_payment": return `Send the amount to ${account ? `${account.name}, ${account.number}` : "the shop's MoMo account"}, then enter the transaction ID and add a screenshot.`
-    case "submitted": return `Thank you. Your payment has been sent for confirmation. ${confirmBy(sent)} ${account?.hours ?? ""}`.trim()
+    case "awaiting_payment": return `Send the amount to ${account ? `${account.name}, ${account.number}` : "the shop's MoMo account"}, then enter the transaction ID and add a screenshot. ${COUNTS_FROM}`
+    case "submitted": return `Thank you. Your payment has been sent for confirmation. ${confirmBy(sent, closed, now)} ${account?.hours ? `${account.hours} ` : ""}${COUNTS_FROM}`
     case "confirmed": return "Your payment is confirmed. We are preparing your order."
     case "rejected": return "We could not confirm this payment, so the order was cancelled. If money left your wallet, contact us with the transaction ID."
     case "expired": return "The time to pay ran out, so the order was cancelled and the items went back on sale. If you already sent money, contact us with the transaction ID."

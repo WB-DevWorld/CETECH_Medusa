@@ -51,7 +51,7 @@ To place orders without money, start with `MEDUSA_ALLOW_MANUAL_PAYMENT=true` **a
 | [src/api/](../../src/api/) | Our addresses and the guards ([API_REFERENCE.md](../architecture/API_REFERENCE.md)) |
 | [src/workflows/hooks/](../../src/workflows/hooks/) | Checks added inside Medusa's own workflows |
 | [src/subscribers/](../../src/subscribers/), [src/jobs/](../../src/jobs/) | What happens after an event, and on a clock |
-| [src/admin/](../../src/admin/) | Our Admin pages and the tax box |
+| [src/admin/](../../src/admin/) | Our Admin pages, and the boxes on the order and product pages. A box always goes to the end of its page: [guidance-first.ts](../../src/migration-scripts/guidance-first.ts) saves the shared layout that puts ours first |
 | [src/scripts/](../../src/scripts/) | Set-up scripts that run inside Medusa |
 | [scripts/](../../scripts/) | Checks that run from outside, against a running server |
 | [test/](../../test/) | Unit tests |
@@ -84,12 +84,28 @@ A result with a pretend Paystack is not "works with Paystack". Say which one it 
 |---|---|---|
 | [smoke-checkout.mjs](../../scripts/smoke-checkout.mjs) | Basket, delivery, order, stock, prices | No, see below |
 | [smoke-momo.mjs](../../scripts/smoke-momo.mjs) | Manual Mobile Money, start to end | No, see below |
+| [smoke-rider.mjs](../../scripts/smoke-rider.mjs) | Delivery paid to the rider, from the list of choices to the sent order (CM-040) | No, see below |
 | [smoke-paystack.mjs](../../scripts/smoke-paystack.mjs) | Declined, then paid on the same Paystack page | No, see below |
+| [smoke-payment-messages.mjs](../../scripts/smoke-payment-messages.mjs) | Which payment messages are taken | No, see below |
 | [smoke-bridge.mjs](../../scripts/smoke-bridge.mjs) | What the Bridge does, and what it may not | No, see below |
 | [smoke-tax.mjs](../../scripts/smoke-tax.mjs) | Tax lines from the Bridge | No, see below |
+| [smoke-delivery-settings.mjs](../../scripts/smoke-delivery-settings.mjs) | Delivery days and hours from ERPNext, in the shop and on an order (CM-064) | No, see below |
 | [smoke-plans.mjs](../../scripts/smoke-plans.mjs) | Matlao's plans, and each shop's Paystack page | No, see below |
+| [smoke-basket-rules.mjs](../../scripts/smoke-basket-rules.mjs) | Smallest amounts and steps, the last look before a payment, condition and warranty on the order | No, see below |
+| [smoke-delivery-area.mjs](../../scripts/smoke-delivery-area.mjs) | Same-day and next-day delivery only for Greater Accra | No, it makes a test product and orders |
 | [smoke-promotions.mjs](../../scripts/smoke-promotions.mjs) | Paying while an offer ends or runs out | No, see below |
+| [smoke-sellers.mjs](../../scripts/smoke-sellers.mjs) | Several sellers and dollars, from the basket to the order | No, see below |
+| [smoke-lifecycle.mjs](../../scripts/smoke-lifecycle.mjs) | One product's whole life: draft, published, sold out, received, sold in two shops, packed, changed, taken out of one shop | No, see below |
+| [smoke-staff-steps.mjs](../../scripts/smoke-staff-steps.mjs) | What staff are told to do next, for products and orders | No, local only |
 | [smoke-sign-in.mjs](../../scripts/smoke-sign-in.mjs) | Customer sign-in | No, see below |
+| [smoke-order-claim.mjs](../../scripts/smoke-order-claim.mjs) | A guest's order put into the account they make later (CM-058) | No. `SHOP_SIGN_IN_KEYS` must name the CETECH shop's channel |
+| [smoke-staff.mjs](../../scripts/smoke-staff.mjs) | Limits on staff sign-in, the longest list, the record of staff changes | No: it refuses any server that is not on the same machine |
+| [smoke-new-shop.mjs](../../scripts/smoke-new-shop.mjs) | A new brand's shop, from the script and the setting to a paid order (CM-051) | No: it refuses any server that is not on the same machine |
+| [smoke-trade-prices.mjs](../../scripts/smoke-trade-prices.mjs) | A customer group's prices as shown and as charged; an old basket's prices looked up again before paying | No, see below |
+| [smoke-shop-server.mjs](../../scripts/smoke-shop-server.mjs) | What a shop's own server gets: the messages about its orders (CM-053) and its totals of a day (CM-054) | No: it refuses any server that is not on the same machine |
+| [smoke-journey.mjs](../../scripts/smoke-journey.mjs) | The whole buying journey in both shops, from the Bridge's product to return and refund, and two things at the same moment (CM-068) | No: it refuses any server that is not on this machine |
+| [smoke-stop.mjs](../../scripts/smoke-stop.mjs) | A server told to stop finishes ten orders first; one killed in the middle of three leaves what staff are told of (CM-055) | No: it refuses |
+| [smoke-staff-access.mjs](../../scripts/smoke-staff-access.mjs) | Staff: second step, invitations, leaving | No: refuses every address that is not this machine |
 | [add-sample-products.mjs](../../scripts/add-sample-products.mjs) | Two sample products | No, see below |
 | [check-live.mjs](../../scripts/check-live.mjs) | The shop answers, with the version expected | Yes |
 | [check-delivery.mjs](../../scripts/check-delivery.mjs) | Delivery choices and prices | Yes |
@@ -99,7 +115,7 @@ A result with a pretend Paystack is not "works with Paystack". Say which one it 
 | [check-docs.mjs](../../scripts/check-docs.mjs) | The documents: links, coverage, forbidden content | Touches no server |
 | [owner-gate.mjs](../../scripts/owner-gate.mjs) | Run by GitHub on pull requests | |
 
-**The refusal has a gap.** `smoke-bridge.mjs` and `smoke-plans.mjs` refuse any address that is not local or staging. The other "No" scripts stop only when `MEDUSA_ENV=production` is set where they **run**, or when the address contains `matlao.com`. Started on a laptop with production's address and an Admin password, they would run and place test orders. Never point them at production.
+**The refusal has a gap.** `smoke-bridge.mjs` and `smoke-plans.mjs` refuse any address that is not local or staging, and `smoke-staff.mjs` any that is not local. The other "No" scripts stop only when `MEDUSA_ENV=production` is set where they **run**, or when the address contains `matlao.com`. Started on a laptop with production's address and an Admin password, they would run and place test orders. Never point them at production.
 
 ## Set-up scripts (inside Medusa)
 
@@ -109,13 +125,19 @@ Locally: `pnpm exec medusa exec ./src/scripts/<name>.ts`. On a server, in the `m
 |---|---|
 | [seed.ts](../../src/scripts/seed.ts) | Region, tax, companies, channels, delivery, keys |
 | [add-company.ts](../../src/scripts/add-company.ts) | Another ERPNext company |
+| [new-shop.ts](../../src/scripts/new-shop.ts) | A new brand's shop: sales channel, seller, key (CM-051). Shows only, until `ACTION=make` |
 | [channel-company.ts](../../src/scripts/channel-company.ts) | Which company a shop sells |
 | [set-location-erpnext.ts](../../src/scripts/set-location-erpnext.ts) | A location's real ERPNext names |
 | [flat-delivery.ts](../../src/scripts/flat-delivery.ts) | The old GHS 30 delivery, off or on |
+| [delivery-words.ts](../../src/scripts/delivery-words.ts) | New descriptions on delivery choices that already exist |
+| [delivery-facts.ts](../../src/scripts/delivery-facts.ts) | Each delivery choice's area and times as values, for a shop's page |
+| [rider-delivery.ts](../../src/scripts/rider-delivery.ts) | Delivery paid to the rider in CETECH's own shop (CM-040): show, on or off |
 | [matlao-plans.ts](../../src/scripts/matlao-plans.ts) | Matlao's plans as products |
 | [bridge-access.ts](../../src/scripts/bridge-access.ts) | The Bridge's user and key |
+| [staff-second-step.ts](../../src/scripts/staff-second-step.ts) | Who has the second sign-in step. With `RESET`, switches it off for one person |
 | [launch-readiness.ts](../../src/scripts/launch-readiness.ts) | READY or NOT READY. Reads only |
 | [paystack-reconcile.ts](../../src/scripts/paystack-reconcile.ts) | Payments without an order, once. Reads only |
+| [lone-orders.ts](../../src/scripts/lone-orders.ts) | Orders that were cut short, once (CM-055). Reads only |
 
 ## Coding standards
 
@@ -140,7 +162,7 @@ These are what the code already does (**VERIFIED** by reading it). There is no l
 | An address | [API_REFERENCE.md](../architecture/API_REFERENCE.md), and the shop's or Bridge's contract |
 | Something the Bridge may call | `BRIDGE_RULES`, its test, [MEDUSA-FOR-THE-BRIDGE.md](../handover/MEDUSA-FOR-THE-BRIDGE.md) |
 | A module, job, subscriber or hook | [ARCHITECTURE.md](../handover/ARCHITECTURE.md) |
-| A shop that takes Paystack payments | `PAYSTACK_SHOPS` in [paystack-reconcile.ts](../../src/lib/paystack-reconcile.ts), its address in `medusa-config.ts` and the compose files, a test |
+| A shop | No code: [the steps](../handover/MULTI-COMPANY-AND-SALES-CHANNELS.md#a-new-shop-cm-051) |
 | A table or column | [DATABASE_DESIGN.md](../architecture/DATABASE_DESIGN.md) |
 | A document | [PROJECT_KNOWLEDGE_INDEX.md](../../PROJECT_KNOWLEDGE_INDEX.md) |
 

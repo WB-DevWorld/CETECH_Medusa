@@ -217,8 +217,9 @@ async function divided(req: MedusaRequest, channel: string, core: Core) {
 
   const { data: [cart] } = await query.graph({
     entity: "cart",
+    // Medusa works out the totals of the lines only when the basket's own total is asked for too.
     fields: [
-      "id", "metadata", "items.id", "items.variant_id", "items.product_title", "items.title", "items.total", "items.tax_total",
+      "id", "metadata", "total", "items.id", "items.variant_id", "items.product_title", "items.title", "items.total", "items.tax_total",
       "shipping_methods.id", "shipping_methods.name", "shipping_methods.shipping_option_id", "shipping_methods.total", "shipping_methods.tax_total",
     ],
     filters: { id: collection.cart?.id ?? "" },

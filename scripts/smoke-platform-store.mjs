@@ -166,7 +166,7 @@ try {
   mode = "good"
   await begun(m)
   const question = asked.at(-1)
-  check(question.key === `Bearer ${quoteKey}` && question.channel === ama.id && question.total === 7000 && question.test === true && question.lines.length === 1 && question.deliveries.length === 1 && !JSON.stringify(question).includes("@"), "marketplace: the platform is asked about this basket, and gets nothing about the customer")
+  check(question.key === `Bearer ${quoteKey}` && question.channel === ama.id && question.total === 7000 && question.test === true && question.lines.length === 1 && question.lines[0].total === 70 && question.lines[0].variant === product.variants[0].id && question.deliveries.length === 1 && question.deliveries[0].profile === profile.id && !JSON.stringify(question).includes("@"), "marketplace: the platform is asked about this basket, and gets nothing about the customer")
   check(txs.at(-1).reference.startsWith("core-") && txs.at(-1).asked.split.subaccounts[0].share === 6000, "and its answer goes to Paystack")
   check((await post(`/store/carts/${m.cart}/complete`, {}, { key: ama.key })).type === "order", "paid: the order is there")
 

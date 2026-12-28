@@ -4,7 +4,7 @@ Checked on 24 Dec 2026 by building the database from `573801e` and reading it. *
 
 ## The short version
 
-One PostgreSQL 17 database holds everything Medusa knows. It had 153 tables. Medusa owns 151 of them. This project adds **three** (two on that day, and `staff_change` on 25 Dec). Our other information sits in Medusa's own `metadata` fields, by the conventions below, which makes those conventions as important as a table.
+One PostgreSQL 17 database holds everything Medusa knows. It had 153 tables. Medusa owns 151 of them. This project adds **four** (two on that day, `staff_change` on 25 Dec and `store_core` on 28 Dec). Our other information sits in Medusa's own `metadata` fields, by the conventions below, which makes those conventions as important as a table.
 
 - Medusa's tables are reached through Medusa's modules and queries. Two exceptions read them with SQL: `SESSION_FACTS_SQL` in [paystack-reconcile.ts](../../src/lib/paystack-reconcile.ts) and `LONE_ORDERS_SQL` in [lone-orders.ts](../../src/lib/lone-orders.ts). They are read-only, and CI runs them against the real tables, so a Medusa update that changes them is noticed.
 - Redis holds events, workflow state, cache, locks and the counts of wrong staff passwords. Nothing in Redis is the only record of an order or a payment.
@@ -72,6 +72,10 @@ Which basket pays which Matlao invoice. The unique invoice makes a repeated requ
 
 One row for each change made in Admin by a person, or by a key that is not the Bridge's (CM-049): `actor_id`, `actor_type`, `method`, `route` (the address without ids), `object_id` (the ids from the address, or of what was made), `status`, and `created_at` for when. What was typed or answered is never kept. The `staff-changes-clean` job really removes rows after 180 days; a copy stays in dumps up to 30 days longer.
 
+### `store_core` ([model](../../src/modules/store-core/models/store-core.ts))
+
+The newest version of `core` seen on a sales channel of the storefront platform (CM-069): `id` is the channel's, `version` a whole number kept as text. Written with SQL in one step ([store-core.ts](../../src/lib/store-core.ts)), so that two servers never disagree. Never delete a row: an older `core` would count again.
+
 ## Information kept in `metadata`
 
 | On | Field | Meaning | Written by |
@@ -91,6 +95,7 @@ One row for each change made in Admin by a person, or by a key that is not the B
 | Stock location | `placeholder` | `true` until a person confirms the names | Seed, then that script |
 | Store | `channel_companies` | Channel id to the companies it sells | Seed, `channel-company.ts`, `add-company.ts` |
 | Store | `fixed_channels` | Channels that scripts may not widen | Seed |
+| Sales channel | `core` | A store of the storefront platform: who gets the money of its sales, signed (CM-069) | The platform |
 | User | `commerce_bridge` | The Bridge's own user | `bridge-access.ts` |
 | Payment `data` | `reference`, `method` | The MoMo transaction ID, for ERPNext | Staff's Confirm |
 

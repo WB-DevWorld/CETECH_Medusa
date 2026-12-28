@@ -10,12 +10,14 @@ import { refuseWrongAmount } from "../lib/order-rule-check"
 import { DOLLARS_OUTSIDE_GHANA, dollarsInGhana } from "../lib/delivery-address"
 import { lineSellers } from "../lib/cart-sellers"
 import { outsideAreaMessage } from "../lib/delivery-area"
-import { paystackShops, plansConfig } from "../lib/launch-checks"
+import { coreKeys, paystackShops, plansConfig } from "../lib/launch-checks"
 import { isMatlao } from "../lib/matlao-plans"
 import { MOMO_PROVIDER_ID, type MomoRecord } from "../lib/momo"
 import { momoService, oneOrderOnly, refuseMomo, saveReference, takeTransactionId, turnUntilAnswered } from "../lib/momo-store"
 import { alreadyPacked, type PackedParcel, type Parcel } from "../lib/same-parcel"
 import { isPaid } from "../lib/quantity-prices"
+import { hasCore, signedCore, type Core } from "../lib/paystack-core"
+import { askCore, keep, NOT_YET, numberOf, singleDivision, type Division } from "../lib/paystack-division"
 import { isFromPaystack } from "../lib/paystack-message"
 import { shopOfChannel } from "../lib/paystack-reconcile"
 import { isInvited, isPerson, openWithoutSecondStep, passedSecondStep, passwordProblem, SECOND_STEP_MESSAGE, secondStepRequired } from "../lib/staff-access"
@@ -34,7 +36,9 @@ import { AlertLimiter, errorText, routeShape, sendAlert } from "../lib/alerts"
 import { MemoryCounts, signInGuard } from "../lib/sign-in-limit"
 import { RedisCounts } from "../lib/sign-in-redis"
 import { recordStaffChange } from "../lib/staff-changes"
+import { coreInForce, isNewest } from "../lib/store-core"
 import { storeListLimit } from "../lib/store-list-limit"
+import { keyMode, toSubunit } from "../modules/matlao-paystack/checks"
 
 // Holds the Commerce Bridge's admin access to its allow-list (see ../lib/bridge-access.ts).
 // Medusa's own authentication runs first for /admin routes, so `auth_context` is set here.
@@ -166,23 +170,88 @@ export function matlaoGuard(req: MedusaRequest, res: MedusaResponse, next: Medus
  * Which shop a Paystack payment is for (CM-035): read from the basket's sales channel, and written
  * over anything the request says. It decides the page the shopper returns to and the payment's
  * label. A plan payment (CM-032) never starts here, so its marks are taken off too.
+ *
+ * A store of the storefront platform (CM-069) has `core` on its channel, which also says who gets the money. It is
+ * read last, after the prices were looked up again. A channel that is a shop of ours as well is refused: nobody could
+ * say whose money it is.
  */
 export async function paystackShop(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
-  const body = req.body as { provider_id?: unknown; data?: Record<string, unknown> } | undefined
-  if (body?.provider_id !== SHOP.paystackProviderId) return next()
+  try {
+    const body = req.body as { provider_id?: unknown; data?: Record<string, unknown> } | undefined
+    if (body?.provider_id !== SHOP.paystackProviderId) return next()
+    const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+    const { data: [collection] } = await query.graph({
+      entity: "payment_collection",
+      fields: ["id", "cart.sales_channel_id", "order.sales_channel_id"],
+      filters: { id: req.params.id },
+    })
+    const found = collection as { cart?: { sales_channel_id?: string | null } | null; order?: { sales_channel_id?: string | null } | null } | undefined
+    const channelId = found?.cart?.sales_channel_id ?? found?.order?.sales_channel_id
+    const [channel] = channelId ? await req.scope.resolve(Modules.SALES_CHANNEL).listSalesChannels({ id: channelId }) : []
+    const [store] = await req.scope.resolve(Modules.STORE).listStores()
+    const { purpose: _purpose, matlao_invoice: _invoice, division: _division, ...data } = body.data ?? {}
+    const shop = shopOfChannel(channel, store?.default_sales_channel_id, paystackShops())
+    body.data = { ...data, shop }
+    if (channel && hasCore(channel.metadata)) {
+      const core = shop ? null : await coreInForce(req.scope, channel)
+      if (!core) {
+        req.scope.resolve(ContainerRegistrationKeys.LOGGER).error(`No payment for channel ${channel.id}: ${shop ? `it is ${shop} and a store of the platform at once` : "its `core` is not signed by the platform, or is an older one"} (CM-069)`)
+        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, NOT_YET)
+      }
+      body.data.division = keep(await divided(req, channel.id, core))
+    }
+    next()
+  } catch (error) {
+    next(error)
+  }
+}
+
+/** How this payment is divided (../lib/paystack-division.ts). */
+async function divided(req: MedusaRequest, channel: string, core: Core) {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-  const { data: [collection] } = await query.graph({
-    entity: "payment_collection",
-    fields: ["id", "cart.sales_channel_id", "order.sales_channel_id"],
-    filters: { id: req.params.id },
-  })
-  const found = collection as { cart?: { sales_channel_id?: string | null } | null; order?: { sales_channel_id?: string | null } | null } | undefined
-  const channelId = found?.cart?.sales_channel_id ?? found?.order?.sales_channel_id
-  const [channel] = channelId ? await req.scope.resolve(Modules.SALES_CHANNEL).listSalesChannels({ id: channelId }) : []
-  const [store] = await req.scope.resolve(Modules.STORE).listStores()
-  const { purpose: _purpose, matlao_invoice: _invoice, ...data } = body.data ?? {}
-  body.data = { ...data, shop: shopOfChannel(channel, store?.default_sales_channel_id, paystackShops()) }
-  next()
+  const { data: [found] } = await query.graph({ entity: "payment_collection", fields: ["id", "amount", "currency_code", "cart.id"], filters: { id: req.params.id } })
+  const collection = found as unknown as { id: string; amount: unknown; currency_code: string; cart?: { id: string } | null }
+  const currency = collection.currency_code.toUpperCase(), total = toSubunit(collection.amount)
+  const going = (division: Division) => ({ ...division, total, returnTo: core.returnTo, label: core.label })
+  if (core.kind === "single") return going(singleDivision(core, currency, total))
+
+  const { data: [cart] } = await query.graph({
+    entity: "cart",
+    fields: [
+      "id", "metadata", "items.id", "items.variant_id", "items.product_title", "items.title", "items.total", "items.tax_total",
+      "shipping_methods.id", "shipping_methods.name", "shipping_methods.shipping_option_id", "shipping_methods.total", "shipping_methods.tax_total",
+    ],
+    filters: { id: collection.cart?.id ?? "" },
+  }) as { data: any[] }
+  if (!cart) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This payment belongs to no basket")
+  const { data: options } = await query.graph({ entity: "shipping_option", fields: ["id", "shipping_profile_id"], filters: { id: cart.shipping_methods.map((m: any) => m.shipping_option_id) } })
+  return going(await askCore(channel, {
+    session: collection.id,
+    shop: typeof cart.metadata?.storefront === "string" ? cart.metadata.storefront : null,
+    currency,
+    total,
+    test: keyMode(process.env.PAYSTACK_SECRET_KEY) !== "live",
+    lines: cart.items.map((i: any) => ({ id: i.id, variant: i.variant_id ?? null, title: i.product_title || i.title || "", total: numberOf(i.total), tax: numberOf(i.tax_total) })),
+    deliveries: cart.shipping_methods.map((m: any) => ({
+      id: m.id,
+      name: m.name ?? "",
+      profile: options.find((o: any) => o.id === m.shipping_option_id)?.shipping_profile_id ?? null,
+      total: numberOf(m.total),
+      tax: numberOf(m.tax_total),
+    })),
+  }))
+}
+
+/** Remembers a new `core` as soon as the platform writes it, so that the one before it never counts again (CM-069). */
+export async function newCoreSeen(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+  try {
+    const { id } = req.params
+    const core = signedCore({ id, metadata: (req.body as { metadata?: unknown } | undefined)?.metadata }, coreKeys())
+    if (core) await isNewest(req.scope, id, core)
+    next()
+  } catch (error) {
+    next(error)
+  }
 }
 
 /**
@@ -590,6 +659,7 @@ export default defineMiddlewares({
     { matcher: "/store*", middlewares: [storeListLimit] },
     { matcher: "/admin/uploads", methods: ["POST"], middlewares: [noProductFiles] },
     { matcher: "/admin/uploads/presigned-urls", methods: ["POST"], middlewares: [noProductFiles] },
+    { matcher: "/admin/sales-channels/:id", methods: ["POST"], middlewares: [newCoreSeen] },
     { matcher: "/admin/payments/:id/capture", methods: ["POST"], middlewares: [momoCaptureTurn] },
     { matcher: "/admin/payments/:id/refund", methods: ["POST"], middlewares: [refundTurn] },
     ...["cancel", "fulfillments", "fulfillments/:fulfillment_id/cancel", "fulfillments/:fulfillment_id/shipments", "fulfillments/:fulfillment_id/mark-as-delivered"].map((change) => (

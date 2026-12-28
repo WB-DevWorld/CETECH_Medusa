@@ -50,6 +50,10 @@ export type Gap = {
 
 const PLAN = "matlao-plan"
 
+/** A store of the storefront platform (CM-069) names itself on its payments, so no list here knows it. */
+const STORE = /^store:[a-z0-9-]{1,60}$/
+export const storeSource = (label: unknown): string | null => typeof label === "string" && STORE.test(`store:${label}`) ? `store:${label}` : null
+
 /** What a transaction started by this Medusa pays for (initiatePayment sets the source), or null for any other. */
 export function sourceOf(tx: PaystackTx, shops: readonly PaystackShop[]): string | null {
   let meta = tx.metadata
@@ -57,7 +61,7 @@ export function sourceOf(tx: PaystackTx, shops: readonly PaystackShop[]): string
     try { meta = JSON.parse(meta) } catch { return null }
   }
   const source = meta && typeof meta === "object" ? (meta as { source?: unknown }).source : null
-  return typeof source === "string" && (source === PLAN || shops.some((s) => s.source === source)) ? source : null
+  return typeof source === "string" && (source === PLAN || STORE.test(source) || shops.some((s) => s.source === source)) ? source : null
 }
 
 /**
@@ -83,7 +87,7 @@ export function findGaps(txs: PaystackTx[], byRef: Map<string, SessionFacts>, no
       cartId: facts?.cart_id ?? null,
       refused: facts?.refused ?? null,
       source,
-      shop: source === PLAN ? "Matlao plan" : shops.find((s) => s.source === source)?.name,
+      shop: source === PLAN ? "Matlao plan" : STORE.test(source) ? `Store ${source.slice(6)}` : shops.find((s) => s.source === source)?.name,
     })
   }
   return gaps

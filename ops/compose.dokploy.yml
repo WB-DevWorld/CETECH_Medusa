@@ -45,6 +45,9 @@ services:
       PAYSTACK_CETECH_CALLBACK_URL: ${PAYSTACK_CETECH_CALLBACK_URL:-}
       # Further shops that take Paystack payments (CM-051, docs/handover/PAYMENTS-AND-PAYSTACK.md): JSON, in single quotes. Empty: none.
       PAYSTACK_SHOPS: ${PAYSTACK_SHOPS:-}
+      CORE_PUBLIC_KEYS: ${CORE_PUBLIC_KEYS:-}
+      CORE_URL: ${CORE_URL:-}
+      CORE_QUOTE_KEY: ${CORE_QUOTE_KEY:-}
       # Matlao's own paid plans (docs/handover/MATLAO-PLAN-PAYMENTS.md). Secret empty: off.
       MATLAO_PLANS_SECRET: ${MATLAO_PLANS_SECRET:-}
       MATLAO_PLANS_RETURN_URL: ${MATLAO_PLANS_RETURN_URL:-}

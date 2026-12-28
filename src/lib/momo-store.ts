@@ -5,6 +5,7 @@ import { cancelOrderWorkflow } from "@medusajs/medusa/core-flows"
 import { MOMO_MODULE } from "../modules/momo"
 import type MomoModuleService from "../modules/momo/service"
 import { anyClosedDays } from "./delivery-holidays-store"
+import { hasCore } from "./paystack-core"
 import { holdEnds, MOMO_PROVIDER_ID, momoRefusal, sharedId, type MomoRecord, type SameId, type SharedId, type Shopper } from "./momo"
 
 // Reading and changing manual MoMo payments (CM-033); the rules are in ./momo.ts.
@@ -222,11 +223,14 @@ export async function refuseMomo(scope: MedusaContainer, cartId: string): Promis
   const query = scope.resolve(ContainerRegistrationKeys.QUERY)
   const { data: [found] } = await query.graph({
     entity: "cart",
-    fields: ["id", "email", "completed_at", "payment_collection.id", "shipping_address.phone", "items.variant_id", "items.quantity"],
+    fields: ["id", "email", "completed_at", "sales_channel_id", "payment_collection.id", "shipping_address.phone", "items.variant_id", "items.quantity"],
     filters: { id: cartId },
   })
   const cart = found as any
   if (!cart || cart.completed_at) return
+  // The MoMo account is ours, and a store of the storefront platform is somebody else's (CM-069).
+  const [channel] = cart.sales_channel_id ? await scope.resolve(Modules.SALES_CHANNEL).listSalesChannels({ id: cart.sales_channel_id }) : []
+  if (hasCore(channel?.metadata)) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This shop doesn't take manual Mobile Money")
   // This basket's own payment doesn't count: "place order" pressed twice gives the same order, not a refusal.
   const others = (await unpaidMomoOrders(scope)).filter((order) => order.collection !== cart.payment_collection?.id)
   const refusal = momoRefusal(cart.items ?? [], { email: cart.email, phone: cart.shipping_address?.phone }, others)

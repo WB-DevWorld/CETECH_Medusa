@@ -282,3 +282,21 @@ A promised check was done late and not reported, and the owner had to ask.
 - **What happened:** the [Dockerfile](../../Dockerfile) removes the development packages in the same step that builds our code, and copies the result. A one-line change to our code therefore writes all packages again: 788 MB in the image, 1.7 GB on disk with the build cache, measured on a test machine. Emptying the cache each night hid it.
 - **Outcome:** with the packages in a stage of their own, the same change wrote 42 MB and built in 15 seconds, not 55. The two images held the same files. Proposed as the next step in [STORAGE.md](../operations/STORAGE.md); not in the Dockerfile yet.
 **Do:** before cleaning up, change one line, build, and look at which layers are new. What changes daily must not share a step with what changes monthly.
+
+### LL-086
+**Cut everything at once, and ask the shop, not the server, whether it is back.** *Anyone with servers that take over from each other.* Rehearsal of 28 Dec on pretend servers.
+- **What happened:** every loss of one server had passed since 23 Dec. The first cut between all three at once left the shop down for good, while the cluster called itself healthy and the alert said FIXED. The database had started without its network address and listened only to itself.
+- **Outcome:** one setting on each server, and a watcher that asks for real shop data instead of a health page.
+**Do:** in a drill, also lose what all servers share. Let the test, and the alarm, end only when a customer could buy again.
+
+### LL-087
+**A server that loses its power does not hang up.** *Anyone with a database behind other servers.* The same rehearsal.
+- **What happened:** a restore was refused because four connections were still open, from a server that had been "dead" for minutes. PostgreSQL keeps such a connection, and any row it had locked, for about 2 hours by default.
+- **Outcome:** `tcp_keepalives_*` and `tcp_user_timeout` drop it after about a minute (measured before: still held after 154 s; after: gone in 62 s).
+**Do:** set them on every database that is reached over a network. Test it with a half-finished save, not an idle connection.
+
+### LL-088
+**An error message is customer data.** *Anyone who sends errors to a phone or a chat.* The same rehearsal; see also what the error file of a restore can show.
+- **What happened:** our alerts promised "no customer details". The text of a database error holds the whole statement with its values, and the alert sent its beginning to an outside service. Seen with a shop key; no customer had bought yet.
+- **Outcome:** alerts name the action, the table and the reason only, with a test that types a name, an email and a phone.
+**Do:** build an alert from parts you chose. Never pass on a text that another program wrote.

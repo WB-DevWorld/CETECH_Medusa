@@ -143,6 +143,18 @@ test("alerts: ids are taken out of routes; errors are one line; sending never th
   assert.equal(got.method, "POST")
 })
 
+test("alerts never carry what a customer typed", () => {
+  const save = `insert into "order_address" ("first_name", "phone", "address_1") values ('Ama', '+233 20 000 0000', 'Hse 5 - "Osu", O''Neil St') returning "id"`
+  const lost = errorText({ name: "DriverException", message: `${save} - Connection terminated unexpectedly` })
+  assert.equal(lost, "DriverException: database, insert into order_address: Connection terminated unexpectedly")
+  const clash = errorText({ name: "UniqueConstraintViolationException", code: "23505", message: `insert into "customer" ("email") values ('ama@example.com') - duplicate key value violates unique constraint "x"` })
+  assert.equal(clash, "UniqueConstraintViolationException: database, insert into customer: code 23505")
+  const other = errorText({ message: "No shop for ama.b+c@example.com, phone 0200000000, name 'Ama Mensah', status 500" })
+  assert.equal(other, "error: No shop for [email], phone [number], name '…', status 500")
+  // A reason hidden among the values is not taken for the real one.
+  assert.doesNotMatch(errorText({ message: `update "cart" set "note" = 'Connection terminated by Ama' - syntax error` }), /Ama/)
+})
+
 test("monitor: tells once when a check fails, repeats after 6 hours, says when fixed", () => {
   let state = { failing: new Map() }
   let r = decide({ "Medusa health": "no answer" }, state, 0)

@@ -7,9 +7,12 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 ## Unreleased (on `main`, not on production)
 
 ### Added
+- For whoever runs the servers: `restore.sh` puts a dump back without touching the live database, `day-report.sh` shows a day in numbers, and there is a plan for the first week after opening ([MONITORING.md](docs/handover/MONITORING.md#the-first-week)).
 - Limits on orders paid by manual Mobile Money (CM-045): at most 10 pieces of one product, one unpaid order for each person, and a message to staff when an order holds the last pieces.
 
 ### Fixed
+- The three servers: after a network cut between all of them the shop comes back by itself; a lost server's half-finished saves let go after a minute instead of 2 hours.
+- Error alerts no longer carry values from the database, which could be a customer's name, email or phone.
 - A shopper whose first try is declined, and who then pays on the same Paystack page, gets their order ([#98](https://github.com/WB-DevWorld/CETECH_Medusa/issues/98)). Before, Medusa took the money and made no order.
 - When Paystack does not answer, Medusa stops waiting after 15 seconds; before, there was no limit and the basket stayed locked meanwhile.
 - A refund is sent to Paystack once only. Before, a broken connection could send it up to four times.

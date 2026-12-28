@@ -2,8 +2,9 @@
 // Medusa posts a short message to ALERT_WEBHOOK_URL: a Slack, Discord or Google Chat incoming
 // webhook, or an ntfy topic. The same error is sent at most once every 15 minutes, and at most
 // 20 messages an hour in all, so a bad hour cannot flood the channel. Off when the URL is empty.
-// No customer details, request bodies or headers are sent: method, route, status and the
-// error's first line only.
+// No customer details, request bodies or headers are sent: method, route, status and what kind of
+// error it is. A database error's own text holds the values being saved (names, emails, phones), so
+// only its action, table and reason are kept, and anything quoted, an email or a long number is left out.
 //
 // ops/monitor.mjs formats its messages the same way (alertBody); keep the two in step.
 // This file needs no Medusa, so the tests can run it directly.
@@ -54,11 +55,28 @@ export function routeShape(path: string): string {
     .join("/")
 }
 
+/** Text without what a person may have typed: quoted values, email addresses and long numbers. */
+export function withoutDetails(text: string): string {
+  return text
+    .replace(/'(?:[^']|'')*'/g, "'…'")
+    .replace(/[^\s"'<>()=,;:]+@[^\s"'<>()=,;:]+/g, "[email]")
+    .replace(/\+?\d[\d ()-]{6,}\d/g, "[number]")
+}
+
+const SQL = /^\s*(insert into|update|delete from|select|with|begin|commit|alter|create)\b/i
+
 export function errorText(error: unknown): string {
-  const e = error as { type?: unknown; message?: unknown; name?: unknown }
+  const e = error as { type?: unknown; message?: unknown; name?: unknown; code?: unknown }
   const type = typeof e?.type === "string" ? e.type : typeof e?.name === "string" ? e.name : "error"
   const message = typeof e?.message === "string" ? e.message : String(error)
-  return `${type}: ${message.split("\n")[0].slice(0, 300)}`
+  const sql = message.match(SQL)
+  if (!sql) return `${type}: ${withoutDetails(message.split("\n")[0]).slice(0, 300)}`
+  // MikroORM writes "<statement with its values> - <reason>". The values can hold anything, also " - ",
+  // so the reason is only named by PostgreSQL's code, or when it is one of the usual lost connections.
+  const table = message.match(/\b(?:into|update|from)\s+(?:"public"\.)?"(\w+)"/i)?.[1]
+  const lost = message.match(/(Connection terminated[a-z ]*|connection timeout|ECONNREFUSED|ECONNRESET|the database system is [a-z ]+|read-only transaction|deadlock detected|too many clients)[^'"]*$/i)?.[1]
+  const code = typeof e?.code === "string" && /^[0-9A-Z]{5}$/.test(e.code) ? `code ${e.code}` : undefined
+  return `${type}: database, ${sql[1].toLowerCase()}${table ? ` ${table}` : ""}: ${lost ?? code ?? "see the log"}`
 }
 
 type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<unknown>

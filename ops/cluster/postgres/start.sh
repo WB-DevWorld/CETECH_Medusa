@@ -60,6 +60,12 @@ postgresql:
   parameters:
     unix_socket_directories: /tmp
     password_encryption: scram-sha-256
+    # A server that lost its power can't say goodbye: without this its connections, and the baskets or
+    # stock they had locked, stay held for 2 hours. Now they are dropped after about a minute.
+    tcp_keepalives_idle: 30
+    tcp_keepalives_interval: 10
+    tcp_keepalives_count: 3
+    tcp_user_timeout: 60000
   pg_hba:
     - local all all trust
     - host replication replicator ${PRIVATE_NET} scram-sha-256

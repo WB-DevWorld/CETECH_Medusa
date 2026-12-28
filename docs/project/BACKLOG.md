@@ -29,7 +29,7 @@ Work that is known, not started or not finished, in one list. It does not replac
 | Several sellers and US dollars | [PR 54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54), CM-037 | After the opening |
 | Pass `PAYSTACK_RECONCILE` through the compose files, or remove the setting | It is documented as an off switch, but no server receives it. Found 24 Dec by comparing code with [CONFIGURATION.md](../development/CONFIGURATION.md) | Low; needs the owner's approval (`ops/`) |
 | Pass `S3_*` in the staging file too | Picture uploads can't be tried on staging | Low; `ops/` |
-| Production check that products and Paystack are offered, on the three servers | The old monitor did this with `MONITOR_PUBLISHABLE_KEY`; the new watcher does not | Medium; `ops/` |
+| Production check that products and Paystack are offered, on the three servers | Staging's outside monitor does it once the owner sets `WATCH_PUBLISHABLE_KEY` there; the servers' own watcher only checks that Medusa reads the shop's data (28 Dec) | Low; `ops/` |
 | Snapshot file for the `momo` module's migration | The plan payment module has one, `momo` has not, so the next generated migration may repeat the whole table (**INFERRED**) | Before the next change to that table |
 | Smoke tests and sample products refuse production by its address too, not only by `MEDUSA_ENV` on the machine that runs them | [Development guide](../development/DEVELOPMENT_GUIDE.md#scripts); found 24 Dec | Medium |
 | Answer 400 and plain words when Paystack refuses an email address (today 500) | Launch status | Medium |

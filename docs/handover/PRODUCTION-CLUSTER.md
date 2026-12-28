@@ -86,6 +86,43 @@ etcd came from Google's registry in the rehearsal and comes from Quay (same vers
 - With `always`, a container stopped by hand (also with Stop in Dokploy) starts again when Docker or the server restarts. See "Keep something stopped" under [Everyday](#everyday).
 - **Never run `docker buildx history` on these servers.** It crashed Docker on staging.
 
+### 28 Dec: longer list, real orders, three faults
+
+The live version (`80c54d5`) on three pretend servers, `ops/cluster/rehearse.sh`. Alerts went to a stand-in for the owner's phone and arrived.
+
+| What happened | Longest pause, reading | Longest pause, saving | Confirmed baskets kept |
+|---|---|---|---|
+| Private network cut to the server with the main database | 16 s | 16 s | 396 of 396 |
+| Private network cut to a server with a copy | 1 s | 6 s | 563 of 563 |
+| Private network cut between **all three** for a minute (after the repair below) | back about 6 s after the network | the same | 153 of 153 |
+| Server with the main database lost with its whole disk, then replaced | 26 s | 26 s | 664 of 664 |
+| Server with a copy lost with its whole disk, then replaced | 1 s | 1 s | 837 of 837 |
+| A dump put back beside the live database, the names changed, and changed back | 25 s each time | 26 s each time | all, except the 54 made in the restored database, given up on purpose |
+| **All three disks lost;** new start from one dump file | selling 80 s after the new start | the same | everything in the dump (368 orders) |
+| Main database's server lost its power while 50 people browsed and bought | 18 s | 19 s | all 368 confirmed orders of the day found again |
+| Private network cut to the main database's server for **ten minutes** | 25 s | 26 s | 4,108 of 4,108; whole again 5 s after the network returned |
+
+**Traffic with orders.** Each person opens a page about every 5 seconds, and one page in ten is a whole purchase with manual Mobile Money. Everything ran on one machine with four cores, so the real servers should do better; that is not measured.
+
+| People at once | Pages, 95% within | Orders placed | Whole purchase, half within | Failed |
+|---|---|---|---|---|
+| 25 | 0.2 s | 27 in a minute | 1.1 s | 0 |
+| 50 | 0.4 s | 55 in a minute | 1.4 s | 0 |
+| 100 | 1.5 s | 99 in a minute | 16 s | 0 |
+| 50, for ten minutes | 0.5 s | 595 | 3.1 s | 0 |
+
+Purchases get slower as unpaid Mobile Money orders pile up, because the limit of one for each person (CM-045) reads them all: about 600 were waiting at the end of the ten minutes. A normal day has a handful.
+
+Sixty people tried 253 times to buy a product with 40 pieces: exactly 40 orders, and the rest were told that it is sold out.
+
+**Three faults found, all repaired and tried again:**
+
+1. **After a cut between all three, the shop stayed down** until a person restarted the main database's container. PostgreSQL had started while the server's private address was missing, so it listened on `127.0.0.1` only. The watcher even said FIXED, because it asked Patroni and not the database. Now the server lets a program use its private address before it is there (`net.ipv4.ip_nonlocal_bind`, `setup-server.sh`), and the watcher checks that each Medusa can really read the shop's data.
+2. **A lost server's half-finished saves stayed locked,** by PostgreSQL's defaults for about 2 hours, so a basket or a product's stock could not be saved by anyone. Now they end after about a minute (measured: 62 s).
+3. **An error alert could show what a customer had typed.** Medusa's database errors carry the values being saved, and the alert sent their first 300 characters. Alerts now name only the action, the table and the reason.
+
+After a cut or a restart, an alert may say that a server's `vote` does not answer, and FIXED within half a minute. It rejoins the vote then; nothing is wrong.
+
 ## Volumes
 
 None now: each server keeps its own full copy on its own 50 GB disk, and the copies are the protection. Add one block storage volume **per server** (never one shared) when:
@@ -126,6 +163,39 @@ When a server or its disk is gone for good (node3 in this example):
 2. In the `etcd` container of a healthy server: `etcdctl --endpoints=http://$NODE_IP:2379 member list`, then `member remove <node3's id>`, then `member add node3 --peer-urls=http://<node3's address>:2380`.
 3. Deploy node3 with `ETCD_STATE=existing`. The database and Redis copy themselves from the main ones. Wait for `streaming` in `patronictl list`.
 4. Remove `ETCD_STATE` again.
+
+It needs nothing from the lost disk. The replaced server's own dumps start again from now; the older ones are on the other two and off the servers.
+
+## Restore the database
+
+For data deleted or damaged by mistake, which every copy then has too. `ops/cluster/restore.sh` does it from a **server's** terminal, in `/etc/dokploy/compose/<service>/code`. It never writes into the database in use. **`swap` needs the owner's word,** because everything saved after the dump disappears from the shop.
+
+1. Pause sales (R0 in the [rollback plan](GO-NO-GO-AND-ROLLBACK.md#rollback-plan)) and have the Bridge's connection stopped. Restart the `backup` container on the main database's server, which makes a dump of the damaged state too.
+2. `ops/cluster/restore.sh list` shows the server that holds the main database (Leader) and the dumps. Do the next steps there.
+3. `ops/cluster/restore.sh load <file>`: reads the file to the end, copies it into a new database and shows both side by side. The shop keeps running. A dump from the off-site bucket goes into the `backup` container's `/backups` first (`docker cp`).
+4. Compare. Is the thing that was lost there? Is the newest order the one you expect? If not, stop here: nothing has changed. To try another dump, `drop database cetech_medusa_restore` first.
+5. `ops/cluster/restore.sh stop` on **all three** servers, wait a minute, then `swap` on the main one, then `start` on all three. The shop is away for about half a minute plus your walking between terminals.
+6. Before opening sales, work through what the dump does not know: orders paid since (Paystack, ERPNext), refunds, cancelled orders, confirmed Mobile Money, revoked keys and staff accounts.
+
+**Going back** is `stop` on all three, `back`, `start`. Orders made in the restored database are then no longer in the shop, so decide before sales open. The database from before stays as `cetech_medusa_before` until the owner says it may go; a second restore is refused while it is there.
+
+If `load` fails, nothing is kept and the reason is in a file on that server. It can hold a customer's details: don't paste it anywhere.
+
+**Everything is lost:** set up three servers ([Set-up](#set-up), steps 1 to 7) with the same settings, then follow these steps with the newest off-site dump. The certificate is made again by itself once the name points to the new load balancer. Settings and keys are not in a dump; the owner keeps them.
+
+## Still to try on the real servers
+
+Each needs the owner's yes. All are safe only while no customer can buy, so before the opening. Start with a fresh dump that was read back, all three servers healthy, and the outside check running; do one at a time, and stop at the first surprise.
+
+| Test | How | Passed when |
+|---|---|---|
+| Private network cut, main database's server | In its terminal: `ops/cluster/cut-network.sh 120`. It mends itself after 120 seconds, also when the terminal closes (tried on the pretend servers) | Another server takes over in about 30 s, alerts for the loss and the return arrive on the phone, all baskets are kept |
+| Private network cut, all three | The same on each, within a few seconds | The shop is back by itself within a minute of the end |
+| Wiped disk | On a server with a copy: `docker compose down`, remove its `etcd`, `postgres`, `redis` and `sentinel` volumes (**never `backups`**), then [Replace a server](#replace-a-server) from step 2 | `streaming` again, baskets the same on all three |
+| Restore | The steps above with the newest dump, then going back at once | Counts equal; time from `stop` to selling again written down |
+| Traffic, reading only | When the first products are on sale: 10, 25, then 50 pretend people. Not in the minutes 25 to 60 of 00, 06, 12 and 18 h UTC | 95% of pages within 3 s and under 1% failures; stop at once if not |
+
+**Servers set up before 28 Dec 2026** need the first repair once, in each server's terminal, without a restart: `echo net.ipv4.ip_nonlocal_bind=1 > /etc/sysctl.d/91-cetech.conf && sysctl -p /etc/sysctl.d/91-cetech.conf`. The other two come with the next deploy, which makes each `postgres` container anew.
 
 ## Growing
 

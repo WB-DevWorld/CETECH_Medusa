@@ -1,6 +1,6 @@
 # Monitoring
 
-What watches production CETECH Medusa, and who is told. On the three production servers since 23 Dec: layers 1 and 4, and the cluster's own watcher in place of layer 2 (it does not check Paystack or products). Layer 3a waits for its settings. `ALERT_WEBHOOK_URL` is set there since 24 Dec, and a test alert sent from the first server reached the owner. Several layers, so that one failure cannot silence all of them.
+What watches production CETECH Medusa, and who is told. On the three production servers since 23 Dec: layers 1 and 4, and the cluster's own watcher in place of layer 2 (since 28 Dec it also checks that each Medusa can read the shop's data; it does not check Paystack or products). Layer 3a waits for its settings. `ALERT_WEBHOOK_URL` is set there since 24 Dec, and a test alert sent from the first server reached the owner. Several layers, so that one failure cannot silence all of them.
 
 | Layer | What | Where it runs | Sees |
 |---|---|---|---|
@@ -22,7 +22,9 @@ These run on the servers (`ops/cluster/watch.mjs`). The crash tests of 24 Dec ca
 | A server is missing, or did not rejoin | Repair it soon: a second loss is not covered in the same way |
 | The database copy falls behind, or stopped | Disk and private network of the copy |
 | No fresh dump, or none off-site | As `Database backup` below. The copy is not a backup |
-| Disk under 15% free, on **each** server | As `Disk space` below |
+| `node1 shop: does not answer` on **all three** | The shop can't read its database: nobody can buy. `patronictl list` (PRODUCTION-CLUSTER.md); if a server is named Leader and this lasts over 5 minutes, restart that server's `postgres` container |
+| `vote: does not answer`, after a server came back | Wait: FIXED follows within a minute |
+| Disk under 20% free, on **each** server | As `Disk space` below |
 
 The outside checks (3a, 3b) keep the same public address, so their settings do not change. They cannot see that one server is missing while the shop still answers, so the alerts above are needed too.
 
@@ -64,6 +66,43 @@ Until `PROD_MEDUSA_URL` is set, the workflow does nothing and stays green. Run i
 On **staging's** `medusa` service, Environment tab: `WATCH_PUBLIC_URL` = production's https address, `WATCH_PUBLISHABLE_KEY` = production's "Matlao API" key, `ALERT_WEBHOOK_URL` = the alert channel. Deploy. The monitor posts `monitor started: … and Production from outside`, which proves the alerts arrive.
 
 Limit: if both servers are lost together, only the GitHub check is left. An uptime service with the owner's phone number would close that; it needs an account.
+
+## The first week
+
+From the opening until seven days later. The aim is that a paid order never waits for somebody to notice it. Names of the people are in the owner's private notes, not here.
+
+**Before the opening** (each is a yes or a no):
+- A test alert from each of the three servers reached the phone **that week**, and one real loss did (the [tests on the real servers](PRODUCTION-CLUSTER.md#still-to-try-on-the-real-servers)). A phone's battery saver can hold alerts back: check with the screen off.
+- A second person gets the alerts too, for the hours the first one sleeps.
+- Staging's monitor checks production from outside with `WATCH_PUBLISHABLE_KEY` set, so it also sees "Paystack is gone" and "no products".
+- Somebody can say which commit is live and which was live before it.
+
+**Rhythm**
+
+| When | What | Who |
+|---|---|---|
+| First 2 hours | The alert channel open; `day-report.sh` with `HOURS=2` every 30 minutes; the first five orders followed from payment to ERPNext one by one | This team, with one person of the shop |
+| Day 1 and 2, 08:00, 13:00 and 18:00 Ghana time | `ops/cluster/day-report.sh` on each server, and Paystack's successful payments compared with it | This team |
+| Day 3 to 7, 08:00 and 18:00 | The same | This team |
+| Every working hour | Mobile Money payments to check, orders to pack | Shop staff |
+| Every evening | Three lines to the owner: orders and money, what went wrong, what changes tomorrow | This team |
+| Day 7 | One page: numbers of the week, every alert with its cause, what stays, what becomes weekly ([routine](../operations/OPERATIONS_GUIDE.md#routine)) | This team, the owner |
+
+**What the numbers mean**
+
+| Seen | Act |
+|---|---|
+| Any line under "Must be 0" is not 0 | The same hour. Money without an order: [staff guide, section 4](STAFF-GUIDE-ORDERS.md#4-paid-but-no-order) |
+| Payments started, none received for 2 hours in the daytime | Buy something yourself up to the payment page. Then Paystack's status page |
+| Baskets, but fewer than 1 in 50 becomes an order | Walk through the checkout on a phone |
+| Server errors above 0 and rising | Read that server's `medusa` log at the alert's time |
+| A service restarted, a dump older than 7 hours, disk above 70% | The same day |
+| Alerts that did not get through above 0 | At once: nobody would hear the next one. Look at the outside check |
+| Pages slow (outside speed test above 3 s) with more than about 50 people at once | Tell the owner; the product cache is the next step |
+
+**Changes that week:** only repairs, one at a time, through staging, never on a Friday afternoon or in the last hour before staff go home. When something is wrong with money, R0 first ([rollback plan](GO-NO-GO-AND-ROLLBACK.md#rollback-plan)).
+
+ERPNext, the Bridge, Matlao and the CETECH shop watch their own systems. One line a day between the teams says "well" or what is wrong.
 
 ## Not covered yet (RECOMMENDED next)
 

@@ -1,6 +1,6 @@
 # What the owner must decide or do for the launch
 
-For the opening on Monday 28 December 2026 (CM-041; first planned for the 26th). Rewritten 23 Dec; the list for 19 Dec is in the Git history. ⛔ means the shop cannot launch without it. The steps themselves are in [LAUNCH-26-DECEMBER.md](LAUNCH-26-DECEMBER.md).
+For the opening. **No day is set:** Matlao opens as soon as it is ready, and CETECH's own new shop in January 2028 (both as their teams report it; before that it was Monday 28 December 2026, CM-041). Rewritten 23 Dec; the list for 19 Dec is in the Git history. ⛔ means the shop cannot launch without it. The steps themselves are in [LAUNCH-26-DECEMBER.md](LAUNCH-26-DECEMBER.md).
 
 ## Settled
 

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 28 Dec 2026, 14:42 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 14:42.
+**Last updated: 28 Dec 2026, 14:57 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 14:42.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 14:57 | Matlao builds on the shared staging server since 14:53, then come Tool Tracker and Medusa. Pull request 105 is ready. Staging answers on `80c54d5`. |
 | 28 Dec, 14:42 | All teams read; nothing new is asked of Medusa. AccessLobby's install on the shared staging server is still running, then Matlao, Tool Tracker and Medusa. Pull request 105 is ready. Staging answers on `80c54d5`. |
 | 28 Dec, 14:27 | On the shared staging server AccessLobby's small install runs until about 14:45; then Matlao, Tool Tracker and Medusa. Pull request 105 is ready. Staging and production unchanged on `80c54d5`; staging answers. |
 | 28 Dec, 14:12 | All teams read. The CETECH shop's team writes that its date stays January 2028 (the owner's answer to them, 13:50); Matlao stays January 2027. On the shared staging server DonLoft is done, AccessLobby installs until about 14:25, then Matlao, Tool Tracker and Medusa. Pull request 105 is ready. The CETECH shop's team walks its staging shop within an hour of our release there. |

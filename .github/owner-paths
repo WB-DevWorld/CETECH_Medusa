@@ -11,6 +11,7 @@ src/lib/basket-stock
 src/lib/channel-guard
 src/lib/order-rule
 src/lib/sold-as
+src/lib/sold-where
 src/lib/company-tax
 src/lib/delivery-area
 src/lib/ghana-tax

@@ -7,6 +7,7 @@ import type { BasketLine } from "../lib/basket-stock"
 import { refuseMoreThanStock } from "../lib/basket-stock-check"
 import { refuseOutsideChannel } from "../lib/channel-guard-check"
 import { refuseWrongAmount } from "../lib/order-rule-check"
+import { refuseWrongCountry } from "../lib/sold-where-check"
 import { DOLLARS_OUTSIDE_GHANA, dollarsInGhana } from "../lib/delivery-address"
 import { lineSellers } from "../lib/cart-sellers"
 import { outsideAreaMessage } from "../lib/delivery-area"
@@ -222,13 +223,14 @@ export async function stillSold(req: MedusaRequest, _res: MedusaResponse, next: 
     const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
     const { data: [collection] } = await query.graph({
       entity: "payment_collection",
-      fields: ["id", "cart.completed_at", "cart.sales_channel_id", "cart.items.variant_id", "cart.items.quantity"],
+      fields: ["id", "cart.completed_at", "cart.sales_channel_id", "cart.shipping_address.country_code", "cart.items.variant_id", "cart.items.quantity"],
       filters: { id: req.params.id },
     })
-    const cart = (collection as { cart?: { completed_at?: unknown; sales_channel_id?: string | null; items?: BasketLine[] } | null } | undefined)?.cart
+    const cart = (collection as { cart?: { completed_at?: unknown; sales_channel_id?: string | null; shipping_address?: { country_code?: string | null } | null; items?: BasketLine[] } | null } | undefined)?.cart
     if (cart && !cart.completed_at) {
       const lines = cart.items ?? []
       await refuseOutsideChannel(req.scope, cart.sales_channel_id, lines.map((l) => l.variant_id), { gone: true })
+      await refuseWrongCountry(req.scope, cart.shipping_address?.country_code, lines.map((l) => l.variant_id))
       await refuseWrongAmount(req.scope, lines)
       await refuseMoreThanStock(req.scope, cart.sales_channel_id, lines)
     }

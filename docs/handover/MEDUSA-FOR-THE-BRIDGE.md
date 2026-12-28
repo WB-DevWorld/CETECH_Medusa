@@ -150,6 +150,10 @@ Notes: the Bridge can also mark a fulfilment shipped, with its tracking number, 
 
 **What the buyer was promised.** Medusa copies six details from `cetech_specifications` to `metadata.cetech_sold_as` of the order line when an order is made: `condition`, `condition_grade`, `known_faults`, `warranty`, `warranty_by`, `warranty_covers`. The version's detail wins over the product's, and `value: null` on the version leaves it out. Later changes to the product don't reach the order.
 
+**Where goods may be sold (proposed name).** `metadata.cetech_countries` on the product, or on the version, whose rule replaces the product's: `{"only": ["gh"]}` or `{"not": ["us"]}`, with two-letter country codes. Missing means everywhere. When a payment starts, Medusa compares it with the country of the delivery address, also for goods that are collected, and refuses with `not_sold_to_country`, or `country_needed` without an address. A rule it can't read refuses the sale. Address changes after the payment has started are not looked at.
+
+**Can it be returned (proposed name).** `metadata.cetech_returns` on the product or the version: `yes`, `no` or `only_unopened`; missing means nobody looked. Medusa adds it to `cetech_sold_as` as `{"code": "returns", "value": "no"}`. It is about goods with nothing wrong: `no` never removes help with faulty or wrong goods.
+
 **Owner of each line (CM-025).** Products carry `metadata.company` (the seller, `cb`) plus `metadata.owner` and `metadata.owner_name`, which the Bridge sets. Order line items carry `metadata.owner`, `owner_name` and `matlao_source` as Matlao sent them on the cart (`*items` in the order read includes them). Use the line's `owner` for the weekly settlement; the order is still one draft Sales Order for the shop.
 
 Unchanged; see `MULTI-COMPANY-AND-SALES-CHANNELS.md` and `ERPNEXT-PIM-COMMERCE-BRIDGE-INTEGRATION.md`: location metadata (`company`, `erpnext_company`, `erpnext_warehouse`, `erpnext_cost_center`, optional `erpnext_tax_account`, `erpnext_delivery_account`), product `metadata.company`/`company_name`, `external_id` = PIM code, variant SKU = ERPNext Item code, `store.metadata.channel_companies`.

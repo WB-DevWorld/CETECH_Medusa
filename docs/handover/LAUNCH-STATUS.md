@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 28 Dec 2026, 13:11 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 13:11.
+**Last updated: 28 Dec 2026, 13:20 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 13:11.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -104,7 +104,7 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 1. ~~cetechbpa.com must allow its pictures on matlao.com~~ **Done**: all 39 launch pictures opened there on 24 Dec, 16:09.
 2. A yes to mark the plan company's names as confirmed on production (asked 24 Dec, 11:14; needed before plans are sold).
 3. The plan secret on staging, and a sign-in to staging's admin.
-4. A yes to pull request 96 (asked 26 Dec; merged only after ERPNext writes "free" on issue 367, Monday 28 December, 16:00 UTC at the earliest).
+4. A yes to the one January release (asked 28 Dec, 11:28), which holds pull request 96 and all other finished work. It is merged only after "free" stands on AccessLobby issue 367.
 5. One practice payment on staging by a person: Paystack's declined test card first, then the good one (issue 98).
 
 [LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md) is the full list.
@@ -185,6 +185,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 13:20 | The owner has moved the opening of the two WooCommerce shops to Thursday 31 December, 15:00; Medusa has no part in it. ERPNext and the Delivery Engine are away until Wednesday evening. ERPNext's new version was not installed on production today, so our look at production Medusa waits. AccessLobby is to say "free" for the shared staging server meanwhile. The January release waits for that word and for the owner's answer. |
 | 28 Dec, 13:11 | All teams read, nothing new is asked of Medusa. ERPNext and the Delivery Engine have written nothing on GitHub since about 11:10, so we don't know whether ERPNext's production update ran; our look at production Medusa waits for its word. The January release waits for the owner's answer. |
 | 28 Dec, 12:56 | Medusa is unchanged on staging and production; staging answers. The January release waits for the owner's answer. |
 | 28 Dec, 12:41 | All teams read, nothing new is asked of Medusa. ERPNext has not yet written that its production update has started or finished, so our look at production Medusa waits for that. The January release waits for the owner's answer. |

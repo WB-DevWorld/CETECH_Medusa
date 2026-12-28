@@ -1,4 +1,6 @@
-# Production update and launch, 26 December 2026
+# Production update and launch, Monday 28 December 2026
+
+**The opening moved from 26 to 28 December** (the owner, 24 Dec, 17:21). The file keeps its old name because other teams link to it. ERPNext makes its last production update just before the opening, and before our practice order.
 
 > **Opening day: not set.** It was Saturday 26 December, then Monday 28 December (CM-041), and this page still uses both in places. Matlao's new date is open; CETECH's own new shop opens in January 2028, as its team reported ([issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95), 27 Dec). The order of the steps stays.
 
@@ -145,6 +147,8 @@ Not covered: automatic takeover, real servers, production's real data, Dokploy, 
 | Backups | A second database is not a backup: a mistake is copied to it at once. The dumps, the off-site copy and a proven restore stay, set up again on the new servers. Today's backups are kept |
 
 ## Part 4. Practice order (test money)
+
+**First, all of these are on production** (24 Dec, 04:18), so that the order proves what customers will use: Medusa `ca288fa` or newer, ERPNext's update (PIM 0.30.0, Bridge 0.23.0), and a Matlao release with its PR 281 (`27e41a1` or newer; `fdbbec5` doesn't have it).
 
 Place, pay with a Paystack test card, check, then cancel (PRODUCTION-LAUNCH-RUNBOOK.md step 8). Keep the Bridge's hourly order reading **off** until this order is cancelled. The ERPNext team then sets "Only Orders Placed From" to the launch day, so practice orders never reach the books.
 

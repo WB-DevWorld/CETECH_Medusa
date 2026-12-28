@@ -14,6 +14,13 @@ test("webhooks are off unless an https address and a long secret are set", () =>
   assert.ok(webhookConfig({ BRIDGE_WEBHOOK_URL: "http://localhost:9911/hook", BRIDGE_WEBHOOK_SECRET: SECRET }))
 })
 
+test("the CETECH shop's address has its own settings and never stands in for the Bridge's", () => {
+  const env = { CETECH_ORDER_WEBHOOK_URL: "https://shop.test/intl/order-placed", CETECH_ORDER_WEBHOOK_SECRET: SECRET }
+  assert.deepEqual(webhookConfig(env, "CETECH_ORDER"), { url: "https://shop.test/intl/order-placed", secret: SECRET })
+  assert.equal(webhookConfig(env), null)
+  assert.equal(webhookConfig({ BRIDGE_WEBHOOK_URL: "https://b.test/h", BRIDGE_WEBHOOK_SECRET: SECRET }, "CETECH_ORDER"), null)
+})
+
 test("the signature is base64 HMAC-SHA256 of timestamp.body, and it checks", () => {
   const body = '{"a":1}'
   // A fixed vector, so the Bridge team can test their side against it.

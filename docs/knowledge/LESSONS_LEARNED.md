@@ -87,7 +87,7 @@ Our own Confirm button was right. Staff could also press Medusa's Capture, and o
 **A second storefront is not free here.** *Storefront.* Conclusion from the code, 23 Dec.
 The Paystack module has one return address and one source label ([service.ts](../../src/modules/matlao-paystack/service.ts)), and the paid-without-order check knows only Matlao's labels ([paystack-reconcile.ts](../../src/lib/paystack-reconcile.ts)). There is one region, Ghana in cedis.
 **Do:** before another shop takes a payment, give each channel its own return address and label, and add the label to the check. Without that its payments return to the wrong shop and are not watched.
-**24 Dec 2026:** done here ([PR 49](https://github.com/WB-DevWorld/CETECH_Medusa/pull/49), CM-035). A shop without its own address is now refused, not sent to Matlao. One region is still true.
+**24 Dec 2026:** done here ([PR 49](https://github.com/WB-DevWorld/CETECH_Medusa/pull/49), CM-035). A shop without its own address is now refused, not sent to Matlao. One region is still true. A further shop needs only a setting (CM-051).
 
 ### LL-067
 **Before payment starts, check again everything that can change after the basket was priced.** *Anyone who takes money.* Found 24 Dec, tests before the opening.
@@ -417,3 +417,27 @@ All of the author's tests passed for LL-068 and LL-069. A second thread, given t
 - **What happened:** the first product for a planned walk through an order reached staging as a draft, as designed. Then nobody was there to publish it: the team that sends products never changes the status afterwards, and neither shop's team knew of a person of theirs with a sign-in to Medusa Admin. The sending team noticed it less than five hours before the walk, and saw that the same question was open for production.
 - **Outcome:** published within half an hour of the question. Four teams then agreed on two stages: the first products arrive as drafts, are checked, and are published together on the owner's word; later ones are published at once, because a person has already approved them. The owner's yes was still open on 27 Dec.
 **Do:** for each state in which something waits (draft, paid, packed), write down who ends it and where that person sees it. Ask it when the connection is designed, not when the first item gets stuck.
+
+### LL-086
+**A guide that stands at the bottom of the page guides nobody. Look at the rendered page.** *Anyone who adds to Medusa Admin.* Staff steps, 26 Dec.
+- **What happened:** three new boxes were put in zones called `.before`. Types, tests and the build passed, and each box showed at the very end of its page. Since Medusa 2.17.2 those endings no longer place anything: every box goes last. The first repair did nothing either, without a word, because the saved layout names a box as `widget:<id>` and not `<id>`.
+- **Outcome:** [guidance-first.ts](../../src/migration-scripts/guidance-first.ts) saves the shared layout once, and a test keeps its names equal to the boxes'.
+**Do:** walk through the page in a browser at each change, at a desktop's and a phone's width, before you call it built.
+
+### LL-087
+**Cut everything at once, and ask the shop, not the server, whether it is back.** *Anyone with servers that take over from each other.* Rehearsal of 28 Dec on pretend servers.
+- **What happened:** every loss of one server had passed since 23 Dec. The first cut between all three at once left the shop down for good, while the cluster called itself healthy and the alert said FIXED. The database had started without its network address and listened only to itself.
+- **Outcome:** one setting on each server, and a watcher that asks for real shop data instead of a health page.
+**Do:** in a drill, also lose what all servers share. Let the test, and the alarm, end only when a customer could buy again.
+
+### LL-088
+**A server that loses its power does not hang up.** *Anyone with a database behind other servers.* The same rehearsal.
+- **What happened:** a restore was refused because four connections were still open, from a server that had been "dead" for minutes. PostgreSQL keeps such a connection, and any row it had locked, for about 2 hours by default.
+- **Outcome:** `tcp_keepalives_*` and `tcp_user_timeout` drop it after about a minute (measured before: still held after 154 s; after: gone in 62 s).
+**Do:** set them on every database that is reached over a network. Test it with a half-finished save, not an idle connection.
+
+### LL-089
+**An error message is customer data.** *Anyone who sends errors to a phone or a chat.* The same rehearsal; see also what the error file of a restore can show.
+- **What happened:** our alerts promised "no customer details". The text of a database error holds the whole statement with its values, and the alert sent its beginning to an outside service. Seen with a shop key; no customer had bought yet.
+- **Outcome:** alerts name the action, the table and the reason only, with a test that types a name, an email and a phone.
+**Do:** build an alert from parts you chose. Never pass on a text that another program wrote.

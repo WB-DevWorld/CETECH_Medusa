@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { clickOf, goodsMinor, sendReport, trackingConfig } from "../src/lib/matlao-tracking.ts"
+import { clickOf, goodsMinor, mayImprove, sendReport, trackingConfig } from "../src/lib/matlao-tracking.ts"
 
 const CLICK = "398a49ab-f0aa-497c-80b8-c77ff0efbba6"
 const config = { url: "https://matlao.example.test", storeKey: "cetech", token: "mts_abc" }
@@ -38,4 +38,9 @@ test("a report is sent with the token; 5xx is tried again, 4xx is not", async ()
   let n = 0
   const refused = await sendReport(config, report, async () => { n++; return { status: 404, text: async () => "no click" } }, async () => {})
   assert.deepEqual([refused.ok, refused.status, n], [false, 404, 1])
+})
+
+test("only a report that Matlao may still take goes back to the event bus", () => {
+  assert.deepEqual([0, 429, 500, 503].map(mayImprove), [true, true, true, true])
+  assert.deepEqual([200, 400, 401, 404, 422].map(mayImprove), [false, false, false, false, false])
 })

@@ -74,6 +74,9 @@ Make each secret with `openssl rand -hex 32` (a new value for each; never stagin
 | `ALERT_WEBHOOK_URL` | the alert channel's webhook (MONITORING.md) |
 | `MONITOR_PUBLISHABLE_KEY` | empty now; the "Matlao API" key after step 5 |
 | `BRIDGE_WEBHOOK_URL`, `BRIDGE_WEBHOOK_SECRET` | empty until the Bridge has a production receiver (MEDUSA-FOR-THE-BRIDGE.md section 2) |
+| `CETECH_ORDER_WEBHOOK_URL`, `CETECH_ORDER_WEBHOOK_SECRET` | empty until the CETECH shop's team asks for it: the shop's public address plus `/order-placed`, https, and a secret typed on both sides |
+| `CETECH_ORDER_WEBHOOK_TOPICS` | empty until the shop's team says that its address takes more than `order.placed` (CM-053) |
+| `SHOP_TOTALS_SECRETS` | empty until a shop's team asks for its totals of a day (CM-054); then a secret of its own for each shop, typed on both sides |
 | `MATLAO_TRACKING_URL`, `MATLAO_TRACKING_STORE_KEY`, `MATLAO_TRACKING_TOKEN` | the Matlao production values if the Matlao team gives them; else empty |
 
 Leave out `MEDUSA_ALLOW_MANUAL_PAYMENT` and `MEDUSA_ALLOW_SAMPLES` entirely.
@@ -103,7 +106,7 @@ Admin user (the owner, with their own password typed in the terminal, or an invi
 /srv/node_modules/.bin/medusa user -e <owner's email> --invite
 ```
 
-Keep admin users few: every admin user can do everything (no roles in Medusa open source). No throwaway or test users on production.
+Keep admin users few: every admin user can do everything (no roles in Medusa open source). No throwaway or test users on production. Each switches on the second sign-in step (STAFF-SECOND-STEP.md).
 
 Then set `MONITOR_PUBLISHABLE_KEY` to the "Matlao API" key in the Environment tab (it lets the monitor check the Store API and Paystack). It takes effect at the next deploy.
 

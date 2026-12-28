@@ -59,6 +59,7 @@ Backups and monitoring
 
 People
 - [ ] ⛔ Admin users on production: the owner and only the people the owner named; no test users.
+- [ ] ⚠ Every admin user has the second sign-in step, and `STAFF_SECOND_STEP=required` is set (STAFF-SECOND-STEP.md).
 - [ ] ⛔ The Matlao team has the production URL and "Matlao API" key (handed privately) and is ready to switch `MATLAO_SHOP_STORES` on Matlao production.
 - [ ] ⛔ Someone from each team is reachable for the next two hours: the owner, the Matlao team, the Bridge team, and the agent.
 - [ ] ⛔ The owner types **GO** in the project thread.

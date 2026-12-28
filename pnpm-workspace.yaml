@@ -6,3 +6,6 @@ onlyBuiltDependencies:
   - esbuild
   - msgpackr-extract
   - protobufjs
+# Until Medusa 2.25.4 or newer: the limit on lists in an address that this release brought.
+patchedDependencies:
+  "@medusajs/medusa@2.24.3": patches/@medusajs__medusa@2.24.3.patch

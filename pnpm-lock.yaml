@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@medusajs/medusa@2.24.3':
+    hash: cbe6070b530b26c8552bcdc2cf70285eb63793678b105f325742bcbab9a72111
+    path: patches/@medusajs__medusa@2.24.3.patch
+
 importers:
 
   .:
@@ -19,7 +24,13 @@ importers:
         version: 2.24.3(@medusajs/cli@2.24.3(@types/node@22.20.8))(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
       '@medusajs/medusa':
         specifier: 2.24.3
-        version: 2.24.3(@medusajs/admin-sdk@2.24.3)(@medusajs/cli@2.24.3(@types/node@22.20.8))(@medusajs/dashboard@2.24.3(@types/react@19.3.4)(ajv@8.13.0)(typescript@5.9.3))(@medusajs/framework@2.24.3(@medusajs/cli@2.24.3(@types/node@22.20.8))(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7))(@medusajs/icons@2.24.3(react@19.3.1))(@medusajs/test-utils@2.24.3)(@medusajs/ui@4.3.6(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(@types/node@22.20.8)(@types/react@19.3.4)(ajv@8.13.0)(awilix@14.0.2)(esbuild@0.28.2)(jiti@2.7.0)(pg@8.23.1)(picomatch@4.0.7)(posthog-node@5.74.0(@opentelemetry/api@1.10.0))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(redis@6.4.0(@opentelemetry/api@1.10.0))(rollup@4.71.0)(typescript@5.9.3)(yaml@2.9.1)
+        version: 2.24.3(patch_hash=cbe6070b530b26c8552bcdc2cf70285eb63793678b105f325742bcbab9a72111)(@medusajs/admin-sdk@2.24.3)(@medusajs/cli@2.24.3(@types/node@22.20.8))(@medusajs/dashboard@2.24.3(@types/react@19.3.4)(ajv@8.13.0)(typescript@5.9.3))(@medusajs/framework@2.24.3(@medusajs/cli@2.24.3(@types/node@22.20.8))(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7))(@medusajs/icons@2.24.3(react@19.3.1))(@medusajs/test-utils@2.24.3)(@medusajs/ui@4.3.6(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(@types/node@22.20.8)(@types/react@19.3.4)(ajv@8.13.0)(awilix@14.0.2)(esbuild@0.28.2)(jiti@2.7.0)(pg@8.23.1)(picomatch@4.0.7)(posthog-node@5.74.0(@opentelemetry/api@1.10.0))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(redis@6.4.0(@opentelemetry/api@1.10.0))(rollup@4.71.0)(typescript@5.9.3)(yaml@2.9.1)
+      bullmq:
+        specifier: 6.7.6
+        version: 6.7.6(ioredis@6.2.0)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.10.0))
+      ioredis:
+        specifier: 6.2.0
+        version: 6.2.0
       medusa-payment-paystack:
         specifier: 2.1.1
         version: 2.1.1(@medusajs/framework@2.24.3(@medusajs/cli@2.24.3(@types/node@22.20.8))(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7))
@@ -6970,8 +6981,8 @@ snapshots:
     dependencies:
       '@medusajs/framework': 2.24.3(@medusajs/cli@2.24.3(@types/node@22.20.8))(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
 
-  '@medusajs/medusa@2.24.3(@medusajs/admin-sdk@2.24.3)(@medusajs/cli@2.24.3(@types/node@22.20.8))(@medusajs/dashboard@2.24.3(@types/react@19.3.4)(ajv@8.13.0)(typescript@5.9.3))(@medusajs/framework@2.24.3(@medusajs/cli@2.24.3(@types/node@22.20.8))(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7))(@medusajs/icons@2.24.3(react@19.3.1))(@medusajs/test-utils@2.24.3)(@medusajs/ui@4.3.6(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(@types/node@22.20.8)(@types/react@19.3.4)(ajv@8.13.0)(awilix@14.0.2)(esbuild@0.28.2)(jiti@2.7.0)(pg@8.23.1)(picomatch@4.0.7)(posthog-node@5.74.0(@opentelemetry/api@1.10.0))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(redis@6.4.0(@opentelemetry/api@1.10.0))(rollup@4.71.0)(typescript@5.9.3)(yaml@2.9.1)':
-    dependencies:
+  ? '@medusajs/medusa@2.24.3(patch_hash=cbe6070b530b26c8552bcdc2cf70285eb63793678b105f325742bcbab9a72111)(@medusajs/admin-sdk@2.24.3)(@medusajs/cli@2.24.3(@types/node@22.20.8))(@medusajs/dashboard@2.24.3(@types/react@19.3.4)(ajv@8.13.0)(typescript@5.9.3))(@medusajs/framework@2.24.3(@medusajs/cli@2.24.3(@types/node@22.20.8))(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7))(@medusajs/icons@2.24.3(react@19.3.1))(@medusajs/test-utils@2.24.3)(@medusajs/ui@4.3.6(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(@types/node@22.20.8)(@types/react@19.3.4)(ajv@8.13.0)(awilix@14.0.2)(esbuild@0.28.2)(jiti@2.7.0)(pg@8.23.1)(picomatch@4.0.7)(posthog-node@5.74.0(@opentelemetry/api@1.10.0))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(redis@6.4.0(@opentelemetry/api@1.10.0))(rollup@4.71.0)(typescript@5.9.3)(yaml@2.9.1)'
+  : dependencies:
       '@inquirer/checkbox': 5.3.2(@types/node@22.20.8)
       '@inquirer/confirm': 6.4.2(@types/node@22.20.8)
       '@inquirer/input': 5.2.2(@types/node@22.20.8)
@@ -7284,7 +7295,7 @@ snapshots:
       ulid: 3.0.2
     optionalDependencies:
       '@medusajs/core-flows': 2.24.3(@medusajs/framework@2.24.3(@medusajs/cli@2.24.3(@types/node@22.20.8))(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7))
-      '@medusajs/medusa': 2.24.3(@medusajs/admin-sdk@2.24.3)(@medusajs/cli@2.24.3(@types/node@22.20.8))(@medusajs/dashboard@2.24.3(@types/react@19.3.4)(ajv@8.13.0)(typescript@5.9.3))(@medusajs/framework@2.24.3(@medusajs/cli@2.24.3(@types/node@22.20.8))(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7))(@medusajs/icons@2.24.3(react@19.3.1))(@medusajs/test-utils@2.24.3)(@medusajs/ui@4.3.6(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(@types/node@22.20.8)(@types/react@19.3.4)(ajv@8.13.0)(awilix@14.0.2)(esbuild@0.28.2)(jiti@2.7.0)(pg@8.23.1)(picomatch@4.0.7)(posthog-node@5.74.0(@opentelemetry/api@1.10.0))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(redis@6.4.0(@opentelemetry/api@1.10.0))(rollup@4.71.0)(typescript@5.9.3)(yaml@2.9.1)
+      '@medusajs/medusa': 2.24.3(patch_hash=cbe6070b530b26c8552bcdc2cf70285eb63793678b105f325742bcbab9a72111)(@medusajs/admin-sdk@2.24.3)(@medusajs/cli@2.24.3(@types/node@22.20.8))(@medusajs/dashboard@2.24.3(@types/react@19.3.4)(ajv@8.13.0)(typescript@5.9.3))(@medusajs/framework@2.24.3(@medusajs/cli@2.24.3(@types/node@22.20.8))(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7))(@medusajs/icons@2.24.3(react@19.3.1))(@medusajs/test-utils@2.24.3)(@medusajs/ui@4.3.6(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(@types/node@22.20.8)(@types/react@19.3.4)(ajv@8.13.0)(awilix@14.0.2)(esbuild@0.28.2)(jiti@2.7.0)(pg@8.23.1)(picomatch@4.0.7)(posthog-node@5.74.0(@opentelemetry/api@1.10.0))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(redis@6.4.0(@opentelemetry/api@1.10.0))(rollup@4.71.0)(typescript@5.9.3)(yaml@2.9.1)
     transitivePeerDependencies:
       - debug
       - supports-color

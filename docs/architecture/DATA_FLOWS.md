@@ -46,6 +46,8 @@ sequenceDiagram
 
 **When it fails:** a payment without an order after 20 minutes is found by `paystack-reconcile` (every 15 minutes, last 48 hours) and alerted. It never makes an order or a refund by itself; a person decides ([staff guide](../handover/STAFF-GUIDE-ORDERS.md)).
 
+Medusa writes an order in steps, and a kill between two of them leaves a piece of it. `lone-orders` finds those within about 20 minutes and alerts ([staff guide](../handover/STAFF-GUIDE-ORDERS.md#5-an-order-that-was-cut-short)). A normal stop waits for them (CM-055).
+
 ## 3. Paying by manual Mobile Money
 
 The order exists **before** the money (CM-033). `authorized` means waiting; only `captured` means paid.
@@ -89,6 +91,8 @@ The names on the Sales Order come from the stock location's metadata ([DATABASE_
 ## 5. Tax
 
 ERPNext is the only source. The Bridge sets each company's lines with `POST /admin/bridge/tax-lines`. Prices already include tax, so the lines explain the price and never change it. Each tax is rounded once for each order, and net is the total less the taxes ([GHANA-TAX.md](../handover/GHANA-TAX.md)).
+
+Delivery days and hours go the same way, with `POST /admin/bridge/delivery-settings` (CM-064). They change the choices shown and the day promised, never whether somebody can buy.
 
 ## 6. A customer signs in to our own shop
 

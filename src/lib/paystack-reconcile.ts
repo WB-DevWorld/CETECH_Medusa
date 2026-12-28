@@ -6,25 +6,18 @@
 // runs it every 15 minutes; `medusa exec ./src/scripts/paystack-reconcile.ts` runs it once.
 // Pure parts only here (no Medusa imports), so the tests run them directly.
 
-/**
- * The shops that take Paystack payments, by sales channel (CM-035). `source` is the label each
- * payment carries at Paystack. The provider and the check below read this one list, so a shop
- * whose payments can start is always a shop whose paid-without-order payments are reported.
- * A new shop is a line here, its return address in medusa-config.ts, and a test.
- */
-export const PAYSTACK_SHOPS = [
-  { source: "matlao-shop", channel: "Matlao shop", name: "Matlao shop" },
-  { source: "cetech-shop", channel: "CETECH Next.js shop", name: "CETECH shop" },
-] as const
-export type ShopSource = (typeof PAYSTACK_SHOPS)[number]["source"]
+import type { PaystackShop } from "./launch-checks"
 
 /**
- * The shop a sales channel is, or null when it takes no Paystack payments. The store's default
- * channel is Matlao's (seed.ts), so Matlao keeps working if its channel is ever renamed.
+ * The label of the shop a sales channel is, or null when it takes no Paystack payments. `shops` is
+ * paystackShops() (./launch-checks.ts). A channel listed by id (CM-051) comes first, so renaming it in
+ * Admin changes nothing. The store's default channel is Matlao's (seed.ts), so Matlao keeps working
+ * if its channel is ever renamed.
  */
-export function shopOfChannel(channel: { id: string; name: string } | null | undefined, defaultChannelId?: string | null): ShopSource | null {
+export function shopOfChannel(channel: { id: string; name: string } | null | undefined, defaultChannelId: string | null | undefined, shops: readonly PaystackShop[]): string | null {
   if (!channel) return null
-  return PAYSTACK_SHOPS.find((s) => s.channel === channel.name)?.source ?? (channel.id === defaultChannelId ? "matlao-shop" : null)
+  const shop = shops.find((s) => s.channelId === channel.id) ?? shops.find((s) => s.channel === channel.name)
+  return shop?.source ?? (channel.id === defaultChannelId ? "matlao-shop" : null)
 }
 
 /** A transaction as Paystack's GET /transaction lists it (only the fields used). */
@@ -50,32 +43,32 @@ export type Gap = {
   cartId?: string | null
   refused?: string | null
   /** What was paid for: a shop's basket, or a Matlao plan (CM-032). */
-  source?: PaymentSource | null
+  source?: string | null
+  /** That shop's name, for staff. */
+  shop?: string | null
 }
 
-export type PaymentSource = ShopSource | "matlao-plan"
-const SOURCES: readonly string[] = [...PAYSTACK_SHOPS.map((s) => s.source), "matlao-plan"]
+const PLAN = "matlao-plan"
 
 /** What a transaction started by this Medusa pays for (initiatePayment sets the source), or null for any other. */
-export function sourceOf(tx: PaystackTx): PaymentSource | null {
+export function sourceOf(tx: PaystackTx, shops: readonly PaystackShop[]): string | null {
   let meta = tx.metadata
   if (typeof meta === "string") {
     try { meta = JSON.parse(meta) } catch { return null }
   }
   const source = meta && typeof meta === "object" ? (meta as { source?: unknown }).source : null
-  return typeof source === "string" && SOURCES.includes(source) ? (source as PaymentSource) : null
+  return typeof source === "string" && (source === PLAN || shops.some((s) => s.source === source)) ? source : null
 }
-
-export const isOurs = (tx: PaystackTx): boolean => sourceOf(tx) !== null
 
 /**
  * The successful transactions of ours, paid more than `graceMs` ago, that have no order.
  * The grace leaves time for the shopper to come back from Paystack and complete the cart.
  */
-export function findGaps(txs: PaystackTx[], byRef: Map<string, SessionFacts>, now: number, graceMs: number): Gap[] {
+export function findGaps(txs: PaystackTx[], byRef: Map<string, SessionFacts>, now: number, graceMs: number, shops: readonly PaystackShop[]): Gap[] {
   const gaps: Gap[] = []
   for (const tx of txs) {
-    if (tx.status !== "success" || !isOurs(tx) || typeof tx.reference !== "string") continue
+    const source = sourceOf(tx, shops)
+    if (tx.status !== "success" || !source || typeof tx.reference !== "string") continue
     const paidAt = String(tx.paid_at ?? tx.created_at ?? "")
     const paidMs = Date.parse(paidAt)
     if (!Number.isFinite(paidMs) || now - paidMs < graceMs) continue
@@ -89,7 +82,8 @@ export function findGaps(txs: PaystackTx[], byRef: Map<string, SessionFacts>, no
       kind: facts ? "no-order" : "no-session",
       cartId: facts?.cart_id ?? null,
       refused: facts?.refused ?? null,
-      source: sourceOf(tx),
+      source,
+      shop: source === PLAN ? "Matlao plan" : shops.find((s) => s.source === source)?.name,
     })
   }
   return gaps
@@ -103,8 +97,7 @@ export function describeGap(g: Gap): string {
     : g.refused
       ? `Medusa refused the charge: ${g.refused}`
       : `the cart ${g.cartId ?? "(unknown)"} was not completed`
-  const of = g.source === "matlao-plan" ? "Matlao plan" : PAYSTACK_SHOPS.find((s) => s.source === g.source)?.name
-  return `${g.reference}${of ? ` (${of})` : ""}: ${money} paid ${g.paidAt}, no order; ${why}`
+  return `${g.reference}${g.shop ? ` (${g.shop})` : ""}: ${money} paid ${g.paidAt}, no order; ${why}`
 }
 
 export type GapState = { open: Map<string, { since: number; lastSent: number }> }

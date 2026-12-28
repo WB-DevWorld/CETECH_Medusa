@@ -1,7 +1,8 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { CHANNELS } from "../src/scripts/ghana.ts"
-import { PAYSTACK_SHOPS, decideAlerts, describeGap, factsByRef, findGaps, isOurs, listSuccessful, shopOfChannel, sourceOf, type GapState, type PaystackTx } from "../src/lib/paystack-reconcile.ts"
+import { BUILT_IN_SHOPS as SHOPS, paystackShops } from "../src/lib/launch-checks.ts"
+import { decideAlerts, describeGap, factsByRef, findGaps, listSuccessful, shopOfChannel, sourceOf, type GapState, type PaystackTx } from "../src/lib/paystack-reconcile.ts"
 
 const NOW = Date.parse("2026-12-21T12:00:00Z")
 const GRACE = 20 * 60_000
@@ -9,11 +10,11 @@ const ours = JSON.stringify({ session_id: "payses_1", source: "matlao-shop" })
 const tx = (reference: string, paid_at: string, extra: Partial<PaystackTx> = {}): PaystackTx => ({ reference, status: "success", amount: 21500, currency: "GHS", paid_at, metadata: ours, ...extra })
 
 test("only transactions this Medusa started count", () => {
-  assert.equal(isOurs({ metadata: ours }), true)
-  assert.equal(isOurs({ metadata: { source: "matlao-shop" } }), true)
-  assert.equal(isOurs({ metadata: { source: "woocommerce" } }), false)
-  assert.equal(isOurs({ metadata: "not json" }), false)
-  assert.equal(isOurs({}), false)
+  assert.equal(sourceOf({ metadata: ours }, SHOPS), "matlao-shop")
+  assert.equal(sourceOf({ metadata: { source: "matlao-shop" } }, SHOPS), "matlao-shop")
+  assert.equal(sourceOf({ metadata: { source: "woocommerce" } }, SHOPS), null)
+  assert.equal(sourceOf({ metadata: "not json" }, SHOPS), null)
+  assert.equal(sourceOf({}, SHOPS), null)
 })
 
 test("a paid transaction without an order is a gap; with an order, inside the grace, or not ours, it is not", () => {
@@ -29,7 +30,7 @@ test("a paid transaction without an order is a gap; with an order, inside the gr
     { reference: "ref_ordered", session_id: "s1", cart_id: "cart_1", order_id: "order_1" },
     { reference: "ref_stuck", session_id: "s2", cart_id: "cart_2", order_id: null, refused: "Paystack charged 100, expected 21500" },
   ])
-  const gaps = findGaps(txs, byRef, NOW, GRACE)
+  const gaps = findGaps(txs, byRef, NOW, GRACE, SHOPS)
   assert.deepEqual(gaps.map((g) => [g.reference, g.kind]), [["ref_stuck", "no-order"], ["ref_orphan", "no-session"]])
   assert.equal(gaps[0].amount, 215)
   assert.match(describeGap(gaps[0]), /GHS 215\.00.*refused the charge/)
@@ -38,22 +39,34 @@ test("a paid transaction without an order is a gap; with an order, inside the gr
 
 test("a CETECH payment without an order is reported, and named (CM-035)", () => {
   const paid = tx("ref_cetech", "2026-12-21T10:00:00Z", { metadata: JSON.stringify({ session_id: "payses_2", source: "cetech-shop" }) })
-  const gaps = findGaps([paid], factsByRef([{ reference: "ref_cetech", session_id: "payses_2", cart_id: "cart_9", order_id: null }]), NOW, GRACE)
+  const gaps = findGaps([paid], factsByRef([{ reference: "ref_cetech", session_id: "payses_2", cart_id: "cart_9", order_id: null }]), NOW, GRACE, SHOPS)
   assert.match(describeGap(gaps[0]), /^ref_cetech \(CETECH shop\): GHS 215\.00 .*cart_9 was not completed/)
   assert.match(decideAlerts(gaps, { open: new Map() }, NOW).messages[0], /^PAID WITHOUT ORDER \(1\)/)
 })
 
 test("every sales channel is a Paystack shop with a label the check knows (CM-035)", () => {
-  assert.deepEqual(PAYSTACK_SHOPS.map((s) => s.channel), CHANNELS.map((c) => c.name))
-  for (const s of PAYSTACK_SHOPS) assert.equal(sourceOf({ metadata: { source: s.source } }), s.source)
+  assert.deepEqual(SHOPS.map((s) => s.channel), CHANNELS.map((c) => c.name))
+  for (const s of SHOPS) assert.equal(sourceOf({ metadata: { source: s.source } }, SHOPS), s.source)
 })
 
 test("the shop comes from the sales channel; another channel is no shop (CM-035)", () => {
-  assert.equal(shopOfChannel({ id: "sc_1", name: "Matlao shop" }, "sc_1"), "matlao-shop")
-  assert.equal(shopOfChannel({ id: "sc_1", name: "Matlao (renamed)" }, "sc_1"), "matlao-shop")
-  assert.equal(shopOfChannel({ id: "sc_2", name: "CETECH Next.js shop" }, "sc_1"), "cetech-shop")
-  assert.equal(shopOfChannel({ id: "sc_3", name: "Another brand" }, "sc_1"), null)
-  assert.equal(shopOfChannel(undefined, "sc_1"), null)
+  assert.equal(shopOfChannel({ id: "sc_1", name: "Matlao shop" }, "sc_1", SHOPS), "matlao-shop")
+  assert.equal(shopOfChannel({ id: "sc_1", name: "Matlao (renamed)" }, "sc_1", SHOPS), "matlao-shop")
+  assert.equal(shopOfChannel({ id: "sc_2", name: "CETECH Next.js shop" }, "sc_1", SHOPS), "cetech-shop")
+  assert.equal(shopOfChannel({ id: "sc_3", name: "Another brand" }, "sc_1", SHOPS), null)
+  assert.equal(shopOfChannel(undefined, "sc_1", SHOPS), null)
+})
+
+test("a shop of PAYSTACK_SHOPS is found by its channel's id, whatever its name, and its payments are watched (CM-051)", () => {
+  const shops = paystackShops({ PAYSTACK_SHOPS: JSON.stringify([{ channel: "sc_3", label: "acme-shop", return_url: "https://acme.example/return" }]) })
+  assert.equal(shopOfChannel({ id: "sc_3", name: "Another brand" }, "sc_1", shops), "acme-shop")
+  assert.equal(shopOfChannel({ id: "sc_3", name: "CETECH Next.js shop" }, "sc_3", shops), "acme-shop", "a rename or a new default in Admin can't move it to another shop's page")
+  assert.equal(shopOfChannel({ id: "sc_2", name: "CETECH Next.js shop" }, "sc_1", shops), "cetech-shop")
+  assert.equal(shopOfChannel({ id: "sc_1", name: "Matlao shop" }, "sc_1", shops), "matlao-shop")
+  assert.equal(shopOfChannel({ id: "sc_4", name: "acme-shop" }, "sc_1", shops), null)
+  const paid = [tx("ref_acme", "2026-12-21T10:00:00Z", { metadata: { source: "acme-shop" } })]
+  assert.match(describeGap(findGaps(paid, new Map(), NOW, GRACE, shops)[0]), /^ref_acme \(acme-shop\): GHS 215\.00/)
+  assert.deepEqual(findGaps(paid, new Map(), NOW, GRACE, SHOPS), [])
 })
 
 test("a reference with two sessions counts as ordered when either has the order", () => {
@@ -66,7 +79,7 @@ test("a reference with two sessions counts as ordered when either has the order"
 })
 
 test("alerts: new at once, repeated after 6 hours, resolved once", () => {
-  const gap = findGaps([tx("ref_a", "2026-12-21T10:00:00Z")], new Map(), NOW, GRACE)
+  const gap = findGaps([tx("ref_a", "2026-12-21T10:00:00Z")], new Map(), NOW, GRACE, SHOPS)
   let state: GapState = { open: new Map() }
   let r = decideAlerts(gap, state, NOW)
   assert.equal(r.messages.length, 1)

@@ -16,8 +16,12 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
-    restart: unless-stopped
+    # In every service here: not unless-stopped, because Docker 28.5 leaves those stopped after
+    # Docker alone crashes (staging, 24 Dec 2026).
+    restart: always
     init: true
+    # An order in the making is finished before the program stops (CM-055). Docker waits 10 seconds by itself.
+    stop_grace_period: 45s
     security_opt: [no-new-privileges:true]
     # Migrations are safe to run on every start and take seconds when there is nothing to do.
     command: ["sh", "-c", "/srv/node_modules/.bin/medusa db:migrate && exec /srv/node_modules/.bin/medusa start"]
@@ -39,6 +43,8 @@ services:
       PAYSTACK_CALLBACK_URL: ${PAYSTACK_CALLBACK_URL:-}
       # Where CETECH's own shop takes its shoppers back (CM-035). Empty: Paystack is refused in that shop.
       PAYSTACK_CETECH_CALLBACK_URL: ${PAYSTACK_CETECH_CALLBACK_URL:-}
+      # Further shops that take Paystack payments (CM-051, docs/handover/PAYMENTS-AND-PAYSTACK.md): JSON, in single quotes. Empty: none.
+      PAYSTACK_SHOPS: ${PAYSTACK_SHOPS:-}
       # Matlao's own paid plans (docs/handover/MATLAO-PLAN-PAYMENTS.md). Secret empty: off.
       MATLAO_PLANS_SECRET: ${MATLAO_PLANS_SECRET:-}
       MATLAO_PLANS_RETURN_URL: ${MATLAO_PLANS_RETURN_URL:-}
@@ -50,6 +56,13 @@ services:
       MOMO_CHECK_HOURS: ${MOMO_CHECK_HOURS:-}
       # Shops whose signed-in customers Medusa trusts (docs/handover/SHOP-SIGN-IN.md): public keys, in single quotes. Empty: off.
       SHOP_SIGN_IN_KEYS: ${SHOP_SIGN_IN_KEYS:-}
+      # Each shop's secret for reading its own day totals (CM-054): JSON, in single quotes. Empty: off.
+      SHOP_TOTALS_SECRETS: ${SHOP_TOTALS_SECRETS:-}
+      SOLD_COUNTS: ${SOLD_COUNTS:-}
+      # Staff's second sign-in step (docs/handover/STAFF-SECOND-STEP.md). Never change the key once staff use it.
+      AUTH_MFA_ENCRYPTION_KEY: ${AUTH_MFA_ENCRYPTION_KEY:-}
+      # "required" once every staff member has switched it on. Empty: each person chooses.
+      STAFF_SECOND_STEP: ${STAFF_SECOND_STEP:-}
       MATLAO_TRACKING_URL: ${MATLAO_TRACKING_URL:-}
       MATLAO_TRACKING_STORE_KEY: ${MATLAO_TRACKING_STORE_KEY:-}
       MATLAO_TRACKING_TOKEN: ${MATLAO_TRACKING_TOKEN:-}
@@ -57,6 +70,9 @@ services:
       # Left empty, none are sent and the Bridge reads orders hourly as before.
       BRIDGE_WEBHOOK_URL: ${BRIDGE_WEBHOOK_URL:-}
       BRIDGE_WEBHOOK_SECRET: ${BRIDGE_WEBHOOK_SECRET:-}
+      CETECH_ORDER_WEBHOOK_URL: ${CETECH_ORDER_WEBHOOK_URL:-}
+      CETECH_ORDER_WEBHOOK_SECRET: ${CETECH_ORDER_WEBHOOK_SECRET:-}
+      CETECH_ORDER_WEBHOOK_TOPICS: ${CETECH_ORDER_WEBHOOK_TOPICS:-}
       # Server errors (5xx) are posted here (an ntfy topic, Slack, Discord or Google Chat webhook).
       # Empty: log only. docs/handover/MONITORING.md.
       ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
@@ -74,7 +90,7 @@ services:
 
   medusa-postgres:
     image: postgres:17-bookworm
-    restart: unless-stopped
+    restart: always
     environment:
       POSTGRES_USER: medusa
       POSTGRES_DB: cetech_medusa
@@ -89,7 +105,7 @@ services:
 
   medusa-redis:
     image: redis:7-bookworm
-    restart: unless-stopped
+    restart: always
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "200mb", "--maxmemory-policy", "noeviction"]
     volumes: [medusa_redis:/data]
     mem_limit: 256m
@@ -102,7 +118,7 @@ services:
   # Daily pg_dump into the medusa_backups volume, 14 days kept (ops/backup.sh).
   medusa-backup:
     image: postgres:17-bookworm
-    restart: unless-stopped
+    restart: always
     entrypoint: ["sh", "/ops/backup.sh"]
     environment:
       PGPASSWORD: ${POSTGRES_PASSWORD}
@@ -119,7 +135,7 @@ services:
   # every 5 minutes (ops/monitor.mjs). Without ALERT_WEBHOOK_URL it only logs.
   medusa-monitor:
     image: node:24-bookworm-slim
-    restart: unless-stopped
+    restart: always
     init: true
     user: node
     security_opt: [no-new-privileges:true]

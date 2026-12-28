@@ -3,8 +3,9 @@ import { companyRates } from "../lib/company-tax"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { BRIDGE_USER_EMAIL } from "../lib/bridge-access"
 import { findBridgeUser, liveBridgeKeys } from "../lib/bridge-keys"
-import { launchCheck } from "../lib/launch-checks"
+import { BUILT_IN_SHOPS, launchCheck, paystackShops } from "../lib/launch-checks"
 import { judgeReadiness } from "../lib/launch-readiness"
+import { keysOfFormerStaff, staffSignIns } from "../lib/staff-sign-ins"
 
 /**
  * Production readiness check. READS ONLY: it changes nothing, so it is safe to run at any time.
@@ -31,6 +32,7 @@ export default async function launchReadiness({ container }: ExecArgs) {
   const bridgeKeys = bridgeUser ? await liveBridgeKeys(container, bridgeUser.id) : []
   const users = await container.resolve(Modules.USER).listUsers({}, { take: 500 })
   const [store] = await container.resolve(Modules.STORE).listStores()
+  const channels = await container.resolve(Modules.SALES_CHANNEL).listSalesChannels({}, { take: 500 })
 
   const taxRegion = (await container.resolve(Modules.TAX).listTaxRegions({ country_code: "gh" })).find((r) => !r.province_code)
   const held = taxRegion ? await companyRates(container) : null
@@ -45,6 +47,13 @@ export default async function launchReadiness({ container }: ExecArgs) {
     bridgeUser: !!bridgeUser,
     bridgeKeys: bridgeKeys.length,
     adminEmails: users.map((u: any) => u.email).filter((e: string) => e !== BRIDGE_USER_EMAIL),
+    ownChannelListed: paystackShops().filter((s) => s.channelId).flatMap((s) => {
+      const channel = channels.find((c) => c.id === s.channelId)
+      const own = channel && (channel.id === store?.default_sales_channel_id || BUILT_IN_SHOPS.some((b) => b.channel === channel.name))
+      return own ? [`${s.source} -> ${channel.name}`] : []
+    }),
+    staffWithoutSecondStep: (await staffSignIns(container)).filter((p) => !p.second_step).length,
+    keysOfFormerStaff: await keysOfFormerStaff(container),
     channelCompanies: !!store?.metadata?.channel_companies,
   })
 

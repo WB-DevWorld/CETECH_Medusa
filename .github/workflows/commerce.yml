@@ -13,7 +13,7 @@ concurrency:
 jobs:
   commerce:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     services:
       postgres:
         image: postgres:17-bookworm
@@ -48,10 +48,15 @@ jobs:
       # The smoke test listens here for the server's signed order messages to the Bridge.
       BRIDGE_WEBHOOK_URL: http://localhost:9911/hook
       BRIDGE_WEBHOOK_SECRET: test-only-bridge-webhook-secret-0000000001
+      CETECH_ORDER_WEBHOOK_URL: http://localhost:9911/shop
+      CETECH_ORDER_WEBHOOK_SECRET: test-only-shop-webhook-secret-000000000002
+      CETECH_ORDER_WEBHOOK_TOPICS: order.paid,order.ready_to_collect,order.sent,order.canceled,order.refunded
       # Matlao's plan payments (CM-032): scripts/smoke-plans.mjs plays Matlao and Paystack.
       MATLAO_PLANS_SECRET: test-only-matlao-plans-secret-0000000001
       MATLAO_PLANS_RETURN_URL: http://localhost:3000/api/billing/medusa/return
       MATLAO_PLANS_WEBHOOK_URL: http://localhost:9912/hook
+      # What each shop's server may read about its own days (CM-054).
+      SHOP_TOTALS_SECRETS: '{"cetech-shop":"test-only-cetech-totals-secret-0000000001","matlao-shop":"test-only-matlao-totals-secret-0000000002"}'
       # Manual MoMo (CM-033): a made-up account, never a real one.
       MOMO_ACCOUNT_NAME: CI Test Shop
       MOMO_ACCOUNT_NUMBER: "0200000000"
@@ -98,9 +103,17 @@ jobs:
           for i in $(seq 1 90); do curl -sf http://localhost:9000/health && break; sleep 2; done
           export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-checkout.mjs
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-basket-rules.mjs
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-momo.mjs
+          # CM-040: delivery paid to the rider, for the CETECH shop only. Off and on again, then left on, so every
+          # check below also shows that the other choices did not change.
+          for a in on off on; do ACTION=$a pnpm exec medusa exec ./src/scripts/rider-delivery.ts | tee /tmp/rider-$a.log; done
+          grep -q "Switched cb-delivery-rider on" /tmp/rider-on.log
+          key() { PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='$1' and deleted_at is null limit 1"; }
+          MATLAO_KEY=$(key "Matlao API") CETECH_KEY=$(key "CETECH Next.js API") MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-rider.mjs
           # A declined card, then a good one on the same Paystack page, makes the order (issue 98).
-          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-paystack.mjs
+          CETECH_KEY=$(key "CETECH Next.js API") MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-paystack.mjs
+          node scripts/smoke-payment-messages.mjs
           # The older Bridge and tax checks sell CETECH on the Matlao shop: put it back (the add direction of CM-028).
           COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=add pnpm exec medusa exec ./src/scripts/channel-company.ts
           # The Commerce Bridge's own user and key (a disposable CI key), then what the Bridge does with it.
@@ -108,6 +121,9 @@ jobs:
           export BRIDGE_SECRET_KEY=$(sed -n 's/^BRIDGE_SECRET_KEY=//p' /tmp/bridge-access.log)
           pnpm exec medusa exec ./src/scripts/bridge-access.ts | grep -q "No new key made"
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-bridge.mjs
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-staff.mjs
+          # Delivery days and hours from ERPNext (CM-064); it leaves nothing behind.
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-delivery-settings.mjs
           # Errors still get Medusa's own answers with the alerting error handler in front.
           code=$(curl -s -o /tmp/notfound.json -w '%{http_code}' -H "x-publishable-api-key: $MEDUSA_PUBLISHABLE_KEY" http://localhost:9000/store/products/prod_does_not_exist)
           test "$code" = 404 && grep -q '"type":"not_found"' /tmp/notfound.json
@@ -140,17 +156,126 @@ jobs:
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-plans.mjs
           # Paid just as an offer ended (issue 78). After the Bridge's check, which reads the first 15 orders.
           MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-promotions.mjs
+          # Same-day and next-day delivery only for Greater Accra (CM-044).
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-delivery-area.mjs
+      - name: Several sellers and dollars, start to order (CM-037)
+        run: |
+          export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
+          export BRIDGE_SECRET_KEY=$(sed -n 's/^BRIDGE_SECRET_KEY=//p' /tmp/bridge-access.log)
+          COMPANY_CODE=intl COMPANY_NAME="Intl Buyers Company" COMPANY_WAREHOUSE="Stores - INTL" COMPANY_COST_CENTER="Main - INTL" pnpm exec medusa exec ./src/scripts/add-company.ts
+          # Twice: the second run makes nothing. A seed afterwards keeps the dollars.
+          for i in 1 2; do pnpm exec medusa exec ./src/scripts/dollars.ts | tee /tmp/dollars.log; done
+          ! grep -q "Made region\|Added dollars" /tmp/dollars.log
+          pnpm seed > /dev/null
+          pnpm exec medusa exec ./src/scripts/dollars.ts | grep -q "has dollars already"
+          # Stands in for the Bridge and answers 200. Without it every order message is retried for seconds, and
+          # Medusa handles events one at a time, so the checkout check below would wait too long for its own.
+          node -e 'require("http").createServer((q, r) => { q.resume(); r.end("{}") }).listen(9911)' & bridge=$!
+          trap 'kill $bridge' EXIT
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-sellers.mjs
+          # One product's whole life (CM-057). Both shops sell from Consolidated Businesses' store here.
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-lifecycle.mjs
+          # The ordinary cedi checkout is the same with the dollar region there. It checks the shop as on
+          # staging, without CETECH (CM-028), which the Bridge checks above had put back; then put it back again.
+          # It sells there without its location, and a seed doesn't link it: the check wants cb's choices only.
+          COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=seller pnpm exec medusa exec ./src/scripts/channel-company.ts
+          pnpm seed > /dev/null
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-checkout.mjs
+          COMPANY_CODE=cetech CHANNEL="Matlao shop" ACTION=add pnpm exec medusa exec ./src/scripts/channel-company.ts
+          export BRIDGE_SECRET_KEY=$(sed -n 's/^BRIDGE_SECRET_KEY=//p' /tmp/bridge-access.log)
+          # What staff are told to do next (CM-059): products to publish, payments to check, orders to hand over.
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-staff-steps.mjs
       - name: A shop's signed-in customers, their orders and addresses (CM-036)
         # The checks above ran with sign-in off, as Matlao's shop has it. This starts a second server with a
         # pretend shop's key, made anew for each run. Last of the order checks: its orders would hold up theirs.
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{"note":"x"}' http://localhost:9000/auth/customer/shop)
           test "$code" = 400
-          export SHOP_SIGN_IN_KEYS=$(node scripts/smoke-sign-in.mjs keys ci-shop /tmp/shop-key.pem)
-          PORT=9001 NODE_OPTIONS="--require $PWD/scripts/fake-paystack.cjs" pnpm start > /tmp/medusa-sign-in.log 2>&1 &
+          export SHOP_SIGN_IN_KEYS=$(node scripts/smoke-sign-in.mjs keys ci-shop /tmp/shop-key.pem "$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select id from sales_channel where name='CETECH Next.js shop' and deleted_at is null")")
+          SHOP_TOTALS_SECRETS= PORT=9001 NODE_OPTIONS="--require $PWD/scripts/fake-paystack.cjs" pnpm start > /tmp/medusa-sign-in.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://localhost:9001/health && break; sleep 1; done
           export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
           MEDUSA_URL=http://localhost:9001 MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 SHOP_ID=ci-shop SHOP_KEY_FILE=/tmp/shop-key.pem node scripts/smoke-sign-in.mjs || { tail -n 100 /tmp/medusa-sign-in.log; exit 1; }
+          export OTHER_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='CETECH Next.js API' and deleted_at is null limit 1")
+          # A trade customer's own steps, and prices looked up again when a payment starts (CM-052).
+          MEDUSA_URL=http://localhost:9001 MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 SHOP_ID=ci-shop SHOP_KEY_FILE=/tmp/shop-key.pem node scripts/smoke-trade-prices.mjs || { tail -n 100 /tmp/medusa-sign-in.log; exit 1; }
+          # A guest's order goes into the account they make later (CM-058).
+          MATLAO_KEY=$MEDUSA_PUBLISHABLE_KEY CETECH_KEY=$OTHER_PUBLISHABLE_KEY MEDUSA_URL=http://localhost:9001 MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 SHOP_ID=ci-shop SHOP_KEY_FILE=/tmp/shop-key.pem node scripts/smoke-order-claim.mjs || { tail -n 100 /tmp/medusa-sign-in.log; exit 1; }
+          # This server has no totals secrets (CM-054): the address is there and answers nobody.
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H 'authorization: Bearer test-only-cetech-totals-secret-0000000001' http://localhost:9001/shops/cetech-shop/totals)
+          test "$code" = 503
+          kill %1
+      - name: A new brand's shop, made by a script and one setting (CM-051)
+        # A third server, because the setting names the channel that the script has just made.
+        run: |
+          sql() { PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "$1"; }
+          shops() { SHOP_NAME="CI Brand" COMPANY_CODE=cb pnpm exec medusa exec ./src/scripts/new-shop.ts; }
+          # Every channel, key and link, the companies of each channel, and when the rows last changed.
+          state() { sql "select * from sales_channel order by id; select * from api_key order by id; select * from publishable_api_key_sales_channel order by id; select * from sales_channel_stock_location order by id; select metadata from store"; }
+          no() { if "${@:2}" > /tmp/no.log 2>&1; then echo "It should have refused"; exit 1; fi; grep -q "$1" /tmp/no.log || { cat /tmp/no.log; exit 1; }; }
+          state > /tmp/shops0
+          shops | tee /tmp/new-shop.log
+          grep -q "Would make: the sales channel CI Brand" /tmp/new-shop.log
+          no "No company nobody here" env SHOP_NAME="CI Brand" COMPANY_CODE=nobody ACTION=make pnpm exec medusa exec ./src/scripts/new-shop.ts
+          no "is not a new shop" env SHOP_NAME="Matlao shop" COMPANY_CODE=cb ACTION=make pnpm exec medusa exec ./src/scripts/new-shop.ts
+          no "belongs to another shop" env SHOP_NAME="Matlao" COMPANY_CODE=cb ACTION=make pnpm exec medusa exec ./src/scripts/new-shop.ts
+          state | diff /tmp/shops0 -
+          ACTION=make shops | tee /tmp/new-shop.log
+          grep -q "^Made: " /tmp/new-shop.log
+          state > /tmp/shops1
+          # Again, and after a seed: nothing is made, moved or linked.
+          ACTION=make shops | tee /tmp/new-shop.log
+          grep -q "Nothing changed" /tmp/new-shop.log
+          state | diff /tmp/shops1 -
+          pnpm seed > /dev/null
+          state | diff /tmp/shops1 -
+          export SALES_CHANNEL_ID=$(sed -n 's/^SALES_CHANNEL_ID=//p' /tmp/new-shop.log) NEW_PUBLISHABLE_KEY=$(sed -n 's/^PUBLISHABLE_KEY=//p' /tmp/new-shop.log)
+          test "$(sql "select string_agg(l.name, ',') from sales_channel_stock_location s join stock_location l on l.id=s.stock_location_id where s.deleted_at is null and s.sales_channel_id='$SALES_CHANNEL_ID'")" = "Consolidated Businesses store"
+          export PAYSTACK_SHOPS="[{\"channel\":\"$SALES_CHANNEL_ID\",\"label\":\"ci-brand-shop\",\"return_url\":\"http://localhost:3000/brand/return?shop=ci\"}]"
+          shops > /tmp/new-shop.log
+          grep -q "this server has it, with the label ci-brand-shop" /tmp/new-shop.log
+          PORT=9002 NODE_OPTIONS="--require $PWD/scripts/fake-paystack.cjs" pnpm start > /tmp/medusa-new-shop.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:9002/health && break; sleep 1; done
+          # A wrong setting: the next server does not start and says why, and the running one goes on.
+          no "label matlao-shop is already used" env PORT=9003 PAYSTACK_SHOPS="${PAYSTACK_SHOPS/ci-brand-shop/matlao-shop}" timeout 60 pnpm start
+          no "one line of JSON" env PORT=9003 PAYSTACK_SHOPS="[{oops" timeout 60 pnpm start
+          curl -sf http://localhost:9002/health
+          export MATLAO_KEY=$(sql "select token from api_key where title='Matlao API' and deleted_at is null limit 1") CETECH_KEY=$(sql "select token from api_key where title='CETECH Next.js API' and deleted_at is null limit 1")
+          MEDUSA_URL=http://localhost:9002 MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-new-shop.mjs || { tail -n 100 /tmp/medusa-new-shop.log; exit 1; }
+          kill %1
+      - name: What a shop's own server gets, the messages about its orders and its totals (CM-053, CM-054)
+        # After the order checks: it has its own pretend Paystack, Bridge and shop.
+        run: |
+          key() { PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='$1' and deleted_at is null limit 1"; }
+          export MATLAO_KEY=$(key "Matlao API") CETECH_KEY=$(key "CETECH Next.js API")
+          out=$(MEDUSA_ENV=production node scripts/smoke-shop-server.mjs 2>&1 || true)
+          echo "$out" | grep -q "Refusing to run"
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-shop-server.mjs
+      - name: The whole buying journey in both shops, and two things at the same moment (CM-068)
+        run: |
+          key() { PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='$1' and deleted_at is null limit 1"; }
+          export MATLAO_KEY=$(key "Matlao API") CETECH_KEY=$(key "CETECH Next.js API") BRIDGE_SECRET_KEY=$(sed -n 's/^BRIDGE_SECRET_KEY=//p' /tmp/bridge-access.log)
+          out=$(MEDUSA_ENV=production node scripts/smoke-journey.mjs 2>&1 || true)
+          echo "$out" | grep -q "Refusing to run"
+          MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-journey.mjs
+      - name: Medusa stops, or is killed, in the middle of orders (CM-055)
+        # After the other checks: it also shows that none of their orders looks cut short.
+        run: |
+          export MEDUSA_PUBLISHABLE_KEY=$(PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "select token from api_key where title='Matlao API' and deleted_at is null limit 1")
+          out=$(MEDUSA_ENV=production node scripts/smoke-stop.mjs 2>&1 || true)
+          echo "$out" | grep -q "Refusing to run on production"
+          sql() { PGPASSWORD=test-only-medusa-password-000001 psql -h 127.0.0.1 -U medusa -d matlao_commerce -Atc "$1"; }
+          # Their orders count too: some checks moved theirs to other days, so all are given one of today's times.
+          sql "update \"order\" set created_at = now() - interval '20 minutes'"
+          sql "update cart set created_at = now() - interval '30 minutes'"
+          NODE_OPTIONS="--require $PWD/scripts/fake-paystack.cjs" MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-stop.mjs
+      - name: Who may use Medusa Admin, with the second sign-in step required (CM-067)
+        run: |
+          PORT=9004 STAFF_SECOND_STEP=required AUTH_MFA_ENCRYPTION_KEY=test-only-mfa-key-00000000000000000001 pnpm start > /tmp/medusa-staff.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:9004/health && break; sleep 1; done
+          export BRIDGE_SECRET_KEY=$(sed -n 's/^BRIDGE_SECRET_KEY=//p' /tmp/bridge-access.log)
+          MEDUSA_URL=http://localhost:9004 MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-staff-access.mjs || { tail -n 100 /tmp/medusa-staff.log; exit 1; }
+          pnpm exec medusa exec ./src/scripts/staff-second-step.ts | grep -q "OFF  ci@example.test"
           kill %1
       - name: The production readiness check runs (and says NOT READY on a CI database)
         run: |
@@ -166,6 +291,10 @@ jobs:
           out=$(MEDUSA_ENV=production MEDUSA_PUBLISHABLE_KEY=pk_x node scripts/smoke-checkout.mjs 2>&1 || true)
           echo "$out" | grep -q "Refusing to run on production"
           out=$(MEDUSA_ENV=production MEDUSA_PUBLISHABLE_KEY=pk_x node scripts/smoke-tax.mjs 2>&1 || true)
+          echo "$out" | grep -q "Refusing to run on production"
+          out=$(MEDUSA_ENV=production node scripts/smoke-new-shop.mjs 2>&1 || true)
+          echo "$out" | grep -q "Refusing to run on production"
+          out=$(MEDUSA_ENV=production MEDUSA_PUBLISHABLE_KEY=pk_x node scripts/smoke-trade-prices.mjs 2>&1 || true)
           echo "$out" | grep -q "Refusing to run on production"
       - name: The release check for staging passes on a working shop, and fails on a wrong version
         run: |
@@ -201,6 +330,14 @@ jobs:
           keys='{"ci":{"kty":"EC","crv":"P-256","x":"a-b_c","y":"d"}}'
           printf "SHOP_SIGN_IN_KEYS='%s'\n" "$keys" | cat /tmp/dokploy.env - > /tmp/keys.env
           test "$(docker compose --env-file /tmp/keys.env -f ops/compose.dokploy.yml config --format json | jq -r .services.medusa.environment.SHOP_SIGN_IN_KEYS)" = "$keys"
+          # So must the list of further Paystack shops (CM-051); production's two files are checked below.
+          shops='[{"channel":"sc_1","label":"ci-shop","return_url":"https://example.test/return?a=1&b=2"}]'
+          printf "PAYSTACK_SHOPS='%s'\n" "$shops" | cat /tmp/dokploy.env - > /tmp/shops.env
+          test "$(docker compose --env-file /tmp/shops.env -f ops/compose.dokploy.yml config --format json | jq -r .services.medusa.environment.PAYSTACK_SHOPS)" = "$shops"
+          test "$(docker compose --env-file /tmp/shops.env -f ops/compose.production.yml config --format json | jq -r .services.medusa.environment.PAYSTACK_SHOPS)" = "$shops"
+          totals='{"cetech-shop":"ci","matlao-shop":"ci2"}'
+          printf "SHOP_TOTALS_SECRETS='%s'\n" "$totals" | cat /tmp/dokploy.env - > /tmp/totals.env
+          test "$(docker compose --env-file /tmp/totals.env -f ops/compose.dokploy.yml config --format json | jq -r .services.medusa.environment.SHOP_TOTALS_SECRETS)" = "$totals"
       - name: Check the production compose file
         run: |
           docker compose --env-file /tmp/dokploy.env -f ops/compose.production.yml config -q
@@ -210,7 +347,14 @@ jobs:
           printf '%s\n' NODE_NAME=node1 NODE_IP=10.77.0.11 NODE1_IP=10.77.0.11 NODE2_IP=10.77.0.12 NODE3_IP=10.77.0.13 \
             PRIVATE_NET=10.77.0.0/24 CLUSTER_PASSWORD=ci SHOP_DOMAIN=shop.example.test | cat /tmp/dokploy.env - > /tmp/cluster.env
           docker compose --env-file /tmp/cluster.env -f ops/compose.cluster.yml config -q
+          # The worker runs the paid-without-order check, so it needs the list of Paystack shops as well (CM-051).
+          cat /tmp/shops.env /tmp/cluster.env > /tmp/cluster-shops.env
+          for service in medusa medusa-worker; do
+            test "$(docker compose --env-file /tmp/cluster-shops.env -f ops/compose.cluster.yml config --format json | jq -r ".services[\"$service\"].environment.PAYSTACK_SHOPS")" = '[{"channel":"sc_1","label":"ci-shop","return_url":"https://example.test/return?a=1&b=2"}]'
+          done
           docker compose --env-file /tmp/cluster.env -f ops/compose.cluster.yml build postgres caddy
+          docker compose --env-file /tmp/cluster.env -f ops/compose.cluster.yml run --rm --no-deps -T caddy caddy adapt --config /etc/caddy/Caddyfile > /tmp/caddy.json
+          test "$(jq '[.. | .rate_limits? // empty | keys[]] | length' /tmp/caddy.json)" = 3
           bash -n ops/cluster/rehearse.sh && bash -n ops/cluster/setup-server.sh
       - name: The storage rules against a real Docker (docs/operations/STORAGE.md)
         run: STORAGE_DOCKER_TEST=1 node --experimental-strip-types --test test/storage-docker.test.ts

@@ -22,6 +22,16 @@ All HISTORICAL (owner, 14 Dec 2026 20:31–20:43) and VERIFIED in `src/scripts/`
 
 The Bridge (other team) puts a product into a channel only when its company is listed for that channel, and removes it when not.
 
+### A new shop (CM-051)
+
+No change of code. On production each step waits for the owner's word. In the `medusa` container, in `/srv/.medusa/server`:
+
+1. **See what it would make:** `SHOP_NAME="Acme Tools" COMPANY_CODE=cb /srv/node_modules/.bin/medusa exec ./src/scripts/new-shop.js`. The company must be here already (`add-company` adds one).
+2. **Make it:** the same with `ACTION=make`. It makes the sales channel, lets that one company sell there with its stock location, and makes a publishable key for this channel alone. It prints the channel's id, the key (public) and what is left to do. Safe to run again: it changes nothing that is there, and a later seed keeps it.
+3. **Payments:** add the shop to `PAYSTACK_SHOPS`, try the value, and deploy at a quiet time, because every shop feels a restart ([how](PAYMENTS-AND-PAYSTACK.md#a-further-shop-by-a-setting-cm-051)).
+4. **Customer sign-in,** if the shop has it: [SHOP-SIGN-IN.md](SHOP-SIGN-IN.md).
+5. **Products:** the Commerce Bridge sends the company's products to the new channel. Until then the key lists none.
+
 ## Orders
 
 **Since 20 Dec 2026 (CM-024, CETECH-ERPNext ADR-0011): Consolidated Businesses (`cb`) sells every online order.**

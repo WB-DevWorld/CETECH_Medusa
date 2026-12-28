@@ -40,14 +40,61 @@ The key is sent as HTTP Basic, the key as the user name and an empty password (a
 | POST | `inventory-items/iitem_…/location-levels/sloc_…` | set `stocked_quantity` |
 | POST | `inventory-items/iitem_…/location-levels` | a nought stock level for a variant it made |
 | POST | `orders/order_…/fulfillments` | what ERPNext delivered (see 3) |
+| POST | `orders/order_…/fulfillments/ful_…/shipments` | mark that fulfilment shipped, with its tracking number |
+| POST | `orders/order_…/fulfillments/ful_…/mark-as-delivered` | mark that fulfilment delivered |
 | POST | `products` | make a product (draft or published) |
 | POST | `products/prod_…` | change words, pictures, channels, metadata. **Never `variants` or `status`** (403) |
 | POST | `products/prod_…/variants`, `…/variants/variant_…` | make or change a variant and its price |
 | POST | `products/prod_…/options/opt_…` | add a value to a product's choice |
 | GET | `bridge/tax-lines` | read back each company's tax lines (GHANA-TAX.md) |
+| GET | `bridge/shop-results` | what shoppers can do with a product in each shop (CM-059; see below) |
 | POST | `bridge/tax-lines` | set one company's tax lines and on/off state from ERPNext (GHANA-TAX.md) |
+| GET | `product-categories`, `product-categories/pcat_…` | categories it already sent |
+| POST | `product-categories`, `product-categories/pcat_…` | make a category, or change its name, words or place in the tree. **A change never carries `is_active`, `is_internal` or `handle`** (403): a person decides what shoppers see |
+| POST | `customer-groups` | make a group for a trade group in ERPNext |
+| POST | `customer-groups/cusgroup_…/customers` | put a customer in a group it made, or take them out |
+| POST | `price-lists` | make a price list with exactly one rule: `customer.groups.id`, with groups the Bridge made; or `sales_channel_id`, for a list of type `sale` with `starts_at` and `ends_at` (403 otherwise). The basket may take up to a minute to follow a new list |
+| GET | `price-lists/plist_…` | the prices of a list it made. `fields=id,*prices,prices.price_set.variant.id` answers each price's variant as `variant_id` |
+| POST | `price-lists/plist_…/prices/batch` | add, change and take off prices of a list it made |
+| GET, POST | `bridge/exchange-rate` | the day's dollar rate (SELLERS-AND-CURRENCIES.md); 404 until the store has a dollar region |
+| GET | `bridge/delivery-settings` | read back each company's delivery days and hours (CM-064) |
+| POST | `bridge/delivery-settings` | set one company's delivery days and hours from ERPNext (answers: [API reference](../architecture/API_REFERENCE.md#for-the-commerce-bridge)) |
 
-Refused, for example: any DELETE, `products/batch`, order cancel or archive, payments (capture, refund), customers, users, API keys, stores, stock locations, price lists. If the Bridge needs another address, ask this team: it is added to `BRIDGE_RULES` with a test.
+Medusa marks each group and list the Bridge makes (`metadata.commerce_bridge`). One without the mark, such as one a person made, is closed to the key, and so are prices of another list. A group or list that already exists needs the mark added by a person before the Bridge can use it.
+
+Refused, for example: any DELETE, `products/batch`, order cancel or archive, payments (capture, refund), customers, users, API keys, stores, stock locations, lists of customer groups or price lists. If the Bridge needs another address, ask this team: it is added to `BRIDGE_RULES` with a test.
+
+### What shoppers can do with a product
+
+`GET /admin/bridge/shop-results?external_id=PIM-1,PIM-2` answers what "sent" cannot: whether a shopper can buy it now, in each shop (CM-059, [shop-results.ts](../../src/lib/shop-results.ts)). At most 50, by `external_id` or by `product_id`, not both. It only reads, so it is safe to ask again. `missing` names what Medusa doesn't have.
+
+| `state` in a shop | Means | `next.where` |
+|---|---|---|
+| `not_in_shop` | the product isn't in that shop | `erpnext` |
+| `hidden_draft` | Medusa has it; a person must look it through and publish it. Without a price, that comes first | `medusa` or `erpnext` |
+| `cannot_be_bought` | shoppers see it, but there is no price or no version to sell | `erpnext` |
+| `sold_out` | shoppers see it as sold out | `erpnext` |
+| `for_sale` | shoppers can buy it: published, in that shop, with a price in cedis and stock | none |
+
+`reasons[].code` is one of:
+
+| `code` | Means |
+|---|---|
+| `no_variants` | the product has no version to sell |
+| `no_price` | no price in this currency, for the SKUs in `skus` |
+| `no_stock` | nothing left for this shop, for the SKUs in `skus` |
+
+A `state` or a `code` can be added later; none is renamed or changes its meaning. Test by them, never by the words, and take one you don't know as "not known".
+
+`currency` on each shop says what the answer was worked out in (`ghs` today). `handle` is the last part of the product's address in a shop. `label` and `next.message` are words for staff, and `admin_path` opens the product in Medusa Admin. It does not open the shop's own page, which may show a change some minutes later.
+
+| Answer | Means |
+|---|---|
+| 200 | the answer; a product Medusa doesn't have is in `missing`, not an error |
+| 400 | the question can't be read, for example no id, both kinds of id, or more than 50 |
+| 401 | no key, or a key that is wrong or revoked |
+| 403 | the key is good, but Medusa doesn't let the Bridge call this. **A Medusa from before CM-059 answers this too, never 404**, because the Bridge's key is refused every address that isn't on its list |
+| 503 | Medusa could not check the key just now: ask again |
 
 ## 2. Signed order messages (webhooks)
 
@@ -81,7 +128,7 @@ Medusa tells the Bridge at once when an order changes, so it need not wait for i
 
 `payment_id` comes with `payment.*` topics, `fulfillment_id` with `order.fulfillment_*`.
 
-**The receiver should:** recompute the signature over the raw body and compare in constant time; refuse a timestamp more than 5 minutes from now; keep one message per event id; answer 2xx quickly. Medusa tries a message up to 3 times (about 2 s and 4 s apart) on a network error, 429 or 5xx; any other answer (401, 404, a redirect) is final and logged. A lost message is put right by the Bridge's hourly read. Test vector: secret `secret`, timestamp `1700000000`, body `{"a":1}` → `SfJOU3QHdD+koCQrtjuUuaR+6Zy74HHM2KIlUK5BFoY=`.
+**The receiver should:** recompute the signature over the raw body and compare in constant time; refuse a timestamp more than 5 minutes from now; keep one message per event id; answer 2xx quickly. Medusa tries a message up to 3 times (about 2 s and 4 s apart) on a network error, 429 or 5xx; any other answer (401, 404, a redirect) is final and logged. Messages wait in a line of their own and go out one at a time, in order; a Bridge that is away delays only this line (CM-066). After a restart of Medusa a message can come a second time, with the same event id. A lost message is put right by the Bridge's hourly read. Test vector: secret `secret`, timestamp `1700000000`, body `{"a":1}` → `SfJOU3QHdD+koCQrtjuUuaR+6Zy74HHM2KIlUK5BFoY=`.
 
 **On the Bridge's side:** the receiver for these messages is built (Bridge 0.15.2, `medusa/receiver.py`). It stays off until the same secret is typed on both sides.
 
@@ -89,7 +136,9 @@ Medusa tells the Bridge at once when an order changes, so it need not wait for i
 
 Nothing extra was needed. Bridge PR 34/36 calls Medusa's own `POST /admin/orders/:id/fulfillments` with the order lines, the stock location and `metadata.erpnext_delivery_note`. CI checks this end to end with the Bridge's key (`scripts/smoke-bridge.mjs`): a shop order of 3, fulfilled at the CETECH store, leaves the level at stocked 7, reserved 0, and the Delivery Note is on the fulfilment. Medusa then sends `order.fulfillment_created` (2).
 
-Notes: tracking numbers and "shipped"/"delivered" marks are not sent by the Bridge today (Medusa's `…/fulfillments/:id/shipments` and `…/mark-as-delivered` would be added to the allow-list when they ask).
+Notes: the Bridge can also mark a fulfilment shipped, with its tracking number, and delivered (`…/shipments`, `…/mark-as-delivered`; its PR 79, switched off there). CI checks both with the Bridge's key. It cannot cancel a fulfilment.
+
+**Asking again (CM-068).** When no answer came, send the same request again. If the order already has a live fulfilment with the same `erpnext_delivery_note`, `location_id`, lines and quantities, Medusa answers 200 with the order and makes nothing. Changes to one order take turns: a request that waited 10 seconds gets 400 `not_allowed`, "Another change to this order is being made", and can be sent again.
 
 ## 4. Conventions the Bridge relies on
 
@@ -97,9 +146,15 @@ Notes: tracking numbers and "shipped"/"delivered" marks are not sent by the Brid
 
 **Which channels sell a product (CM-026).** Set them with `POST /admin/products/:id` and `sales_channels: [{id}, …]`. This is the whole list: a channel left out is removed, and `[]` takes the product off every storefront. The batch routes under `/admin/sales-channels` are not in the key's allow-list, and neither is `status` (a person publishes). A Matlao cart refuses a product that isn't in the Matlao channel, even when it was put in a bag earlier, so removing it from the channel is enough to stop sales there. Today both channels accept `cb` products (CM-028, CM-029).
 
+**How a product is sold.** `variant.metadata.cetech_order_rule` is `{"min": 10, "step": 5}`: at least 10, and only amounts that 5 divides. Whole numbers; 0 or a missing part is no rule. Medusa refuses other amounts in the basket and before a payment. **Send it only once a shop says that it shows the rule,** because Matlao makes its basket at checkout and its customers would first hear of it there.
+
+**What the buyer was promised.** Medusa copies six details from `cetech_specifications` to `metadata.cetech_sold_as` of the order line when an order is made: `condition`, `condition_grade`, `known_faults`, `warranty`, `warranty_by`, `warranty_covers`. The version's detail wins over the product's, and `value: null` on the version leaves it out. Later changes to the product don't reach the order.
+
 **Owner of each line (CM-025).** Products carry `metadata.company` (the seller, `cb`) plus `metadata.owner` and `metadata.owner_name`, which the Bridge sets. Order line items carry `metadata.owner`, `owner_name` and `matlao_source` as Matlao sent them on the cart (`*items` in the order read includes them). Use the line's `owner` for the weekly settlement; the order is still one draft Sales Order for the shop.
 
 Unchanged; see `MULTI-COMPANY-AND-SALES-CHANNELS.md` and `ERPNEXT-PIM-COMMERCE-BRIDGE-INTEGRATION.md`: location metadata (`company`, `erpnext_company`, `erpnext_warehouse`, `erpnext_cost_center`, optional `erpnext_tax_account`, `erpnext_delivery_account`), product `metadata.company`/`company_name`, `external_id` = PIM code, variant SKU = ERPNext Item code, `store.metadata.channel_companies`.
+
+**Delivery paid to the rider (CM-040; built, not on any server yet).** An order from CETECH's own shop can carry a delivery line of 0 whose option has `type.code` `<company>-delivery-rider` and `metadata.paid_to: "rider"`. The option belongs to the same stock location as the seller's other choices. Nothing is owed to the shop for delivery; the customer pays the rider. The line's name ends in "paid to the rider"; the Bridge puts it on the Sales Order as a comment, so those words stay (issue 80).
 
 ### Setting a location's ERPNext names
 

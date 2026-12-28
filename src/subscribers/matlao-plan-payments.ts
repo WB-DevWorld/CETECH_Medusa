@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto"
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
-import { sendEvent } from "../lib/bridge-webhook"
 import { plansConfig } from "../lib/launch-checks"
 import type { PlanEvent } from "../lib/matlao-plans"
 import { invoiceOfCart } from "../lib/matlao-plans-run"
+import { OUTGOING_MODULE } from "../modules/outgoing"
+import type OutgoingModuleService from "../modules/outgoing/service"
 
 // Tells Matlao that a plan was paid, refunded or cancelled (CM-032). Signed like the Bridge's
 // messages, with MATLAO_PLANS_SECRET. The message only names the invoice: Matlao reads the payment
@@ -12,8 +13,7 @@ import { invoiceOfCart } from "../lib/matlao-plans-run"
 const TOPICS: Record<string, PlanEvent["topic"]> = { "order.placed": "plan.paid", "payment.refunded": "plan.refunded", "order.canceled": "plan.cancelled" }
 
 export default async function matlaoPlanPayments({ event: { name, data }, container }: SubscriberArgs<{ id: string }>) {
-  const config = plansConfig()
-  if (!config) return
+  if (!plansConfig()) return
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   let orderId: string | undefined = data.id
   if (name === "payment.refunded") {
@@ -25,8 +25,7 @@ export default async function matlaoPlanPayments({ event: { name, data }, contai
   const invoice = link?.cart_id ? await invoiceOfCart(container, link.cart_id) : null
   if (!invoice) return
   const event: PlanEvent = { id: randomUUID(), topic: TOPICS[name], occurred_at: new Date().toISOString(), invoice_id: invoice }
-  const result = await sendEvent({ url: config.webhookUrl, secret: config.secret }, event)
-  if (!result.ok) container.resolve(ContainerRegistrationKeys.LOGGER).warn(`Matlao did not take ${event.topic} for invoice ${invoice} (HTTP ${result.status}). Its own check will pick it up.`)
+  await container.resolve<OutgoingModuleService>(OUTGOING_MODULE).send("plans", event)
 }
 
 export const config: SubscriberConfig = { event: Object.keys(TOPICS) }

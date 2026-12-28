@@ -45,6 +45,8 @@ The types for Node follow the Node version on the servers, so [PR 30](https://gi
 
 **A patch to Medusa.** [patches/](../../patches/) limits how long a list in a web address may be, as Medusa itself does from 2.25.4. Remove the file and its entry in [pnpm-workspace.yaml](../../pnpm-workspace.yaml) with the update to 2.25.4 or newer. pnpm stops the installation if the patch no longer fits.
 
+**A patch to Medusa's basket steps** (`@medusajs/core-flows`): an item keeps VAT, NHIL and GETFund when its basket changes ([LL-090](../knowledge/LESSONS_LEARNED.md#ll-090)). Medusa 2.25.6 still has the fault, so make the patch again with each update until `test/basket-tax-lines.test.ts` passes without it.
+
 ## Known weaknesses
 
 `pnpm audit --prod`, 24 Dec 2026 at `573801e`: **25 advisories, 21 high and 4 moderate, in four packages.** None is a direct dependency; all come with Medusa. Paths are **VERIFIED**; the exposure column is our reading (**INFERRED**).

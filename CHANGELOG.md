@@ -11,6 +11,9 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 - Each delivery on an order says its kind in `metadata.cetech_delivery.type`, such as `delivery-same-day` (CM-070), so ERPNext needn't know it by its name.
 - A check that each shop's key reaches only that shop's baskets and orders runs with every change (`scripts/smoke-shop-scope.mjs`).
 
+### Fixed
+- An item keeps VAT, NHIL and GETFund when its basket changes. Before, one of them could be missing and another be there twice; the total was right ([issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95)).
+
 ## 28 December 2026, the January release ([PR 105](https://github.com/WB-DevWorld/CETECH_Medusa/pull/105))
 
 ### Added

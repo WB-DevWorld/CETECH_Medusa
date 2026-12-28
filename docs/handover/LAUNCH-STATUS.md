@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 28 Dec 2026, 16:12 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 16:12.
+**Last updated: 28 Dec 2026, 16:27 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 16:12.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 16:27 | Our tests of the January release (`c72c2a7`) on staging pass so far: delivery choices, their limits and texts, free delivery from GHS 10,000, the 1 January holiday, the Paystack test page and the start of a Mobile Money order. Left before production: a Mobile Money order that runs out by itself, and the CETECH shop team's own walk. Production is unchanged (`80c54d5`). |
 | 28 Dec, 16:12 | **The January release is merged (16:05, `c72c2a7`),** and GitHub tests it once more. Then the shared staging server builds it, about 16:20 to 16:40, once AccessLobby's short step there is done. Production follows only when the tests on staging pass. All teams read. |
 | 28 Dec, 15:57 | Tool Tracker expects to finish on the shared staging server at about 16:15. After it AccessLobby stops an old installation of its own (about 10 minutes), then Medusa. Pull request 105 is ready. Staging answers on `80c54d5`. |
 | 28 Dec, 15:42 | All teams read. Tool Tracker builds on the shared staging server since 15:31; Medusa is next. Matlao has no fixed date any more: it opens as soon as it is ready (its team's report of the owner's word). Pull request 105 is ready. Staging answers on `80c54d5`. |

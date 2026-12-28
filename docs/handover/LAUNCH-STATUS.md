@@ -1,8 +1,8 @@
-# Launch status: Medusa, for the opening of Matlao (January 2027, no day yet) and the new CETECH shop (January 2028, by its team's newest word from the owner)
+# Launch status: Medusa, for the opening of Matlao (as soon as it is ready, no fixed date) and the new CETECH shop (January 2028, by its team's newest word from the owner)
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 28 Dec 2026, 15:27 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 15:12.
+**Last updated: 28 Dec 2026, 15:42 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 15:42.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -57,7 +57,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 ## Next steps, in order
 
-**Changed on 28 December, 13:39: Matlao and the new CETECH shop (`cetechbpa.com/intl`) both open in January 2027,** the owner's choice; no day named yet. **At 13:50 the owner told the CETECH shop's team that its shop and platform stay with January 2028,** as that team reports; Matlao stays January 2027. The two WooCommerce shops open on Thursday 31 December, 15:00 UTC, without Medusa.
+**Changed on 28 December, 13:39: Matlao and the new CETECH shop (`cetechbpa.com/intl`) both open in January 2027,** the owner's choice; no day named yet. **At 13:50 the owner told the CETECH shop's team that its shop and platform stay with January 2028,** as that team reports; Matlao's team reports at 14:59: no fixed date, it opens as soon as it is ready. The two WooCommerce shops open on Thursday 31 December, 15:00 UTC, without Medusa.
 
 **Changed on 27 December: the new CETECH shop (`cetechbpa.com/intl`) opens in January 2028,** no day named; the owner decided it at 17:27, as the CETECH storefront team reports on issue 95. The storefront team confirmed at 17:58 that the year is in the owner's own writing. Nothing was said about Matlao or ERPNext's production update; the Matlao team asks the owner for Matlao's day. Until a day is named, nothing of the CETECH shop's channel goes live on production. The paragraph below still counts for Matlao.
 
@@ -187,12 +187,13 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 15:42 | All teams read. Tool Tracker builds on the shared staging server since 15:31; Medusa is next. Matlao has no fixed date any more: it opens as soon as it is ready (its team's report of the owner's word). Pull request 105 is ready. Staging answers on `80c54d5`. |
 | 28 Dec, 15:27 | It is Tool Tracker's turn on the shared staging server since 15:11; we asked whether it has begun. Medusa follows, or goes first if Tool Tracker isn't ready. Pull request 105 is ready. Staging answers on `80c54d5`. |
 | 28 Dec, 15:12 | All teams read. Matlao's turn on the shared staging server is done (15:11, 20 GB free); Tool Tracker is next, then Medusa. Matlao's team reports the owner's word that Matlao opens as soon as it is ready, without a fixed day. Pull request 105 is ready. |
 | 28 Dec, 14:57 | Matlao builds on the shared staging server since 14:53, then come Tool Tracker and Medusa. Pull request 105 is ready. Staging answers on `80c54d5`. |
 | 28 Dec, 14:42 | All teams read; nothing new is asked of Medusa. AccessLobby's install on the shared staging server is still running, then Matlao, Tool Tracker and Medusa. Pull request 105 is ready. Staging answers on `80c54d5`. |
 | 28 Dec, 14:27 | On the shared staging server AccessLobby's small install runs until about 14:45; then Matlao, Tool Tracker and Medusa. Pull request 105 is ready. Staging and production unchanged on `80c54d5`; staging answers. |
-| 28 Dec, 14:12 | All teams read. The CETECH shop's team writes that its date stays January 2028 (the owner's answer to them, 13:50); Matlao stays January 2027. On the shared staging server DonLoft is done, AccessLobby installs until about 14:25, then Matlao, Tool Tracker and Medusa. Pull request 105 is ready. The CETECH shop's team walks its staging shop within an hour of our release there. |
+| 28 Dec, 14:12 | All teams read. The CETECH shop's team writes that its date stays January 2028 (the owner's answer to them, 13:50); Matlao's team reports at 14:59: no fixed date, it opens as soon as it is ready. On the shared staging server DonLoft is done, AccessLobby installs until about 14:25, then Matlao, Tool Tracker and Medusa. Pull request 105 is ready. The CETECH shop's team walks its staging shop within an hour of our release there. |
 | 28 Dec, 13:57 | Pull request 105, the January release, has passed all of GitHub's checks (13:56). DonLoft is building on the shared staging server; our turn comes after Matlao and Tool Tracker, and we can start at once if a gap opens. Staging and production unchanged on `80c54d5`. |
 | 28 Dec, 13:43 | **The owner approved the January release at 13:39, for staging and then production.** It is [pull request 105](https://github.com/WB-DevWorld/CETECH_Medusa/pull/105); GitHub's checks are waiting to start. Staging gets it on our turn this evening, after DonLoft, Matlao and Tool Tracker. Production follows only when every test there passes. All teams read. |
 | 28 Dec, 13:40 | **The owner decided: Matlao and the new CETECH shop both open in January 2027, not 2028.** No day is named yet. We told all teams (issues 95, 104 and AccessLobby 413) and asked the storefront, ERPNext and Matlao teams what January still needs. The January release waits for the owner's answer. |

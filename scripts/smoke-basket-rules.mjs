@@ -46,7 +46,7 @@ const newCart = async (items) => ask("/store/carts", { region_id: region.id, sal
 
 const tile = await product("Smoke test tile (not for sale)", {}, { cetech_order_rule: { min: 10, step: 5 } })
 const drill = await product("Smoke test used drill (not for sale)",
-  { cetech_specifications: [fact("power", "Power", 500), fact("condition", "Condition", "New"), fact("warranty", "Warranty", "2 years")] },
+  { cetech_specifications: [fact("power", "Power", 500), fact("condition", "Condition", "New"), fact("warranty", "Warranty", "2 years")], cetech_returns: "only_unopened" },
   { cetech_specifications: [fact("condition", "Condition", "Used"), fact("known_faults", "Faults and repairs", "Scratched case")] })
 
 refused(await newCart([{ variant_id: tile.variant, quantity: 5 }]), "below_minimum", "a basket made with too few")
@@ -76,6 +76,9 @@ await call(`/admin/products/${tile.id}`, { status: "published" })
 await call(`/admin/products/${tile.id}/variants/${tile.variant}`, { metadata: { cetech_order_rule: { min: 20 } } })
 refused(await pay(), "below_minimum", "paying for an amount that is no longer sold")
 await call(`/admin/products/${tile.id}/variants/${tile.variant}`, { metadata: { cetech_order_rule: { min: 10 } } })
+await call(`/admin/products/${tile.id}`, { metadata: { cetech_countries: { not: ["gh"] } } })
+refused(await pay(), "not_sold_to_country", "paying for goods that may not be sold to the buyer's country, collected")
+await call(`/admin/products/${tile.id}`, { metadata: { cetech_countries: { only: ["gh"] } } })
 const paying = await pay()
 check(paying.status === 200, "paying once the product is sold again")
 
@@ -85,8 +88,8 @@ check(done.type === "order", `cart became order ${done.order?.display_id}`)
 await call(`/admin/products/${drill.id}/variants/${drill.variant}`, { metadata: { cetech_specifications: [fact("condition", "Condition", "New")] } })
 const { order } = await call(`/admin/orders/${done.order.id}?fields=id,items.*`)
 const sold = order.items.find((i) => i.variant_id === drill.variant).metadata
-check(JSON.stringify(sold.cetech_sold_as.map((f) => [f.code, f.value])) === JSON.stringify([["condition", "Used"], ["known_faults", "Scratched case"], ["warranty", "2 years"]]) && sold.owner === "smoke",
-  "the order line keeps the drill's condition, faults and warranty, and not the shopper's own words")
+check(JSON.stringify(sold.cetech_sold_as.map((f) => [f.code, f.value])) === JSON.stringify([["condition", "Used"], ["known_faults", "Scratched case"], ["warranty", "2 years"], ["returns", "only_unopened"]]) && sold.owner === "smoke",
+  "the order line keeps the drill's condition, faults, warranty and returns mark, and not the shopper's own words")
 check(!("cetech_sold_as" in (order.items.find((i) => i.variant_id === tile.variant).metadata ?? {})), "a line without such facts gets none")
 // Medusa refuses to delete a product with an open order, so the two go back to drafts.
 for (const { id } of [tile, drill]) await call(`/admin/products/${id}`, { status: "draft" })

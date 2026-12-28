@@ -12,6 +12,12 @@ test("condition, faults and warranty are kept; the version wins; other facts and
   assert.deepEqual(soldAs({ cetech_specifications: "x" }, undefined), [])
 })
 
+test("the returns mark is kept, the version's before the product's, and only a known word", () => {
+  assert.deepEqual(soldAs({ cetech_returns: "yes" }, { cetech_returns: "only_unopened" }), [{ code: "returns", value: "only_unopened" }])
+  assert.deepEqual(soldAs({ cetech_returns: "no" }, null), [{ code: "returns", value: "no" }])
+  assert.deepEqual(soldAs({ cetech_returns: "maybe" }, null), [])
+})
+
 test("a shopper's own words under our name don't reach the order", () => {
   assert.equal(lineWithPromises({ owner: "a" }, []), null)
   assert.deepEqual(lineWithPromises({ owner: "a", cetech_sold_as: "new, 10 years" }, []), { owner: "a" })

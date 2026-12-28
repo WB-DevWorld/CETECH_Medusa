@@ -10,6 +10,9 @@ const PROMISES = ["condition", "condition_grade", "known_faults", "warranty", "w
 
 const facts = (metadata: Metadata) => (Array.isArray(metadata?.cetech_specifications) ? (metadata.cetech_specifications as (Fact | null)[]) : []).filter((f): f is Fact => !!f?.code)
 
+/** `cetech_returns`: may the goods be sent back when nothing is wrong with them? Missing means nobody looked. */
+const RETURNS = ["yes", "no", "only_unopened"]
+
 /** The version's own facts win over the product's; a version's `value: null` means "doesn't apply" (P3). */
 export function soldAs(product: Metadata, variant: Metadata): Fact[] {
   const own = new Map(facts(variant).map((f) => [f.code, f]))
@@ -19,7 +22,9 @@ export function soldAs(product: Metadata, variant: Metadata): Fact[] {
     return fact && fact.value !== null && fact.value !== undefined && fact.value !== "" ? [fact] : []
   })
   // Who gives a warranty and what it covers say nothing where this version has none.
-  return kept.some((f) => f.code === "warranty") ? kept : kept.filter((f) => !f.code.startsWith("warranty"))
+  const promises = kept.some((f) => f.code === "warranty") ? kept : kept.filter((f) => !f.code.startsWith("warranty"))
+  const returns = variant?.cetech_returns ?? product?.cetech_returns
+  return RETURNS.includes(returns as string) ? [...promises, { code: "returns", value: returns }] : promises
 }
 
 /** The order line's new metadata, or null when nothing changes. A shopper can write a line's metadata, so whatever stood under our name is replaced. */

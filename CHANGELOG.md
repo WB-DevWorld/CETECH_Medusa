@@ -7,6 +7,7 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 ## Unreleased (joined locally, not on `main`)
 
 ### Added
+- Off with plan payments: a Matlao wallet top-up can be paid through the plan payment calls (CM-069). Run `matlao-plans.ts` again to make its product.
 - Medusa Admin tells staff what comes next (CM-059): a To do page, the next step on each order, whether shoppers can buy each product in each shop, and Mobile Money checked one payment at a time. The Commerce Bridge can read the same product answer (`GET /admin/bridge/shop-results`).
 - The Commerce Bridge's key may mark a fulfilment sent, with its tracking number, and delivered.
 - Pieces sold for each product of a shop, and its best sellers, at `/store/sold` (off until `SOLD_COUNTS=true`).

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 28 Dec 2026, 09:41 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 09:41.
+**Last updated: 28 Dec 2026, 09:56 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 09:41.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -185,6 +185,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 09:56 | Medusa is unchanged on staging and production. For the January release: the last waiting pieces have a place in the order, one local version of nearly all of them passes type check and unit tests, and its remaining checks are in work. The Matlao team is told what changes in its checkout (issue 102). Nothing is merged. |
 | 28 Dec, 09:41 | All teams read. The owner has ordered all building for the January launch to start now. Medusa's open pull requests and waiting work go into one joined release: one order is fixed, the joined code is being tested, nothing of it is merged yet. The shared staging server is open for work again since 09:20 with 24 GB free; no builds before "free", 16:00 at the earliest (issue 367). ERPNext updates production 11:30 to 12:30; we look at production Medusa afterwards. Medusa itself is unchanged. |
 | 28 Dec, 09:05 | All teams read. Several teams can't work on the shared staging server since about 08:49; AccessLobby is asked to look, and nobody tries again until it writes "open" (issue 367). Staging Medusa answers from outside as before. ERPNext rehearsed its production update clean again and starts at 11:30. Nothing new is asked of Medusa. |
 | 28 Dec, 08:50 | **ERPNext's production update runs today from 11:30 to 12:30 UTC;** the owner has chosen the hour (issue 95). What concerns Medusa stays off in it. We look at production Medusa after "finished". The owner's computer is online again, and the local copy of this page is up to date again. Staging answers on `80c54d5`. |

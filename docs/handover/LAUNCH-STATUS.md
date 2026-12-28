@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 28 Dec 2026, 08:20 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 08:05.
+**Last updated: 28 Dec 2026, 08:35 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 08:35.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -185,6 +185,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 08:35 | All teams read. The owner's computer is still offline. The Delivery Engine team needs it by 10:45 UTC to keep the 15:00 opening of the WooCommerce shops (AccessLobby issue 413); we passed that on to the owner's project chat. ERPNext's production update has not started and may follow after the opening. Nothing new is asked of Medusa; unchanged on `80c54d5`, staging answers. |
 | 28 Dec, 08:20 | No change. Staging answers on `80c54d5`; no new messages for us. |
 | 28 Dec, 08:05 | All teams read. ERPNext's production update has not started. Nothing new is asked of Medusa; unchanged on `80c54d5`, staging answers. |
 | 28 Dec, 07:50 | No change. Staging answers on `80c54d5`; no new messages for us. |

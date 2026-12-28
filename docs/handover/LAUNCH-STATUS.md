@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 28 Dec 2026, 10:26 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 10:13.
+**Last updated: 28 Dec 2026, 10:41 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 10:41.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -185,6 +185,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 10:41 | All teams read. The January release is joined and all its checks pass on a local copy; three reviews of the code found points to repair, which is in work. Nothing is merged. Medusa is unchanged on staging and production. |
 | 28 Dec, 10:26 | Medusa is unchanged on staging and production; staging answers. The January release is still being joined and tested; nothing is merged. |
 | 28 Dec, 10:13 | All teams read, nothing new is asked of Medusa. The pieces of the January release are complete; joining and testing goes on. New in it: an unreachable Commerce Bridge no longer holds up other shop messages (built, tested locally). We asked for one turn on the shared staging server this evening, after the other teams, or on Tuesday (issue 367). ERPNext updates production 11:30 to 12:30. |
 | 28 Dec, 09:56 | Medusa is unchanged on staging and production. For the January release: the last waiting pieces have a place in the order, one local version of nearly all of them passes type check and unit tests, and its remaining checks are in work. The Matlao team is told what changes in its checkout (issue 102). Nothing is merged. |

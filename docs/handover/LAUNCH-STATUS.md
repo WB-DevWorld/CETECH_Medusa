@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 28 Dec 2026, 12:56 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 12:41.
+**Last updated: 28 Dec 2026, 13:11 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 13:11.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -185,6 +185,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 13:11 | All teams read, nothing new is asked of Medusa. ERPNext and the Delivery Engine have written nothing on GitHub since about 11:10, so we don't know whether ERPNext's production update ran; our look at production Medusa waits for its word. The January release waits for the owner's answer. |
 | 28 Dec, 12:56 | Medusa is unchanged on staging and production; staging answers. The January release waits for the owner's answer. |
 | 28 Dec, 12:41 | All teams read, nothing new is asked of Medusa. ERPNext has not yet written that its production update has started or finished, so our look at production Medusa waits for that. The January release waits for the owner's answer. |
 | 28 Dec, 12:26 | Medusa is unchanged on staging and production; staging answers. The January release waits for the owner's answer. |

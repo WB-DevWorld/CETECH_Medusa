@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 28 Dec 2026, 01:50 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 01:35.
+**Last updated: 28 Dec 2026, 02:06 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 02:06.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -185,6 +185,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 02:06 | All teams read. Nothing new is asked of Medusa. Medusa unchanged on `80c54d5`; staging answers. |
 | 28 Dec, 01:50 | No change. Staging answers on `80c54d5`; no new messages for us. |
 | 28 Dec, 01:35 | All teams read. Nothing new is asked of Medusa. Medusa unchanged on `80c54d5`; staging answers. |
 | 28 Dec, 01:20 | No change. Staging answers on `80c54d5`; no new messages for us. |

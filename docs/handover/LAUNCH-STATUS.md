@@ -1,8 +1,8 @@
-# Launch status: Medusa, for the opening of Matlao (date not set) and the new CETECH shop (January 2028)
+# Launch status: Medusa, for the opening of Matlao and the new CETECH shop (both January 2027, no day yet)
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 28 Dec 2026, 13:35 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 13:35.
+**Last updated: 28 Dec 2026, 13:40 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 13:35.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -56,6 +56,8 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 | Practice order, a Paystack test payment during a takeover | Products on production, and Matlao's shop switched on for the test |
 
 ## Next steps, in order
+
+**Changed on 28 December, 13:39: Matlao and the new CETECH shop (`cetechbpa.com/intl`) both open in January 2027,** the owner's choice; no day named yet. It replaces the January 2028 below. The two WooCommerce shops open on Thursday 31 December, 15:00 UTC, without Medusa.
 
 **Changed on 27 December: the new CETECH shop (`cetechbpa.com/intl`) opens in January 2028,** no day named; the owner decided it at 17:27, as the CETECH storefront team reports on issue 95. The storefront team confirmed at 17:58 that the year is in the owner's own writing. Nothing was said about Matlao or ERPNext's production update; the Matlao team asks the owner for Matlao's day. Until a day is named, nothing of the CETECH shop's channel goes live on production. The paragraph below still counts for Matlao.
 
@@ -185,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 13:40 | **The owner decided: Matlao and the new CETECH shop both open in January 2027, not 2028.** No day is named yet. We told all teams (issues 95, 104 and AccessLobby 413) and asked the storefront, ERPNext and Matlao teams what January still needs. The January release waits for the owner's answer. |
 | 28 Dec, 13:35 | All teams read. Matlao's wallet top-ups through the plan payment calls (issue 104) are built and tested on a local server, for the release after January's. The storefront team's questions on issues 86 and 95 are answered. On the shared staging server DonLoft is at work since 13:33; our turn comes after Matlao and Tool Tracker. The January release still waits for the owner's answer. |
 | 28 Dec, 13:26 | AccessLobby has opened the shared staging server while ERPNext is away. DonLoft goes first, then a small AccessLobby install, Matlao, Tool Tracker and Medusa. The January release is ready and waits for the owner's answer. Staging answers on `80c54d5`. |
 | 28 Dec, 13:20 | The owner has moved the opening of the two WooCommerce shops to Thursday 31 December, 15:00; Medusa has no part in it. ERPNext and the Delivery Engine are away until Wednesday evening. ERPNext's new version was not installed on production today, so our look at production Medusa waits. AccessLobby is to say "free" for the shared staging server meanwhile. The January release waits for that word and for the owner's answer. |

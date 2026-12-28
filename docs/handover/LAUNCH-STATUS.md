@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 28 Dec 2026, 16:57 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 16:43.
+**Last updated: 28 Dec 2026, 17:13 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 16:43.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -10,7 +10,7 @@ Status words: planned, built, merged, deployed, tested, accepted, production-rea
 
 | Part | State | What decides it |
 |---|---|---|
-| **Shop goods, paid with Paystack** | **Not ready.** Medusa's part is on production: `80c54d5` (Medusa 2.24.3) on all three new servers since 26 Dec, 21:57, the crash-tested `ca288fa` plus the promotion repair, the three Paystack repairs of pull request 99 and the Mobile Money limits, still on a Paystack test key and with no published products | The launch goods with prices and counted stock; Matlao's release; a practice order; the live key; the owner's GO |
+| **Shop goods, paid with Paystack** | **Not ready.** Medusa's part is on production: the January release `c72c2a7` (Medusa 2.24.3) on all three new servers since 28 Dec, 17:11, still on a Paystack test key and with no published products | The launch goods with prices and counted stock; Matlao's release; a practice order; the live key; the owner's GO |
 | **Manual MoMo** | **Not ready.** Medusa's part merged, switched off | Matlao's part on staging; a test on staging; ERPNext's update |
 | **Matlao's plans through Medusa** | **Not ready.** Medusa's part merged, switched off | The plan set-up on staging and production; a test on staging |
 
@@ -71,7 +71,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 ## Finished or planned work that waits until the opening, and why
 
-Production deploys whatever is newest on `main`, and `ca288fa` is the server code that passed the crash tests (`b5fb68a` changes none of it; since 26 Dec, 21:57, production runs `80c54d5` with the promotion and Paystack repairs). So until the shop opens, `main` takes documents and check scripts at once, and server code waits.
+**28 December, 17:11: nothing of this list waits any more, except what is named in later entries.** All of it is in the January release ([pull request 105](https://github.com/WB-DevWorld/CETECH_Medusa/pull/105), `c72c2a7`), on staging and production. Before that: production deploys whatever is newest on `main`, and `ca288fa` is the server code that passed the crash tests (`b5fb68a` changes none of it; since 26 Dec, 21:57, production runs `80c54d5` with the promotion and Paystack repairs). So until the shop opens, `main` takes documents and check scripts at once, and server code waits.
 
 **One exception, by the owner (24 Dec, 15:47):** the repair for orders lost when a promotion ends (issue 78) goes live **before** the opening, alone, without the code below. Tested on a fresh local server, also with a pretend Paystack: the customer closes the page after paying and still gets the order. Merged (PR 81) and live on staging; production gets it with `f57be45`, which waits for the owner's yes.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 17:13 | **Production runs the January release (`c72c2a7`) on all three servers since 17:11.** By the servers thread's checks: 1,329 checks of the public address during the update, none bad; 1,628 baskets and 0 orders as before; a Paystack test payment starts for both shops. No shop is open and no live payment is on. The nine pull requests it contains are closed, and the other teams are told (issue 95 and others). Not tried on production: a whole purchase, as no product is there yet. |
 | 28 Dec, 16:57 | Production: a fresh backup was made and read to the end, and the first of the three servers (server 2) runs the January release and is healthy, by the servers thread's record of 16:55. Server 3 is next, then server 1. The shop's address answered every check meanwhile. |
 | 28 Dec, 16:43 | Every test we ran of the January release on staging has passed, and the CETECH shop team walked its shop with it without a fault. **Production is being updated to `c72c2a7` from now, about an hour.** Not tested yet: a payment completed by a person on Paystack's page. Other teams read: Matlao moves its next staging build to Tuesday; the data platform and then the storefront have the staging server. |
 | 28 Dec, 16:27 | Our tests of the January release (`c72c2a7`) on staging pass so far: delivery choices, their limits and texts, free delivery from GHS 10,000, the 1 January holiday, the Paystack test page and the start of a Mobile Money order. Left before production: a Mobile Money order that runs out by itself, and the CETECH shop team's own walk. Production is unchanged (`80c54d5`). |

@@ -211,7 +211,9 @@ try {
   comesBack.tx.status = closesPage.tx.status = "success"
   check((await shop(`/store/carts/${comesBack.id}/complete`, undefined, cetechPk)).type === "order", "the first to pay takes the last use")
   await paystackSays(closesPage.tx)
-  const orderOf = async () => (await admin(`/admin/orders?limit=5&order=-created_at&fields=id,total,payment_status,cart.id`)).body.orders.find((o) => o.cart?.id === closesPage.id)
+  // Medusa makes this order at the second try and takes the first one back. A list read in that instant
+  // can answer 500 (it reads the order and its lines one after the other), so then ask again.
+  const orderOf = async () => (await admin(`/admin/orders?limit=5&order=-created_at&fields=id,total,payment_status,cart.id`)).body.orders?.find((o) => o.cart?.id === closesPage.id)
   const late = await until("an order for the second, by Paystack's message alone", orderOf, (o) => o?.payment_status === "captured")
   check(Number(late.total) === 45 && refunds === 2, `the second paid too and closed the page: one captured order of GHS ${late.total}, nothing refunded`)
   await admin(`/admin/promotions/${promotion.id}`, { method: "DELETE" })

@@ -2,12 +2,17 @@
 
 What changed for people who use, run or connect to CETECH Medusa. Newest first. There are no numbered releases yet: staging and production run a commit of `main`, so entries are by date and pull request. The form follows [Keep a Changelog](https://keepachangelog.com). Rebuilt on 24 Dec 2026 from the commit history. "Off" means merged but waiting for a setting.
 
-**On production since 26 Dec 2026, 21:57:** `80c54d5`, everything up to and including PR 99. Production's alerts reach the owner since 24 Dec. The shop is not open yet.
+**On production since 28 Dec 2026, 17:11:** `c72c2a7`, everything up to and including PR 105. Production's alerts reach the owner since 24 Dec. The shop is not open yet.
 
-## Unreleased (joined locally, not on `main`)
+## Unreleased
 
 ### Added
 - Off with plan payments: a Matlao wallet top-up can be paid through the plan payment calls (CM-069). Run `matlao-plans.ts` again to make its product.
+- A check that each shop's key reaches only that shop's baskets and orders runs with every change (`scripts/smoke-shop-scope.mjs`).
+
+## 28 December 2026, the January release ([PR 105](https://github.com/WB-DevWorld/CETECH_Medusa/pull/105))
+
+### Added
 - Medusa Admin tells staff what comes next (CM-059): a To do page, the next step on each order, whether shoppers can buy each product in each shop, and Mobile Money checked one payment at a time. The Commerce Bridge can read the same product answer (`GET /admin/bridge/shop-results`).
 - The Commerce Bridge's key may mark a fulfilment sent, with its tracking number, and delivered.
 - Pieces sold for each product of a shop, and its best sellers, at `/store/sold` (off until `SOLD_COUNTS=true`).

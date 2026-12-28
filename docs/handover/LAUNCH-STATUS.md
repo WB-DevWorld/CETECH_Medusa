@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 27 Dec 2026, 23:50 Ghana time (UTC).** Other teams' repositories last read, branches included: 27 Dec, 23:35.
+**Last updated: 28 Dec 2026, 00:05 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 00:05.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -104,7 +104,7 @@ The full list is in [DECISION-REGISTER.md](DECISION-REGISTER.md).
 1. ~~cetechbpa.com must allow its pictures on matlao.com~~ **Done**: all 39 launch pictures opened there on 24 Dec, 16:09.
 2. A yes to mark the plan company's names as confirmed on production (asked 24 Dec, 11:14; needed before plans are sold).
 3. The plan secret on staging, and a sign-in to staging's admin.
-4. A yes to pull request 96 (asked 26 Dec; merged no earlier than Monday 28 December, 12:00 UTC).
+4. A yes to pull request 96 (asked 26 Dec; merged only after ERPNext writes "free" on issue 367, Monday 28 December, 16:00 UTC at the earliest).
 5. One practice payment on staging by a person: Paystack's declined test card first, then the good one (issue 98).
 
 [LAUNCH-OWNER-TODO.md](LAUNCH-OWNER-TODO.md) is the full list.
@@ -185,6 +185,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 00:05 | All teams read. **The quiet hours on the shared staging server now end on Monday 28 December at 16:00 UTC instead of 12:00** (issue 367); we agreed, and merge nothing before ERPNext writes "free". The two WooCommerce shops now open at 15:00 UTC. ERPNext's production update stays at 06:00. Medusa unchanged on `80c54d5`. |
 | 27 Dec, 23:50 | No change. Staging answers on `80c54d5`; no new messages for us. |
 | 27 Dec, 23:35 | All teams read. Nothing new is asked of Medusa. ERPNext's production update stays planned for Monday 06:00 UTC. Medusa unchanged on `80c54d5`; staging answers. |
 | 27 Dec, 23:20 | No change. Staging answers on `80c54d5`; no new messages for us. |

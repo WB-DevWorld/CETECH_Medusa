@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 28 Dec 2026, 13:40 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 13:35.
+**Last updated: 28 Dec 2026, 13:43 Ghana time (UTC).** Other teams' repositories last read, branches included: 28 Dec, 13:43.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 28 Dec, 13:43 | **The owner approved the January release at 13:39, for staging and then production.** It is [pull request 105](https://github.com/WB-DevWorld/CETECH_Medusa/pull/105); GitHub's checks are waiting to start. Staging gets it on our turn this evening, after DonLoft, Matlao and Tool Tracker. Production follows only when every test there passes. All teams read. |
 | 28 Dec, 13:40 | **The owner decided: Matlao and the new CETECH shop both open in January 2027, not 2028.** No day is named yet. We told all teams (issues 95, 104 and AccessLobby 413) and asked the storefront, ERPNext and Matlao teams what January still needs. The January release waits for the owner's answer. |
 | 28 Dec, 13:35 | All teams read. Matlao's wallet top-ups through the plan payment calls (issue 104) are built and tested on a local server, for the release after January's. The storefront team's questions on issues 86 and 95 are answered. On the shared staging server DonLoft is at work since 13:33; our turn comes after Matlao and Tool Tracker. The January release still waits for the owner's answer. |
 | 28 Dec, 13:26 | AccessLobby has opened the shared staging server while ERPNext is away. DonLoft goes first, then a small AccessLobby install, Matlao, Tool Tracker and Medusa. The January release is ready and waits for the owner's answer. Staging answers on `80c54d5`. |

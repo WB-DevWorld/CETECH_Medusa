@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 29 Dec 2026, 01:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 01:15.
+**Last updated: 29 Dec 2026, 01:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 01:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 29 Dec, 01:30 | No change on our side. 112 waits for the owner's yes. |
 | 29 Dec, 01:15 | All teams read: Matlao is releasing its version 8 to staging (`604dec75` on its main, "started" 01:00). Nothing asked of us. 112 waits for the owner's yes. |
 | 29 Dec, 01:00 | No change on our side. 112 waits for the owner's yes. |
 | 29 Dec, 00:45 | All teams read: nothing asked of us. The shared staging server has 24 GB free after the nightly clean-up (00:30, read by AccessLobby), enough for our build. 112 waits for the owner's yes and then takes the first gap. |

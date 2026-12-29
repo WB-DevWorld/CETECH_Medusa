@@ -20,6 +20,7 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 | `terse` is not enough; use `log_min_messages=fatal` for a restore | [AccessLobby, 27 Dec, corrected](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8129713271); [CETECH shop, cut-off files](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8162201941) | Tested, true for ours, and only for the database's administrator. [LL-084](LESSONS_LEARNED.md#ll-084) and the [restore steps](../handover/DEPLOYMENT-AND-INFRASTRUCTURE.md#backups-and-restore) are corrected |
 | Medusa answers 200 and doesn't make the change | [CETECH shop, 28 Dec](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#a-change-that-medusa-took-and-didnt-make) | Tested, true for ours: [LL-070](LESSONS_LEARNED.md#ll-070). Our own scripts don't change those words that way |
 | A filter that Medusa doesn't know returns everything | [ERPNext L-11](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/knowledge/LESSONS_LEARNED.md) | Tested on 28 Dec, true for the Admin's list of orders, not for the shop's list of products: [LL-070](LESSONS_LEARNED.md#ll-070) |
+| Medusa sends a basket's lines without an order | [CETECH shop, 29 Dec](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#a-basket-that-shuffled-its-lines) | Tested, true for ours: [LL-070](LESSONS_LEARNED.md#ll-070). Every shop sorts them itself |
 
 ## Checked, and already in place here
 
@@ -38,6 +39,9 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 | Count how often a planned job really runs | [CETECH shop, 27 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8129358838) | Known since 18 Dec: GitHub ran our 15-minute check four or five times a day. It is the second opinion only; our own servers do the watching ([LL-032](LESSONS_LEARNED.md#ll-032)) |
 | A message is only a hint; read the record itself | [ERPNext L-13](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/knowledge/LESSONS_LEARNED.md) | Our order messages carry the order's number and states, and the receiver reads the order |
 | A good copy can fail on a new server, because it names roles of the old one | [CETECH shop, 28 Dec](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#good-copies-that-a-new-server-could-not-have-used) | Our steps use `--no-owner` and one user, and a rehearsal on 28 Dec started from empty pretend servers |
+| A database connection that is cut can end the program | [DonLoft 57](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md), [Matlao, 28 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8163624839) | Tried on 29 Dec, not true for Medusa 2.24.3: it stays up ([LL-070](LESSONS_LEARNED.md#ll-070)) |
+| The server that answers should be the last to close an idle connection | [Matlao, 29 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8198396182) | Medusa says 5 seconds, and the web server in front keeps them longer. We sent 19,562 requests around that moment through Caddy on one machine, and none failed. Not tried between two servers |
+| Mobile money offered to somebody abroad, because the price was in cedis | [Delivery Engine 97](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/batch/m3-m8-2026-11/LESSONS_LEARNED.md) | In Medusa a payment method belongs to a region, and our region with cedis holds Ghana only |
 
 ## To do, after the opening
 
@@ -51,8 +55,9 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 | Try the first day on a shop that already sells | [Delivery Engine 85](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/batch/m3-m8-2026-11/LESSONS_LEARNED.md) | Before a larger update of an open shop: rehearse it on a copy with old orders, not only on a fresh database |
 | A charge of nothing is a case of its own | [Delivery Engine 57](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/batch/m3-m8-2026-11/LESSONS_LEARNED.md) | Add free delivery **with tax** to the order with everything in it, above |
 | A script installed by hand is not live when it is merged | [Tool Tracker L-092](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8129714564) | Compare the settings that were typed on our servers by hand with the ones in the repository |
-| A borrowed database connection that is cut can end the program | [Matlao, 28 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8162591089) | Not tried on Medusa. Cut a connection in the middle of a save, and see whether Medusa stays up |
 | Let people agree to exactly what they saw | [Matlao, 28 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8134201936) | A changed total is refused once before payment ([LL-067](LESSONS_LEARNED.md#ll-067)). Not looked at yet for a refund in Admin |
+| A container can lose files that it was given from the repository at the next Dokploy deployment | [AccessLobby 118](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8163313881) | Our databases, web server and watcher read theirs when they start, and a restart is said to repair it. Compare the folder's number inside and outside after the next deployment |
+| Asking and confirming must be two buttons | [Matlao, 29 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8198396182) | Hold Enter on each staff button in Admin that asks "Are you sure?" |
 
 ## Reported about Medusa, not tried by us
 
@@ -68,6 +73,8 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 Lessons about WordPress, screens, prototypes and uploads belong to the teams that have them. If a storefront asks us, we point to the source above.
 
 ## How far we read
+
+29 Dec 2026: the shared noticeboard up to 20:09 UTC; what is new in the lessons of the CETECH shop, the Delivery Engine, AccessLobby, DonLoft and Matlao, by title, and in full those that could touch Medusa.
 
 28 Dec 2026: the shared noticeboard up to 19:59 UTC, and the lessons it names about Medusa, databases and releases.
 

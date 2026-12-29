@@ -127,6 +127,8 @@ Tried on local copies of Medusa 2.24.3. Each of these would have been a wrong as
 | Admin API, words of a delivery choice | `POST /admin/shipping-options/:id` with a changed `type` answers 200 and changes nothing. `POST /admin/shipping-option-types/:id` does it. Seen by the [CETECH shop's team](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#a-change-that-medusa-took-and-didnt-make), true for ours, 28 Dec |
 | Admin API, list of orders | Ignores a filter it doesn't know, without an error: `?display_id=999` and `?email=x` returned all orders. The Store API's product list refuses an unknown one with 400. 28 Dec |
 | An order's `total` after a refund | Falls by the refund, down to 0, while the lines and their taxes keep the full amounts. `total` + `credit_line_total` is what was ordered. 28 Dec |
+| The lines of a basket | Come without a promised order. In 18 of 30 baskets of five products they did not come in the order they were added. Sort by `created_at`, then by id. Seen first by the [CETECH shop's team](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#a-basket-that-shuffled-its-lines), 29 Dec |
+| A database connection that is cut while somebody saves | That one request answers 500, and Medusa stays up. We cut 130 connections in 20 seconds; afterwards it answered as before without a restart. 29 Dec |
 | The amounts of an order's lines | Come only when the order's `total` is asked for too: `fields=id,*items` gives lines without a total. 28 Dec |
 | Services | One sent with the default shipping profile is refused at checkout |
 
@@ -337,6 +339,19 @@ A copy repeats a mistake at once. Also, a dump made before the first migration i
 - **Outcome:** the [restore steps](../handover/DEPLOYMENT-AND-INFRASTRUCTURE.md#backups-and-restore) say what not to copy. None of our real restores is known to have failed this way.
 - **28 Dec, a better setting:** `log_error_verbosity=terse` leaves a value of the wrong type in the log. [AccessLobby's newer advice](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8129713271) held in our test: `PGOPTIONS='-c log_min_messages=fatal' pg_restore … 2>/dev/null; echo "exit $?"`. A doubled number, a wrong type and a cut-off file left nothing of a customer in the server's log or on the screen, and the exit code still said 1. It needs the **database's administrator**: for an ordinary user the connection is refused and nothing is restored.
 **Do:** use that line for every restore of real data. Never paste the output of a failed restore or the database's log into a chat, an issue or a build log. Say in your own words which table and what kind of error.
+
+### LL-096
+**Two ways back. Try the one that loses nothing first.** *Anyone with a database.* Rehearsal on a test machine, 29 Dec ([result](https://github.com/WB-DevWorld/AccessLobby/issues/367#issuecomment-8192157657)).
+- **What happened:** we updated the live release to the next one, took more practice orders, and went back in two ways. The old version on the database as it was: healthy after 15 seconds, all 26 orders there. The old version with the backup from before the update: healthy after 14 seconds, and the 13 orders made since then were gone.
+- **Why it matters:** "restore the backup" sounds like the safe way. It is the way that loses orders.
+- **Limits:** this update changed nothing in the database. After one that does, the old version may not start on it; that has to be tried for each such update. Not tried on the three servers together.
+**Do:** for each release write down whether it changes the database, and which way back was tried. Restore only when the data itself is damaged.
+
+### LL-097
+**Let the command check where it runs.** *Anyone with several servers.* 29 Dec.
+- **What happened:** the page that lists our servers got new ones while we worked, and the buttons moved. A terminal opened on another server than the one we meant. Only commands that read were typed, so nothing changed.
+- **Outcome:** each command now begins with a check of the server's name and does nothing on any other.
+**Do:** write `[ "$(hostname)" = the-server ] && …`, and read the terminal's title before typing. A place in a list is not a name.
 
 ## Working with people, teams and agents
 

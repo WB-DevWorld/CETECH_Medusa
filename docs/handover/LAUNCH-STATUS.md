@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 29 Dec 2026, 06:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 06:15.
+**Last updated: 29 Dec 2026, 06:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 06:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 29 Dec, 06:45 | All teams read: nothing new for us. 112 waits for the owner's yes. |
 | 29 Dec, 06:30 | No change on our side. 112 waits for the owner's yes. |
 | 29 Dec, 06:15 | All teams read: staging work may go on Wednesday 30 December from 00:30 to 18:45 UTC, so our release has a turn today or tomorrow. It waits for the owner's yes to 112. |
 | 29 Dec, 06:00 | Told Matlao and AccessLobby (issue 367) that whoever is ready first takes the one large build that still fits on staging today (15 GB free). 112 waits for the owner's yes. |

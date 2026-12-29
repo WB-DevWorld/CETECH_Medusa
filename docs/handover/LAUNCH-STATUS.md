@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 29 Dec 2026, 20:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 20:45.
+**Last updated: 29 Dec 2026, 21:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 20:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 29 Dec, 21:00 | No change since 20:45. Staging runs c72c2a7 and answers. 112 waits for the owner's yes. |
 | 29 Dec, 20:45 | The storefront releases its shop and dashboard on staging from about 21:10 to 21:35, without a build. Matlao plans two small builds on Wednesday before 08:30. Nothing new asked of us; 112 waits for the owner's yes. |
 | 29 Dec, 20:30 | Smaller releases and log limits for staging are joined into the release after 112: built and tested on a test machine, not merged. We found that fixed file times can leave copies on a server's disk; AccessLobby repeated the test and confirms it. 112 waits for the owner's yes. |
 | 29 Dec, 20:15 | AccessLobby finished its install on staging at 19:54, and the server is free. We gave Tool Tracker our names for the nightly storage report. Log limits for our four staging containers are ready and tested, not merged. 112 waits for the owner's yes. |

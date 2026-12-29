@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 29 Dec 2026, 16:16 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 16:16.
+**Last updated: 29 Dec 2026, 16:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 16:16.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 29 Dec, 16:30 | Going back from 112 to the live release is rehearsed on a test machine: it works in about 15 seconds, and without losing an order, because 112 changes nothing in the database. Not tried on a real server. 112 waits for the owner's yes. |
 | 29 Dec, 16:16 | All teams read: nothing new for us. 112 waits for the owner's yes. Meanwhile we rehearse going back to an old release from its image and a backup, on a test machine (promised to all teams by 31 December). |
 | 29 Dec, 16:00 | No change on our side. 112 waits for the owner's yes. |
 | 29 Dec, 15:45 | All teams read: Matlao is preparing a setting that can hide its Shop, everywhere or by country. Nothing asked of us. 112 waits for the owner's yes. |

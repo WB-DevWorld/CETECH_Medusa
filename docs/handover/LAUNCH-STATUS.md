@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 29 Dec 2026, 17:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 16:45.
+**Last updated: 29 Dec 2026, 17:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 17:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 29 Dec, 17:15 | No news from the other teams since 16:45, and nothing asked of us. Staging answers with c72c2a7. 112 waits for the owner's yes. |
 | 29 Dec, 17:00 | No change since 16:45. Staging runs c72c2a7 and answers. 112 waits for the owner's yes. |
 | 29 Dec, 16:45 | Matlao's release 10 has its yes for staging on Wednesday; ours (112) goes first only if the owner says yes by then. DonLoft finished its log limits. 12.6 GiB free on staging at 16:18. Nothing new asked of us. |
 | 29 Dec, 16:30 | Going back from 112 to the live release is rehearsed on a test machine: it works in about 15 seconds, and without losing an order, because 112 changes nothing in the database. Not tried on a real server. 112 waits for the owner's yes. |

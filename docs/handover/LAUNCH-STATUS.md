@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 29 Dec 2026, 19:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 19:15.
+**Last updated: 29 Dec 2026, 19:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 19:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 29 Dec, 19:45 | The first nightly storage report on staging: 12.6 GiB free, unchanged. On Wednesday three small builds want the time after 00:30: ours if the owner says yes, then Matlao, then DonLoft. Sign-in and backups work on matlao.com's new servers. |
 | 29 Dec, 19:30 | No change in our releases since 19:15: 112 waits for the owner's yes. AccessLobby installs on staging until about 20:15, and its production is away for a minute on Wednesday at 09:30; we plan no sign-in test from 09:25 to 09:45. |
 | 29 Dec, 19:15 | matlao.com was away for about three minutes in its move, and all its data arrived, by its own page. Tool Tracker works on staging since 19:15, without a build; AccessLobby follows. 112 waits for the owner's yes. |
 | 29 Dec, 19:00 | matlao.com runs on its own servers since 18:56, with release 9 (issue 367 and our issue 102); its shop and payments are still closed. 112 waits for the owner's yes. |

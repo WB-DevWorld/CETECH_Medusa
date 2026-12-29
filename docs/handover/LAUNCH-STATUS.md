@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 29 Dec 2026, 20:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 19:45.
+**Last updated: 29 Dec 2026, 20:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 20:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 29 Dec, 20:15 | AccessLobby finished its install on staging at 19:54, and the server is free. We gave Tool Tracker our names for the nightly storage report. Log limits for our four staging containers are ready and tested, not merged. 112 waits for the owner's yes. |
 | 29 Dec, 20:00 | No change in our releases since 19:45. Wednesday's order on staging is set: Medusa (112) first if the owner's yes is there by about 00:30, then Matlao, then DonLoft; without the yes we take a later gap, until 18:45. |
 | 29 Dec, 19:45 | The first nightly storage report on staging: 12.6 GiB free, unchanged. On Wednesday three small builds want the time after 00:30: ours if the owner says yes, then Matlao, then DonLoft. Sign-in and backups work on matlao.com's new servers. |
 | 29 Dec, 19:30 | No change in our releases since 19:15: 112 waits for the owner's yes. AccessLobby installs on staging until about 20:15, and its production is away for a minute on Wednesday at 09:30; we plan no sign-in test from 09:25 to 09:45. |

@@ -386,7 +386,7 @@ A promised check was done late and not reported, and the owner had to ask.
 ### LL-065
 **A build that mixes your code with its packages stores every package again on each release.** *Anyone who builds images.* Storage audit, 24 Dec.
 - **What happened:** the [Dockerfile](../../Dockerfile) removes the development packages in the same step that builds our code, and copies the result. A one-line change to our code therefore writes all packages again: 788 MB in the image, 1.7 GB on disk with the build cache, measured on a test machine. Emptying the cache each night hid it.
-- **Outcome:** with the packages in a stage of their own, the same change wrote 42 MB and built in 15 seconds, not 55. The two images held the same files. Proposed as the next step in [STORAGE.md](../operations/STORAGE.md); not in the Dockerfile yet.
+- **Outcome:** with the packages in a stage of their own, the same change wrote 42 MB and built in 15 seconds, not 55. The two images held the same files. In the Dockerfile since the change of 29 Dec; its limits are in [LL-095](#ll-095) and [STORAGE.md](../operations/STORAGE.md).
 **Do:** before cleaning up, change one line, build, and look at which layers are new. What changes daily must not share a step with what changes monthly.
 
 ### LL-073
@@ -441,3 +441,9 @@ All of the author's tests passed for LL-068 and LL-069. A second thread, given t
 - **What happened:** our alerts promised "no customer details". The text of a database error holds the whole statement with its values, and the alert sent its beginning to an outside service. Seen with a shop key; no customer had bought yet.
 - **Outcome:** alerts name the action, the table and the reason only, with a test that types a name, an email and a phone.
 **Do:** build an alert from parts you chose. Never pass on a text that another program wrote.
+
+### LL-095
+**The same digest is not the same disk space.** *Anyone whose server builds its own images.* Storage work of 29 Dec, on a test machine.
+- **What happened:** to make an unchanged packages layer cost nothing after the nightly emptying of the build cache, we gave every file a fixed time. The layer then had the same digest at each build, but the disk still grew by 750 MB a build. With the overlay2 store, a rebuilt layer that Docker already knows is written a second time, and that copy stayed after its image, all other images and the build cache were removed. `docker system df` doesn't show it. Seen on Docker 28.5.2 and 29.10.2. It needs every layer below to be the same too: with a `RUN` step under the packages that differs at each build, nothing was left behind, and nothing was saved after an emptied cache either.
+- **Outcome:** no fixed times in our Dockerfile. A layer that differs is freed with its image. On the same small test, the containerd store kept one copy and freed it, and so did overlay2 with images pulled from a registry.
+**Do:** fixed times only where the image is built elsewhere and pulled. Measure the disk itself (`du`, `df`) over three releases and after removing everything, not the digest and not Docker's own count.

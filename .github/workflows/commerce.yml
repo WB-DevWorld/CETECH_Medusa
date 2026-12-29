@@ -326,6 +326,8 @@ jobs:
           printf '%s\n' POSTGRES_PASSWORD=ci JWT_SECRET=ci COOKIE_SECRET=ci STORE_CORS=https://example.test \
             ADMIN_CORS=https://example.test AUTH_CORS=https://example.test MEDUSA_BACKEND_URL=https://example.test > /tmp/dokploy.env
           docker compose --env-file /tmp/dokploy.env -f ops/compose.dokploy.yml config -q
+          # Without a limit, Docker lets a container's log fill the disk (docs/operations/STORAGE.md).
+          test "$(docker compose --env-file /tmp/dokploy.env -f ops/compose.dokploy.yml config --format json | jq -c '[.services | to_entries[] | select(.value.logging.options["max-size"] == null) | .key]')" = "[]"
           # The shops' sign-in keys are JSON in one setting: they must reach Medusa unchanged (CM-036).
           keys='{"ci":{"kty":"EC","crv":"P-256","x":"a-b_c","y":"d"}}'
           printf "SHOP_SIGN_IN_KEYS='%s'\n" "$keys" | cat /tmp/dokploy.env - > /tmp/keys.env

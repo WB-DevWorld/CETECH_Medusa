@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 29 Dec 2026, 18:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 18:15.
+**Last updated: 29 Dec 2026, 18:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 18:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 29 Dec, 18:45 | matlao.com moves to its own servers tonight at 20:40 if no team objects; its rehearsal passed, and nothing of ours changes. Its two addresses are free of our general request limit on production since 18:38. AccessLobby reads the free space on staging at 00:30. 112 waits for the owner's yes. |
 | 29 Dec, 18:30 | No change since 18:15 in our releases: 112 waits for the owner's yes. Nothing is merged to main this evening until a setting on production has been changed and checked. |
 | 29 Dec, 18:15 | No news from the other teams since 17:45, and nothing asked of us. Staging answers with c72c2a7. 112 waits for the owner's yes. |
 | 29 Dec, 18:00 | No change since 17:45. Staging runs c72c2a7 and answers. 112 waits for the owner's yes. |

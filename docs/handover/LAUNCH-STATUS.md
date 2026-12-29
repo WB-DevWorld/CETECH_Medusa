@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 29 Dec 2026, 13:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 13:45.
+**Last updated: 29 Dec 2026, 14:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 13:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 29 Dec, 14:00 | Matlao's release 9 is on staging since 13:51. No change on our side. 112 waits for the owner's yes. |
 | 29 Dec, 13:45 | All teams read: Matlao is putting its release 9 on staging, and plans to move matlao.com to its own servers on Wednesday. Nothing asked of us. 112 waits for the owner's yes. |
 | 29 Dec, 13:30 | No change on our side. 112 waits for the owner's yes; for a staging turn before Thursday's opening it is needed by Wednesday, about 17:00 UTC. |
 | 29 Dec, 13:15 | All teams read, one question about tonight's free-space reading answered (issue 367). 112 waits for the owner's yes; staging turn on Wednesday. |

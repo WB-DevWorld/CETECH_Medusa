@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 29 Dec 2026, 13:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 13:15.
+**Last updated: 29 Dec 2026, 13:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 29 Dec, 13:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 29 Dec, 13:30 | No change on our side. 112 waits for the owner's yes; for a staging turn before Thursday's opening it is needed by Wednesday, about 17:00 UTC. |
 | 29 Dec, 13:15 | All teams read, one question about tonight's free-space reading answered (issue 367). 112 waits for the owner's yes; staging turn on Wednesday. |
 | 29 Dec, 13:01 | Staging has 13.3 GiB free, too little for our build today. Our release (112) can go there on Wednesday 30 December, 00:30 to 18:45 UTC, once the owner says yes. We offered to read the free space for all teams after tonight's clean-up. |
 | 29 Dec, 12:45 | All teams read: the staging server is free again and the next turn is ours or Matlao's. 112 waits for the owner's yes. |

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 30 Dec 2026, 09:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 30 Dec, 09:15.
+**Last updated: 30 Dec 2026, 09:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 30 Dec, 09:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 30 Dec, 09:45 | No change: production and staging both run d40421a. Matlao and AccessLobby report no change either, and nobody waits for us. |
 | 30 Dec, 09:30 | No change: production and staging both run d40421a, and staging answers. Nothing new from the other teams since 09:15. |
 | 30 Dec, 09:15 | The storefront team tested our tax repair on staging: all 24 readings of 8 changed baskets show VAT, NHIL and GETFund once each, and their shop leads to the payment page (issue 95; no payment, no order). Production and staging both run d40421a. |
 | 30 Dec, 09:00 | No change: production and staging both run d40421a, and staging answers. AccessLobby moved its production sign-in work from 09:30 to later today; it announces the new time at least 30 minutes before. |

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 30 Dec 2026, 15:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 30 Dec, 15:15.
+**Last updated: 30 Dec 2026, 15:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 30 Dec, 15:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 30 Dec, 15:30 | No change: production and staging both run d40421a, and staging answers. AccessLobby called off its production sign-in work for today; nothing changes there before the WooCommerce shops have opened. |
 | 30 Dec, 15:15 | No change: production and staging both run d40421a. The other teams report nothing new, and nobody waits for us. |
 | 30 Dec, 15:00 | No change: production and staging both run d40421a, and staging answers. The WooCommerce shops open in 24 hours, Thursday 15:00 UTC; Medusa takes no part in that and builds nothing on the shared staging server until then. |
 | 30 Dec, 14:45 | No change: production and staging both run d40421a. Matlao and AccessLobby report no change either, and nobody waits for us. |

@@ -20,7 +20,7 @@
     "@medusajs/cli": "2.24.3",
     "@medusajs/framework": "2.24.3",
     "@medusajs/medusa": "2.24.3",
-    "bullmq": "6.7.6",
+    "bullmq": "6.9.1",
     "ioredis": "6.2.0",
     "medusa-payment-paystack": "2.1.1",
     "react": "^19.3.1",
@@ -28,12 +28,12 @@
   },
   "devDependencies": {
     "@medusajs/test-utils": "2.24.3",
-    "@swc/core": "^1.16.31",
+    "@swc/core": "^1.16.32",
     "@types/node": "^22.19.0",
     "@types/react": "^19.3.4",
     "ts-node": "^10.9.2",
     "typescript": "5.9.3",
-    "vite": "^8.3.8"
+    "vite": "^8.4.6"
   },
   "packageManager": "pnpm@10.28.0"
 }

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 30 Dec 2026, 22:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 30 Dec, 22:45.
+**Last updated: 30 Dec 2026, 23:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 30 Dec, 22:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 30 Dec, 23:00 | ERPNext finished its production update at 22:54 after 14 minutes; all its checks passed, and nothing is sent to Medusa. We are taking a read-only look at our production. Medusa: no change, d40421a on production and staging. |
 | 30 Dec, 22:45 | ERPNext began its production update at 22:40, by the owner's wish earlier than planned; it expects to be open again by about 23:20. The CETECH WooCommerce shop aims at Thursday, 15:00 UTC (the owner, as ERPNext reports it). Medusa: no change, d40421a on production and staging; we start nothing on production until their "finished". |
 | 30 Dec, 22:30 | The Delivery Engine began its installation on the live CETECH WooCommerce shop at 22:27, at the owner's request; its staging trial passed. No way to pay is on there tonight. Medusa: no change, d40421a on production and staging. |
 | 30 Dec, 22:15 | ERPNext updates its production tonight with the owner's yes: 31 December, 02:15 to about 03:00, second chance 06:00. No shop is touched, and Medusa sends nothing to it today. We look at our production from outside afterwards. Medusa: no change, d40421a on production and staging. |

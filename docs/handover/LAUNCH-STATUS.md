@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 30 Dec 2026, 03:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 30 Dec, 03:15.
+**Last updated: 30 Dec 2026, 03:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 30 Dec, 03:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 30 Dec, 03:30 | No change: production and staging both run d40421a, and staging answers. Nothing new from the other teams since 03:15. |
 | 30 Dec, 03:15 | No change: production and staging both run d40421a. The shared staging server has 17.4 GiB free after all three planned builds (AccessLobby, 03:03), and no other team needs anything from us now. |
 | 30 Dec, 03:00 | No change: production and staging both run d40421a. DonLoft finished its build at 02:54, so Medusa, Matlao and DonLoft have all had their turns on the shared staging server and build nothing more there before Thursday's opening. |
 | 30 Dec, 02:45 | No change: production and staging both run d40421a. Matlao prepares its next package for after Thursday's opening; nothing there needs us. DonLoft's turn on the shared staging server starts about now. |

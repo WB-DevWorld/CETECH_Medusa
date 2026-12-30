@@ -353,6 +353,18 @@ A copy repeats a mistake at once. Also, a dump made before the first migration i
 - **Outcome:** each command now begins with a check of the server's name and does nothing on any other.
 **Do:** write `[ "$(hostname)" = the-server ] && …`, and read the terminal's title before typing. A place in a list is not a name.
 
+### LL-098
+**A test at the wrong moment proves nothing. Measure when it happens first.** *Anyone with a program behind a web server.* 30 Dec. Corrects what we wrote on 29 Dec.
+- **What happened:** other teams warned that a form can be lost when the program hangs up an idle connection just as the web server uses it. Medusa's answer says "timeout=5", so we sent most of 19,562 requests around 5 seconds, lost none, and told all teams so. [AccessLobby](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8199475496) then lost 40 of 4,050 in a trial of its own. We measured: Medusa hangs up after **6.0** seconds, because Node adds one. Most of our requests had missed the moment.
+- **Outcome:** sent between 5.96 and 6.04 seconds, 31 of 1,260 were lost behind Caddy and 11 of 1,260 behind Traefik, on one machine. The sender gets a 502, and nothing sends the form again. Two repairs, each with 0 of 1,260 lost: the web server lets go after 4 seconds (Caddy: `transport http { keepalive 4s }`), or the program keeps the connection for 95. With the second, also look at [how long the program takes to stop](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8233312709).
+**Do:** before you write "none lost", make the test fail once: on an unrepaired copy, or with the moment measured. A large number of tries is no proof that one of them was the right one.
+
+### LL-099
+**Count the fault just before the repair, with the same check as after.** *Anyone who repairs something that happens now and then.* Mixed-up tax lines ([LL-090](#ll-090)), 30 Dec. Worked well.
+- **What happened:** the fault came only in some baskets. Just before the release our check on staging found 9 of 48 basket lines wrong; just after it, 162 of 162 were right. The [storefront team](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95) looked by itself the next morning: 24 of 24.
+- **Outcome:** nobody had to believe that it was gone.
+**Do:** without the number from before, "all good" may only mean that the check doesn't see the fault. Ask the team that reported it to look too.
+
 ## Working with people, teams and agents
 
 ### LL-061

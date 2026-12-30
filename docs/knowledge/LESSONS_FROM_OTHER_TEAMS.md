@@ -21,6 +21,7 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 | Medusa answers 200 and doesn't make the change | [CETECH shop, 28 Dec](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#a-change-that-medusa-took-and-didnt-make) | Tested, true for ours: [LL-070](LESSONS_LEARNED.md#ll-070). Our own scripts don't change those words that way |
 | A filter that Medusa doesn't know returns everything | [ERPNext L-11](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/knowledge/LESSONS_LEARNED.md) | Tested on 28 Dec, true for the Admin's list of orders, not for the shop's list of products: [LL-070](LESSONS_LEARNED.md#ll-070) |
 | Medusa sends a basket's lines without an order | [CETECH shop, 29 Dec](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#a-basket-that-shuffled-its-lines) | Tested, true for ours: [LL-070](LESSONS_LEARNED.md#ll-070). Every shop sorts them itself |
+| The server that answers should be the last to close an idle connection; a form can be lost | [Matlao, 29 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8198396182), [AccessLobby, 29 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8199475496) | Tested twice. Our first test looked at the wrong moment and found nothing; the second one shows it: [LL-098](LESSONS_LEARNED.md#ll-098) |
 
 ## Checked, and already in place here
 
@@ -40,8 +41,9 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 | A message is only a hint; read the record itself | [ERPNext L-13](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/knowledge/LESSONS_LEARNED.md) | Our order messages carry the order's number and states, and the receiver reads the order |
 | A good copy can fail on a new server, because it names roles of the old one | [CETECH shop, 28 Dec](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#good-copies-that-a-new-server-could-not-have-used) | Our steps use `--no-owner` and one user, and a rehearsal on 28 Dec started from empty pretend servers |
 | A database connection that is cut can end the program | [DonLoft 57](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md), [Matlao, 28 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8163624839) | Tried on 29 Dec, not true for Medusa 2.24.3: it stays up ([LL-070](LESSONS_LEARNED.md#ll-070)) |
-| The server that answers should be the last to close an idle connection | [Matlao, 29 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8198396182) | Medusa says 5 seconds, and the web server in front keeps them longer. We sent 19,562 requests around that moment through Caddy on one machine, and none failed. Not tried between two servers |
 | Mobile money offered to somebody abroad, because the price was in cedis | [Delivery Engine 97](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/batch/m3-m8-2026-11/LESSONS_LEARNED.md) | In Medusa a payment method belongs to a region, and our region with cedis holds Ghana only |
+| GitHub's machines brought another Node than the one we ship | [CETECH shop, 29 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8198978638) | Our workflows read `.node-version`, which says 24, as the Dockerfile does. No test compares the two |
+| "Is it paid already?", asked twice in one moment, gets "no" twice | [ERPNext L-118](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/knowledge/LESSONS_LEARNED.md) | Read, not tried again: changes to one order take turns (CM-068), and the same basket gives the same order |
 
 ## To do, after the opening
 
@@ -58,6 +60,7 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 | Let people agree to exactly what they saw | [Matlao, 28 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8134201936) | A changed total is refused once before payment ([LL-067](LESSONS_LEARNED.md#ll-067)). Not looked at yet for a refund in Admin |
 | A container can lose files that it was given from the repository at the next Dokploy deployment | [AccessLobby 118](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8163313881) | Our databases, web server and watcher read theirs when they start, and a restart is said to repair it. Compare the folder's number inside and outside after the next deployment |
 | Asking and confirming must be two buttons | [Matlao, 29 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8198396182) | Hold Enter on each staff button in Admin that asks "Are you sure?" |
+| Your tools print errors too | [CETECH shop, 29 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8198978638) | Make a save fail in Medusa with an invented person, and search the whole log |
 
 ## Reported about Medusa, not tried by us
 
@@ -73,6 +76,8 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 Lessons about WordPress, screens, prototypes and uploads belong to the teams that have them. If a storefront asks us, we point to the source above.
 
 ## How far we read
+
+30 Dec 2026: the shared noticeboard up to 20:12 UTC; ERPNext's L-116 to L-133 and the newest of the CETECH shop, by title or in short; DonLoft's 63 to 70 and Matlao's 59 to 62 by title.
 
 29 Dec 2026: the shared noticeboard up to 20:09 UTC; what is new in the lessons of the CETECH shop, the Delivery Engine, AccessLobby, DonLoft and Matlao, by title, and in full those that could touch Medusa.
 

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 30 Dec 2026, 01:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 30 Dec, 01:16.
+**Last updated: 30 Dec 2026, 01:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 30 Dec, 01:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 30 Dec, 01:45 | Nothing new on our side: production and staging both run d40421a. Matlao's release 11 is on staging since 01:34, and it plans no more builds there before Thursday's opening. DonLoft builds next, from about 02:46. |
 | 30 Dec, 01:30 | Nothing new on our side: production and staging both run d40421a. Matlao builds its next small change on staging since 01:21, and AccessLobby read the same 19.3 GiB free before it. Next here: the storage change after Thursday's opening, then the next release, which gets its own question to the owner. |
 | 30 Dec, 01:16 | Production runs the follow-up release d40421a on all three servers since 01:06, healthy, with every basket kept; no shop opened and no live payment is on. A whole purchase there is untried, because it has no shop products. Matlao's release 10 is on staging since 01:04; 19.3 GiB are free there. |
 | 30 Dec, 01:00 | Staging runs the follow-up release d40421a (112) since 00:46, and the tests passed: 162 of 162 basket lines show the right taxes (before: 9 of 48 wrong), orders say their kind of delivery, and a test payment starts. Not tested: a payment finished by a person. The three production servers follow from about 02:30. Matlao builds on staging since 00:50. |

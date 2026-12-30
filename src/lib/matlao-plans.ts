@@ -21,8 +21,11 @@ export function isMatlao(authorization: unknown, secret: string): boolean {
   return given.length > 0 && timingSafeEqual(hash(given), hash(secret))
 }
 
-export const INTERVALS = ["monthly", "quarterly", "annual"] as const
-export const KINDS = ["new", "upgrade", "renewal", "reactivation"] as const
+/** A top-up of the member's Matlao wallet, paid like a plan. */
+export const WALLET = "Wallet"
+
+export const INTERVALS = ["monthly", "quarterly", "annual", "once"] as const
+export const KINDS = ["new", "upgrade", "renewal", "reactivation", "top_up"] as const
 export type PlanPaymentRequest = {
   invoice_id: string
   plan: string
@@ -53,6 +56,9 @@ export function parsePlanPayment(body: unknown): PlanPaymentRequest {
   if (typeof b.plan !== "string" || !/^[A-Za-z][A-Za-z0-9]{0,19}$/.test(b.plan)) throw new PlanRequestError("plan must be the plan's name, such as Plus.")
   if (!INTERVALS.includes(b.interval as never)) throw new PlanRequestError(`interval must be one of ${INTERVALS.join(", ")}.`)
   if (!KINDS.includes(b.kind as never)) throw new PlanRequestError(`kind must be one of ${KINDS.join(", ")}.`)
+  // A wallet top-up buys no plan and has no period: the three go together or not at all.
+  const topUp = [b.plan === WALLET, b.interval === "once", b.kind === "top_up"]
+  if (topUp.includes(true) && topUp.includes(false)) throw new PlanRequestError('A wallet top-up is plan "Wallet", interval "once" and kind "top_up", all three.')
   if (typeof b.amount_minor !== "number" || !Number.isSafeInteger(b.amount_minor) || b.amount_minor <= 0 || b.amount_minor > MAX_AMOUNT_MINOR) {
     throw new PlanRequestError(`amount_minor must be a whole number of pesewas from 1 to ${MAX_AMOUNT_MINOR}.`)
   }

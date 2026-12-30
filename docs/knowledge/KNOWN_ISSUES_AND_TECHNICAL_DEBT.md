@@ -27,8 +27,8 @@ As of 25 Dec 2026. What stops the launch is kept in [OPEN-ISSUES-AND-BLOCKERS.md
 | The three servers' watcher does not check Paystack or products | Written for takeovers | An empty shop is seen only from outside | After the launch |
 | On staging, containers stay stopped after Docker alone crashes (`restart: unless-stopped` with Docker 28.5) | Seen there on 24 Dec, 20:02 | A person must start them | Production is repaired since 26 Dec ([PR 83](https://github.com/WB-DevWorld/CETECH_Medusa/pull/83)); staging still has the old setting |
 | A promotion that ends while a customer pays: charged, no order ([issue 78](https://github.com/WB-DevWorld/CETECH_Medusa/issues/78)) | Medusa checks promotions again when the order is made | None now | Repaired everywhere: on production since 26 Dec ([PR 81](https://github.com/WB-DevWorld/CETECH_Medusa/pull/81)) |
-| A pack and loose pieces of the same item in one basket can sell more than the stock ([issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63)) | Each line is checked alone | Packs must stay off | Built, not merged; after the opening |
-| The backup script removes old dumps even when the new one failed ([issue 74](https://github.com/WB-DevWorld/CETECH_Medusa/issues/74)) | Clean-up runs after every attempt | The last good dump could go; the alert for a too old dump comes first | Built, not merged; after the opening |
+| A pack and loose pieces of the same item in one basket can sell more than the stock ([issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63)) | Each line was checked alone | None now | Repaired on production since 28 Dec. The shared-stock check comes before packs |
+| The backup script removes old dumps even when the new one failed ([issue 74](https://github.com/WB-DevWorld/CETECH_Medusa/issues/74)) | Clean-up runs after every attempt | None now | Repaired on production since 28 Dec |
 | Stock that runs out while a payment page is open: the customer pays and gets no order | Medusa reserves stock when the order is made | Our 15-minute check tells staff, who refund in Paystack's dashboard ([staff guide](../handover/STAFF-GUIDE-ORDERS.md)) | A check of late payments, not planned yet |
 | Mobile Money screenshots stay in the database; the job that deletes them is built, not deployed | Speed of building | Personal data and size | A clean-up job after the opening: 90 days after the order is closed (CM-039) |
 | Uploaded files need a bucket on three servers | Local disk was enough for one | A file uploaded in Admin exists on one server only, until `S3_*` is set. Low since CM-046: Admin takes lists only | Before lists are imported on production |
@@ -51,7 +51,7 @@ Found by the audit of 19 Dec and still open as far as this review could see:
 - **Tax-authority invoices:** nothing sends them.
 - **Lowest-price rules:** no shared engine decides the lowest allowed price.
 - **Matlao reads at most 1,000 products** from this Medusa. Enough today.
-- **Categories** do not reach the shops yet: the Bridge can send them, and its key is not allowed to until after the opening ([issue 53](https://github.com/WB-DevWorld/CETECH_Medusa/issues/53)). **Specifications** can come as product metadata, which a shop can show but not filter by.
+- **Categories** do not reach the shops yet: the Bridge can send them, and its key may since 28 Dec, but nothing sends them yet ([issue 53](https://github.com/WB-DevWorld/CETECH_Medusa/issues/53)). **Specifications** can come as product metadata, which a shop can show but not filter by.
 
 ## Not a bug, but it will surprise you
 

@@ -1,6 +1,6 @@
 # Current state audit (24 Dec 2026)
 
-What exists and how we know. Rewritten 24 Dec 2026 from the code at `7a90af6`; the 18 Dec version is in Git's history. For what is live today and what is next, read [NEXT-ACTIONS.md](NEXT-ACTIONS.md) first. Labels: [DOCUMENTATION_MAINTENANCE.md](../../DOCUMENTATION_MAINTENANCE.md#labels).
+What exists and how we know. Rewritten 24 Dec 2026 from the code at `7a90af6`; the 18 Dec version is in Git's history. Since then the January release (`c72c2a7`, 28 Dec) went to staging and production; what it added is in the [changelog](../../CHANGELOG.md). For what is live today and what is next, read [NEXT-ACTIONS.md](NEXT-ACTIONS.md) first. Labels: [DOCUMENTATION_MAINTENANCE.md](../../DOCUMENTATION_MAINTENANCE.md#labels).
 
 ## This repository
 

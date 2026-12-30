@@ -27,6 +27,8 @@ export const USUAL_TERMS: Record<"same" | "next", DeliveryTerms> = {
 const partsOf = (code: string | null | undefined) => code?.match(/^(.+)-delivery-(next|same)-day$/)
 const kindOf = (code: string | null | undefined) => partsOf(code)?.[2] as "next" | "same" | undefined
 const companyOf = (code: string | null | undefined) => partsOf(code)?.[1]
+/** What kind of delivery a choice is, without its company: "delivery-same-day" for `cb-delivery-same-day` (CM-070). */
+export const deliveryType = (code: string | null | undefined) => code?.match(/^.+?-(pickup|delivery(?:-.+)?)$/)?.[1]
 const isTime = (value: unknown): value is string => typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
 const isZone = (value: unknown): value is string => {
   if (typeof value !== "string" || !value) return false

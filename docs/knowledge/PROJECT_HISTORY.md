@@ -211,3 +211,10 @@ This repository is the selling engine behind the Matlao shop. Products, prices, 
 - **Decisions.** *Reported* by the CETECH shop's team: its new shop opens in January 2028. Matlao's day is not set.
 - **Trouble.** Our documents still said that Paystack keeps one webhook address. Matlao's team read it and asked two other teams to wait for our answer. The statement had been true when it was written, and nobody had looked at it again ([LL-023](LESSONS_LEARNED.md#ll-023)).
 - **Better next time.** LL-083 to LL-085.
+
+## 23. The January release (28 Dec)
+
+- **Task and reason.** Everything finished since 26 December had waited for the opening. The owner asked to move fast, so it was joined, tested as a whole and released in one step.
+- **Done.** One pull request ([PR 105](https://github.com/WB-DevWorld/CETECH_Medusa/pull/105), `c72c2a7`) replaced nine. Staging had it at 16:21 and all three production servers at 17:11, one server at a time. The public address was asked 1,329 times during the update and always answered.
+- **Decisions.** The owner said yes to staging and then production. *Reported* by the teams: Matlao opens as soon as it is ready, with no fixed date; CETECH's own new shop in January 2028.
+- **Not tested.** A payment that a person completes on Paystack's page with this version, the staff pages on a real server, and a whole purchase on production, where no product is published.

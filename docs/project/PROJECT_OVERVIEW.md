@@ -47,7 +47,7 @@ The decisions behind these are in the [decision register](../handover/DECISION-R
 | Matlao plan payments | Built, switched off | CM-032 |
 | Customer sign-in for our own shops | On staging; off on production | CM-036 |
 | Three servers that take over from each other | Running; crash-tested 24 Dec | [Production cluster](../handover/PRODUCTION-CLUSTER.md) |
-| Several sellers and US dollars | Planned, held until after the opening ([PR 54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54)) | [Sellers and currencies](../handover/SELLERS-AND-CURRENCIES.md) |
+| Several sellers and US dollars | Medusa's side live and switched off since 28 Dec | [Sellers and currencies](../handover/SELLERS-AND-CURRENCIES.md) |
 | Returns workflow | **Does not exist** in any system | MX-005 |
 
 This table is a snapshot. The live picture is [NEXT-ACTIONS.md](../handover/NEXT-ACTIONS.md) and, until the launch, the [launch status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md).

@@ -229,7 +229,7 @@ await call(`/store/payment-collections/${fourthPayment.id}/payment-sessions`, { 
 const { order: nextDayOrder } = await call(`/store/carts/${fourth.id}/complete`, { method: "POST", store: true })
 const { order: stored } = await call(`/admin/orders/${nextDayOrder.id}?fields=id,*shipping_methods`, { token })
 const onOrder = stored.shipping_methods[0]?.metadata?.cetech_delivery
-check(onOrder?.order_by === "17:00" && Array.isArray(onOrder.closed) && onOrder.day_if_paid_now === undefined, `the order keeps its delivery's rules: ${JSON.stringify(onOrder)}`)
+check(onOrder?.type === "delivery-next-day" && onOrder.order_by === "17:00" && Array.isArray(onOrder.closed) && onOrder.day_if_paid_now === undefined, `the order keeps its delivery's rules: ${JSON.stringify(onOrder)}`)
 await call(`/admin/orders/${nextDayOrder.id}/cancel`, { method: "POST", token })
 await call(`/admin/products/${big.id}`, { method: "DELETE", token })
 // Issue 63: a pack and its single piece draw on one stock. Together they never sell more than there is,

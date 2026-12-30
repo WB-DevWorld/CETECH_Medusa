@@ -92,7 +92,7 @@ etcd came from Google's registry in the rehearsal and comes from Quay (same vers
 
 ### 28 Dec: longer list, real orders, three faults
 
-The live version (`80c54d5`) on three pretend servers, `ops/cluster/rehearse.sh`. Alerts went to a stand-in for the owner's phone and arrived.
+The version of that day (`80c54d5`) on three pretend servers, `ops/cluster/rehearse.sh`. Alerts went to a stand-in for the owner's phone and arrived.
 
 | What happened | Longest pause, reading | Longest pause, saving | Confirmed baskets kept |
 |---|---|---|---|

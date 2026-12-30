@@ -201,6 +201,8 @@ jobs:
           MEDUSA_URL=http://localhost:9001 MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 SHOP_ID=ci-shop SHOP_KEY_FILE=/tmp/shop-key.pem node scripts/smoke-trade-prices.mjs || { tail -n 100 /tmp/medusa-sign-in.log; exit 1; }
           # A guest's order goes into the account they make later (CM-058).
           MATLAO_KEY=$MEDUSA_PUBLISHABLE_KEY CETECH_KEY=$OTHER_PUBLISHABLE_KEY MEDUSA_URL=http://localhost:9001 MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 SHOP_ID=ci-shop SHOP_KEY_FILE=/tmp/shop-key.pem node scripts/smoke-order-claim.mjs || { tail -n 100 /tmp/medusa-sign-in.log; exit 1; }
+          # Each shop's key reaches only that shop's baskets and orders (CM-065).
+          MEDUSA_URL=http://localhost:9001 MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 SHOP_ID=ci-shop SHOP_KEY_FILE=/tmp/shop-key.pem node scripts/smoke-shop-scope.mjs || { tail -n 100 /tmp/medusa-sign-in.log; exit 1; }
           # This server has no totals secrets (CM-054): the address is there and answers nobody.
           code=$(curl -s -o /dev/null -w '%{http_code}' -H 'authorization: Bearer test-only-cetech-totals-secret-0000000001' http://localhost:9001/shops/cetech-shop/totals)
           test "$code" = 503

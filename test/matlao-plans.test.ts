@@ -41,6 +41,16 @@ test("a request is checked field by field", () => {
   for (const [change, message] of bad) assert.throws(() => parsePlanPayment({ ...ask, ...change }), message)
 })
 
+test("a wallet top-up is Wallet, once and top_up together, or refused", () => {
+  const topUp = { ...ask, plan: "Wallet", interval: "once", kind: "top_up", amount_minor: 5000 }
+  assert.deepEqual(parsePlanPayment(topUp), topUp)
+  assert.equal(planSku("Wallet"), "MATLAO-PLAN-WALLET")
+  for (const change of [{ plan: "Plus" }, { interval: "monthly" }, { kind: "new" }, { plan: "Plus", kind: "new" }, { interval: "monthly", kind: "new" }, { plan: "Plus", interval: "monthly" }]) {
+    assert.throws(() => parsePlanPayment({ ...topUp, ...change }), /all three/)
+  }
+  assert.throws(() => parsePlanPayment({ ...topUp, plan: "wallet" }), /all three/)
+})
+
 test("the same invoice may be asked again, but not with another amount or plan", () => {
   const asked = parsePlanPayment(ask)
   assert.equal(samePayment(asked, asked), true)

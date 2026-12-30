@@ -14,23 +14,23 @@ Work that is known, not started or not finished, in one list. It does not replac
 
 | Item | Source |
 |---|---|
-| Product categories from the PIM: four more addresses for the Bridge's key. Delivery choices by seller | [Issue 53](https://github.com/WB-DevWorld/CETECH_Medusa/issues/53) |
+| Product categories from the PIM: **live in Medusa since 28 Dec**, the Bridge tries them on staging first. Delivery choices by seller | [Issue 53](https://github.com/WB-DevWorld/CETECH_Medusa/issues/53) |
 | One calculated delivery option from the central delivery service | [Issue 56](https://github.com/WB-DevWorld/CETECH_Medusa/issues/56) |
 | Part deliveries refused when the rest of the stock is promised (Medusa's own behaviour) | [Issue 59](https://github.com/WB-DevWorld/CETECH_Medusa/issues/59) |
-| A basket with a pack and its single piece can sell more than the stock. **Built, held until after the opening; must be live before packs are switched on** | [Issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63) |
-| Find a guest's order by its number and phone. **Built, held until after the opening** | [Issue 76](https://github.com/WB-DevWorld/CETECH_Medusa/issues/76) |
-| A customer who pays as a promotion ends gets no order. **Built, held until after the opening; no promotions on production before it is live** | [Issue 78](https://github.com/WB-DevWorld/CETECH_Medusa/issues/78) |
-| Sale prices for one shop only. **Built, held until after the opening** | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
-| Smallest amounts and steps, a last look before a payment, condition and warranty kept on the order. **Built on `claude/project-thread-5picsz`, held until after the opening** | [Agreed product kinds](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/contracts/PRODUCT_KINDS.md), steps 4 and 5 |
-| Refuse goods that may not be sold in the buyer's country, before payment. Waits for the PIM's field | The same page, P7 |
-| Trade prices for business customers. **Built (T5 to T7), held until after the opening** | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
+| A basket with a pack and its single piece can sell more than the stock. **Live since 28 Dec**; the shared-stock check comes before packs on production | [Issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63) |
+| Find a guest's order by its number and phone. **Live since 28 Dec** | [Issue 76](https://github.com/WB-DevWorld/CETECH_Medusa/issues/76) |
+| A customer who pays as a promotion ends gets no order. **Live since 26 Dec** | [Issue 78](https://github.com/WB-DevWorld/CETECH_Medusa/issues/78) |
+| Sale prices for one shop only. **Live since 28 Dec** | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
+| Smallest amounts and steps, a last look before a payment, condition and warranty kept on the order. **Live since 28 Dec** | [Agreed product kinds](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/contracts/PRODUCT_KINDS.md), steps 4 and 5 |
+| Refuse goods that may not be sold in the buyer's country, before payment. Built, [PR 106](https://github.com/WB-DevWorld/CETECH_Medusa/pull/106); waits for the PIM's field | The same page, P7 |
+| Trade prices for business customers. **Live since 28 Dec** (T5 to T7) | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
 | Mark a fulfilment shipped and delivered with the Bridge's key | Launch status, "What other teams need from us" |
 
 ## Our own
 
 | Item | Why | Priority |
 |---|---|---|
-| Several sellers and US dollars | [PR 54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54), CM-037 | After the opening |
+| Switch on several sellers and US dollars | CM-037, live and off since 28 Dec | After the opening |
 | Pass `PAYSTACK_RECONCILE` through the compose files, or remove the setting | It is documented as an off switch, but no server receives it. Found 24 Dec by comparing code with [CONFIGURATION.md](../development/CONFIGURATION.md) | Low; needs the owner's approval (`ops/`) |
 | Pass `S3_*` in the staging file too | Picture uploads can't be tried on staging | Low; `ops/` |
 | Production check that products and Paystack are offered, on the three servers | Staging's outside monitor does it once the owner sets `WATCH_PUBLISHABLE_KEY` there; the servers' own watcher only checks that Medusa reads the shop's data (28 Dec) | Low; `ops/` |

@@ -87,7 +87,7 @@ One row for each change made in Admin by a person, or by a key that is not the B
 | Stock location | `erpnext_company`, `erpnext_warehouse`, `erpnext_cost_center`, `erpnext_tax_account`, `erpnext_delivery_account` | What the Bridge writes on the Sales Order | `set-location-erpnext.ts` |
 | Stock location | `delivery_holidays` | The company's public holidays (CM-048) | Staff, Settings > Delivery holidays |
 | Stock location | `erpnext_delivery` | The last document of delivery days and hours from ERPNext (CM-064), as it was sent | The Bridge, through `/admin/bridge/delivery-settings` |
-| Delivery choice (optional), order's delivery | `cetech_delivery` | Hours, days of the week and closed days (CM-048, CM-060). A value on the choice replaces the usual one; an order keeps what held when it was made | Our order hook |
+| Delivery choice (optional), order's delivery | `cetech_delivery` | Hours, days of the week and closed days (CM-048, CM-060). A value on the choice replaces the usual one; an order keeps what held when it was made, and also the kind of delivery in `type` (CM-070) | Our order hook |
 | Stock location | `placeholder` | `true` until a person confirms the names | Seed, then that script |
 | Store | `channel_companies` | Channel id to the companies it sells | Seed, `channel-company.ts`, `add-company.ts` |
 | Store | `fixed_channels` | Channels that scripts may not widen | Seed |

@@ -99,6 +99,7 @@ A result with a pretend Paystack is not "works with Paystack". Say which one it 
 | [smoke-staff-steps.mjs](../../scripts/smoke-staff-steps.mjs) | What staff are told to do next, for products and orders | No, local only |
 | [smoke-sign-in.mjs](../../scripts/smoke-sign-in.mjs) | Customer sign-in | No, see below |
 | [smoke-order-claim.mjs](../../scripts/smoke-order-claim.mjs) | A guest's order put into the account they make later (CM-058) | No. `SHOP_SIGN_IN_KEYS` must name the CETECH shop's channel |
+| [smoke-shop-scope.mjs](../../scripts/smoke-shop-scope.mjs) | Each shop's key reaches only that shop's baskets and orders (CM-065) | No. `SHOP_SIGN_IN_KEYS` as above, and both shops' keys |
 | [smoke-staff.mjs](../../scripts/smoke-staff.mjs) | Limits on staff sign-in, the longest list, the record of staff changes | No: it refuses any server that is not on the same machine |
 | [smoke-new-shop.mjs](../../scripts/smoke-new-shop.mjs) | A new brand's shop, from the script and the setting to a paid order (CM-051) | No: it refuses any server that is not on the same machine |
 | [smoke-trade-prices.mjs](../../scripts/smoke-trade-prices.mjs) | A customer group's prices as shown and as charged; an old basket's prices looked up again before paying | No, see below |

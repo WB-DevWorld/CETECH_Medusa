@@ -99,6 +99,7 @@ try {
 
   // Intl Buyers Company's own product: in Ghana it sells in cedis, abroad in dollars, with its own tax.
   const imported = await product("imported", { cetech_sellers: { [shop.id]: { ghs: intl, usd: intl } } })
+  const importedProduct = made.at(-1)
   const local = await read((await cart(ghs, "gh", [{ variant_id: imported, quantity: 1 }])).id)
   check(local.currency_code === "ghs" && near(local.total, 120) && seller(local.items[0]) === "intl" && near(local.tax_total, 0), "a cedi basket in Ghana can be sold by intl, with intl's tax")
 
@@ -165,6 +166,32 @@ try {
   check(no.status === 400 && /^The seller of an item/.test(no.body.message) && seller((await read(m.id)).items[0]) === undefined, "an empty cetech_sellers means switched off: the line loses its seller")
   check((await start()).status === 200, "and it is sold as before")
 
+  // The Bridge sends a new price while a basket is open, such as intl's cedi price at the new day's rate.
+  // The payment is refused once and shows the new total; the next try starts, and the order costs just that.
+  const repriced = async (region, country, { was, now, other }) => {
+    const currency_code = region.currency_code, stays = currency_code === "ghs" ? "usd" : "ghs"
+    const price = (amount) => call(`/admin/products/${importedProduct}/variants/${imported}`, { prices: [{ currency_code, amount }, { currency_code: stays, amount: other }] }, { bridge: true })
+    const { id } = await cart(region, country, [{ variant_id: imported, quantity: 2 }])
+    const { shipping_options: options } = await call(`/store/shipping-options?cart_id=${id}`)
+    await call(`/store/carts/${id}/shipping-methods`, { option_id: options.find((o) => o.type.code === "cb-pickup").id })
+    const { payment_collection } = await call("/store/payment-collections", { cart_id: id })
+    const begin = () => raw(`/store/payment-collections/${payment_collection.id}/payment-sessions`, { provider_id: "pp_system_default" })
+    check(near((await read(id)).total, 2 * was), `${currency_code}: the basket holds the old price`)
+    await price(now)
+    try {
+      const refused = await begin()
+      check(refused.status === 400 && refused.body.code === "total_changed", `${currency_code}: a new price since: the payment is refused once, with total_changed`)
+      const seen = await read(id)
+      check(near(seen.total, 2 * now) && seller(seen.items[0]) === "intl", `${currency_code}: the basket shows the new total, still sold by intl`)
+      check((await begin()).status === 200, `${currency_code}: the next try starts the payment`)
+      const done = await call(`/store/carts/${id}/complete`, {})
+      check(done.type === "order" && near(done.order.total, 2 * now) && done.order.currency_code === currency_code && seller(done.order.items[0]) === "intl", `${currency_code}: the order costs the new total`)
+    } finally {
+      await price(was)
+    }
+  }
+  await repriced(ghs, "gh", { was: 120, now: 126, other: 12 })
+
   // Orders. The dollar region gets the pretend payment and a dollar delivery choice for this test only.
   const order = async (id) => {
     const { shipping_options: options } = await call(`/store/shipping-options?cart_id=${id}`)
@@ -185,6 +212,7 @@ try {
   await serve("gh", "us")
   await call(`/admin/shipping-options/${pickup.id}`, { prices: [...pickup.prices.map((x) => ({ id: x.id, amount: x.amount })), { currency_code: "usd", amount: 0 }] })
   try {
+    await repriced(usd, "us", { was: 12, now: 13, other: 120 })
     const dollars = await order(d.id)
     check(dollars.currency_code === "usd" && near(dollars.total, 12) && seller(dollars.items[0]) === "intl", "the dollar order's line names intl")
     check((await raw(`/store/carts/${d.id}/delivery-address`, address("gb"))).status === 400, "an order's address can't be changed through its basket")

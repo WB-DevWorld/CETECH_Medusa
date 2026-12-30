@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { choicesNow, dayIfPaid, daysTogether, DeliverySettingsError, parseDeliverySettings, setFor, termsOf, USUAL_TERMS, withTerms, type Facts } from "../src/lib/delivery-promise.ts"
+import { choicesNow, dayIfPaid, deliveryType, daysTogether, DeliverySettingsError, parseDeliverySettings, setFor, termsOf, USUAL_TERMS, withTerms, type Facts } from "../src/lib/delivery-promise.ts"
 import { DELIVERY_SERVICES } from "../src/scripts/ghana.ts"
 
 const newYear = [{ date: "2027-01-01", name: "New Year's Day" }]
@@ -159,4 +159,9 @@ test("a choice says ERPNext's values and its open days", () => {
   const known = new Map<string, Facts>([["n", { code: "cb-delivery-next-day", set, closed: [], open: newYear }]])
   const [next] = choicesNow([{ id: "n", amount: 50 }], known, at("2026-12-31T10:00:00")) as any[]
   assert.deepEqual(next.metadata.cetech_delivery, { order_by: "16:00", counted_from: "payment", included: true, closed_weekdays: ["saturday", "sunday"], timezone: "Africa/Accra", closed: [], open: newYear, day_if_paid_now: "2027-01-01" })
+})
+
+test("a delivery choice's kind is its code without the company", () => {
+  for (const [code, type] of [["cb-delivery-same-day", "delivery-same-day"], ["cetech-delivery-next-day", "delivery-next-day"], ["cb-delivery-rider", "delivery-rider"], ["cb-delivery", "delivery"], ["cb-pickup", "pickup"]]) assert.equal(deliveryType(code), type)
+  for (const code of [undefined, null, "", "pickup", "standard"]) assert.equal(deliveryType(code), undefined)
 })

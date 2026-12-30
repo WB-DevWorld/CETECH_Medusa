@@ -109,6 +109,16 @@ try {
   check(product.metadata.company === (process.env.PLANS_COMPANY ?? "bpa"), `the plan names its selling company: ${product.metadata.company}`)
   check(order.items[0].tax_lines.map((t) => t.code).sort().join() === "GETFUND,NHIL,VAT", "the tax inside the price is shown as VAT, NHIL and GETFund")
 
+  // A wallet top-up goes the same way, and is never taken for a plan (CM-069).
+  check((await call(plans, { method: "POST", body: ask({ plan: "Wallet" }) })).status === 400, "a top-up sent as a monthly plan is refused")
+  const topUp = ask({ plan: "Wallet", interval: "once", kind: "top_up", amount_minor: 5000 })
+  const topUpTx = txs.get((await start(topUp)).reference)
+  topUpTx.status = "success"
+  await paystackSays(topUpTx)
+  const added = await until("the top-up's order", () => read(topUp.invoice_id), (v) => v.status === "paid")
+  const { body: { order: topUpOrder } } = await admin(`/admin/orders/${added.order.id}?fields=id,total,items.variant_sku`)
+  check(added.kind === "top_up" && Number(topUpOrder.total) === 50 && topUpOrder.items.length === 1 && topUpOrder.items[0].variant_sku === "MATLAO-PLAN-WALLET", "a wallet top-up of GHS 50 is one order with its own SKU")
+
   // A renewal whose webhook never arrives: Matlao's own check makes the order.
   const renewal = ask({ kind: "renewal" })
   const waiting = await start(renewal)
@@ -201,7 +211,9 @@ try {
   comesBack.tx.status = closesPage.tx.status = "success"
   check((await shop(`/store/carts/${comesBack.id}/complete`, undefined, cetechPk)).type === "order", "the first to pay takes the last use")
   await paystackSays(closesPage.tx)
-  const orderOf = async () => (await admin(`/admin/orders?limit=5&order=-created_at&fields=id,total,payment_status,cart.id`)).body.orders.find((o) => o.cart?.id === closesPage.id)
+  // Medusa makes this order at the second try and takes the first one back. A list read in that instant
+  // can answer 500 (it reads the order and its lines one after the other), so then ask again.
+  const orderOf = async () => (await admin(`/admin/orders?limit=5&order=-created_at&fields=id,total,payment_status,cart.id`)).body.orders?.find((o) => o.cart?.id === closesPage.id)
   const late = await until("an order for the second, by Paystack's message alone", orderOf, (o) => o?.payment_status === "captured")
   check(Number(late.total) === 45 && refunds === 2, `the second paid too and closed the page: one captured order of GHS ${late.total}, nothing refunded`)
   await admin(`/admin/promotions/${promotion.id}`, { method: "DELETE" })

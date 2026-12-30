@@ -442,6 +442,12 @@ All of the author's tests passed for LL-068 and LL-069. A second thread, given t
 - **Outcome:** alerts name the action, the table and the reason only, with a test that types a name, an email and a phone.
 **Do:** build an alert from parts you chose. Never pass on a text that another program wrote.
 
+### LL-090
+**A check that looks once can pass on a fault that comes one time in three.** *Anyone with several taxes on one line, or any list whose order is not fixed.* Found by the storefront team on staging, 28 Dec ([issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95)).
+- **What happened:** after one more piece was added, an item could show VAT, GETFund and GETFund, without NHIL, or lose its VAT. It looked like two requests at once, but one was enough. Medusa gives each new tax line the id of the item's **first** old one, so three taxes land on one row. Which row is first is chance, so about one basket in three stays right. The total was right all the time, and no real customer had bought. Our checks changed no basket after the first item.
+- **Outcome:** a patch to Medusa that matches tax lines by their code, takes away what is left over, and gives the same rows back when a change is undone. A basket that is already wrong is put right by its next change. Not repaired in Medusa itself up to 2.25.6.
+**Do:** check the parts, not only the total. Repeat a check that depends on an order nobody promised, and change a thing after making it.
+
 ### LL-095
 **The same digest is not the same disk space.** *Anyone whose server builds its own images.* Storage work of 29 Dec, on a test machine.
 - **What happened:** to make an unchanged packages layer cost nothing after the nightly emptying of the build cache, we gave every file a fixed time. The layer then had the same digest at each build, but the disk still grew by 750 MB a build. With the overlay2 store, a rebuilt layer that Docker already knows is written a second time, and that copy stayed after its image, all other images and the build cache were removed. `docker system df` doesn't show it. Seen on Docker 28.5.2 and 29.10.2. It needs every layer below to be the same too: with a `RUN` step under the packages that differs at each build, nothing was left behind, and nothing was saved after an emptied cache either.

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 30 Dec 2026, 01:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 30 Dec, 00:45.
+**Last updated: 30 Dec 2026, 01:16 Ghana time (UTC).** Other teams' repositories last read, branches included: 30 Dec, 01:16.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -10,7 +10,7 @@ Status words: planned, built, merged, deployed, tested, accepted, production-rea
 
 | Part | State | What decides it |
 |---|---|---|
-| **Shop goods, paid with Paystack** | **Not ready.** Medusa's part is on production: the January release `c72c2a7` (Medusa 2.24.3) on all three new servers since 28 Dec, 17:11, still on a Paystack test key and with no published products | The launch goods with prices and counted stock; Matlao's release; a practice order; the live key; the owner's GO |
+| **Shop goods, paid with Paystack** | **Not ready.** Medusa's part is on production: the follow-up release `d40421a` (Medusa 2.24.3) on all three new servers since 30 Dec, 01:06, still on a Paystack test key and with no published products | The launch goods with prices and counted stock; Matlao's release; a practice order; the live key; the owner's GO |
 | **Manual MoMo** | **Not ready.** Medusa's part merged, switched off | Matlao's part on staging; a test on staging; ERPNext's update |
 | **Matlao's plans through Medusa** | **Not ready.** Medusa's part merged, switched off | The plan set-up on staging and production; a test on staging |
 
@@ -71,7 +71,7 @@ The Medusa backend: catalogue as the Bridge sends it, baskets, delivery prices, 
 
 ## Finished or planned work that waits until the opening, and why
 
-**28 December, 17:11: nothing of this list waits any more, except what is named in later entries.** All of it is in the January release ([pull request 105](https://github.com/WB-DevWorld/CETECH_Medusa/pull/105), `c72c2a7`), on staging and production. **30 December, 00:46:** staging runs the follow-up release `d40421a` (pull request 112), tested; production still runs `c72c2a7` and follows on the owner's yes of 29 December, 22:28. Before that: production deploys whatever is newest on `main`, and `ca288fa` is the server code that passed the crash tests (`b5fb68a` changes none of it; since 26 Dec, 21:57, production runs `80c54d5` with the promotion and Paystack repairs). So until the shop opens, `main` takes documents and check scripts at once, and server code waits.
+**28 December, 17:11: nothing of this list waits any more, except what is named in later entries.** All of it is in the January release ([pull request 105](https://github.com/WB-DevWorld/CETECH_Medusa/pull/105), `c72c2a7`), on staging and production. **30 December, 00:46:** staging runs the follow-up release `d40421a` (pull request 112), tested; production runs it on all three servers since 01:06, on the owner's yes of 29 December, 22:28. Before that: production deploys whatever is newest on `main`, and `ca288fa` is the server code that passed the crash tests (`b5fb68a` changes none of it; since 26 Dec, 21:57, production runs `80c54d5` with the promotion and Paystack repairs). So until the shop opens, `main` takes documents and check scripts at once, and server code waits.
 
 **One exception, by the owner (24 Dec, 15:47):** the repair for orders lost when a promotion ends (issue 78) goes live **before** the opening, alone, without the code below. Tested on a fresh local server, also with a pretend Paystack: the customer closes the page after paying and still gets the order. Merged (PR 81) and live on staging; production gets it with `f57be45`, which waits for the owner's yes.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 30 Dec, 01:16 | Production runs the follow-up release d40421a on all three servers since 01:06, healthy, with every basket kept; no shop opened and no live payment is on. A whole purchase there is untried, because it has no shop products. Matlao's release 10 is on staging since 01:04; 19.3 GiB are free there. |
 | 30 Dec, 01:00 | Staging runs the follow-up release d40421a (112) since 00:46, and the tests passed: 162 of 162 basket lines show the right taxes (before: 9 of 48 wrong), orders say their kind of delivery, and a test payment starts. Not tested: a payment finished by a person. The three production servers follow from about 02:30. Matlao builds on staging since 00:50. |
 | 30 Dec, 00:45 | 112 is merged (main d40421a, the same files as the approved c88d84b), GitHub's checks passed on it, and staging builds since 00:44. 23.0 GiB were free at 00:31. The tests on staging follow. |
 | 30 Dec, 00:31 | 112: the owner's approval is recorded on the pull request. We wait for the reading of the free space on staging, then merge. |

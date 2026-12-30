@@ -33,6 +33,8 @@ Address: Medusa's https address. Every call carries `Authorization: Bearer <MATL
 
 `plan` is Basic, Plus, Pro, Max or Ultra. `interval` is `monthly`, `quarterly` or `annual`. `kind` is `new`, `upgrade`, `renewal` or `reactivation`. `name` is optional. Any other field is refused.
 
+A **wallet top-up** (CM-069) uses the same call, with the top-up's id as `invoice_id`: `plan` is `Wallet`, `interval` is `once` and `kind` is `top_up`, all three or the call is refused. Everything else, the messages too, is as for a plan.
+
 Asking again with the same invoice is safe: it answers the same payment and never makes a second Paystack page. The same invoice with another plan or amount answers 409; make a new invoice.
 
 **B. `GET /matlao/plan-payments/:invoice_id`** reads what Medusa holds. It changes nothing.
@@ -89,9 +91,11 @@ Read against `apps/api/src/billing/` at `d64bc6a` (23 Dec 2026).
 5. Add the message address, for example `POST /api/billing/medusa/webhook`: check the signature on the raw body, make call C, then apply.
 6. In `reconcileInvoice` and the five-minute cycle, use call C for these invoices. Apply only `paid`, with `amount_minor`, `captured_minor` and `currency` equal to the invoice, through the existing `applyPayment`, which already works once per invoice.
 7. An invoice replaced or closed in Matlao can still be paid on Paystack's page. Medusa takes that money and makes the order, and Matlao's existing "paid after it was replaced" review handles it. Staff refund it in Medusa Admin.
-8. Wallet top-ups, bookings and Data & Intelligence plans still charge Paystack directly. Paystack can send events to several addresses ([its guide](https://paystack.com/docs/payments/webhooks/), read 27 Dec), so Medusa's live address is no reason to keep them off any more. Matlao then needs its own address beside Medusa's, and each side must leave alone the payments it doesn't know. Not tried.
+8. Wallet top-ups come through call A (CM-069). Bookings and Data & Intelligence plans still charge Paystack directly. Paystack can send events to several addresses ([its guide](https://paystack.com/docs/payments/webhooks/), read 27 Dec), so Medusa's live address is no reason to keep them off any more. Matlao then needs its own address beside Medusa's, and each side must leave alone the payments it doesn't know. Not tried.
 
 ## 5. Request to the ERPNext and Bridge team
+
+**Before any real wallet top-up:** a non-stock Item `MATLAO-PLAN-WALLET`, and the accountant's word on two things. A top-up is money held for the member, so how is it booked without counting it as income twice? And is tax due at the top-up or when it is spent? Until then Medusa shows 20% inside the price, as for a plan.
 
 1. Confirm that BPA CETECH GLOBAL LTD exists as a Company in ERPNext, and give its exact name, warehouse and cost centre. The Bridge needs all three on every line, even for a service.
 2. Make five non-stock Items: `MATLAO-PLAN-BASIC`, `MATLAO-PLAN-PLUS`, `MATLAO-PLAN-PRO`, `MATLAO-PLAN-MAX`, `MATLAO-PLAN-ULTRA`. Until they exist the Bridge holds each plan order as "Needs a Person". The interval is on the order line's metadata (`matlao_interval`).

@@ -2,7 +2,7 @@
 
 **The opening moved from 26 to 28 December** (the owner, 24 Dec, 17:21). The file keeps its old name because other teams link to it. ERPNext makes its last production update just before the opening, and before our practice order.
 
-> **Opening day: not set.** It was Saturday 26 December, then Monday 28 December (CM-041), and this page still uses both in places. Matlao's new date is open; CETECH's own new shop opens in January 2028, as its team reported ([issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95), 27 Dec). The order of the steps stays.
+> **Opening day: not set.** It was Saturday 26 December, then Monday 28 December (CM-041), and this page still uses both in places. Matlao has no fixed date and opens as soon as it is ready; CETECH's own new shop opens in January 2028, as their teams reported ([issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95), 28 Dec). The order of the steps stays.
 
 The order of work that takes production from what it runs today (`560d7c9`, 19 Dec, Paystack test key, no products) to a shop that takes real money. The first set-up of the server is done (PRODUCTION-LAUNCH-RUNBOOK.md, steps 1 to 6 and 9); this page is what is left. Live state: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
 

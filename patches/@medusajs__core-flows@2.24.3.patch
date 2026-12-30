@@ -1,0 +1,91 @@
+diff --git a/dist/cart/steps/upsert-tax-lines-for-items.js b/dist/cart/steps/upsert-tax-lines-for-items.js
+index 954708cbb451dd2ae9869a1129c9283e6b62763c..64d227a9a879382b25d58efb5fbd519c67550cab 100644
+--- a/dist/cart/steps/upsert-tax-lines-for-items.js
++++ b/dist/cart/steps/upsert-tax-lines-for-items.js
+@@ -51,7 +51,11 @@ exports.upsertTaxLinesForItemsStep = (0, workflows_sdk_1.createStep)(exports.ups
+     ]);
+     const itemsTaxLinesData = normalizeItemTaxLinesForCart(item_tax_lines, existingLineItemTaxLines);
+     const shippingTaxLinesData = normalizeShippingTaxLinesForCart(shipping_tax_lines, existingShippingMethodTaxLines);
+-    await (0, utils_1.promiseAll)([
++    const oldItemTaxLines = leftOver(existingLineItemTaxLines, itemsTaxLinesData);
++    const oldShippingTaxLines = leftOver(existingShippingMethodTaxLines, shippingTaxLinesData);
++    const [, , itemTaxLinesNow, shippingTaxLinesNow] = await (0, utils_1.promiseAll)([
++        oldItemTaxLines.length ? cartService.softDeleteLineItemTaxLines(oldItemTaxLines) : [],
++        oldShippingTaxLines.length ? cartService.softDeleteShippingMethodTaxLines(oldShippingTaxLines) : [],
+         itemsTaxLinesData.length
+             ? cartService.upsertLineItemTaxLines(itemsTaxLinesData)
+             : [],
+@@ -63,15 +67,27 @@ exports.upsertTaxLinesForItemsStep = (0, workflows_sdk_1.createStep)(exports.ups
+         cart,
+         existingLineItemTaxLines,
+         existingShippingMethodTaxLines,
++        oldItemTaxLines,
++        oldShippingTaxLines,
++        newItemTaxLines: leftOver(itemTaxLinesNow, existingLineItemTaxLines),
++        newShippingTaxLines: leftOver(shippingTaxLinesNow, existingShippingMethodTaxLines),
+     });
+ }, async (revertData, { container }) => {
+     if (!revertData) {
+         return;
+     }
+-    const { existingLineItemTaxLines, existingShippingMethodTaxLines } = revertData;
++    const { existingLineItemTaxLines, existingShippingMethodTaxLines, oldItemTaxLines, oldShippingTaxLines, newItemTaxLines, newShippingTaxLines } = revertData;
+     const cartService = container.resolve(utils_1.Modules.CART);
+-    if (existingLineItemTaxLines) {
++    // CETECH: the same rows come back. Without their ids, the undo added a second set of taxes.
++    await (0, utils_1.promiseAll)([
++        newItemTaxLines.length ? cartService.softDeleteLineItemTaxLines(newItemTaxLines) : [],
++        newShippingTaxLines.length ? cartService.softDeleteShippingMethodTaxLines(newShippingTaxLines) : [],
++        oldItemTaxLines.length ? cartService.restoreLineItemTaxLines(oldItemTaxLines) : [],
++        oldShippingTaxLines.length ? cartService.restoreShippingMethodTaxLines(oldShippingTaxLines) : [],
++    ]);
++    if (existingLineItemTaxLines.length) {
+         await cartService.upsertLineItemTaxLines(existingLineItemTaxLines.map((taxLine) => ({
++            id: taxLine.id,
+             description: taxLine.description,
+             tax_rate_id: taxLine.tax_rate_id,
+             code: taxLine.code,
+@@ -82,7 +98,9 @@ exports.upsertTaxLinesForItemsStep = (0, workflows_sdk_1.createStep)(exports.ups
+             data: taxLine.data,
+         })));
+     }
+-    await cartService.upsertShippingMethodTaxLines(existingShippingMethodTaxLines.map((taxLine) => ({
++    if (existingShippingMethodTaxLines.length)
++        await cartService.upsertShippingMethodTaxLines(existingShippingMethodTaxLines.map((taxLine) => ({
++        id: taxLine.id,
+         description: taxLine.description,
+         tax_rate_id: taxLine.tax_rate_id,
+         code: taxLine.code,
+@@ -93,9 +111,20 @@ exports.upsertTaxLinesForItemsStep = (0, workflows_sdk_1.createStep)(exports.ups
+         data: taxLine.data,
+     })));
+ });
++// CETECH: a line can have several taxes (VAT, NHIL, GETFund). Each new tax line takes over the old one of
++// the same code, not the first one of the item, and an old one that nothing took over is removed.
++function takeExisting(free, fits) {
++    const at = free.findIndex(fits);
++    return at < 0 ? undefined : free.splice(at, 1)[0];
++}
++function leftOver(existing, kept) {
++    const ids = new Set(kept.map((t) => t.id));
++    return existing.filter((t) => !ids.has(t.id)).map((t) => t.id);
++}
+ function normalizeItemTaxLinesForCart(taxLines, existingTaxLines) {
++    const free = [...existingTaxLines];
+     return taxLines.map((taxLine) => ({
+-        id: existingTaxLines.find((t) => t.item_id === taxLine.line_item_id)?.id,
++        id: takeExisting(free, (t) => t.item_id === taxLine.line_item_id && t.code === taxLine.code)?.id,
+         description: taxLine.name,
+         tax_rate_id: taxLine.rate_id,
+         code: taxLine.code,
+@@ -106,8 +135,9 @@ function normalizeItemTaxLinesForCart(taxLines, existingTaxLines) {
+     }));
+ }
+ function normalizeShippingTaxLinesForCart(taxLines, existingTaxLines) {
++    const free = [...existingTaxLines];
+     return taxLines.map((taxLine) => ({
+-        id: existingTaxLines.find((t) => t.shipping_method_id === taxLine.shipping_line_id)?.id,
++        id: takeExisting(free, (t) => t.shipping_method_id === taxLine.shipping_line_id && t.code === taxLine.code)?.id,
+         description: taxLine.name,
+         tax_rate_id: taxLine.rate_id,
+         code: taxLine.code,

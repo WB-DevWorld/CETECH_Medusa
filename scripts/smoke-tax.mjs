@@ -59,6 +59,21 @@ async function basket(prod) {
   ;({ cart } = await call(`/store/carts/${cart.id}`, { method: "POST", store: true, body: { email: "smoke@example.test", shipping_address: { first_name: "Smoke", last_name: "Test", address_1: "1 Test Road", city: "Accra", country_code: "gh", phone: "0200000000" } } }))
   return cart
 }
+// One more piece, then a new quantity, then two changes at once: each time the item keeps its three taxes
+// (our patch to Medusa). In eight baskets, because the fault depended on the order the lines were stored in.
+async function changed(prod) {
+  for (let n = 0; n < 8; n++) {
+    let cart = await basket(prod)
+    const at = `/store/carts/${cart.id}`, more = { method: "POST", store: true, body: { variant_id: prod.variants[0].id, quantity: 1 } }
+    const right = (c, when) => { if (codes(c.items[0].tax_lines) !== THREE) throw new Error(`FAILED: ${when}, the taxes are ${codes(c.items[0].tax_lines)}`) }
+    right((await call(`${at}/line-items`, more)).cart, "after one more piece")
+    right((await call(`${at}/line-items/${cart.items[0].id}`, { method: "POST", store: true, body: { quantity: 4 } })).cart, "after a new quantity")
+    await Promise.all([call(`${at}/line-items`, more), call(at, { method: "POST", store: true, body: { email: "two@example.test" } })])
+    ;({ cart } = await call(at, { store: true }))
+    right(cart, "after two changes at once")
+    if (!near(cart.tax_total, 215 * 5 / 6)) throw new Error(`FAILED: tax ${cart.tax_total} of ${cart.total}`)
+  }
+}
 const split = async (cart) => (await call(`/store/carts/${cart.id}/tax-split`, { store: true })).tax_split
 const show = (s) => `${s.total} = net ${s.net}${s.taxes.map((t) => ` + ${t.name} ${t.amount}`).join("")}`
 async function waitForRule(company, prod) {
@@ -122,6 +137,9 @@ try {
   check(r.status === 200 && r.body.tax_lines.enabled === true && r.body.tax_lines.total_rate === 20, "POST cb with enabled true: tax back on")
   const { tax_lines: held } = await call("/admin/bridge/tax-lines", bridge)
   check(held.every((h) => h.enabled && h.set_by_bridge) && held.map((h) => h.company).sort().join(",") === "cb,cetech", `GET: ${held.map((h) => `${h.company} ${h.lines.map((l) => `${l.code} ${l.rate}`).join("/")}`).join("; ")}`)
+
+  await changed(cetech)
+  check(true, "eight baskets, each changed four times: always VAT, NHIL and GETFund, and the right sum")
 
   // An order keeps the three lines on its item.
   cart = await basket(cetech)

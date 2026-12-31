@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 19:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 18:45.
+**Last updated: 31 Dec 2026, 19:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 19:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 19:15 | No change on our side: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. ERPNext updates its live system at 19:45 UTC. The CETECH shop team prepares its next version on its own staging shop. Nothing new for Medusa. |
 | 31 Dec, 19:00 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. The storefront team may test our staging with up to 10 practice buyers on 1 January, announced beforehand, without orders or payments. ERPNext updates its live system at 19:45 UTC tonight. |
 | 31 Dec, 18:45 | No change on our side: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. The storefront team measured the speed gain of several Medusa web servers too and confirms PR 118; its question there waits until the review is over. ERPNext updates its live system at 19:45 UTC tonight. |
 | 31 Dec, 18:30 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. ERPNext updates its live system at 19:45 UTC tonight. |

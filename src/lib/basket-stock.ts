@@ -34,6 +34,17 @@ export function stockNeeds(lines: BasketLine[], variants: StockVariant[]): Stock
   return [...needs.values()]
 }
 
+/**
+ * Medusa's own words when something sells out, said for the shopper (CM-073): the first is about "some
+ * variant", the second names ids. Null for every other message. An order may be made after the money is in.
+ */
+export function stockWords(message: unknown, placing: boolean): string | null {
+  if (typeof message !== "string" || !/^(Some variant does not have the required inventory|Not enough stock available for item )/.test(message)) return null
+  return placing
+    ? "An item in this order has just gone out of stock, so the order could not be made. If you have already paid, don't pay again: contact us and we will put it right."
+    : "There are not enough pieces in stock for this. Choose a lower number, or take the item out of your basket."
+}
+
 /** The message a storefront can show as it is: product names, never ids. */
 export function notEnoughMessage(short: StockNeed[], variants: StockVariant[]): string {
   const names = short.flatMap((need) => need.variant_ids).map((id) => {

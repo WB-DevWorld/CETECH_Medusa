@@ -42,6 +42,7 @@ Errors have the shape `{"type": "...", "message": "..."}`. `message` is plain En
 | GET | `/store/orders/:id/payment-mode` | `payment_mode`: `test` or `live`, and `null` when nobody knows (manual Mobile Money, or nothing paid). Nothing else of the payment | 404 for no such order |
 | GET | `/store/momo/:order_id?email=` | The waiting screen: amount, account to pay, time left, status. The email must match the order | |
 | POST | `/store/momo/:order_id/extend` | Body `{email}`. The one extra 15 minutes, offered with 5 minutes or fewer left | 409 |
+| POST | `/store/momo/:order_id/cancel` | Body `{email}`. The shopper cancels an order that is not paid yet; its stock is free at once. The same answer when asked twice (CM-073) | 409 proof was sent, paid, or already ended; `message` says what to do |
 | POST | `/store/momo/:order_id/proof` | Body `{email, transaction_id, screenshot}`; a data URL or base64, PNG, JPEG or WebP, at most 3 MB | 400 wrong field; 409 time over, already sent, or another order was confirmed with the ID |
 | POST | `/auth/customer/shop` | Body `{note}`. Trades a shop's signed note for a customer token. Exists only when `SHOP_SIGN_IN_KEYS` is set ([details](../handover/SHOP-SIGN-IN.md)) | 400 or 401 |
 

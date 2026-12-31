@@ -93,13 +93,25 @@ Never write a delivery price or a tax rate into the shop.
 
 `GET /store/orders/:id` answers anyone with your key and the id. **You** must check that the visitor may see the order, for example by the basket cookie. Don't put a bare order id in a link and trust it.
 
+### 5.1 Giving up an order that is not paid
+
+Give the customer a way out of every order that waits, and tell them where their items are.
+
+- **Card or Paystack.** Until it is paid there is no order in Medusa and no stock is held, only the basket, with its items still in it. Call `complete` first: if it gives an order, the money came and there is nothing to give up. If it answers "not authorized", close it on your side and let the customer go on with a copy of the basket. Medusa can't close Paystack's page. **Money paid there later still makes the order**, so go on asking about the first basket (step 6), and tell the customer not to pay on the old page.
+- **MoMo by hand.** The order exists and holds stock. `POST /store/momo/:order_id/cancel` (CM-073) ends it and frees the stock; see [MANUAL-MOMO.md](MANUAL-MOMO.md). Then make a new basket from its items.
+- **Sold out meanwhile.** Medusa checks the stock again when items go into the new basket.
+
+**Sold-out products stay in `GET /store/products`,** with `inventory_quantity` 0. Whether to hide them, or to show them last with a label, is your shop's choice.
+
+**The customer's messages are yours.** Medusa sends no email. For "paid" and "cancelled", use the order's number and time, and link to that order.
+
 ## 6. Refusals
 
 A refusal is `{type, message}`, sometimes with `code`. Decide by `type` and `code`, never by the words.
 
 | When | Status, `type` | What to do |
 |---|---|---|
-| More than is in stock | 400 `not_allowed`, `code: insufficient_inventory` | The message is not written for customers. Say how many are left; the basket has not changed |
+| More than is in stock | 400 `not_allowed`, `code: insufficient_inventory` | Can be shown as it is (CM-073); better, say how many are left. The basket has not changed. From `complete` it means that an item sold out while the customer was paying: they may have paid, so never ask them to pay again |
 | Not sold in this shop | 400 `not_allowed`, "Not sold in this shop: …" | Can be shown as it is. Offer to remove the item |
 | No delivery choice, or one that is no longer offered | 400 `not_allowed`, `code: no_delivery` | Show the delivery choices again |
 | A price or offer changed before paying | 400 `not_allowed`, `code: total_changed` | Read the basket again, show the new total, let the customer start the payment again |

@@ -6,7 +6,7 @@ Times are Ghana time. Checking hours: **8:30 am to 5:00 pm, Monday to Saturday.*
 
 ## 1. Checking a MoMo payment
 
-A shopper who picks "Pay with MoMo on your phone" has 15 minutes (plus one 15-minute extension) to send the money and press "I have made payment" with the **transaction ID** and a **screenshot**. Each proof is posted to the shop's alert channel.
+A shopper who picks "Pay with MoMo on your phone" has 15 minutes (plus one 15-minute extension) to send the money and press "I have made payment" with the **transaction ID** and a **screenshot**. Each proof is posted to the shop's alert channel, with the time and a link that opens that payment. Until they send proof, the shopper can also cancel the order: it then shows as Rejected, with "The customer cancelled this order before paying."
 
 During checking hours, look at least every 30 minutes. The shopper was promised a check within 1 hour if they sent proof by 4:00 pm, otherwise by 9:30 am on the next checking day.
 

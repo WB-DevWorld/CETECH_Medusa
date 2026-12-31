@@ -54,7 +54,7 @@ stateDiagram-v2
   [*] --> awaiting_payment: order placed, 15 minutes
   awaiting_payment --> submitted: transaction ID and screenshot sent
   awaiting_payment --> expired: time ran out, order cancelled
-  awaiting_payment --> rejected: staff
+  awaiting_payment --> rejected: staff, or the shopper cancels (decided_by is shopper)
   submitted --> confirmed: staff saw the money, payment captured
   submitted --> rejected: staff, with a reason, order cancelled
 ```

@@ -10,7 +10,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   if (!order) return
   const closed = await shutDays(req.scope)
   const record = await ensureRecord(req.scope, order)
-  const momo = view(record, accountFrom(process.env), order.total, closed)
+  const momo = view(record, accountFrom(process.env), order, closed)
   if (order.status === "canceled" && record.status === "confirmed") momo.message = CANCELLED_AFTER_PAYMENT
   res.json({ momo })
 }

@@ -3,7 +3,7 @@ import type { MedusaNextFunction, MedusaRequest, MedusaResponse } from "@medusaj
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { refreshCartItemsWorkflow } from "@medusajs/medusa/core-flows"
 import { bridgeMayCall, bridgeOwned, isBridgeKey, isBridgeUser, markBridgeMade } from "../lib/bridge-access"
-import type { BasketLine } from "../lib/basket-stock"
+import { stockWords, type BasketLine } from "../lib/basket-stock"
 import { refuseMoreThanStock } from "../lib/basket-stock-check"
 import { refuseOutsideChannel } from "../lib/channel-guard-check"
 import { refuseWrongAmount } from "../lib/order-rule-check"
@@ -566,7 +566,18 @@ export function ownShopView(req: MedusaRequest, res: MedusaResponse, next: Medus
 const medusaErrorHandler = errorHandler()
 const limiter = new AlertLimiter()
 
-export function alertingErrorHandler(error: unknown, req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction): void | Promise<void> {
+/** An error as the shop's customer should read it: the same kind and code, without Medusa's ids (CM-073). */
+function forShopper(error: unknown, req: MedusaRequest): unknown {
+  const path = (req.originalUrl ?? req.url ?? "").split("?")[0].toLowerCase()
+  if (!path.startsWith("/store/")) return error
+  const words = stockWords((error as { message?: unknown } | undefined)?.message, /\/complete\/?$/.test(path))
+  if (!words) return error
+  req.scope?.resolve(ContainerRegistrationKeys.LOGGER).info(`${req.method} ${routeShape(path)}: ${(error as Error).message}`)
+  return new MedusaError(MedusaError.Types.NOT_ALLOWED, words, MedusaError.Codes.INSUFFICIENT_INVENTORY)
+}
+
+export function alertingErrorHandler(thrown: unknown, req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction): void | Promise<void> {
+  const error = forShopper(thrown, req)
   const answered = medusaErrorHandler(error as never, req, res, next) as void | Promise<void>
   try {
     const url = process.env.ALERT_WEBHOOK_URL

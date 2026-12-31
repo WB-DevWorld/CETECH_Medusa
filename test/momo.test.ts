@@ -1,9 +1,10 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { accountFrom, canExtend, closedAt, confirmBy, cleanTransactionId, extendedEnd, holdEnds, isExpired, MAX_PIECES, momoRefusal, open, proofIsOld, readProof, sameShopper, sharedId, view, type MomoRecord } from "../src/lib/momo.ts"
+import { accountFrom, BY_SHOPPER, canCancel, CANCELLED_BY_SHOP, canExtend, closedAt, confirmBy, cleanTransactionId, extendedEnd, holdEnds, isExpired, MAX_PIECES, momoRefusal, open, proofIsOld, readProof, sameShopper, sharedId, view, whyNotCancel, type MomoRecord } from "../src/lib/momo.ts"
 
 const T0 = Date.parse("2026-12-24T10:00:00Z")
 const rec = (over: Partial<MomoRecord> = {}): MomoRecord => ({ id: "momo_1", order_id: "order_1", status: "awaiting_payment", expires_at: holdEnds(new Date(T0)), extended: false, ...over })
+const ORDER = { total: 330, display_id: 12, created_at: new Date(T0).toISOString() }
 const min = (n: number) => T0 + n * 60_000
 
 test("momo: the hold is 15 minutes from the order", () => {
@@ -49,16 +50,16 @@ test("momo: the screenshot must be a real PNG, JPEG or WebP up to 3 MB", () => {
 test("momo: the shop sees the account, time left and status, never the screenshot", () => {
   const account = accountFrom({ MOMO_ACCOUNT_NAME: "Shop Ltd", MOMO_ACCOUNT_NUMBER: "0200000000" })
   assert.equal(accountFrom({ MOMO_ACCOUNT_NAME: "Shop Ltd" }), null, "no number, no MoMo")
-  const v = view(rec(), account, 330, [], min(11))
+  const v = view(rec(), account, ORDER, [], min(11))
   assert.equal(v.seconds_left, 240)
   assert.equal(v.can_extend, true)
   assert.deepEqual(v.account, { name: "Shop Ltd", number: "0200000000", network: "MTN Mobile Money" })
   assert.equal("proof" in v, false)
-  const sent = view(rec({ status: "submitted", transaction_id: "ABC123456" }), account, 330, [], min(12))
+  const sent = view(rec({ status: "submitted", transaction_id: "ABC123456" }), account, ORDER, [], min(12))
   assert.equal(sent.seconds_left, 0)
   assert.equal(sent.transaction_id, "ABC123456")
   assert.match(sent.message, /check again within 1 hour|by 9:30 am/)
-  assert.match(view(rec({ status: "rejected", reason: "Not received" }), account, 330).reason ?? "", /Not received/)
+  assert.match(view(rec({ status: "rejected", reason: "Not received" }), account, ORDER).reason ?? "", /Not received/)
 })
 
 test("the promise follows the checking hours, 8:30 am to 5:00 pm, Monday to Saturday", () => {
@@ -81,8 +82,8 @@ test("momo: no check is promised on a day without delivery, and the words fit th
 
 test("momo: customers read that delivery counts from the confirmation, before they send money and after", () => {
   const account = accountFrom({ MOMO_ACCOUNT_NAME: "Shop", MOMO_ACCOUNT_NUMBER: "0200000000" })
-  for (const status of ["awaiting_payment", "submitted"] as const) assert.match(view(rec({ status }), account, 330).message, /count from when we confirm your payment/, status)
-  assert.doesNotMatch(view(rec({ status: "confirmed" }), account, 330).message, /count from/)
+  for (const status of ["awaiting_payment", "submitted"] as const) assert.match(view(rec({ status }), account, ORDER).message, /count from when we confirm your payment/, status)
+  assert.doesNotMatch(view(rec({ status: "confirmed" }), account, ORDER).message, /count from/)
 })
 
 test("momo: an order holds a few pieces, and each person has one unpaid order (CM-045)", () => {
@@ -129,4 +130,23 @@ test("momo: staff see the other orders with the same transaction ID, and one ord
   assert.deepEqual(seen(row("c", "submitted"), row("b", "rejected"), row("b", "expired"), row("b", "submitted", { transaction_id: "XYZ999" })), [], "cancelled, rejected, expired and other IDs don't count")
   assert.deepEqual(seen(row("c", "confirmed")), [["3", "confirmed", true, false]], "an order cancelled after it was confirmed is shown, and the ID is free")
   assert.deepEqual(sharedId({ id: "x", transaction_id: null }, [row("b", "confirmed", { transaction_id: null })], orders), [], "no ID is never the same ID")
+})
+
+test("momo: the shopper may cancel until they send proof, and otherwise reads why not and what to do (CM-073)", () => {
+  assert.equal(canCancel(rec()), true)
+  for (const status of ["submitted", "confirmed", "rejected", "expired"] as const) {
+    assert.equal(canCancel(rec({ status })), false, status)
+    assert.match(whyNotCancel(rec({ status }), false), /ontact us/, status)
+  }
+  assert.match(whyNotCancel(rec(), true), /is paid/, "captured on the order itself, while the record still waits")
+  assert.equal(view(rec(), null, ORDER).can_cancel, true)
+  assert.match(view(rec({ status: "rejected", decided_by: BY_SHOPPER }), null, ORDER).message, /^You cancelled this order/)
+  assert.match(view(rec({ status: "rejected", decided_by: "user_1", reason: CANCELLED_BY_SHOP }), null, ORDER).message, /^The shop cancelled this order/)
+  assert.match(view(rec({ status: "rejected", decided_by: "user_1", reason: "Not received" }), null, ORDER).message, /could not confirm/)
+})
+
+test("momo: the payment page gets the order's number and times (CM-073)", () => {
+  const v = view(rec({ status: "confirmed", decided_at: new Date(min(5)) }), null, ORDER)
+  assert.deepEqual([v.order_number, v.placed_at, v.decided_at, v.amount], [12, "2026-12-24T10:00:00.000Z", "2026-12-24T10:05:00.000Z", 330])
+  assert.equal(view(rec(), null, ORDER).decided_at, null)
 })

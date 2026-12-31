@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 21:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 21:15.
+**Last updated: 31 Dec 2026, 21:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 21:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 21:30 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. The Delivery Engine asks every project how it uses places and addresses; an answer after the opening is early enough. |
 | 31 Dec, 21:15 | No change on our side: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. Our tests also pass with the clock set to 1 January 2027. ERPNext plans a further version for its live system on Friday 1 January at 16:00 UTC, if its checks pass. Nothing new for Medusa. |
 | 31 Dec, 21:00 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. The Delivery Engine has our answer on how returns, refunds and exchanges work in Medusa. |
 | 31 Dec, 20:45 | No change on our side: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. After the ERPNext update of 20:01 UTC our production answers from outside; its products, prices, stock and orders are not read yet. The Delivery Engine asks all shop systems how returns and refunds work, for a later design; we answer in the first week of January. |

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 12:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 12:45.
+**Last updated: 31 Dec 2026, 13:01 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 12:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 13:01 | Production and staging both run d40421a, and staging answers. The shared staging server is free for builds since 12:49 UTC; only a fresh reading of its free space is missing, and we asked the owner to sign in so that we can take it. Order: ERPNext or DonLoft, then Matlao, then our PR 115. The CETECH shop shows its products, and paying opens for customers on Tuesday 5 January 2027. |
 | 31 Dec, 12:45 | No change on our side: production and staging both run d40421a, and staging answers. ERPNext reports at 12:45 UTC that the owner moved payments at the CETECH shop: on today for tests only, then off, and on for customers on Tuesday 5 January 2027. The stored pages are being refilled, done between 13:45 and 14:30. |
 | 31 Dec, 12:30 | No change on our side: production and staging both run d40421a, and staging answers. At the CETECH shop, the walk as a guest passed, but the refill of the stored pages waits for the server to calm down. The teams count that 15:00 UTC needs it to start by about 13:30 to 13:45. |
 | 31 Dec, 12:15 | No change on our side: production and staging both run d40421a, and staging answers. At the live CETECH shop the last change before the ways to pay was at 12:10 UTC, and AccessLobby may now refill the stored pages. ERPNext reports a good walk as a guest so far. Nobody waits for us. |

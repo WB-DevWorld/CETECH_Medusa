@@ -1,10 +1,10 @@
 # Rules for agents working in CETECH_Medusa
 
-Read this first, then `docs/handover/MASTER-PROJECT-HANDOVER.md` and `docs/handover/NEXT-ACTIONS.md`.
+Begin with `CLAUDE.md` (how a session starts, which source wins) and `PROJECT_KNOWLEDGE_INDEX.md`. Then read this page and `docs/handover/NEXT-ACTIONS.md`.
 
 ## What this repository is
 
-The **Medusa v2 commerce backend** that feeds the **Matlao shop**. It holds CETECH's sellable catalogue, prices, carts, stock holds, orders, returns and Paystack payments, for the companies CETECH runs (today **CETECH** and **Consolidated Businesses**). It was built in `WB-DevWorld/ContentDomains` (`services/commerce`, PRs 181, 182, 183, 185 and 187) and moved here on 18 Dec 2026 with its commit history.
+The **Medusa v2 commerce backend** behind the **Matlao shop** and **CETECH's own new shop**. It holds CETECH's sellable catalogue, prices, carts, stock holds, orders, returns and Paystack payments, for the companies CETECH runs (today **Consolidated Businesses** and **CETECH Ghana**; all companies are in `docs/ecosystem/BUSINESS_ECOSYSTEM.md`). It was built in `WB-DevWorld/ContentDomains` (`services/commerce`, PRs 181, 182, 183, 185 and 187) and moved here on 18 Dec 2026 with its commit history.
 
 ## What you own, and what you don't
 
@@ -41,4 +41,4 @@ Plain English, result first, then done / next / left. Group questions for the ow
 
 ## At the end of every session
 
-Bring `docs/handover/NEXT-ACTIONS.md` up to date (replace lines, do not append a log), and update `docs/handover/CURRENT-STATE-AUDIT.md` (if the state changed) and `docs/handover/DECISION-REGISTER.md` (if something was decided), so the next agent can continue.
+Bring `docs/handover/NEXT-ACTIONS.md` up to date (replace lines, do not append a log), and update `docs/handover/CURRENT-STATE-AUDIT.md` (if the state changed) and `docs/handover/DECISION-REGISTER.md` (if something was decided), so the next agent can continue. If the change touches another system, a company, a shop or a requirement, update its page in `docs/ecosystem/` too.

@@ -1,0 +1,97 @@
+# What has been checked, and what hasn't
+
+The working page of the living record ([CM-075](docs/handover/DECISION-REGISTER.md)). It says how far to trust the rest. **Every comparison run updates it.**
+
+**Building is paused** since 31 Dec 2026, 15:53 (the owner): no significant building, merges, releases or changes to architecture and production settings until the owner has read the audit and lifted it. Watching, backups and health checks go on. Nobody re-runs the failed check on `main`, because a green one releases to staging by itself.
+
+| | |
+|---|---|
+| Last full audit | 31 Dec 2026 |
+| Last comparison | 31 Dec 2026 |
+| Next | Each morning, by a scheduled task ([how](DOCUMENTATION_MAINTENANCE.md#the-daily-comparison)) |
+
+## Phases of the audit of 31 December
+
+| Phase | Done means | Result |
+|---|---|---|
+| 1 Inventory | Every repository and place is named, with what was not reached | Done: [PROJECT_INVENTORY.md](docs/ecosystem/PROJECT_INVENTORY.md) |
+| 2 Business | Each company and shop has owner, market, seller, money, difference | Done, four things unknown: [BUSINESS_ECOSYSTEM.md](docs/ecosystem/BUSINESS_ECOSYSTEM.md) |
+| 3 Decisions, history | Each has a date, a source, a status | Done: [DECISIONS_AND_HISTORY.md](docs/ecosystem/DECISIONS_AND_HISTORY.md) |
+| 4 Systems | One writer for each fact | Done: [SYSTEMS_AND_DATA.md](docs/ecosystem/SYSTEMS_AND_DATA.md) |
+| 5 Workflow A to I | Each stage has a person, a system, an exception, a state | Done: [BUSINESS_WORKFLOW.md](docs/ecosystem/BUSINESS_WORKFLOW.md) |
+| 6 Code against intention | Each requirement has a status and evidence | Done for Medusa's code; for other teams by reading: [REQUIREMENTS_AND_GAPS.md](docs/ecosystem/REQUIREMENTS_AND_GAPS.md) |
+| 7 Integrations | Each connection has sender, receiver, failure, state | Done by reading; none was exercised |
+| 8, 9 Knowledge base, continuity | Way in, order of sources, upkeep | Written. **Reaches other sessions through GitHub only when it is on `main`** |
+| 10 Gaps | Priority, evidence, recommendation | 20 gaps |
+| 11, 12 Status, report | This page; a report for the owner | Done |
+
+## What was read
+
+The daily comparison looks at these commits. A newer one means: read what changed.
+
+| Repository | Commit read | Date | How deep |
+|---|---|---|---|
+| CETECH_Medusa | `78196ec` | 31 Dec | Code structure, configuration, guards, all documents of the index at least in part; tests and types run |
+| CETECH-ERPNext | `1c4f722` | 31 Dec | Architecture, connections, decisions 1 to 15 and 25 to 28, state pages, risks, known issues, companies |
+| cetech_pim | `cd87f9d` | 31 Dec | Decisions, list of services, changelog; code by search |
+| cetech_commerce_bridge | `e199521` | 31 Dec | Data flows, shop contract, timed jobs, changelog; Medusa part by search |
+| ContentDomains | `b9cadf8` | 31 Dec | Index, commerce pages, returns, plan payments; code by search |
+| Complicated-Storefront | `10a1da8` | 31 Dec | Architecture, stores and sellers, readiness; code by search |
+| cetech-woocommerce-delivery-engine | `d928687` | 24 Dec | Register of decisions, state page. **Code not read** |
+| AccessLobby | `bb92267` | 29 Dec | Index and overview. **Code not read** |
+| DataPlane | `bf30f8a` | 29 Dec | README and folders |
+| DonLoft | `67a380d` | 31 Dec | README |
+| Tool-Tracker | `d8d6e73` | 29 Dec | README |
+| POII | `0c41042` | 26 Dec | README |
+| Monitoring-Stack | `5b125fa` | 28 Dec | README |
+| cetech-open-places | `d5bec41` | 25 Dec | README |
+| cetech-pwa-pos | `c49045d` | 20 Sep | README |
+| cetech-erp | `c3c847e` | 19 Oct | README |
+
+Also read: the owner's requirement documents of 19 and 26 December in full, other briefs in part, the project's memory, and earlier audits of 19, 22 and 25 December.
+
+## Not reached, or not checked
+
+| What | Why | What it could change |
+|---|---|---|
+| ERPNext, PIM and Bridge on real servers: settings, switches, data | No access from here. States come from that team's pages | Which switches are on in production |
+| Medusa's production from inside | Nothing was run there in this audit; its version is from the release record | Little: it was looked at on 30 Dec |
+| WooCommerce's admin, WordPress, both shops' settings | Another team's; only public pages answered | Payment and delivery set-up |
+| Paystack, Mobile Money, Flutterwave accounts | The owner's | Whose account, limits, receipts |
+| Private repositories: `Product-Data-Analaysis`, `deliveryPeople`, `cetech-platform` (archived); also `local-wp-site`, `delivery-engine-training` | Not opened here, or not found under that name | Old decisions of October and November |
+| Whole long chats: Paystack and escrow (6.7 MB), Delivery Engine, AccessLobby | Searched or skimmed only; the results they led to are in the register | Reasons behind some decisions |
+| Bodies of the proposals ADR-0016 to 0044, most PIM decisions in full length | Read as summaries | Detail |
+| Any payment, order, refund or message | Nothing was tried, so that no data changed | Everything marked "not verified" |
+| Law and tax | No adviser's paper exists here | GAP-04 |
+
+## Facts seen today
+
+- Staging Medusa answers and runs `d40421a`. Production runs the same (record of 30 Dec). `main` is one commit ahead: `78196ec`.
+- `main`'s check `commerce` is red; `image` is green. The cause is the timing of the stop test, by the storage work's own reading.
+- 332 tests, 327 passed, 5 skipped, types clean, on `78196ec` with fresh packages. The same tests failed four times with packages from an earlier version: install before you judge.
+- Public pages answer: matlao.com, its shop page, cetechbpa.com and its `/gh`, flairoc.com. `cetechbpa.com/intl` answers "not found", as expected before its opening.
+- Open pull requests: 106, 113, 114, 116, 117, 118, and four from Dependabot.
+
+## Questions nobody could answer from the records
+
+1. Is Robo Jewelry now one of the seven companies, or was it dropped? (GAP-05)
+2. Legal form, tax number and VAT registration of each company? (GAP-04)
+3. In whose name is the Paystack account, and may it collect for several sellers? (GAP-10)
+4. Does the Complicated Storefront project replace CM-009? (GAP-13)
+5. Where do outside sellers live? (GAP-09)
+6. Is Stripe still wanted? (GAP-11)
+7. Does an approval in the PIM already reach production Medusa? (GAP-16, for the ERPNext team)
+8. Which switches are on in production ERPNext? (GAP-07, for the ERPNext team)
+
+## Next exact steps
+
+1. The owner reads the report and says whether the pause ends, and what comes first.
+2. Bring this branch to `main` with the next allowed release, joined with [PR 114](https://github.com/WB-DevWorld/CETECH_Medusa/pull/114). Then CLAUDE.md works for everybody.
+3. Refresh the copy on the owner's computer.
+4. Go on with the parts marked "not read" above, one repository in each weekly look.
+
+## Log of comparisons
+
+| Date | What changed, what was corrected |
+|---|---|
+| 31 Dec 2026 | First full audit. Corrected here: register rows, state of the servers, returns, price rule, screenshots, risks. Written: `CLAUDE.md`, this page and `docs/ecosystem/` |

@@ -30,7 +30,7 @@ As of 25 Dec 2026. What stops the launch is kept in [OPEN-ISSUES-AND-BLOCKERS.md
 | A pack and loose pieces of the same item in one basket can sell more than the stock ([issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63)) | Each line was checked alone | None now | Repaired on production since 28 Dec. The shared-stock check comes before packs |
 | The backup script removes old dumps even when the new one failed ([issue 74](https://github.com/WB-DevWorld/CETECH_Medusa/issues/74)) | Clean-up runs after every attempt | None now | Repaired on production since 28 Dec |
 | Stock that runs out while a payment page is open: the customer pays and gets no order | Medusa reserves stock when the order is made | Our 15-minute check tells staff, who refund in Paystack's dashboard ([staff guide](../handover/STAFF-GUIDE-ORDERS.md)) | A check of late payments, not planned yet |
-| Mobile Money screenshots stay in the database; the job that deletes them is built, not deployed | Speed of building | Personal data and size | A clean-up job after the opening: 90 days after the order is closed (CM-039) |
+| Mobile Money screenshots stay in the database until 90 days after the order is closed | Decided (CM-039) | None now | The daily job runs on production since 28 Dec |
 | Uploaded files need a bucket on three servers | Local disk was enough for one | A file uploaded in Admin exists on one server only, until `S3_*` is set. Low since CM-046: Admin takes lists only | Before lists are imported on production |
 | Finding a guest's order goes by the publishable key; the asking shop's own `channels` are not compared with it ([SHOP-SIGN-IN.md](../handover/SHOP-SIGN-IN.md)) | `channels` may be left out of the setting | Low: both shops are the group's own | Set `channels` for every shop, then compare, before a business outside the group gets a key |
 | Product words in collections, categories, tags, types and basket lines are one set for all shops | Only product pages have a shop's own words (CM-057) | One shop may show the other's wording | With the first product that needs different words there |
@@ -47,9 +47,9 @@ Paid back on 24 Dec: the protection of `main`, each shop's own return address, l
 
 Found by the audit of 19 Dec and still open as far as this review could see:
 
-- **Returns:** the rule is settled (14 days for a change of mind; [staff guide](../handover/STAFF-GUIDE-ORDERS.md)), but no system has a returns flow (MX-005). Staff do it by hand.
+- **Returns:** the rule is settled (14 days for a change of mind; [staff guide](../handover/STAFF-GUIDE-ORDERS.md)), but no shop has a returns flow (MX-005). ERPNext's side was released on 31 Dec and is not on production. Until then staff do it by hand.
 - **Tax-authority invoices:** nothing sends them.
-- **Lowest-price rules:** no shared engine decides the lowest allowed price.
+- **Lowest-price rules:** built in the PIM since 21 Dec (its D34 and D71), switched off.
 - **Matlao reads at most 1,000 products** from this Medusa. Enough today.
 - **Categories** do not reach the shops yet: the Bridge can send them, and its key may since 28 Dec, but nothing sends them yet ([issue 53](https://github.com/WB-DevWorld/CETECH_Medusa/issues/53)). **Specifications** can come as product metadata, which a shop can show but not filter by.
 

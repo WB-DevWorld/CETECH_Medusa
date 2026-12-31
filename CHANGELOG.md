@@ -2,11 +2,12 @@
 
 What changed for people who use, run or connect to CETECH Medusa. Newest first. There are no numbered releases yet: staging and production run a commit of `main`, so entries are by date and pull request. The form follows [Keep a Changelog](https://keepachangelog.com). Rebuilt on 24 Dec 2026 from the commit history. "Off" means merged but waiting for a setting.
 
-**On production since 28 Dec 2026, 17:11:** `c72c2a7`, everything up to and including PR 105. Production's alerts reach the owner since 24 Dec. The shop is not open yet.
+**On production since 30 Dec 2026, 01:06:** `d40421a`, everything up to and including PR 112. Before it, since 28 Dec: `c72c2a7`. Production's alerts reach the owner since 24 Dec. The shop is not open yet.
 
 ## Unreleased
 
 ### Added
+- A living record of the whole ecosystem: companies, shops, systems, workflow, decisions, requirements and gaps (`docs/ecosystem/`), with `CLAUDE.md` as the way in (CM-075). Documents only.
 - Off with plan payments: a Matlao wallet top-up can be paid through the plan payment calls (CM-069). Run `matlao-plans.ts` again to make its product.
 - Each delivery on an order says its kind in `metadata.cetech_delivery.type`, such as `delivery-same-day` (CM-070), so ERPNext needn't know it by its name.
 - A check that each shop's key reaches only that shop's baskets and orders runs with every change (`scripts/smoke-shop-scope.mjs`).

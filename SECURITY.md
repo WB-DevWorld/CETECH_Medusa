@@ -83,7 +83,7 @@ Being open about these is part of the design. Who acts is in [RISKS_AND_MITIGATI
 | What is held | Name, email, phone, address, orders; for manual Mobile Money a transaction ID and a screenshot; for sign-in the AccessLobby ID |
 | What is not held | Card numbers. They are typed on Paystack's own page |
 | Who sees it | Staff with an Admin sign-in; the Bridge for orders; Paystack gets the email |
-| How long | Orders: no end date set. Dumps: 30 days. Screenshots: 90 days after the order is closed (owner, CM-039). **The deletion is not built yet,** and a copy stays in dumps up to 30 days longer |
+| How long | Orders: no end date set. Dumps: 30 days. Screenshots: 90 days after the order is closed (owner, CM-039). A daily job deletes them, on production since 28 Dec, and a copy stays in dumps up to 30 days longer |
 | Staff | Who changed which item in Admin, and when: 180 days (CM-049), and up to 30 days longer in dumps |
 | Logs and alerts | Written without customer details on purpose |
 | Asking for a copy, a correction or deletion | **No procedure exists** |

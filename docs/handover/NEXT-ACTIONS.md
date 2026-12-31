@@ -1,6 +1,8 @@
 # Next actions
 
-One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 28 Dec 2026. Everything else is in the [index](../../PROJECT_KNOWLEDGE_INDEX.md).
+One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 31 Dec 2026. Everything else is in the [index](../../PROJECT_KNOWLEDGE_INDEX.md).
+
+**Building, merges and releases are paused** since 31 Dec, 15:53, until the owner has read the audit ([what comes next](../../PROJECT_AUDIT_STATUS.md#next-exact-steps)). `main` (`78196ec`) is one commit ahead of the servers: **don't press Deploy on production**, only Rebuild.
 
 **No shop on this server is open yet.** Matlao has no fixed date: it opens as soon as it is ready. CETECH's own new shop opens in January 2028. Both are reported by their teams on 28 December ([issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95)); this replaces the date in CM-041. The launch has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
 
@@ -9,7 +11,7 @@ One current page: what is live, what is off, what comes next. Replace lines when
 | Place | State |
 |---|---|
 | Staging | Live, from `main`. Paystack test key; products, stock and tax from the Bridge |
-| Production | Three servers (CM-034) at `c72c2a7`, the January release, since 28 Dec, 17:11; Medusa 2.24.3, alerts on, on the Paystack test key. Not launched: no published products yet |
+| Production | Three servers (CM-034) at `d40421a` since 30 Dec, 01:06 (the January release and PR 112); Medusa 2.24.3, alerts on, on the Paystack test key. Not launched: no published products yet |
 
 **Built and switched off, or waiting for set-up**
 
@@ -40,7 +42,7 @@ One current page: what is live, what is off, what comes next. Replace lines when
 1. **The opening, date not set** (LAUNCH-26-DECEMBER.md, which keeps its first name; live state in LAUNCH-STATUS.md; the owner's list in LAUNCH-OWNER-TODO.md).
 2. **On Saturday 2 January 2027: take the sentence "No deliveries on Friday 1 January." out of the delivery words** (CM-047). In `src/scripts/ghana.ts` move the description to `earlier`, release, then run `delivery-words.ts`. Until then don't set 1 January to "yes" in the holiday list, because the words say "no" for every company.
 3. **After the opening: prove that a failed staging release goes back** (CONTINUOUS-DELIVERY.md). A change with failed checks can't merge since 24 Dec: GitHub marks it as blocked.
-4. Matlao's wallet top-ups (CM-069) and the kind of delivery on each order (CM-070): in the release after the January one ([PR 112](https://github.com/WB-DevWorld/CETECH_Medusa/pull/112)). Then [PR 106](https://github.com/WB-DevWorld/CETECH_Medusa/pull/106) once the ERPNext team has confirmed its names, [PR 30](https://github.com/WB-DevWorld/CETECH_Medusa/pull/30), and the [backlog](../project/BACKLOG.md).
+4. Matlao's wallet top-ups (CM-069) and the kind of delivery on each order (CM-070) are live since 30 Dec. When the pause ends: pull requests 113, 114, 116, 117 and 118, one at a time. Then [PR 106](https://github.com/WB-DevWorld/CETECH_Medusa/pull/106) once the ERPNext team has confirmed its names, [PR 30](https://github.com/WB-DevWorld/CETECH_Medusa/pull/30), and the [backlog](../project/BACKLOG.md).
 
 ## Waiting for the owner
 

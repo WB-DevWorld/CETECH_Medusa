@@ -48,7 +48,7 @@ The decisions behind these are in the [decision register](../handover/DECISION-R
 | Customer sign-in for our own shops | On staging; off on production | CM-036 |
 | Three servers that take over from each other | Running; crash-tested 24 Dec | [Production cluster](../handover/PRODUCTION-CLUSTER.md) |
 | Several sellers and US dollars | Medusa's side live and switched off since 28 Dec | [Sellers and currencies](../handover/SELLERS-AND-CURRENCIES.md) |
-| Returns workflow | **Does not exist** in any system | MX-005 |
+| Returns workflow | None in Medusa; ERPNext's side was released on 31 Dec, not on production | [GAP-02](../ecosystem/REQUIREMENTS_AND_GAPS.md#gaps), MX-005 |
 
 This table is a snapshot. The live picture is [NEXT-ACTIONS.md](../handover/NEXT-ACTIONS.md) and, until the launch, the [launch status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md).
 

@@ -4,12 +4,30 @@
 
 CETECH Medusa is the online selling core behind the owner's shops: catalogue for sale, baskets, payments and orders ([overview](docs/project/PROJECT_OVERVIEW.md)).
 
+**State on 31 Dec 2026:** building is paused until the owner has read the audit ([what was checked, and what wasn't](PROJECT_AUDIT_STATUS.md)).
+
+## The whole ecosystem
+
+The business around this repository: what the owner wants, who sells what where, and how all systems work together. Read these before any larger piece of work.
+
+| Question | Document |
+|---|---|
+| What is the business? Which companies and shops exist, and how do they differ? | [BUSINESS_ECOSYSTEM.md](docs/ecosystem/BUSINESS_ECOSYSTEM.md) |
+| Which systems exist, what does each own, how are they connected? | [SYSTEMS_AND_DATA.md](docs/ecosystem/SYSTEMS_AND_DATA.md) |
+| How does a product and an order go the whole way, and who does what? | [BUSINESS_WORKFLOW.md](docs/ecosystem/BUSINESS_WORKFLOW.md) |
+| What was decided for all teams, why, and what still holds? | [DECISIONS_AND_HISTORY.md](docs/ecosystem/DECISIONS_AND_HISTORY.md) |
+| What was asked for, what exists, what is missing? | [REQUIREMENTS_AND_GAPS.md](docs/ecosystem/REQUIREMENTS_AND_GAPS.md) |
+| Which repositories and places are there? | [PROJECT_INVENTORY.md](docs/ecosystem/PROJECT_INVENTORY.md) |
+| What was checked, when, and what never? | [PROJECT_AUDIT_STATUS.md](PROJECT_AUDIT_STATUS.md) |
+
+**Which source wins** when two disagree, and how to begin a session: [CLAUDE.md](CLAUDE.md).
+
 ## Read this first, by who you are
 
 | You are | Read, in order |
 |---|---|
 | New developer | [Overview](docs/project/PROJECT_OVERVIEW.md), [contributing](CONTRIBUTING.md), [development guide](docs/development/DEVELOPMENT_GUIDE.md), [architecture](docs/handover/ARCHITECTURE.md), [data flows](docs/architecture/DATA_FLOWS.md) |
-| AI agent | [AGENTS.md](AGENTS.md), [next actions](docs/handover/NEXT-ACTIONS.md), [agent guide](docs/knowledge/AI_AGENT_GUIDE.md), then your task's document |
+| AI agent | [CLAUDE.md](CLAUDE.md), [AGENTS.md](AGENTS.md), [next actions](docs/handover/NEXT-ACTIONS.md), [agent guide](docs/knowledge/AI_AGENT_GUIDE.md), then your task's document |
 | Taking over running the shop | [Operations guide](docs/operations/OPERATIONS_GUIDE.md), [production cluster](docs/handover/PRODUCTION-CLUSTER.md), [monitoring](docs/handover/MONITORING.md), [rollback](docs/handover/GO-NO-GO-AND-ROLLBACK.md) |
 | Staff | [Orders and refunds](docs/handover/STAFF-GUIDE-ORDERS.md), [Mobile Money and delivery](docs/handover/STAFF-GUIDE-MOMO-AND-DELIVERY.md) |
 | Building a shop on this Medusa | [Storefront guide](docs/handover/STOREFRONT-GUIDE.md), [API reference](docs/architecture/API_REFERENCE.md) |
@@ -119,6 +137,9 @@ CETECH Medusa is the online selling core behind the owner's shops: catalogue for
 
 | Number | Where |
 |---|---|
+| EC-xx (decisions of all teams) | [DECISIONS_AND_HISTORY.md](docs/ecosystem/DECISIONS_AND_HISTORY.md) |
+| RQ-xx, GAP-xx (requirements, gaps) | [REQUIREMENTS_AND_GAPS.md](docs/ecosystem/REQUIREMENTS_AND_GAPS.md) |
+| IN-xx (connections between systems) | [SYSTEMS_AND_DATA.md](docs/ecosystem/SYSTEMS_AND_DATA.md) |
 | CM-xxx, M-xxx (decisions) | [DECISION-REGISTER.md](docs/handover/DECISION-REGISTER.md) |
 | LL-xxx (lessons) | [LESSONS_LEARNED.md](docs/knowledge/LESSONS_LEARNED.md) |
 | MX-xxx (findings) | [EXPERIENCE-AUDIT.md](docs/quality/EXPERIENCE-AUDIT.md) |

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 07:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 07:15.
+**Last updated: 31 Dec 2026, 07:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 07:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 07:45 | No change: production and staging both run d40421a, and staging answers. ERPNext still waits for the owner before its live step for the CETECH shop. Nobody waits for us. |
 | 31 Dec, 07:30 | No change: production and staging both run d40421a, and staging answers. Nothing new from the other teams since 07:15. |
 | 31 Dec, 07:15 | No change: production and staging both run d40421a, and staging answers. ERPNext has its live step for the CETECH shop prepared and waits for the owner. Nobody waits for us. |
 | 31 Dec, 07:00 | No change: production and staging both run d40421a, and staging answers. AccessLobby agreed at 06:49 UTC to refresh the CETECH shop pages in portions right after ERPNext is done, instead of at 13:00. |

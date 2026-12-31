@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 16:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 16:45.
+**Last updated: 31 Dec 2026, 17:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 16:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 17:00 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. Matlao finished on the shared staging server at 16:50 UTC; no team builds there now. |
 | 31 Dec, 16:45 | No change on our side: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. Matlao does its last build of today on the shared staging server since 16:33 UTC. The CETECH shop team tested Mobile Money on its live shop with its own tester: the way to an order works, and every payment method is off again since 16:34. Cards are not proved there yet. |
 | 31 Dec, 16:30 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. Tool Tracker finished on the shared staging server at 16:28 UTC; 12.7 GiB were free at 16:26. Matlao may build next. |
 | 31 Dec, 16:15 | Releases stay on hold for the full audit the owner asked for at 15:53 UTC. Its written record exists on a branch and waits for the owner. Production and staging both run d40421a, and staging answers. Tool Tracker builds on the shared staging server since 16:02 (until about 16:35). The CETECH shop team brought two repairs to its live shop at 15:51; its card payment test on staging waits for the test orders. |

@@ -17,7 +17,7 @@ The numbers are in [policy.json](../../ops/storage/policy.json). The code refuse
 | Our old images | Yours to decide | 3 newest and 72 hours | The same, with approval of the exact list | The gate, below |
 | Other teams' images | - | Theirs | Theirs | Reported to them |
 | Build cache | Docker's own limit | Docker's own limit | None needed once servers stop building | `builder.gc` in Docker's settings |
-| Container logs | Docker's default | 5 files of 20 MB (the monitor only, so far) | 5 files of 20 MB | The compose files |
+| Container logs | Docker's default | 5 files of 20 MB | 5 files of 20 MB | The compose files |
 | Database dumps | - | 14 days | 30 days, and off-site | `ops/backup.sh` |
 | Volumes | Never by a tool | Never by a tool | Never by a tool | Only the owner decides, one by one |
 
@@ -61,6 +61,6 @@ The rules are in [storage.test.ts](../../test/storage.test.ts) and run with `pnp
 
 Each is its own pull request with the owner's yes, measured before and after.
 
-2. **Stop the growth.** Give the packages their own stage in the `Dockerfile`. Measured on a test machine: a change to our code leaves 42 MB on disk, not 1.7 GB, and builds in 15 seconds, not 55 (lesson [LL-065](../knowledge/LESSONS_LEARNED.md#ll-065)). Log limits for staging's other four services. `ops/backup.sh` must delete old dumps only after a good new one: today it deletes them even when the new dump failed.
+2. **Stop the growth.** The packages have their own stage in the `Dockerfile`: a change to our code leaves 30 to 60 MB on disk, not 820 MB, and builds in 12 seconds, not 24, while the build cache is there. After an emptied cache a build costs the same as before, about 800 MB, and the old copy goes with the old image (measured 29 Dec on a test machine). Every staging service has a log limit, and a check in `commerce.yml` keeps it so. Don't try to win the rest by fixing the files' times: [LL-095](../knowledge/LESSONS_LEARNED.md#ll-095). An image built in GitHub and pulled by the server (stage 3) wins it safely. `ops/backup.sh` deletes old dumps only after a good new one.
 3. **Build once.** GitHub builds the image and the servers download it, so they keep no build cache and can go back without a build.
 4. **Selective removal**, on staging first, after a week of reports that nobody disputes. Only then does Dokploy's nightly "remove everything unused" go off.

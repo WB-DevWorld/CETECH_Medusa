@@ -7,7 +7,7 @@
 // psql and redis (DATABASE_URL, REDIS_URL): it holds the database at the moment in which the program is killed.
 import { execFileSync, spawn } from "node:child_process"
 import { createHmac } from "node:crypto"
-import { createServer } from "node:http"
+import { createServer, request } from "node:http"
 import { connect } from "node:net"
 
 const base = process.env.MEDUSA_URL ?? "http://localhost:9000"
@@ -62,6 +62,28 @@ const { variants: [stocked] } = await call(`/admin/products/${product.id}/varian
 const item = stocked.inventory_items[0].inventory_item_id
 await call(`/admin/inventory-items/${item}/location-levels`, { location_id: location.id, stocked_quantity: 1000 })
 
+/** Asks for the order of a basket. `received` is settled when the server says that it has the request (Node's
+ *  "100 Continue"), `answer` when the customer has the answer. A request that a stopping server has not read
+ *  yet is dropped and makes no order; that is another case than an order in the making. */
+function complete(cart) {
+  let got
+  const received = new Promise((resolve) => { got = resolve })
+  const answer = new Promise((resolve, reject) => {
+    const req = request(`${own}/store/carts/${cart.id}/complete`, { method: "POST", agent: false, headers: { "content-type": "application/json", "x-publishable-api-key": pk, expect: "100-continue" } }, async (res) => {
+      try {
+        let text = ""
+        for await (const part of res) text += part
+        if (res.statusCode !== 200) throw new Error(`${res.statusCode} ${text.slice(0, 300)}`)
+        resolve(JSON.parse(text))
+      } catch (e) { reject(e) }
+    })
+    req.on("continue", () => { got(); req.end("{}") })
+    req.on("error", (e) => { got(); reject(e) })
+    req.flushHeaders()
+  })
+  return { received, answer }
+}
+
 let buyers = 0
 /** A basket of one piece whose payment has started, each with its own customer. */
 async function basket(provider = "pp_system_default", code) {
@@ -104,15 +126,16 @@ async function start() {
   try {
     await call(`/store/carts/${paying[0].id}`, undefined, own)
     let answered = 0
-    const answers = paying.map((cart) => call(`/store/carts/${cart.id}/complete`, {}, own).then((r) => { answered++; return r }, (e) => ({ type: "none", error: e })))
-    await wait(100)
+    const asking = paying.map(complete)
+    const answers = asking.map(({ answer }) => answer.then((r) => { answered++; return r }, (e) => ({ type: "none", error: e })))
+    await Promise.all(asking.map(({ received }) => received))
     const [open, asked] = [paying.length - answered, Date.now()]
     server.kill("SIGTERM")
     const results = await Promise.all(answers)
     const end = await Promise.race([ended, wait(GRACE).then(() => null)])
     check(open > 0, `${open} of ${paying.length} orders were still being made when the server was told to stop`)
     const lost = results.find((r) => r.type !== "order")
-    check(!lost, `every customer got an answer with their order${lost ? `: ${lost.error?.message ?? lost.error}` : ""}`)
+    check(!lost, `every customer got an answer with their order${lost ? `: ${lost.error?.cause?.code ?? lost.error?.message ?? JSON.stringify(lost).slice(0, 300)}` : ""}`)
     check(end?.code === 0, `the server stopped by itself after ${end ? ((end.at - asked) / 1000).toFixed(1) : "more than 45"} seconds${end?.code === 0 ? "" : `\n${log()}`}`)
     for (const cart of paying) {
       const orders = await ordersOf(cart)

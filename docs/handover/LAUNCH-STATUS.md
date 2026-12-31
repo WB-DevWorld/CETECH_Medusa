@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 22:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 22:45.
+**Last updated: 31 Dec 2026, 23:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 22:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 23:00 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |
 | 31 Dec, 22:45 | Review: ERPNext read the test orders of the next Delivery Engine version on the CETECH staging shop and found no fault. Nothing new concerns Medusa. Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 31 Dec, 22:30 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |
 | 31 Dec, 22:15 | Review: Matlao has its new release on staging since 21:46. ERPNext updates staging after the clean-up (about 00:35), once 13 GiB are free. The live CETECH shop gets the next Delivery Engine version on Monday 4 January, 08:00 to about 09:30, and the owner keeps its return period at 7 days for now. Our releases stay on hold for the full audit; staging answers and runs d40421a. |

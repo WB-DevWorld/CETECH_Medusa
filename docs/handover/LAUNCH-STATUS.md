@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 15:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 15:15.
+**Last updated: 31 Dec 2026, 15:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 15:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 15:30 | No change on our side: production and staging both run d40421a, and staging answers. On the shared staging server no build has started since 15:08 UTC. If Tool Tracker is not ready by 15:40, Matlao goes first (about 13 minutes); our PR 115 follows both. |
 | 31 Dec, 15:15 | Production and staging both run d40421a, and staging answers. ERPNext finished on the shared staging server at 15:08 UTC with 17.5 GiB free; Tool Tracker and Matlao come next, then our PR 115. The failed test of 14:58 is understood as far as we can: on a busy machine it stopped the server before all requests had arrived, and no order was lost in our repeats. New: PR 117 (staging downloads a ready-built image) waits for PR 115 and the owner. ERPNext shared speed targets, and measuring Medusa against them has begun. |
 | 31 Dec, 15:01 | PR 115 (smaller releases, log limits) was merged at 14:46 UTC as 78196ec, but one automatic test failed on main before the build, so nothing reached staging. Staging and production both still run d40421a, and staging answers. The same files passed this test on 30 December; the cause is being looked for. Our turn on the shared server went back to ERPNext, and we ask for a new one after ERPNext, Tool Tracker and Matlao. |
 | 31 Dec, 14:46 | Production and staging both run d40421a, and staging answers. DonLoft finished on the shared staging server at 14:40 UTC with 17.3 GiB free. The server is idle until ERPNext at about 15:20, and we try to use that gap for PR 115. |

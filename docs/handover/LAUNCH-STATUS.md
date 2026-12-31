@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 10:31 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 10:15.
+**Last updated: 31 Dec 2026, 10:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 10:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 10:45 | Production and staging both run d40421a, and staging answers. The owner approved PR 115 (a62f771) for staging; we merge it when our turn comes after the opening of the CETECH shop. ERPNext started on the live CETECH shop at 10:42 UTC (about 45 minutes); the Delivery Engine follows at once. Ways to pay come last. |
 | 31 Dec, 10:31 | Production and staging both run d40421a, and staging answers. New: the owner told ERPNext that they are closed on 1 and 2 January; Medusa closes only 1 January so far, so we asked the owner whether 2 January counts for every company. At the CETECH shop, both trials on the staging shop passed; the live step waits for the owner. |
 | 31 Dec, 10:15 | Production and staging both run d40421a, and staging answers. At the CETECH shop everything now goes live in one go: ERPNext starts as soon as the Delivery Engine finishes its trial on the staging shop, and all ways to pay come last. ERPNext also updates its staging system after the opening and takes the free-space reading that Matlao waits for. Nobody waits for us. |
 | 31 Dec, 10:00 | Production and staging both run d40421a, and staging answers. PR 116 (ffc7343) passes all GitHub tests; it waits for its place and for the yes of the owner. At the CETECH shop the owner changed the order today: ERPNext goes first with more products, then the goods labels, and all ways to pay come last. The opening hour is being counted again. |

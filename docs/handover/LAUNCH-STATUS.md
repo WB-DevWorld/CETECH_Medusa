@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 21:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 21:45.
+**Last updated: 31 Dec 2026, 22:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 21:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 22:00 | The owner said yes to one shared place ID for the shops and ERPNext; the small part in Medusa is built after the pause. Matlao finished its release on staging at 21:46. Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 31 Dec, 21:45 | Review: all teams agreed tonight on a common text for places and addresses (POII issue 446); nothing is built, and whether a shared place ID comes is the decision of the owner. Matlao is building its release on the shared staging server since 21:33. The Delivery Engine plans its next version for the live CETECH shop on Monday 4 January, 08:00 to about 09:30. Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 31 Dec, 21:30 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. The Delivery Engine asks every project how it uses places and addresses; an answer after the opening is early enough. |
 | 31 Dec, 21:15 | No change on our side: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. Our tests also pass with the clock set to 1 January 2027. ERPNext plans a further version for its live system on Friday 1 January at 16:00 UTC, if its checks pass. Nothing new for Medusa. |

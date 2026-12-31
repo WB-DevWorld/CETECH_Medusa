@@ -127,6 +127,23 @@ Sixty people tried 253 times to buy a product with 40 pieces: exactly 40 orders,
 
 After a cut or a restart, an alert may say that a server's `vote` does not answer, and FIXED within half a minute. It rejoins the vote then; nothing is wrong.
 
+### Two Medusa web servers in each container (CM-074), 31 Dec
+
+Three pretend servers on one four-core machine, the image built from the pull request, pretend shoppers buying meanwhile.
+
+| What was tried | Result |
+|---|---|
+| One of the two is killed | Started again at once; no purchase failed; one alert |
+| One of the two hangs | Ended after 60 s and replaced; the other answered meanwhile. Two requests got no answer; one alert |
+| A normal stop while 25 people buy | Ended in 0.5 s, exit 0. Through all three events 44 orders of 44, none failed or double |
+| The new version, and going back to one, server after server | 0 of 209 reads and 0 of 209 saves failed |
+| Timed jobs and events | Only the three workers take them: 24 takers in Redis with workers, 0 with only the six web servers. Orders made meanwhile were handled once, afterwards |
+| Main database's server lost, 50 people | Pause 26 s reading and 35 s saving with two; 27 and 32 s with one. All confirmed baskets kept both times. A first try without the 50 people: 28 and 29 s |
+| Memory of the `medusa` container (limit 1.5 GB) | at most 830 MB with two, 490 MB with one |
+| Database connections (limit 200) | at most 76 seen, all three servers together. Each Medusa opens at most 10, so 90 for all nine, and about 120 for the minute in which a lost server's old ones are still counted |
+
+**Two gaps found and repaired:** the container's health check stayed good while one of two was gone or hanging, so nobody would have been told, and a hanging one would have stayed. All three pretend servers shared four cores, so this rehearsal says nothing about speed on the real ones.
+
 ## Volumes
 
 None now: each server keeps its own full copy on its own 50 GB disk, and the copies are the protection. Add one block storage volume **per server** (never one shared) when:
@@ -154,7 +171,7 @@ Until the switch, the new servers hold the Paystack **test** key and no `BRIDGE_
 ## Everyday
 
 - **See who is in charge** (`postgres` container of any server): `patronictl -c /tmp/patroni.yml list`
-- **More shoppers at once:** `MEDUSA_PROCESSES` (CM-074) says how many Medusa web servers run in the `medusa` container. 2 fits its memory limit; for 3, raise `mem_limit` by 700 MB first. One that crashes is started again by itself, and its log says "A Medusa process ended".
+- **More shoppers at once:** `MEDUSA_PROCESSES` (CM-074) says how many Medusa web servers run in the `medusa` container. 2 fits its memory limit; for 3, raise `mem_limit` by 700 MB first. One that crashes, or hangs for a minute, is replaced by itself. The log says "A Medusa process ended", and the owner gets an alert, at most one an hour from each server.
 - **Update Medusa:** deploy one server, wait until its `medusa` is healthy, then the next. Deploy the one holding the main database last. A deploy only restarts services whose image or settings changed, so after a change to a file under `ops/cluster/`, restart the service that reads it (`watch`, `caddy`, `haproxy`). Check the version with `git rev-parse HEAD` in the service's code folder: `/release` names the commit on staging only.
 - **Keep something stopped** (step 8 of the set-up, or a server that must stay out): on that server, `docker stop <container>`, then `docker update --restart=no <container>`. It then stays stopped when Docker or the server restarts. A Deploy starts it again, so don't deploy meanwhile. Afterwards: `docker update --restart=always <container>` and `docker start <container>`. While a whole server is out, a second loss stops the shop.
 - **Move the main database on purpose:** `patronictl -c /tmp/patroni.yml switchover`

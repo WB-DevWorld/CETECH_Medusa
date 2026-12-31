@@ -34,7 +34,7 @@ One current page: what is live, what is off, what comes next. Replace lines when
 - Second sign-in step for staff (CM-067, STAFF-SECOND-STEP.md): live, off until the owner enters its key.
 - Merging without the owner (owner, 23 Dec, until the launch): allowed for our own work that needs no input, approval, key or decision and has green checks. Paths in `.github/owner-paths` and every production step still wait for the owner.
 - Three-server production (CM-034, PRODUCTION-CLUSTER.md): runs on the real servers and passed the crash tests on 24 Dec. Alerts are on, and the owner confirmed the test alert. Left: monthly billing (owner).
-- Two Medusa web servers on each production server (CM-074): built, not merged. Needs the owner's yes, then a look at speed and memory on one production server before the other two.
+- Two Medusa web servers on each production server (CM-074): built and rehearsed on pretend servers, not merged. Needs the owner's yes, then a look at speed and memory on one production server before the other two.
 
 ## Next, in order
 

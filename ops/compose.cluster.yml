@@ -164,15 +164,16 @@ services:
     # An order in the making is finished before the program stops (CM-055). Docker waits 10 seconds by itself.
     stop_grace_period: 45s
     security_opt: [no-new-privileges:true]
-    command: ["sh", "-c", "node /ops/migrate.mjs && exec node /ops/serve.mjs -H $$NODE_IP -p 9000"]
+    command: ["sh", "-c", "node /ops/migrate.mjs && exec node /ops/cluster/serve.mjs -H $$NODE_IP -p 9000"]
     environment:
       <<: [*medusa-env, *nodes]
       MEDUSA_WORKER_MODE: server
       # Two web servers in this container, each on a processor core of its own (CM-074). 1: as before.
       MEDUSA_PROCESSES: ${MEDUSA_PROCESSES:-2}
+      MONITOR_NAME: ${MONITOR_NAME:-CETECH Medusa production}
       # Together they stay inside mem_limit below; about 460 MB each with 50 shoppers.
       NODE_OPTIONS: --max-old-space-size=600
-    volumes: [./cluster/migrate.mjs:/ops/migrate.mjs:ro, ./cluster/serve.mjs:/ops/serve.mjs:ro]
+    volumes: [./cluster/migrate.mjs:/ops/migrate.mjs:ro, ./cluster/serve.mjs:/ops/cluster/serve.mjs:ro, ./monitor.mjs:/ops/monitor.mjs:ro]
     mem_limit: 1536m
     depends_on: [haproxy]
     healthcheck: &health

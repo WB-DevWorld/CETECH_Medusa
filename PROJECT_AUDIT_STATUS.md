@@ -80,8 +80,8 @@ Also read: the owner's requirement documents of 19 and 26 December in full, othe
 4. Does the Complicated Storefront project replace CM-009? (GAP-13)
 5. Where do outside sellers live? (GAP-09)
 6. Is Stripe still wanted? (GAP-11)
-7. Does an approval in the PIM already reach production Medusa? (GAP-16, for the ERPNext team)
-8. Which switches are on in production ERPNext? (GAP-07, for the ERPNext team)
+7. *Answered:* does an approval in the PIM already reach production Medusa? Yes, after a second step, as a draft ([answer of 30 Dec](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95#issuecomment-8238554457), GAP-16)
+8. Which switches are on in production ERPNext? *Answered for our shops:* products and stock figures on; prices, reading orders, publishing at once off (same answer). The other switches: open (GAP-07)
 
 ## Next exact steps
 
@@ -95,3 +95,4 @@ Also read: the owner's requirement documents of 19 and 26 December in full, othe
 | Date | What changed, what was corrected |
 |---|---|
 | 31 Dec 2026 | First full audit. Corrected here: register rows, state of the servers, returns, price rule, screenshots, risks. Written: `CLAUDE.md`, this page and `docs/ecosystem/` |
+| 31 Dec 2026, later | Questions 7 and 8 were already answered on issue 95 on 30 Dec and had been missed; GAP-16 rewritten and lowered. **Read the open issues too, not only documents** |

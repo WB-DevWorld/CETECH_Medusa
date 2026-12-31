@@ -80,7 +80,7 @@ Each run writes one line in its log, also when nothing changed.
 Three truths can drift apart: what the business wants, what the systems do, and why it was decided (CM-075). A scheduled task compares them each morning, so that nobody has to recover them again.
 
 1. **Read the list** in [PROJECT_AUDIT_STATUS.md](PROJECT_AUDIT_STATUS.md#what-was-read), and ask each repository for its newest commit. Nothing new: write only the date.
-2. **Read what changed:** changelogs, decisions, state pages and release files first; code where they are unclear. Look also at the owner's new words in the project's memory.
+2. **Read what changed:** changelogs, decisions, state pages, release files and new comments on the shared issues (ours: 95, 102) first; code where they are unclear. Look also at the owner's new words in the project's memory.
 3. **Correct the page that owns the fact.** A new decision gets a row. A decision that was replaced keeps its row and names what replaced it.
 4. **When code and decision differ,** don't choose a side: open a gap, and ask the owner only if it needs a decision.
 5. **Once a week** also read one part marked "not read" or "not verified", and check five facts of these pages at their source.

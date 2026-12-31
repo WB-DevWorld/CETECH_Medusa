@@ -89,8 +89,8 @@ Row numbers in ERPNext's list are in its [CONNECTIONS.md](https://github.com/WB-
 | Id | From, to | What | When | Checked and protected by | Twice, or lost? | Watched by | State |
 |---|---|---|---|---|---|---|---|
 | IN-01 | PIM → Bridge → Medusa | Product, versions, words for each shop, allowed shops | After approval; hourly round | Approval by a second person; allowed list for the key | Found by our id, never made twice. Arrives as a draft, a person publishes | Daily comparison | Staging. On production the hourly round runs, nothing approved for our shops yet |
-| IN-02 | ERPNext → Bridge → Medusa | Prices | Hourly | Price list; floor in the PIM | Same price is not sent again | Daily comparison | As IN-01 |
-| IN-03 | ERPNext → Bridge → Medusa | Stock: on hand, less reserved, expired and not booked, plus Medusa's own holds, less 2 | Changed items every minute or two; all hourly | Company's own stock place | A figure, not a change, so repeating is harmless | Daily comparison | Staging |
+| IN-02 | ERPNext → Bridge → Medusa | Prices | Hourly | Price list; floor in the PIM | Same price is not sent again | Daily comparison | Staging. On production sending prices is off |
+| IN-03 | ERPNext → Bridge → Medusa | Stock: on hand, less reserved, expired and not booked, plus Medusa's own holds, less 2 | Changed items every minute or two; all hourly | Company's own stock place | A figure, not a change, so repeating is harmless | Daily comparison | Staging. On production the round is on, with nothing to send |
 | IN-04 | ERPNext → Bridge → Medusa | Tax lines; delivery days and hours | When changed, and daily | Fixed addresses | Repeating changes nothing | Bridge's page | Staging |
 | IN-05 | Shop → Medusa | Basket, address, delivery, payment start | Live | Shop key reaches only its own shop; price, stock and seller checked again before payment | One basket makes one order | 5xx alerts | Staging, both shops |
 | IN-06 | Medusa ↔ Paystack | Payment page, result, refund | Live; signed message as a second way | Amount and currency must match exactly | Paid without order: found within 35 minutes | `paystack-reconcile`, alert | Test key only |

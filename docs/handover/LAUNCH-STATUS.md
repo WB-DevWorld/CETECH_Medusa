@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 09:46 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 09:46.
+**Last updated: 31 Dec 2026, 10:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 09:46.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 10:00 | Production and staging both run d40421a, and staging answers. PR 116 (ffc7343) passes all GitHub tests; it waits for its place and for the yes of the owner. At the CETECH shop the owner changed the order today: ERPNext goes first with more products, then the goods labels, and all ways to pay come last. The opening hour is being counted again. |
 | 31 Dec, 09:46 | Production and staging both run d40421a, and staging answers. PR 116 has its final commit, ffc7343; Matlao confirmed the wording, and GitHub finishes its checks. Matlao asked us for free-space readings on the shared staging server this evening; that needs the owner to sign in once to the page that shows it. At the CETECH shop, ERPNext and the Delivery Engine wait for the owner. |
 | 31 Dec, 09:30 | Production and staging both run d40421a, and staging answers. PR 116 has a corrected last commit, 6fb8a3a: its two stock sentences keep the words the Matlao shop looks for. GitHub still checks it, and Matlao still has to confirm. At the CETECH shop, the Delivery Engine and ERPNext each wait for one word from the owner. |
 | 31 Dec, 09:15 | Production and staging both run d40421a, and staging answers. Built, not merged: PR 116 (a shopper can cancel an unpaid Mobile Money order); GitHub still checks it, and Matlao has one question from us on issue 102. At the CETECH shop, the Delivery Engine waits for one entry by the owner before Mobile Money and has offered ERPNext to go first. Nobody waits for us. |

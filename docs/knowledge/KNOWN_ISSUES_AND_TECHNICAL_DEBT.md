@@ -14,7 +14,7 @@ As of 25 Dec 2026. What stops the launch is kept in [OPEN-ISSUES-AND-BLOCKERS.md
 | A plan paid with Paystack | Tested against a pretend Paystack only |
 | Two sellers, and delivery paid to the rider, in CETECH's own shop | On staging since 24 Dec. Baskets, tax and delivery choices were checked; no paid order with either was recorded by 25 Dec |
 | Undoing a bad staging release | Tested against a scratch repository only |
-| Speed and load | Measured 24 Dec: good for one shopper, locally and on staging with 11 products; locally, over budget for ten who never pause (MX-008) |
+| Speed and load | Measured 24 Dec: good for one shopper, locally and on staging with 11 products; locally, over budget for ten who never pause. 31 Dec, local: 50 shoppers wait 3 to 5 s a step; about 1 s with CM-074, which is built, not released (MX-008) |
 | Admin pages with a keyboard or screen reader | Never tested (MX-010) |
 
 ## Technical debt in this repository

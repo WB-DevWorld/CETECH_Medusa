@@ -154,6 +154,7 @@ Until the switch, the new servers hold the Paystack **test** key and no `BRIDGE_
 ## Everyday
 
 - **See who is in charge** (`postgres` container of any server): `patronictl -c /tmp/patroni.yml list`
+- **More shoppers at once:** `MEDUSA_PROCESSES` (CM-074) says how many Medusa web servers run in the `medusa` container. 2 fits its memory limit; for 3, raise `mem_limit` by 700 MB first. One that crashes is started again by itself, and its log says "A Medusa process ended".
 - **Update Medusa:** deploy one server, wait until its `medusa` is healthy, then the next. Deploy the one holding the main database last. A deploy only restarts services whose image or settings changed, so after a change to a file under `ops/cluster/`, restart the service that reads it (`watch`, `caddy`, `haproxy`). Check the version with `git rev-parse HEAD` in the service's code folder: `/release` names the commit on staging only.
 - **Keep something stopped** (step 8 of the set-up, or a server that must stay out): on that server, `docker stop <container>`, then `docker update --restart=no <container>`. It then stays stopped when Docker or the server restarts. A Deploy starts it again, so don't deploy meanwhile. Afterwards: `docker update --restart=always <container>` and `docker start <container>`. While a whole server is out, a second loss stops the shop.
 - **Move the main database on purpose:** `patronictl -c /tmp/patroni.yml switchover`

@@ -124,7 +124,14 @@ MEDUSA_URL=https://<server> MEDUSA_PUBLISHABLE_KEY=<your key> SELLER=cb node scr
 
 It checks the key, market, first 100 products, one basket, delivery, tax and total. It makes one basket that nobody pays and no order, so it is safe on production. It does not check a payment. `SELLER` is the company that sells in your shop. Run it when your key arrives, and after each Medusa update.
 
-**Speed.** One Medusa on a small test machine, with 1,700 products, was well inside our budgets for one customer and over them for ten working without a pause (docs/quality/README.md). So keep the catalogue for about a minute on your server instead of asking on every page view. Never keep a basket, a delivery price or a payment answer. Put the shop and the region in the key of everything you keep.
+**Speed.** One Medusa on a small test machine, with 1,700 products, was well inside our budgets for one customer and over them for ten working without a pause (docs/quality/README.md). A shopper should wait about 1 second after "Add to basket" and after typing the address, 2 at most, and 2.5 for a page. So count your calls for each click:
+
+- Make the basket together with its first item (`items` in `POST /store/carts`): 113 ms against 61 + 131 for two calls, and one way there and back less.
+- Every change of a basket already answers with the whole basket. Don't read it again. Asking for fewer `fields` there saves nothing.
+- Ask at the same time what doesn't wait for each other. Changes of one basket go one after the other.
+- Measure the click as a whole, with several visitors at once, not each call by itself.
+
+Keep the catalogue for about a minute on your server instead of asking on every page view. Never keep a basket, a delivery price or a payment answer. Put the shop and the region in the key of everything you keep.
 
 ## 9. Changes
 

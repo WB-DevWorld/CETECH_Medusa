@@ -73,7 +73,7 @@ Every setting, what it does and which servers receive it. Taken from the code an
 
 **Storage report** ([STORAGE.md](../operations/STORAGE.md)), given on its own command line and in no compose file: `STORAGE_OWN_PROJECTS` and `STORAGE_OWN_REPOSITORIES` (comma-separated exact names of our Compose projects and image repositories; empty: nothing counts as ours), `STORAGE_LOGS_DIR` (where it can see container logs), `STORAGE_DOCKER_SOCKET` (default `/var/run/docker.sock`).
 
-**Cluster only:** `NODE_NAME` (`node1`, `node2`, `node3`) and `NODE_IP` differ on each server. `NODE1_IP`, `NODE2_IP`, `NODE3_IP`, `PRIVATE_NET`, `CLUSTER_PASSWORD`, `SHOP_DOMAIN` are the same on all three. `ETCD_STATE` is `existing` only while replacing a server. `CADDY_EXTRA`, `ETCD_IMAGE`, `RELEASE_TAG` and `NODE_NETWORK` are for the rehearsal and special cases. `HEALTH_PORT` is fixed in the file. `NO_LIMIT_ADDRESSES` holds the internet addresses of our own servers that ask a lot (the shops' and the Bridge's), with a space between; empty is safe ([limits](../handover/PRODUCTION-CLUSTER.md#limits-for-robots)).
+**Cluster only:** `MEDUSA_PROCESSES` is how many Medusa web servers run in the `medusa` container (1 to 8; 2 when empty; 1 is as before CM-074). `MEDUSA_CLI` is where [serve.mjs](../../ops/cluster/serve.mjs) finds Medusa, set only in tests. `NODE_NAME` (`node1`, `node2`, `node3`) and `NODE_IP` differ on each server. `NODE1_IP`, `NODE2_IP`, `NODE3_IP`, `PRIVATE_NET`, `CLUSTER_PASSWORD`, `SHOP_DOMAIN` are the same on all three. `ETCD_STATE` is `existing` only while replacing a server. `CADDY_EXTRA`, `ETCD_IMAGE`, `RELEASE_TAG` and `NODE_NETWORK` are for the rehearsal and special cases. `HEALTH_PORT` is fixed in the file. `NO_LIMIT_ADDRESSES` holds the internet addresses of our own servers that ask a lot (the shops' and the Bridge's), with a space between; empty is safe ([limits](../handover/PRODUCTION-CLUSTER.md#limits-for-robots)).
 
 ## GitHub (Settings, Secrets and variables, Actions)
 
@@ -96,7 +96,7 @@ Every setting, what it does and which servers receive it. Taken from the code an
 | `FLAT` | `check-delivery.mjs` |
 | `PROOF`, `WAIT_EXPIRY` | `check-momo.mjs` |
 | `SELLER` | `check-storefront.mjs` |
-| `ROUNDS`, `SHOPPERS` | `measure-speed.mjs` |
+| `ROUNDS`, `SHOPPERS`, `THINK` | `measure-speed.mjs` |
 | `ACTION`, `CHANNEL`, `COMPANY_CODE`, `COMPANY_CODES`, `COMPANY_NAME`, `COMPANY_WAREHOUSE`, `COMPANY_COST_CENTER`, `SELL_ON`, `PLANS`, `SHOP_NAME` | Set-up scripts in `src/scripts/` |
 | `LOCATION_COMPANY`, `ERPNEXT_COMPANY`, `ERPNEXT_WAREHOUSE`, `ERPNEXT_COST_CENTER`, `ERPNEXT_TAX_ACCOUNT`, `ERPNEXT_DELIVERY_ACCOUNT`, `CONFIRMED` | `set-location-erpnext.ts` |
 | `BRIDGE_NEW_KEY` | `bridge-access.ts` |

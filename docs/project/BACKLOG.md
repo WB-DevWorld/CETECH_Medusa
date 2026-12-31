@@ -43,7 +43,7 @@ Work that is known, not started or not finished, in one list. It does not replac
 | Every staff member has the second sign-in step, then `STAFF_SECOND_STEP=required` | [STAFF-SECOND-STEP.md](../handover/STAFF-SECOND-STEP.md); needs the owner's key | Before the opening |
 | Error tracking with stack traces | MX-009 | Medium |
 | Keyboard and screen-reader check of the three Admin additions | MX-010 | Medium |
-| Speed with the real catalogue; payment steps measured | MX-008 | Medium |
+| Speed with the real catalogue, and on the production servers | MX-008 | Medium |
 | Merge the launch documents into the runbook, mark the rest as history | [Recommendations](../knowledge/RECOMMENDATIONS.md) | After the opening |
 | Node 26 types | [PR 30](https://github.com/WB-DevWorld/CETECH_Medusa/pull/30), when the servers change Node | Low |
 

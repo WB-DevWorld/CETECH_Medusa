@@ -1,6 +1,6 @@
 # Next actions
 
-One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 28 Dec 2026. Everything else is in the [index](../../PROJECT_KNOWLEDGE_INDEX.md).
+One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 31 Dec 2026. Everything else is in the [index](../../PROJECT_KNOWLEDGE_INDEX.md).
 
 **No shop on this server is open yet.** Matlao has no fixed date: it opens as soon as it is ready. CETECH's own new shop opens in January 2028. Both are reported by their teams on 28 December ([issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95)); this replaces the date in CM-041. The launch has its own live page: [LAUNCH-STATUS.md](LAUNCH-STATUS.md).
 
@@ -34,6 +34,7 @@ One current page: what is live, what is off, what comes next. Replace lines when
 - Second sign-in step for staff (CM-067, STAFF-SECOND-STEP.md): live, off until the owner enters its key.
 - Merging without the owner (owner, 23 Dec, until the launch): allowed for our own work that needs no input, approval, key or decision and has green checks. Paths in `.github/owner-paths` and every production step still wait for the owner.
 - Three-server production (CM-034, PRODUCTION-CLUSTER.md): runs on the real servers and passed the crash tests on 24 Dec. Alerts are on, and the owner confirmed the test alert. Left: monthly billing (owner).
+- Two Medusa web servers on each production server (CM-074): built, not merged. Needs the owner's yes, then a look at speed and memory on one production server before the other two.
 
 ## Next, in order
 

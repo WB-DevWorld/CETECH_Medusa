@@ -3,7 +3,7 @@ import { test } from "node:test"
 // @ts-ignore plain script, no types
 import { productProblems, taxProblems } from "../scripts/check-storefront.mjs"
 // @ts-ignore plain script, no types
-import { mayMeasure, measure, percentile, report } from "../scripts/measure-speed.mjs"
+import { mayMeasure, measure, mostShoppers, percentile, report } from "../scripts/measure-speed.mjs"
 
 const product = (more = {}, variant = {}) => ({
   id: "prod_1", title: "Paint", handle: "paint", metadata: { company: "cb" }, images: [{ url: "https://example.test/a.jpg" }],
@@ -31,6 +31,11 @@ test("a tax split must add up to the pesewa and match the basket", () => {
   assert.deepEqual(taxProblems({ net: 215, tax_total: 0, total: 215, taxes: [] }, 215), [])
   assert.match(taxProblems({ ...split, net: 179.17 }, 215).join(), /do not make 215/)
   assert.match(taxProblems(split, 216).join(), /the basket is 216/)
+})
+
+test("many shoppers at once only on this machine", () => {
+  assert.equal(mostShoppers("http://localhost:9000"), 100)
+  assert.equal(mostShoppers("https://staging.example.test"), 20)
 })
 
 test("only a local or staging server may be measured", async () => {

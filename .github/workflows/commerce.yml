@@ -271,6 +271,10 @@ jobs:
           sql "update \"order\" set created_at = now() - interval '20 minutes'"
           sql "update cart set created_at = now() - interval '30 minutes'"
           NODE_OPTIONS="--require $PWD/scripts/fake-paystack.cjs" MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-stop.mjs
+          # Again with two on one address, as on the three production servers (CM-074).
+          sql "update \"order\" set created_at = now() - interval '20 minutes'"
+          sql "update cart set created_at = now() - interval '30 minutes'"
+          MEDUSA_PROCESSES=2 NODE_OPTIONS="--require $PWD/scripts/fake-paystack.cjs" MEDUSA_ADMIN_EMAIL=ci@example.test MEDUSA_ADMIN_PASSWORD=ci-only-password-0001 node scripts/smoke-stop.mjs
       - name: Who may use Medusa Admin, with the second sign-in step required (CM-067)
         run: |
           PORT=9004 STAFF_SECOND_STEP=required AUTH_MFA_ENCRYPTION_KEY=test-only-mfa-key-00000000000000000001 pnpm start > /tmp/medusa-staff.log 2>&1 &

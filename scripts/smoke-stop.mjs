@@ -83,9 +83,14 @@ const baskets = async (n) => { const made = []; for (let i = 0; i < n; i++) made
 const ordersOf = async ({ email }) => (await call(`/admin/orders?q=${encodeURIComponent(email)}&fields=id,display_id,status,payment_status,total&limit=20`)).orders
 const reserved = async () => (await call(`/admin/reservations?inventory_item_id=${item}&limit=1000&fields=id,quantity`)).reservations.reduce((sum, r) => sum + r.quantity, 0)
 
-/** The server as the containers start it: the same command, so a signal takes the same way. */
+/**
+ * The server as the containers start it: the same command, so a signal takes the same way. With
+ * MEDUSA_PROCESSES, as on the three production servers: several behind one address (CM-074).
+ */
 async function start() {
-  const server = spawn("node_modules/.bin/medusa", ["start"], { env: { ...process.env, PORT: port }, stdio: ["ignore", "pipe", "pipe"] })
+  const server = (process.env.MEDUSA_PROCESSES
+    ? spawn(process.execPath, ["ops/cluster/serve.mjs", "-p", port], { env: { ...process.env, MEDUSA_CLI: "node_modules/@medusajs/cli/cli.js" }, stdio: ["ignore", "pipe", "pipe"] })
+    : spawn("node_modules/.bin/medusa", ["start"], { env: { ...process.env, PORT: port }, stdio: ["ignore", "pipe", "pipe"] }))
   let log = ""
   for (const out of [server.stdout, server.stderr]) out.on("data", (part) => { log = (log + part).slice(-20_000) })
   const ended = new Promise((resolve) => server.on("exit", (code, signal) => resolve({ code, signal, at: Date.now() })))

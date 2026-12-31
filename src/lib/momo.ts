@@ -59,6 +59,18 @@ export function isExpired(record: MomoRecord, now = Date.now()): boolean {
 export const BY_SHOPPER = "shopper"
 export const CANCELLED_BY_SHOPPER = "The customer cancelled this order before paying."
 
+/** Who decided, when the time ran out (the momo-expire job). */
+export const BY_TIME = "momo-expire"
+
+export type CancelledBy = "shopper" | "shop" | "time"
+
+/** Who ended the order, for a shop that treats a customer's own cancel differently from a refusal. Null while it is not cancelled. */
+export function cancelledBy(record: MomoRecord): CancelledBy | null {
+  if (record.status === "expired" || (record.status === "rejected" && record.decided_by === BY_TIME)) return "time"
+  if (record.status !== "rejected") return null
+  return record.decided_by === BY_SHOPPER ? "shopper" : "shop"
+}
+
 /** The shopper may cancel until they send proof; from then on staff may be looking for the money. */
 export function canCancel(record: MomoRecord): boolean {
   return record.status === "awaiting_payment"
@@ -217,6 +229,7 @@ export function view(record: MomoRecord, account: Account | null, order: Ordered
     seconds_left: record.status === "awaiting_payment" ? left : 0,
     can_extend: canExtend(record, now),
     can_cancel: canCancel(record),
+    cancelled_by: cancelledBy(record),
     extended: record.extended,
     transaction_id: record.status === "awaiting_payment" ? null : record.transaction_id ?? null,
     reason: record.status === "rejected" ? record.reason ?? null : null,

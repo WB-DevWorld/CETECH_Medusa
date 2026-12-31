@@ -1,6 +1,6 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
-import { isExpired } from "../lib/momo"
+import { BY_TIME, isExpired } from "../lib/momo"
 import { cancelHeld, momoService, oneAtATime, recordMissing } from "../lib/momo-store"
 
 // CM-033: every minute, an order paid by manual MoMo whose hold ran out (15 minutes, or 30 with
@@ -20,7 +20,7 @@ export default async function momoExpire(container: MedusaContainer) {
       const done = await oneAtATime(container, record.order_id, async () => {
         const [now] = (await momoService(container).listMomoPayments({ id: record.id })) as any[]
         if (!now || !isExpired(now)) return false // its proof or its extension arrived at this moment
-        await cancelHeld(container, now, "expired", "momo-expire", null)
+        await cancelHeld(container, now, "expired", BY_TIME, null)
         return true
       })
       if (done) logger.info(`momo-expire: order ${record.order_id} cancelled, no payment proof in time`)

@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { accountFrom, BY_SHOPPER, canCancel, CANCELLED_BY_SHOP, canExtend, closedAt, confirmBy, cleanTransactionId, extendedEnd, holdEnds, isExpired, MAX_PIECES, momoRefusal, open, proofIsOld, readProof, sameShopper, sharedId, view, whyNotCancel, type MomoRecord } from "../src/lib/momo.ts"
+import { accountFrom, BY_SHOPPER, canCancel, CANCELLED_BY_SHOP, cancelledBy, canExtend, closedAt, confirmBy, cleanTransactionId, extendedEnd, holdEnds, isExpired, MAX_PIECES, momoRefusal, open, proofIsOld, readProof, sameShopper, sharedId, view, whyNotCancel, type MomoRecord } from "../src/lib/momo.ts"
 
 const T0 = Date.parse("2026-12-24T10:00:00Z")
 const rec = (over: Partial<MomoRecord> = {}): MomoRecord => ({ id: "momo_1", order_id: "order_1", status: "awaiting_payment", expires_at: holdEnds(new Date(T0)), extended: false, ...over })
@@ -149,4 +149,12 @@ test("momo: the payment page gets the order's number and times (CM-073)", () => 
   const v = view(rec({ status: "confirmed", decided_at: new Date(min(5)) }), null, ORDER)
   assert.deepEqual([v.order_number, v.placed_at, v.decided_at, v.amount], [12, "2026-12-24T10:00:00.000Z", "2026-12-24T10:05:00.000Z", 330])
   assert.equal(view(rec(), null, ORDER).decided_at, null)
+})
+
+test("momo: a shop can tell who cancelled (CM-073)", () => {
+  const by = (status: MomoRecord["status"], decided_by: string | null = null) => cancelledBy(rec({ status, decided_by }))
+  assert.deepEqual([by("rejected", BY_SHOPPER), by("rejected", "user_1"), by("rejected"), by("expired", "momo-expire")], ["shopper", "shop", "shop", "time"])
+  assert.equal(by("rejected", "momo-expire"), "time", "read while the order is being cancelled")
+  for (const status of ["awaiting_payment", "submitted", "confirmed"] as const) assert.equal(by(status, "user_1"), null, status)
+  assert.equal(view(rec({ status: "rejected", decided_by: BY_SHOPPER }), null, ORDER).cancelled_by, "shopper")
 })

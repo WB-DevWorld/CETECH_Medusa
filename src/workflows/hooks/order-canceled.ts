@@ -36,7 +36,7 @@ async function momoStops(orderId: string, container: MedusaContainer) {
   const service = momoService(container)
   const [record] = await service.listMomoPayments({ order_id: orderId, status: ["awaiting_payment", "submitted"] } as never)
   // When a rejection or the end of the time cancels the order, that writes its own end over this one (cancelHeld).
-  if (record) await service.updateMomoPayments({ id: record.id, status: "rejected", decided_at: new Date(), reason: CANCELLED_BY_SHOP } as never)
+  if (record) await service.updateMomoPayments({ id: record.id, status: "rejected", decided_at: new Date(), ...(!record.decided_by && { reason: CANCELLED_BY_SHOP }) } as never)
 }
 
 cancelOrderWorkflow.hooks.orderCanceled(async ({ order }, { container }) => {

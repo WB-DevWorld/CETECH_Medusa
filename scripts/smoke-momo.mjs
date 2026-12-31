@@ -265,7 +265,15 @@ const otherKey = sql("select token from api_key where title = 'CETECH Next.js AP
 const otherShop = await fetch(`${base}/store/momo/${unwanted.id}/cancel`, { method: "POST", headers: { "content-type": "application/json", "x-publishable-api-key": otherKey }, body: JSON.stringify({ email: gives.email }) })
 check(otherKey && otherShop.status === 404, "nor can another shop's key, with the right email")
 check((await reservedNow()) === start + 2, "and it still holds its stock")
+// As a shop's own background check would: read all through the cancel. It may never look like the shop's refusal.
+const seenBy = new Set()
+let watching = true
+const watch = Promise.all([1, 2, 3, 4].map(async () => { while (watching) { const { momo } = await call(`/store/momo/${unwanted.id}?email=${gives.email}`, { store: true }); seenBy.add(`${momo.status} ${momo.cancelled_by}`) } }))
 const { momo: ended } = await cancel(unwanted, gives)
+await new Promise((r) => setTimeout(r, 200))
+watching = false
+await watch
+check([...seenBy].every((s) => s === "awaiting_payment null" || s === "rejected shopper") && seenBy.has("rejected shopper"), `read all through the cancel, it always says who (${[...seenBy].join("; ")})`)
 check(ended.status === "rejected" && ended.can_cancel === false && /^You cancelled/.test(ended.message) && ended.order_number === unwanted.display_id && ended.decided_at, `the shopper cancels: ${ended.message}`)
 check((await reservedNow()) === start && (await stateOf(unwanted)) === "cancelled, not paid", "its stock is free, once, and nothing counts as paid")
 const refunds = (o) => Number(sql(`select count(*) from refund r join payment p on p.id = r.payment_id join order_payment_collection l on l.payment_collection_id = p.payment_collection_id where l.order_id = '${o.id}'`))
@@ -278,7 +286,8 @@ await call(`/store/momo/${wanted.id}/proof`, { method: "POST", store: true, body
 const checking = await refused(() => cancel(wanted, gives))
 check(checking.status === 409 && /for our check/.test(checking.data?.message), `they can order again; once proof is sent it can't be cancelled (${checking.data?.message})`)
 await call(`/admin/orders/${wanted.id}/cancel`, { method: "POST", token })
-check(/^The shop cancelled/.test((await call(`/store/momo/${wanted.id}?email=${gives.email}`, { store: true })).momo.message), "an order that staff cancelled says so")
+const { momo: byShop } = await call(`/store/momo/${wanted.id}?email=${gives.email}`, { store: true })
+check(/^The shop cancelled/.test(byShop.message) && byShop.cancelled_by === "shop", "an order that staff cancelled says so")
 const bought = await momoOrder(1, gives)
 const { order: boughtMoney } = await call(`/admin/orders/${bought.id}?fields=id,payment_collections.payments.id`, { token })
 await call(`/admin/payments/${boughtMoney.payment_collections[0].payments[0].id}/capture`, { method: "POST", token, body: {} })

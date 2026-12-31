@@ -37,12 +37,14 @@ All calls use the publishable key and need the order's email.
 |---|---|---|
 | `POST /store/payment-collections/:id/payment-sessions` `{provider_id: "pp_momo_momo"}`, then `POST /store/carts/:id/complete` | Checkout with MoMo | The order, as with any provider |
 | The same two calls, outside the limits (CM-045) | More than 10 pieces of one product, or the person already has an unpaid MoMo order | 400, `type: "not_allowed"`, with a `message` to show. No order is made and nothing is paid; offer Paystack |
-| `GET /store/momo/:order_id?email=` | The waiting screen; poll it, for example every 30 s | `momo: {status, amount, currency_code, expires_at, seconds_left, can_extend, extended, can_cancel, transaction_id, reason, account: {name, number, network}, check_hours, message, order_number, placed_at, decided_at}`. `order_number` is Medusa's own; the times are UTC, which is Ghana time |
+| `GET /store/momo/:order_id?email=` | The waiting screen; poll it, for example every 30 s | `momo: {status, amount, currency_code, expires_at, seconds_left, can_extend, extended, can_cancel, transaction_id, reason, account: {name, number, network}, check_hours, message, order_number, placed_at, decided_at, cancelled_by}`. `order_number` is Medusa's own; the times are UTC, which is Ghana time |
 | `POST /store/momo/:order_id/extend` `{email}` | The one extension | `momo`, or 409 with `message` |
 | `POST /store/momo/:order_id/cancel` `{email}` | "Cancel order". Show it while `can_cancel` is true, and ask first: "Have you already sent the money? Then don't cancel." | `momo` with `status: "rejected"` and a `message` that says the customer cancelled; the same again when asked twice. 409 with a `message` to show when proof was sent, the order is paid, or it has already ended |
 | `POST /store/momo/:order_id/proof` `{email, transaction_id, screenshot}` | "I have made payment". `screenshot` is a data URL or base64 | `momo` with `status: "submitted"`, or 400/409 with a `message` to show. 409 `duplicate_error`: another order was already confirmed with this ID; the message asks the shopper to check it, or to contact us if it is right |
 
 `status` is one of `awaiting_payment`, `submitted`, `confirmed`, `rejected` or `expired`. `message` is plain English ready to show.
+
+**`cancelled_by` says who ended the order (CM-073):** `shopper` (their own cancel), `shop` (staff refused the payment or cancelled the order) or `time` (no proof in time). It is `null` while the order is not cancelled. A shopper's cancel has `status: "rejected"`, so read `cancelled_by` to tell it from the shop's refusal. It is there from the first moment the status changes.
 
 **An order is not paid until `status` is `confirmed`.** With MoMo, completing the cart returns an order straight away, before the shopper has sent any money; its payment is only authorized. Matlao must not mark it paid, notify "Payment received" or start dispatch when the cart completes. Keep the order waiting until `GET /store/momo/:order_id` answers `confirmed` (or the order's payment is `captured`). On `rejected` or `expired` the order is cancelled and its stock is already freed.
 

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 14:46 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 14:46.
+**Last updated: 31 Dec 2026, 15:01 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 14:46.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 15:01 | PR 115 (smaller releases, log limits) was merged at 14:46 UTC as 78196ec, but one automatic test failed on main before the build, so nothing reached staging. Staging and production both still run d40421a, and staging answers. The same files passed this test on 30 December; the cause is being looked for. Our turn on the shared server went back to ERPNext, and we ask for a new one after ERPNext, Tool Tracker and Matlao. |
 | 31 Dec, 14:46 | Production and staging both run d40421a, and staging answers. DonLoft finished on the shared staging server at 14:40 UTC with 17.3 GiB free. The server is idle until ERPNext at about 15:20, and we try to use that gap for PR 115. |
 | 31 Dec, 14:30 | Production and staging both run d40421a, and staging answers. ERPNext read the free space on the shared staging server: about 21 GB. DonLoft, ERPNext and Tool Tracker build next, and we asked for a turn for PR 115 after them, this evening. |
 | 31 Dec, 14:16 | No change: production and staging both run d40421a, and staging answers. DonLoft, Tool Tracker, ERPNext and our PR 115 wait for a fresh reading of the free space on the shared staging server; the owner has been asked to sign in for it. |

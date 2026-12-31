@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 13:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 13:16.
+**Last updated: 31 Dec 2026, 13:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 13:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 13:45 | No change: production and staging both run d40421a, and staging answers. Matlao started its joined release on the shared staging server at 13:33 UTC; ERPNext or DonLoft follow, then our PR 115. ERPNext reports the yes of the owner for its next production version on Friday 1 January, if its tests are clean. Nobody waits for us. |
 | 31 Dec, 13:30 | No change: production and staging both run d40421a, and staging answers. Matlao asked to go first on the shared staging server, about 13:35 to 13:50 UTC, and ERPNext agreed; our PR 115 comes after them. |
 | 31 Dec, 13:16 | No change: production and staging both run d40421a, and staging answers. Builds on the shared staging server still wait for a fresh reading of its free space. The CETECH shop teams prepare their payment tests; customers can pay from Tuesday 5 January 2027. |
 | 31 Dec, 13:01 | Production and staging both run d40421a, and staging answers. The shared staging server is free for builds since 12:49 UTC; only a fresh reading of its free space is missing, and we asked the owner to sign in so that we can take it. Order: ERPNext or DonLoft, then Matlao, then our PR 115. The CETECH shop shows its products, and paying opens for customers on Tuesday 5 January 2027. |

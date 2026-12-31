@@ -38,6 +38,10 @@ The rules are read from the base branch, so a pull request cannot loosen its own
 4. **General, Branch**: `main` becomes `staging`. Autodeploy stays on. Until this is done, staging still follows every push to `main`, and a rollback changes nothing. *Done 23 Dec.*
 5. **Environment**, then Deploy: `ALERT_WEBHOOK_URL`, and to watch production from outside, `WATCH_PUBLIC_URL` (production's https address) and `WATCH_PUBLISHABLE_KEY` (production's "Matlao API" key).
 
+**GitHub, once, after the first release that builds an image** (stage 3 of [STORAGE.md](../operations/STORAGE.md)).
+
+6. **The repository's page, Packages, `cetech_medusa`, Package settings, Change visibility**: Public. The image holds only what this public repository holds, and no keys. Until then the staging server can't download it, so each release says so in a warning and the server builds, as before.
+
 **Not proven yet:** that a failed release goes back by itself on the real staging server. Prove it after the opening, because it takes staging down for a few minutes.
 
 Set the two secrets in 3 after 4. In the other order, a release can be marked failed because Dokploy is not following the branch.
@@ -45,6 +49,7 @@ Set the two secrets in 3 after 4. In the other order, a release can be marked fa
 ## Brakes
 
 - **Stop releases to staging:** repository variable `STAGING_RELEASES` = `off` (Settings, Secrets and variables, Actions, Variables). Delete it to go on; the next green `main` is released.
+- **Let the staging server build again:** repository variable `STAGING_IMAGES` = `off`.
 - **Release again:** re-run the "Commerce (Medusa)" run of that commit, or the "Release to staging" run.
 
 ## Limits

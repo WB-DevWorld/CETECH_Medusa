@@ -6,6 +6,7 @@ name: Release to staging
 #   STAGING_MEDUSA_URL, STAGING_PUBLISHABLE_KEY   secrets; without them the branch moves unchecked
 #   ALERT_WEBHOOK_URL                             secret; optional, told when a release fails
 #   STAGING_RELEASES                              variable; "off" stops releases to staging
+#   STAGING_IMAGES                                variable; "off" makes the server build again
 on:
   workflow_run:
     workflows: ["Commerce (Medusa)"]
@@ -13,6 +14,7 @@ on:
     branches: [main]
 permissions:
   contents: write
+  packages: write
 concurrency:
   group: staging
   cancel-in-progress: false
@@ -54,9 +56,26 @@ jobs:
             fi
           fi
           if [ -n "$MEDUSA_URL" ] && node scripts/check-live.mjs; then echo "healthy=yes" >> "$GITHUB_OUTPUT"; fi
+      # Built here, the server only downloads it. If that fails, the server builds, as it did before.
+      - name: Build the image
+        id: image
+        if: steps.before.outputs.skip != 'yes' && vars.STAGING_IMAGES != 'off'
+        continue-on-error: true
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
+          docker buildx create --use --driver docker-container > /dev/null
+          reference=$(ops/build-image.sh "$COMMIT" "ghcr.io/${GITHUB_REPOSITORY,,}")
+          echo "reference=$reference" >> "$GITHUB_OUTPUT"
+      - name: Say so when the server has to build
+        if: steps.image.outcome == 'failure'
+        run: echo "::warning::No image could be downloaded without signing in, so the staging server builds this release itself."
       - name: Release
         id: release
         if: steps.before.outputs.skip != 'yes'
+        env:
+          IMAGE: ${{ steps.image.outputs.reference }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -68,6 +87,13 @@ jobs:
         id: check
         if: steps.before.outputs.skip != 'yes' && env.MEDUSA_URL != ''
         run: EXPECT_COMMIT="$COMMIT" node scripts/check-live.mjs
+      # The record of healthy releases (storage agreement, A6). A missing mark does not prove a bad release.
+      - name: Mark the image healthy
+        if: steps.check.outcome == 'success' && steps.image.outputs.reference != ''
+        continue-on-error: true
+        env:
+          IMAGE: ${{ steps.image.outputs.reference }}
+        run: docker buildx imagetools create -t "${IMAGE%@*}:healthy-$COMMIT" "$IMAGE"
       - name: Put the last release back
         id: rollback
         # Not when staging was already failing before: the release did not cause that.

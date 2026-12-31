@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 15:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 15:45.
+**Last updated: 31 Dec 2026, 16:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 15:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 16:00 | The owner asked at 15:53 UTC for a full read-only audit of the whole project before significant building goes on. So no merge and no release starts for now, PR 115 included: it is on main (78196ec) but on no server. Production and staging both run d40421a, and staging answers. Checks, backups and these updates go on. Our turn on the shared staging server is given back; Tool Tracker is next, with 17.3 GiB free at 15:56. |
 | 31 Dec, 15:45 | No change on our side: production and staging both run d40421a, and staging answers. Matlao builds on the shared staging server since 15:40 UTC. Then comes Tool Tracker, or our PR 115 first if less than 15 GiB is free. New: PR 118 (two Medusa web servers on each production server, for speed) waits for its place, a rehearsal and the owner. The CETECH shop team tests card payments on its own staging shop and repairs its live shop; neither touches Medusa. |
 | 31 Dec, 15:30 | No change on our side: production and staging both run d40421a, and staging answers. On the shared staging server no build has started since 15:08 UTC. If Tool Tracker is not ready by 15:40, Matlao goes first (about 13 minutes); our PR 115 follows both. |
 | 31 Dec, 15:15 | Production and staging both run d40421a, and staging answers. ERPNext finished on the shared staging server at 15:08 UTC with 17.5 GiB free; Tool Tracker and Matlao come next, then our PR 115. The failed test of 14:58 is understood as far as we can: on a busy machine it stopped the server before all requests had arrived, and no order was lost in our repeats. New: PR 117 (staging downloads a ready-built image) waits for PR 115 and the owner. ERPNext shared speed targets, and measuring Medusa against them has begun. |

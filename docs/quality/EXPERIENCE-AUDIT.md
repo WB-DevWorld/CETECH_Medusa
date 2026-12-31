@@ -42,7 +42,7 @@ This is the living record of experience problems in this project (see `README.md
 | MX-005 | S1 | Returns and refunds | No returns or refunds flow exists in any system. The CETECH return-policy wording has more than one deadline. | CX-05, CT-02, CA-08 | Owner (policy) + all teams | open: the policy is settled (14 days, 23 Dec); staff work by hand (`STAFF-GUIDE-ORDERS.md`) and no system has a returns flow | A returns flow is designed |
 | MX-006 | S3 | API error text | The channel guard's message lists raw variant ids ("Not sold in this shop: variant_01…"). A shopper can't act on an id. Matlao should show the product name, so the error should carry ids in a field and plain words in the message. | CX-07 | This team | fixed on staging (PR 23) | Matlao shows the message as is |
 | MX-007 | S3 | Delivery price | The GHS 30 delivery line was not checked on the 15 Dec staging order. Later orders (2, 3, 10, 13) showed GHS 30, but no test guards it. | CT-03, CE-09 | This team | fixed (PR 23: CI asserts GHS 30 delivery, total 330, switch to pickup) | Delivery price changes |
-| MX-008 | S3 | Performance | Measured 24 Dec on a local machine and on staging (`README.md`): inside every budget for one shopper; locally, over four of five with ten shoppers who never pause. Production and payment steps are not measured. | CE-01 | This team | in progress | The real catalogue is on staging |
+| MX-008 | S3 | Performance | Measured 24 Dec on a local machine and on staging (`README.md`): inside every budget for one shopper; locally, over four of five with ten shoppers who never pause. 31 Dec, local: 50 shoppers waited 3 to 5 s a step on one Medusa, about 1 s on two (CM-074, built). Production is not measured. | CE-01 | This team | in progress | The real catalogue is on staging |
 | MX-009 | S3 | Monitoring | Staging has 5xx alerts only. There is no error tracking with stack traces, and no business checks such as orders held by the Bridge or MX-001. | CE-07 | This team; owner (account) | open | Error tracking chosen |
 | MX-010 | S3 | Accessibility | Our Admin page (Settings → Commerce Bridge) and the order tax widget have not been tested with a keyboard or a screen reader. They use Medusa UI components and native confirm dialogs. | CX-09 | This team | open (unverified) | Manual keyboard and screen-reader pass done |
 | MX-011 | S4 | Files | There is no file module: images are local disk or PIM URLs. If a person uploads an image in the Admin, it is lost when the container is replaced. | CE-07 | This team | S3 module built (CM-034); accepted risk until `S3_*` is set. Since CM-046 Admin refuses pictures and documents, so none can be lost | Someone needs Admin uploads |
@@ -50,6 +50,7 @@ This is the living record of experience problems in this project (see `README.md
 
 ## History
 
+- 31 Dec 2026: MX-008 measured again, whole purchases with 1, 25 and 50 shoppers, and a repair built (CM-074).
 - 24 Dec 2026: status of MX-001, MX-005 and MX-011 brought up to date (CM-038).
 - 24 Dec 2026: MX-008 first measurement, local (`scripts/measure-speed.mjs`).
 - 21 Dec 2026: baseline recorded (MX-001 to MX-012).

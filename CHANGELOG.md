@@ -14,7 +14,7 @@ What changed for people who use, run or connect to CETECH Medusa. Newest first. 
 - A check that each shop's key reaches only that shop's baskets and orders runs with every change (`scripts/smoke-shop-scope.mjs`).
 
 ### Fixed
-- "Not enough in stock" is said in shoppers' words and never names ids; when an item sells out while somebody is paying, it tells them not to pay again (CM-073).
+- "Not enough in stock" is said in shoppers' words and never names ids; when an item sells out while somebody is paying, it tells them not to pay again (CM-073). "Not enough in stock for your basket" now begins "Not enough stock for your basket".
 - An item keeps VAT, NHIL and GETFund when its basket changes. Before, one of them could be missing and another be there twice; the total was right ([issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95)).
 
 ## 28 December 2026, the January release ([PR 105](https://github.com/WB-DevWorld/CETECH_Medusa/pull/105))

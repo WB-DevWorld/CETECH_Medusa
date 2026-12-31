@@ -46,7 +46,7 @@ export function stockWords(message: unknown, placing: boolean): string | null {
     : "There is not enough stock for this. Choose a lower number, or take the item out of your basket."
 }
 
-/** The message a storefront can show as it is: product names, never ids. */
+/** The message a storefront can show as it is: product names, never ids. It begins with "Not enough stock", which Matlao's shop looks for. */
 export function notEnoughMessage(short: StockNeed[], variants: StockVariant[]): string {
   const names = short.flatMap((need) => need.variant_ids).map((id) => {
     const v = variants.find((x) => x.id === id)
@@ -57,5 +57,5 @@ export function notEnoughMessage(short: StockNeed[], variants: StockVariant[]): 
   })
   const unique = [...new Set(names)]
   const list = unique.length > 1 ? `${unique.slice(0, -1).join(", ")} and ${unique[unique.length - 1]}` : unique[0]
-  return `Not enough in stock for your basket: ${list}. Lower the quantity to continue.`
+  return `Not enough stock for your basket: ${list}. Lower the quantity to continue.`
 }

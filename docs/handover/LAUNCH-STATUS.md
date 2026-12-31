@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 23:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 23:15.
+**Last updated: 31 Dec 2026, 23:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 23:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 23:30 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |
 | 31 Dec, 23:15 | Review: nothing new from the other teams. Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 31 Dec, 23:00 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |
 | 31 Dec, 22:45 | Review: ERPNext read the test orders of the next Delivery Engine version on the CETECH staging shop and found no fault. Nothing new concerns Medusa. Our releases stay on hold for the full audit; staging answers and runs d40421a. |

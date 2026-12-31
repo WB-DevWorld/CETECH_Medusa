@@ -447,3 +447,26 @@ All of the author's tests passed for LL-068 and LL-069. A second thread, given t
 - **What happened:** after one more piece was added, an item could show VAT, GETFund and GETFund, without NHIL, or lose its VAT. It looked like two requests at once, but one was enough. Medusa gives each new tax line the id of the item's **first** old one, so three taxes land on one row. Which row is first is chance, so about one basket in three stays right. The total was right all the time, and no real customer had bought. Our checks changed no basket after the first item.
 - **Outcome:** a patch to Medusa that matches tax lines by their code, takes away what is left over, and gives the same rows back when a change is undone. A basket that is already wrong is put right by its next change. Not repaired in Medusa itself up to 2.25.6.
 **Do:** check the parts, not only the total. Repeat a check that depends on an order nobody promised, and change a thing after making it.
+
+### LL-100
+**For each thing that waits, ask: how does the person get out?** *Anyone.* 31 Dec, after a staff test shared between our projects.
+- **What happened:** an order that waits for Mobile Money ended in three ways, all tested: paid, refused by staff, or out of time. The person who had chosen it by mistake had none. We had looked at the state from the system's side, where "it ends by itself in 15 minutes" sounds finished.
+- **Outcome:** the shopper can cancel until they send proof (CM-073). It was cheap, because every change to that payment already took turns.
+**Do:** for each state in a diagram, write who can leave it and how. Test the way out against everything else that can happen at the same moment.
+
+### LL-101
+**A notice needs a number, a time and a link to the very thing.** *Anyone who sends alerts or messages.* The same test.
+- **What happened:** our staff alerts named the order and said "open MoMo payments in the admin". A phone may show them an hour later, and the reader still had to search.
+- **Outcome:** one function writes them all: what, when, and the page where it is dealt with ([alerts.ts](../../src/lib/alerts.ts)).
+**Do:** open your last ten messages on a phone. Can you act on each with one press?
+
+### LL-102
+**Look for the words you did not write.** *Anyone who builds on somebody else's program.* The same test.
+- **What happened:** our own refusals had been written with care. Two that come from Medusa itself went to the shop as they were: "Some variant does not have the required inventory", and one with two ids. Our guide told shops not to show them, instead of our putting them right once.
+- **Outcome:** they are said in plain words in one place, with the same code. But both shops turned out to read words of the old text, and our first version would have broken one of them. We learned it only because we asked before the merge. A test now holds the words both rely on.
+**Do:** a refusal says why, and what to do next. Collect every refusal a customer can meet, also the borrowed ones. Give a code, and before you change a sentence ask everyone who receives it whether their program reads the words.
+
+### LL-103
+**Watch somebody who has never seen it, and say nothing.** *Anyone.* The same test. *Reported*, and our own conclusion.
+- **What happened:** people without instructions found in one day what the builders' checks had not. A test asks what its writer thought of: ours proved that an order runs out, never that a person wants to leave.
+**Do:** before opening, let a few people who did not build it try it without help. Write down what they tried, not only what broke. Press every control, and let each one either do something or say why it can't. Show one estimate, the honest one, from the first step.

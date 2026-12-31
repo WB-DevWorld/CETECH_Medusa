@@ -2,7 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { BUILT_IN_SHOPS, assertLaunchSettings, launchCheck, paystackShops } from "../src/lib/launch-checks.ts"
 import { judgeReadiness, type Facts } from "../src/lib/launch-readiness.ts"
-import { AlertLimiter, alertBody, errorText, routeShape, sendAlert } from "../src/lib/alerts.ts"
+import { AlertLimiter, alertBody, errorText, notice, routeShape, sendAlert } from "../src/lib/alerts.ts"
 // @ts-ignore: plain JavaScript run by Node in the monitor container
 import { alertBody as monitorAlertBody, decide, newestAgeHours } from "../ops/monitor.mjs"
 
@@ -165,6 +165,13 @@ test("alerts: the body fits the webhook kind", () => {
   for (const url of ["https://ntfy.sh/x", "https://discord.com/api/webhooks/1", "https://hooks.slack.com/x", "nonsense"]) {
     assert.deepEqual(monitorAlertBody(url, "same"), alertBody(url, "same"))
   }
+})
+
+test("alerts: a notice says when, and opens the page where it is dealt with (CM-073)", () => {
+  const at = new Date("2026-12-31T14:05:59Z")
+  assert.equal(notice("MoMo payment to check: order 12, GHS 20.", "/momo?payment=momo_1", { MEDUSA_ENV: "staging", MEDUSA_BACKEND_URL: "https://medusa.example.com/" }, at),
+    "[CETECH Medusa staging] MoMo payment to check: order 12, GHS 20. (14:05, 31 December, Ghana time)\nhttps://medusa.example.com/app/momo?payment=momo_1")
+  assert.doesNotMatch(notice("x", "/orders/1", {}, at), /http|undefined/, "no address known: no link")
 })
 
 test("alerts: the same error at most every 15 minutes, 20 an hour in all", () => {

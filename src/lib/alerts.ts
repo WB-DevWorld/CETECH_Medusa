@@ -23,6 +23,16 @@ export function alertBody(url: string, text: string): AlertBody {
   return { contentType: "application/json", body: JSON.stringify({ text }) }
 }
 
+/**
+ * A message about one thing that waits for a person: what, when it happened, and the page in Medusa Admin
+ * where it is dealt with (CM-073). The time is in the words, because a phone may show the message much later.
+ */
+export function notice(text: string, page: string, env: Record<string, string | undefined> = process.env, now = new Date()): string {
+  const at = `${now.toISOString().slice(11, 16)}, ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(now)}`
+  const base = env.MEDUSA_BACKEND_URL?.trim().replace(/\/+$/, "")
+  return `[CETECH Medusa ${env.MEDUSA_ENV || "medusa"}] ${text} (${at}, Ghana time)${base ? `\n${base}/app${page}` : ""}`
+}
+
 const SAME_ERROR_MS = 15 * 60_000
 const HOUR_MS = 60 * 60_000
 const MAX_PER_HOUR = 20

@@ -250,7 +250,7 @@ const { product: withBox } = await call(`/admin/products/${hinge.id}/variants?fi
 } })
 const box = withBox.variants.find((v) => v.title === "Box of 50")
 const refusal = async (path, body) => { try { await call(path, { method: "POST", store: true, body }); return "" } catch (e) { return String(e.message) } }
-const short = /Not enough in stock for your basket: .*Smoke test hinge/
+const short = /-> 400 .*Not enough stock for your basket: .*Smoke test hinge/
 let { cart: fifth } = await call("/store/carts", { method: "POST", store: true, body: { region_id: region.id, sales_channel_id: channel.id, items: [{ variant_id: box.id, quantity: 2 }] } })
 const tooMany = await refusal(`/store/carts/${fifth.id}/line-items`, { variant_id: single.id, quantity: 30 })
 check(short.test(tooMany), `2 boxes of 50 and 30 single pieces of 120 are refused: ${tooMany.slice(0, 220) || "they were added"}`)

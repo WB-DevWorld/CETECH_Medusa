@@ -173,7 +173,16 @@ export async function cancelHeld(scope: MedusaContainer, record: MomoRecord, sta
     await momoService(scope).updateMomoPayments({ id: record.id, status: "confirmed", decided_at: new Date(), decided_by: by } as never)
     throw new MedusaError(MedusaError.Types.INVALID_DATA, `This payment is already captured on the order, so it is now marked confirmed. To undo the sale, refund it on the order.${other ? ` ${bothPaidWith(other, record.transaction_id!)}` : ""}`)
   }
-  if (order && order.status !== "canceled") await cancelOrderWorkflow(scope).run({ input: { order_id: order.id, canceled_by: by } as never })
+  if (order && order.status !== "canceled") {
+    // Written first: cancelling ends the record in its own step (order-canceled.ts), and a shop that reads it at that moment must already see who cancelled.
+    await momoService(scope).updateMomoPayments({ id: record.id, decided_by: by } as never)
+    try {
+      await cancelOrderWorkflow(scope).run({ input: { order_id: order.id, canceled_by: by } as never })
+    } catch (error) {
+      await momoService(scope).updateMomoPayments({ id: record.id, decided_by: null } as never)
+      throw error
+    }
+  }
   await momoService(scope).updateMomoPayments({ id: record.id, status, decided_at: new Date(), decided_by: by, reason, confirmed_transaction_id: null } as never)
 }
 

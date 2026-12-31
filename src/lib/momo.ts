@@ -25,6 +25,7 @@ export type MomoRecord = {
   transaction_id?: string | null
   submitted_at?: Date | string | null
   decided_at?: Date | string | null
+  decided_by?: string | null
   reason?: string | null
 }
 
@@ -52,6 +53,34 @@ export function extendedEnd(record: MomoRecord): Date {
 /** Held orders whose time ran out without proof. Submitted ones wait for staff, never expire. */
 export function isExpired(record: MomoRecord, now = Date.now()): boolean {
   return record.status === "awaiting_payment" && ms(record.expires_at) <= now
+}
+
+/** Who decided, when the shopper cancelled the order themselves (CM-073). Kept as `rejected`, which every shop already knows. */
+export const BY_SHOPPER = "shopper"
+export const CANCELLED_BY_SHOPPER = "The customer cancelled this order before paying."
+
+/** Who decided, when the time ran out (the momo-expire job). */
+export const BY_TIME = "momo-expire"
+
+export type CancelledBy = "shopper" | "shop" | "time"
+
+/** Who ended the order, for a shop that treats a customer's own cancel differently from a refusal. Null while it is not cancelled. */
+export function cancelledBy(record: MomoRecord): CancelledBy | null {
+  if (record.status === "expired" || (record.status === "rejected" && record.decided_by === BY_TIME)) return "time"
+  if (record.status !== "rejected") return null
+  return record.decided_by === BY_SHOPPER ? "shopper" : "shop"
+}
+
+/** The shopper may cancel until they send proof; from then on staff may be looking for the money. */
+export function canCancel(record: MomoRecord): boolean {
+  return record.status === "awaiting_payment"
+}
+
+/** Why the shopper can't cancel, and what they can do instead. */
+export function whyNotCancel(record: MomoRecord, paid: boolean): string {
+  if (paid || record.status === "confirmed") return "This order is paid, so it can't be cancelled here. Contact us if you no longer want it."
+  if (record.status === "submitted") return "You have sent your payment for our check, so this order can't be cancelled here. Contact us with the transaction ID if you no longer want it."
+  return "This order is already cancelled. If you sent money for it, contact us with the transaction ID."
 }
 
 export type Shopper = { email?: string | null; phone?: string | null }
@@ -173,26 +202,43 @@ export function proofIsOld(closed: Date | null, now = Date.now()): boolean {
   return !!closed && now - closed.getTime() >= PROOF_KEEP_DAYS * 24 * 60 * 60_000
 }
 
+/** For a customer whose order staff cancelled before it was paid. */
+export const CANCELLED_BY_SHOP = "The shop cancelled this order."
+
+/** For a customer who cancelled their own order (CM-073). */
+export const CANCELLED_AS_ASKED = "You cancelled this order. If you already sent money for it, contact us with the transaction ID."
+
 /** For a customer whose order was cancelled after the payment was confirmed (CM-068). */
 export const CANCELLED_AFTER_PAYMENT = "The shop cancelled this order, and pays your money back. If it has not arrived within 2 working days, contact us with the transaction ID."
 
+/** The order's own facts on its payment page: how much, and the number and time to name it by. */
+export type Ordered = { total: number; display_id: number | null; created_at: string }
+
 /** What the shop shows. Never the screenshot, and the transaction ID only once sent. */
-export function view(record: MomoRecord, account: Account | null, amount: number, closed: string[] = [], now = Date.now()) {
+export function view(record: MomoRecord, account: Account | null, order: Ordered, closed: string[] = [], now = Date.now()) {
   const left = Math.max(0, Math.round((ms(record.expires_at) - now) / 1000))
   return {
     order_id: record.order_id,
+    order_number: order.display_id,
+    placed_at: order.created_at,
+    decided_at: record.decided_at ? new Date(record.decided_at).toISOString() : null,
     status: record.status,
-    amount,
+    amount: order.total,
     currency_code: "ghs",
     expires_at: new Date(record.expires_at).toISOString(),
     seconds_left: record.status === "awaiting_payment" ? left : 0,
     can_extend: canExtend(record, now),
+    can_cancel: canCancel(record),
+    cancelled_by: cancelledBy(record),
     extended: record.extended,
     transaction_id: record.status === "awaiting_payment" ? null : record.transaction_id ?? null,
-    reason: record.status === "rejected" ? record.reason ?? null : null,
+    // The words about a customer's own cancel are for staff.
+    reason: record.status === "rejected" && record.decided_by !== BY_SHOPPER ? record.reason ?? null : null,
     account: account ? { name: account.name, number: account.number, network: account.network } : null,
     check_hours: account?.hours ?? null,
-    message: messageFor(record.status, account, record.submitted_at ? new Date(record.submitted_at) : new Date(now), closed, new Date(now)),
+    message: record.status === "rejected" && record.decided_by === BY_SHOPPER ? CANCELLED_AS_ASKED
+      : record.status === "rejected" && record.reason === CANCELLED_BY_SHOP ? `${CANCELLED_BY_SHOP} If you already sent money for it, contact us with the transaction ID.`
+      : messageFor(record.status, account, record.submitted_at ? new Date(record.submitted_at) : new Date(now), closed, new Date(now)),
   }
 }
 

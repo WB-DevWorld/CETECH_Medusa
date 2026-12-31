@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { notEnoughMessage, stockNeeds, type StockVariant } from "../src/lib/basket-stock.ts"
+import { notEnoughMessage, stockNeeds, stockWords, type StockVariant } from "../src/lib/basket-stock.ts"
 
 const single: StockVariant = { id: "v_single", title: "Single", manage_inventory: true, allow_backorder: false, product: { title: "Hinge" }, inventory_items: [{ inventory_item_id: "iitem_1", required_quantity: 1 }] }
 const box: StockVariant = { ...single, id: "v_box", title: "Box of 50", inventory_items: [{ inventory_item_id: "iitem_1", required_quantity: 50 }] }
@@ -24,7 +24,20 @@ test("a variant without counted stock, or that may be sold ahead, needs none; ne
 })
 
 test("the refusal names products in plain words, never ids", () => {
+  // Matlao's shop recognises sold-out goods by "not enough stock" (31 Dec 2026): keep these words, as below.
   const [need] = stockNeeds([{ variant_id: "v_box", quantity: 2 }, { variant_id: "v_single", quantity: 30 }], [single, box])
-  assert.equal(notEnoughMessage([need], [single, box]), 'Not enough in stock for your basket: "Hinge" (Box of 50) and "Hinge" (Single). Lower the quantity to continue.')
-  assert.equal(notEnoughMessage([{ ...need, variant_ids: ["gone"] }], []), "Not enough in stock for your basket: an item in your basket. Lower the quantity to continue.")
+  assert.equal(notEnoughMessage([need], [single, box]), 'Not enough stock for your basket: "Hinge" (Box of 50) and "Hinge" (Single). Lower the quantity to continue.')
+  assert.equal(notEnoughMessage([{ ...need, variant_ids: ["gone"] }], []), "Not enough stock for your basket: an item in your basket. Lower the quantity to continue.")
+})
+
+test("Medusa's own words about stock are said for the shopper, without ids (CM-073)", () => {
+  const ids = "Not enough stock available for item iitem_1 at location sloc_1"
+  assert.match(stockWords("Some variant does not have the required inventory", false) ?? "", /Choose a lower number/)
+  assert.match(stockWords(ids, true) ?? "", /don't pay again/)
+  assert.doesNotMatch(stockWords(ids, true)!, /iitem|sloc/)
+  // Matlao's shop recognises sold-out goods by these words (31 Dec 2026). Without them a customer who has paid
+  // is not told so. Don't change them before Matlao says that it reads the code.
+  for (const placing of [false, true]) assert.match(stockWords(ids, placing)!, /not enough stock/)
+  assert.equal(stockWords("Not enough stock for your basket: \"Hinge\".", false), null, "our own words stay")
+  assert.equal(stockWords(undefined, false), null)
 })

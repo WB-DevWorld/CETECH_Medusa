@@ -1,6 +1,6 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
-import { sendAlert } from "../lib/alerts"
+import { notice, sendAlert } from "../lib/alerts"
 import { linesOutsideChannel, type OrderForChannelCheck } from "../lib/channel-guard"
 
 // MX-002: the channel guard (CM-026) does not run at completion, because the shopper may have
@@ -24,8 +24,7 @@ export default async function orderLinesOutsideChannel({ event: { data }, contai
   await orderModule.updateOrders([{ id: order.id, metadata: { ...(order.metadata ?? {}), lines_not_in_shop: outside } }])
   const text = `Order ${order.display_id ?? order.id} was paid with ${outside.length} line(s) no longer sold in this shop: ${outside.map((l) => l.title).join("; ")}. Check before promising them: supply, substitute with the buyer's agreement, or refund.`
   logger.warn(`order-lines-outside-channel: ${text}`)
-  const where = process.env.MEDUSA_ENV || "medusa"
-  await sendAlert(process.env.ALERT_WEBHOOK_URL, `[CETECH Medusa ${where}] ${text}`)
+  await sendAlert(process.env.ALERT_WEBHOOK_URL, notice(text, `/orders/${order.id}`))
 }
 
 export const config: SubscriberConfig = { event: "order.placed" }

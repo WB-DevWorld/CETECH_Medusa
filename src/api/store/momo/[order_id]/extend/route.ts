@@ -13,10 +13,10 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     const record = await ensureRecord(req.scope, order)
     if (!canExtend(record)) {
       const why = record.extended ? "The time can be extended only once." : record.status !== "awaiting_payment" ? "This payment is no longer waiting." : "The time can be extended when 5 minutes or fewer are left."
-      res.status(409).json({ type: "not_allowed", message: why, momo: view(record, accountFrom(process.env), order.total, closed) })
+      res.status(409).json({ type: "not_allowed", message: why, momo: view(record, accountFrom(process.env), order, closed) })
       return
     }
     const updated = await momoService(req.scope).updateMomoPayments({ id: record.id, extended: true, expires_at: extendedEnd(record) } as never)
-    res.json({ momo: view(updated as never, accountFrom(process.env), order.total, closed) })
+    res.json({ momo: view(updated as never, accountFrom(process.env), order, closed) })
   })
 }

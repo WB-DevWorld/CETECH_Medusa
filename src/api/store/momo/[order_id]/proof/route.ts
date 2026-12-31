@@ -1,5 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
-import { sendAlert } from "../../../../../lib/alerts"
+import { notice, sendAlert } from "../../../../../lib/alerts"
 import { accountFrom, cleanTransactionId, open, readProof, view } from "../../../../../lib/momo"
 import { ensureRecord, momoOrder, momoService, oneAtATime, oneOrderForId, sharedIdOf, shutDays } from "../../../../../lib/momo-store"
 
@@ -21,8 +21,10 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     if (!open(record)) {
       const message = record.status === "awaiting_payment" || record.status === "expired"
         ? "The time to pay has run out and the order was cancelled. If you already sent money, contact us with the transaction ID."
-        : "This payment has already been sent for confirmation."
-      res.status(409).json({ type: "not_allowed", message, momo: view(record, account, order.total, closed) })
+        : record.status === "rejected"
+          ? "This order was cancelled. If you already sent money for it, contact us with the transaction ID."
+          : "This payment has already been sent for confirmation."
+      res.status(409).json({ type: "not_allowed", message, momo: view(record, account, order, closed) })
       return
     }
     const transactionId = cleanTransactionId(body.transaction_id)
@@ -46,9 +48,8 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       return
     }
     const { updated, also } = saved
-    const where = process.env.MEDUSA_ENV || "medusa"
     const warning = also.length ? ` Its transaction ID was also given for order ${also.join(", ")}: compare them before you confirm.` : ""
-    void sendAlert(process.env.ALERT_WEBHOOK_URL, `[CETECH Medusa ${where}] MoMo payment to check: order ${order.display_id ?? order.id}, GHS ${order.total}.${warning} Open MoMo payments in the admin.`).catch(() => {})
-    res.json({ momo: view(updated as never, account, order.total, closed) })
+    void sendAlert(process.env.ALERT_WEBHOOK_URL, notice(`MoMo payment to check: order ${order.display_id ?? order.id}, GHS ${order.total}.${warning}`, `/momo?payment=${record.id}`)).catch(() => {})
+    res.json({ momo: view(updated as never, account, order, closed) })
   })
 }

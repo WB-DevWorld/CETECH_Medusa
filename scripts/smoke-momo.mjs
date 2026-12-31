@@ -253,6 +253,96 @@ for (const [round, wait] of [0, 60, 120].entries()) {
   await call(`/admin/orders/${own.id}/cancel`, { method: "POST", token }).catch(() => {})
 }
 
+// The shopper cancels an unpaid order (CM-073): its stock is free at once and they can order again. Not
+// after proof, nor when it is paid, and at the same moment as something else only one of the two counts.
+const cancel = (o, who, extra = {}) => call(`/store/momo/${o.id}/cancel`, { method: "POST", store: true, body: { email: who.email }, ...extra })
+const reservedNow = async () => (await level()).reserved_quantity
+const gives = { email: "momo-smoke-up@example.test", phone: "0200000301" }
+const start = await reservedNow()
+const unwanted = await momoOrder(2, gives)
+check((await refused(() => cancel(unwanted, { email: "someone@else.test" }))).status === 404, "another email can't cancel it")
+const otherKey = sql("select token from api_key where title = 'CETECH Next.js API' and deleted_at is null limit 1")
+const otherShop = await fetch(`${base}/store/momo/${unwanted.id}/cancel`, { method: "POST", headers: { "content-type": "application/json", "x-publishable-api-key": otherKey }, body: JSON.stringify({ email: gives.email }) })
+check(otherKey && otherShop.status === 404, "nor can another shop's key, with the right email")
+check((await reservedNow()) === start + 2, "and it still holds its stock")
+// As a shop's own background check would: read all through the cancel. It may never look like the shop's refusal.
+const seenBy = new Set()
+let watching = true
+const watch = Promise.all([1, 2, 3, 4].map(async () => { while (watching) { const { momo } = await call(`/store/momo/${unwanted.id}?email=${gives.email}`, { store: true }); seenBy.add(`${momo.status} ${momo.cancelled_by}`) } }))
+const { momo: ended } = await cancel(unwanted, gives)
+await new Promise((r) => setTimeout(r, 200))
+watching = false
+await watch
+check([...seenBy].every((s) => s === "awaiting_payment null" || s === "rejected shopper") && seenBy.has("rejected shopper"), `read all through the cancel, it always says who (${[...seenBy].join("; ")})`)
+check(ended.status === "rejected" && ended.can_cancel === false && /^You cancelled/.test(ended.message) && ended.order_number === unwanted.display_id && ended.decided_at, `the shopper cancels: ${ended.message}`)
+check((await reservedNow()) === start && (await stateOf(unwanted)) === "cancelled, not paid", "its stock is free, once, and nothing counts as paid")
+const refunds = (o) => Number(sql(`select count(*) from refund r join payment p on p.id = r.payment_id join order_payment_collection l on l.payment_collection_id = p.payment_collection_id where l.order_id = '${o.id}'`))
+check(refunds(unwanted) === 0, "no refund is written for money that never came")
+check((await cancel(unwanted, gives)).momo.status === "rejected" && (await reservedNow()) === start, "cancelling again gives the same answer and frees nothing twice")
+const tooLate = await refused(() => call(`/store/momo/${unwanted.id}/proof`, { method: "POST", store: true, body: { email: gives.email, transaction_id: `LATE${Date.now()}`, screenshot: png } }))
+check(tooLate.status === 409 && /was cancelled/.test(tooLate.data?.message), `proof after that is refused (${tooLate.data?.message})`)
+const wanted = await momoOrder(1, gives)
+await call(`/store/momo/${wanted.id}/proof`, { method: "POST", store: true, body: { email: gives.email, transaction_id: `GIVE${Date.now()}`, screenshot: png } })
+const checking = await refused(() => cancel(wanted, gives))
+check(checking.status === 409 && /for our check/.test(checking.data?.message), `they can order again; once proof is sent it can't be cancelled (${checking.data?.message})`)
+await call(`/admin/orders/${wanted.id}/cancel`, { method: "POST", token })
+const { momo: byShop } = await call(`/store/momo/${wanted.id}?email=${gives.email}`, { store: true })
+check(/^The shop cancelled/.test(byShop.message) && byShop.cancelled_by === "shop", "an order that staff cancelled says so")
+const bought = await momoOrder(1, gives)
+const { order: boughtMoney } = await call(`/admin/orders/${bought.id}?fields=id,payment_collections.payments.id`, { token })
+await call(`/admin/payments/${boughtMoney.payment_collections[0].payments[0].id}/capture`, { method: "POST", token, body: {} })
+const isPaid = await refused(() => cancel(bought, gives))
+check(isPaid.status === 409 && /is paid/.test(isPaid.data?.message) && (await stateOf(bought)) === "open, paid", "a paid order can't be cancelled by the shopper")
+await call(`/admin/orders/${bought.id}/cancel`, { method: "POST", token })
+
+for (const [round, wait] of [0, 0, 30, 60].entries()) {
+  const who = (n) => ({ email: `momo-smoke-race-${round}${n}@example.test`, phone: `02000040${round}${n}` })
+  const later = (job) => new Promise((r) => setTimeout(r, wait)).then(() => answer(job()))
+  const before = await reservedNow()
+  // Against proof
+  const a = await momoOrder(1, who(1))
+  const sendsProof = () => call(`/store/momo/${a.id}/proof`, { method: "POST", store: true, body: { email: who(1).email, transaction_id: `RACE${round}${Date.now()}`, screenshot: png } })
+  const first = round % 2 ? await Promise.all([answer(cancel(a, who(1))), later(sendsProof)]) : (await Promise.all([answer(sendsProof()), later(() => cancel(a, who(1)))])).reverse()
+  check([...first].sort().join() === "200,409" && (await stateOf(a)) === (first[0] === 200 ? "cancelled, not paid" : "open, not paid"), `cancelled and proof sent ${wait} ms apart: one counts (${first})`)
+  // Against staff: Medusa's own Capture, the only way to take the money before proof
+  const b = await momoOrder(1, who(2))
+  const { order: { payment_collections: [{ payments: [m] }] } } = await call(`/admin/orders/${b.id}?fields=id,payment_collections.payments.id`, { token })
+  const takes = () => call(`/admin/payments/${m.id}/capture`, { method: "POST", token, body: {} })
+  const second = round % 2 ? await Promise.all([answer(cancel(b, who(2))), later(takes)]) : (await Promise.all([answer(takes()), later(() => cancel(b, who(2)))])).reverse()
+  const stateB = await stateOf(b)
+  check(second.filter((c) => c === 200).length === 1 && stateB === (second[0] === 200 ? "cancelled, not paid" : "open, paid") && refunds(b) === 0, `cancelled and taken by staff ${wait} ms apart: one counts (${second}: ${stateB})`)
+  // Twice at once
+  const c = await momoOrder(1, who(3))
+  const third = await Promise.all([answer(cancel(c, who(3))), answer(cancel(c, who(3)))])
+  check(third.join() === "200,200" && (await stateOf(c)) === "cancelled, not paid", `cancelled twice at once: the same answer (${third})`)
+  for (const o of [a, b, c]) await call(`/admin/orders/${o.id}/cancel`, { method: "POST", token }).catch(() => {})
+  check((await reservedNow()) === before, `round ${round + 1}: every piece is free again, once`)
+}
+// Against the hold running out: the job looks every minute, so ask again and again across that moment.
+const runsOut = { email: "momo-smoke-out@example.test", phone: "0200000302" }
+const beforeOut = await reservedNow()
+const out = await momoOrder(2, runsOut)
+await call(`/store/momo/${out.id}?email=${runsOut.email}`, { store: true })
+sql(`update momo_payment set expires_at = now() - interval '1 second' where order_id = '${out.id}'`)
+await new Promise((r) => setTimeout(r, 60_000 - (Date.now() % 60_000) - 40))
+const atTheMinute = await answer(cancel(out, runsOut))
+await new Promise((r) => setTimeout(r, 3000))
+const endedAs = sql(`select status || ' ' || decided_by from momo_payment where order_id = '${out.id}'`)
+check(endedAs === (atTheMinute === 200 ? "rejected shopper" : "expired momo-expire") && (await stateOf(out)) === "cancelled, not paid" && refunds(out) === 0 && (await reservedNow()) === beforeOut, `cancelled as its time ran out: one counts (${atTheMinute}: ${endedAs}), stock free once`)
+
+// A sold-out product stays in the shop's list with 0 left, so a shop can label it; asking for one says why not.
+const { stocked_quantity: had, reserved_quantity: kept2 } = await level()
+const slow = await momoBasket(1, { email: "momo-smoke-slow@example.test", phone: "0200000303" })
+await pay(slow)
+await call(`/admin/inventory-items/${inventoryItemId}/location-levels/${location.id}`, { method: "POST", token, body: { stocked_quantity: kept2 } })
+const { products: [soldOut] } = await call(`/store/products?id=${product.id}&region_id=${region.id}&fields=id,+variants.inventory_quantity`, { store: true })
+check(soldOut?.variants[0].inventory_quantity === 0, "a sold-out product is still listed, with 0 left")
+const none = await refused(() => call("/store/carts", { method: "POST", store: true, body: { region_id: region.id, items: [{ variant_id: product.variants[0].id, quantity: 1 }] } }))
+check(none.status === 400 && none.data?.code === "insufficient_inventory" && /not enough stock.*Choose a lower number/.test(none.data?.message), `and can't be put in a basket (${none.data?.message})`)
+const gone2 = await refused(() => complete(slow))
+check(gone2.status === 400 && gone2.data?.code === "insufficient_inventory" && /not enough stock left.*don't pay again/.test(gone2.data?.message), `sold out while somebody was paying (${gone2.data?.message})`)
+await call(`/admin/inventory-items/${inventoryItemId}/location-levels/${location.id}`, { method: "POST", token, body: { stocked_quantity: had } })
+
 await call(`/admin/orders/${order.id}/cancel`, { method: "POST", token }).catch(() => {})
 await call(`/admin/products/${product.id}`, { method: "DELETE", token })
 console.log("smoke momo passed")

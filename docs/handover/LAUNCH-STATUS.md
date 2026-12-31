@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 09:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 08:45.
+**Last updated: 31 Dec 2026, 09:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 09:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 09:15 | Production and staging both run d40421a, and staging answers. Built, not merged: PR 116 (a shopper can cancel an unpaid Mobile Money order); GitHub still checks it, and Matlao has one question from us on issue 102. At the CETECH shop, the Delivery Engine waits for one entry by the owner before Mobile Money and has offered ERPNext to go first. Nobody waits for us. |
 | 31 Dec, 09:00 | Production and staging both run d40421a, and staging answers. In progress: our part of the corrections from the Matlao staff test of 30 December, asked for by the owner today; it will come as an unmerged pull request and goes after 115. At the CETECH shop, the Delivery Engine works until about 09:30 UTC, then ERPNext. |
 | 31 Dec, 08:45 | No change on our side: production and staging both run d40421a, and staging answers. The Delivery Engine team reports the go-ahead of the owner for the CETECH shop; its correction ran at 08:42 UTC, Mobile Money comes next, and it expects to be done about 09:30. ERPNext follows. Nobody waits for us. |
 | 31 Dec, 08:30 | No change on our side: production and staging both run d40421a, and staging answers. The Delivery Engine team shortened its last step to about 45 minutes. It counts that 15:00 UTC still holds if the owner gives the go-ahead by about 11:15, with nothing to spare. |

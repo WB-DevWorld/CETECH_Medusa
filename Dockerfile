@@ -10,18 +10,26 @@ RUN printf '%s\n' 'public-hoist-pattern[]=*@medusajs/*' 'public-hoist-pattern[]=
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY patches ./patches
 RUN pnpm install --frozen-lockfile
+
+# The packages in a layer of their own, so that a change to our code doesn't store them all again.
+# Don't give the files a fixed time to keep this layer the same after an emptied build cache: on a
+# server that builds and stores with overlay2, each such build leaves a copy nothing removes (LL-095).
+FROM build AS packages
+RUN pnpm prune --prod --config.ignore-scripts=true
+
+FROM build AS program
 COPY medusa-config.ts tsconfig.json ./
 COPY src ./src
 COPY scripts ./scripts
-RUN pnpm build && pnpm prune --prod --config.ignore-scripts=true
+RUN pnpm build
 
 FROM node:24-bookworm-slim AS runtime
 ENV NODE_ENV=production MEDUSA_DISABLE_TELEMETRY=true
 WORKDIR /srv
-COPY --from=build --chown=node:node /srv/node_modules /srv/node_modules
-COPY --from=build --chown=node:node /srv/.medusa/server /srv/.medusa/server
+COPY --from=packages --chown=node:node /srv/node_modules /srv/node_modules
+COPY --from=program --chown=node:node /srv/.medusa/server /srv/.medusa/server
 # Staging checks: scripts/smoke-checkout.mjs and scripts/add-sample-products.mjs.
-COPY --from=build --chown=node:node /srv/scripts /srv/scripts
+COPY --from=program --chown=node:node /srv/scripts /srv/scripts
 # The commit this was released from, present only on the `staging` branch (ops/release-staging.sh);
 # GET /release answers it. The wildcard keeps the build working where the file does not exist.
 COPY --chown=node:node package.json RELEASE* /srv/.medusa/server/

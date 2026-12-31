@@ -11,6 +11,9 @@
 #   these service names can't meet another app's on the shared network.
 # - Only `medusa` gets a domain. Postgres and Redis publish no port.
 # - Never delete the volumes (no `down -v`) without the owner's word.
+# Docker keeps a container's log without a limit unless told: at most 100 MB for each service here.
+x-logging: &logging {driver: json-file, options: {max-size: "20m", max-file: "5"}}
+
 services:
   medusa:
     build:
@@ -19,6 +22,7 @@ services:
     # In every service here: not unless-stopped, because Docker 28.5 leaves those stopped after
     # Docker alone crashes (staging, 24 Dec 2026).
     restart: always
+    logging: *logging
     init: true
     # An order in the making is finished before the program stops (CM-055). Docker waits 10 seconds by itself.
     stop_grace_period: 45s
@@ -91,6 +95,7 @@ services:
   medusa-postgres:
     image: postgres:17-bookworm
     restart: always
+    logging: *logging
     environment:
       POSTGRES_USER: medusa
       POSTGRES_DB: cetech_medusa
@@ -106,6 +111,7 @@ services:
   medusa-redis:
     image: redis:7-bookworm
     restart: always
+    logging: *logging
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "200mb", "--maxmemory-policy", "noeviction"]
     volumes: [medusa_redis:/data]
     mem_limit: 256m
@@ -119,6 +125,7 @@ services:
   medusa-backup:
     image: postgres:17-bookworm
     restart: always
+    logging: *logging
     entrypoint: ["sh", "/ops/backup.sh"]
     environment:
       PGPASSWORD: ${POSTGRES_PASSWORD}
@@ -136,13 +143,11 @@ services:
   medusa-monitor:
     image: node:24-bookworm-slim
     restart: always
+    logging: *logging
     init: true
     user: node
     security_opt: [no-new-privileges:true]
     command: ["node", "/ops/monitor.mjs"]
-    logging:
-      driver: json-file
-      options: {max-size: "20m", max-file: "5"}
     environment:
       MONITOR_NAME: ${MONITOR_NAME:-CETECH Medusa staging}
       MEDUSA_INTERNAL_URL: http://medusa:9000

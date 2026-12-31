@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 08:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 08:15.
+**Last updated: 31 Dec 2026, 08:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 08:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 08:30 | No change on our side: production and staging both run d40421a, and staging answers. The Delivery Engine team shortened its last step to about 45 minutes. It counts that 15:00 UTC still holds if the owner gives the go-ahead by about 11:15, with nothing to spare. |
 | 31 Dec, 08:15 | No change on our side: production and staging both run d40421a, and staging answers. For the CETECH shop, the Delivery Engine and ERPNext teams both wait for the owner. They agreed that ERPNext may go first if the owner answers it first. Nobody waits for us. |
 | 31 Dec, 08:00 | No change on our side: production and staging both run d40421a, and staging answers. The Delivery Engine team waits for the owner before its last step on the CETECH shop (its product page correction, then Mobile Money); it needs about 1 hour 35 minutes after that. ERPNext counts that 15:00 UTC holds if the go-ahead comes by about 10:00. |
 | 31 Dec, 07:45 | No change: production and staging both run d40421a, and staging answers. ERPNext still waits for the owner before its live step for the CETECH shop. Nobody waits for us. |

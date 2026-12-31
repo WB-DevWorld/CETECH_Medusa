@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 20:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 20:15.
+**Last updated: 31 Dec 2026, 20:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 20:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 20:45 | No change on our side: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. After the ERPNext update of 20:01 UTC our production answers from outside; its products, prices, stock and orders are not read yet. The Delivery Engine asks all shop systems how returns and refunds work, for a later design; we answer in the first week of January. |
 | 31 Dec, 20:30 | No change on our side: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. The live ERPNext is updated and open again since 20:01 UTC (PIM 0.44.0, Bridge 0.39.0). Its team reports that nothing was sent to our production; we look at it from our side now. |
 | 31 Dec, 20:15 | No change on our side: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. The update of the live ERPNext runs since 19:52 UTC. Matlao asks for a turn on the shared staging server at about 01:05 tonight. |
 | 31 Dec, 20:00 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. ERPNext planned the update of its live system for 19:45 UTC; its word about start and end has not come yet. |

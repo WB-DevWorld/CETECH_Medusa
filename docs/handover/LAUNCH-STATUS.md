@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 31 Dec 2026, 11:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 10:45.
+**Last updated: 31 Dec 2026, 11:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 31 Dec, 11:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 31 Dec, 11:15 | No change on our side: production and staging both run d40421a, and staging answers. On the live CETECH shop, the first products are in stock since 10:55 UTC and ERPNext still sets the others to sold out; the Delivery Engine follows. Matlao has its staff test repairs built and brings them to staging this evening. Nobody waits for us. |
 | 31 Dec, 11:00 | No change on our side: production and staging both run d40421a, and staging answers. ERPNext still works on the live CETECH shop and expects "products done" at about 11:30 UTC; the Delivery Engine follows. |
 | 31 Dec, 10:45 | Production and staging both run d40421a, and staging answers. The owner approved PR 115 (a62f771) for staging; we merge it when our turn comes after the opening of the CETECH shop. ERPNext started on the live CETECH shop at 10:42 UTC (about 45 minutes); the Delivery Engine follows at once. Ways to pay come last. |
 | 31 Dec, 10:31 | Production and staging both run d40421a, and staging answers. New: the owner told ERPNext that they are closed on 1 and 2 January; Medusa closes only 1 January so far, so we asked the owner whether 2 January counts for every company. At the CETECH shop, both trials on the staging shop passed; the live step waits for the owner. |

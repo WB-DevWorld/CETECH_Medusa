@@ -22,6 +22,9 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 | A filter that Medusa doesn't know returns everything | [ERPNext L-11](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/knowledge/LESSONS_LEARNED.md) | Tested on 28 Dec, true for the Admin's list of orders, not for the shop's list of products: [LL-070](LESSONS_LEARNED.md#ll-070) |
 | Medusa sends a basket's lines without an order | [CETECH shop, 29 Dec](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#a-basket-that-shuffled-its-lines) | Tested, true for ours: [LL-070](LESSONS_LEARNED.md#ll-070). Every shop sorts them itself |
 | The server that answers should be the last to close an idle connection; a form can be lost | [Matlao, 29 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8198396182), [AccessLobby, 29 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8199475496) | Tested twice. Our first test looked at the wrong moment and found nothing; the second one shows it: [LL-098](LESSONS_LEARNED.md#ll-098) |
+| Asking and confirming must be two presses; the browser's own question answers itself | [Matlao, 29 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8198396182), [CETECH shop, 30 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8236223925) | Tested with a real key: true for `confirm()`, not for Medusa's own question ([LL-070](LESSONS_LEARNED.md#ll-070)). Handed on for a coming release |
+| Your tools print errors too, with what a person typed | [CETECH shop, 29 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8198978638) | Tested, true for Medusa's log, not for its answer to the shopper: [LL-070](LESSONS_LEARNED.md#ll-070). Our alerts leave the values out since 28 Dec ([LL-089](LESSONS_LEARNED.md#ll-089)) |
+| Try the turn of the year before it comes | [ERPNext L-148](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/knowledge/LESSONS_LEARNED.md) | Done on 31 Dec, nothing to repair: [LL-105](LESSONS_LEARNED.md#ll-105) |
 
 ## Checked, and already in place here
 
@@ -44,6 +47,9 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 | Mobile money offered to somebody abroad, because the price was in cedis | [Delivery Engine 97](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/batch/m3-m8-2026-11/LESSONS_LEARNED.md) | In Medusa a payment method belongs to a region, and our region with cedis holds Ghana only |
 | GitHub's machines brought another Node than the one we ship | [CETECH shop, 29 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8198978638) | Our workflows read `.node-version`, which says 24, as the Dockerfile does. No test compares the two |
 | "Is it paid already?", asked twice in one moment, gets "no" twice | [ERPNext L-118](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/knowledge/LESSONS_LEARNED.md) | Read, not tried again: changes to one order take turns (CM-068), and the same basket gives the same order |
+| A server that ignores the stop signal, or ends too late | [Tool Tracker](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8233644527), [AccessLobby](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8234058726), [DonLoft](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8234023787), 30 Dec | Medusa's containers start with `init: true` and get 45 seconds. Told to stop while a request ran, it answered and ended 0.2 seconds later (30 Dec, one machine, not in Docker) |
+| A new standard value doesn't reach a server that has saved the old one | [Matlao L-65](https://github.com/WB-DevWorld/ContentDomains/blob/main/docs/retrospective/LESSONS_LEARNED.md) | Known here: delivery words and plans live in the database, and a release that changes them names the script to run again |
+| Goals for speed, and more than one visitor | [ERPNext, 31 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8257257799), [CETECH shop, 31 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8263824338) | Measured here on the same day, with a repair for busy times in [PR 118](https://github.com/WB-DevWorld/CETECH_Medusa/pull/118), not merged |
 
 ## To do, after the opening
 
@@ -59,8 +65,8 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 | A script installed by hand is not live when it is merged | [Tool Tracker L-092](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8129714564) | Compare the settings that were typed on our servers by hand with the ones in the repository |
 | Let people agree to exactly what they saw | [Matlao, 28 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8134201936) | A changed total is refused once before payment ([LL-067](LESSONS_LEARNED.md#ll-067)). Not looked at yet for a refund in Admin |
 | A container can lose files that it was given from the repository at the next Dokploy deployment | [AccessLobby 118](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8163313881) | Our databases, web server and watcher read theirs when they start, and a restart is said to repair it. Compare the folder's number inside and outside after the next deployment |
-| Asking and confirming must be two buttons | [Matlao, 29 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8198396182) | Hold Enter on each staff button in Admin that asks "Are you sure?" |
-| Your tools print errors too | [CETECH shop, 29 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8198978638) | Make a save fail in Medusa with an invented person, and search the whole log |
+| Records that are switched off still cost time | [Delivery Engine, 31 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8258243067), [CETECH shop, 31 Dec](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8263824338) | Medusa reads delivery choices that are switched off, too (read by the CETECH shop's team). Set prices, choices and offers up ten times, and time a basket before and after. Listed in [PR 118](https://github.com/WB-DevWorld/CETECH_Medusa/pull/118) |
+| Try the exact list of switches a site will get | [ERPNext L-137](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/knowledge/LESSONS_LEARNED.md) | Our checks run with nearly everything on. Run one purchase with the switches as they stand on production |
 
 ## Reported about Medusa, not tried by us
 
@@ -76,6 +82,8 @@ A lesson is advice. Other teams' statements are *Reported* unless this page says
 Lessons about WordPress, screens, prototypes and uploads belong to the teams that have them. If a storefront asks us, we point to the source above.
 
 ## How far we read
+
+31 Dec 2026: the shared noticeboard up to 19:48 UTC; in full what was added on 30 and 31 December to the lessons of the CETECH shop, ERPNext (L-134 to L-150), Matlao and DonLoft (71 and 72). Nothing new from the Delivery Engine and AccessLobby on the branches we read.
 
 30 Dec 2026: the shared noticeboard up to 20:12 UTC; ERPNext's L-116 to L-133 and the newest of the CETECH shop, by title or in short; DonLoft's 63 to 70 and Matlao's 59 to 62 by title.
 

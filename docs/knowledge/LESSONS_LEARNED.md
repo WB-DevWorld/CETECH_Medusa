@@ -129,6 +129,8 @@ Tried on local copies of Medusa 2.24.3. Each of these would have been a wrong as
 | An order's `total` after a refund | Falls by the refund, down to 0, while the lines and their taxes keep the full amounts. `total` + `credit_line_total` is what was ordered. 28 Dec |
 | The lines of a basket | Come without a promised order. In 18 of 30 baskets of five products they did not come in the order they were added. Sort by `created_at`, then by id. Seen first by the [CETECH shop's team](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#a-basket-that-shuffled-its-lines), 29 Dec |
 | A database connection that is cut while somebody saves | That one request answers 500, and Medusa stays up. We cut 130 connections in 20 seconds; afterwards it answered as before without a restart. 29 Dec |
+| A save that the database refuses | The shopper gets "An unknown error occurred" and nothing else. Medusa's log, and PostgreSQL's, get the whole statement with name, address, phone and email. Tried on 31 Dec with an invented person, for a basket and a customer. So a log is customer data: search it for names before anybody copies a piece of it out |
+| "Are you sure?" in Admin, with Enter held down | Medusa's own question puts "Cancel" first, and nothing was deleted, held up to 3 seconds. A page of your own that uses the browser's `confirm()` is answered with yes by the held key: use Medusa's `usePrompt`. Tried on 31 Dec with a real key in Chromium; the fault was seen first by the [CETECH shop's team](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#a-held-key-that-said-yes) |
 | The amounts of an order's lines | Come only when the order's `total` is asked for too: `fields=id,*items` gives lines without a total. 28 Dec |
 | Services | One sent with the default shipping profile is refused at checkout |
 
@@ -238,6 +240,24 @@ Three approved branches changed the same files, and each merge made the next app
 - **What happened:** nine finished pull requests waited with the words "after the opening". That was right while the opening was days away. Then the opening moved, and the words stayed: the shops would have opened without repairs that were ready. The [CETECH shop's team](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#after-the-opening-had-come-to-mean-a-year) met the same.
 - **Outcome:** one joined release, tested as a whole, one question to the owner instead of nine, and live on staging and production the same day, before any customer.
 **Do:** write "waits because …" beside each held piece. When a date moves, read that list first. Closed shops are the best time for a large release.
+
+### LL-105
+**When you set a test's clock, set it for every program the test starts.** *Anyone.* 31 Dec, after the ERPNext team's 580 tests failed because 2027 had begun in their test site's time zone.
+- **What happened:** we ran ours with other dates. Up to 3 January all passed; from February "a good dump removes the old ones" failed. That was no fault of the backup. The test starts a shell script with only `PATH` set, so the false clock did not reach it: the test wrote dates of February, and `find` compared them with December.
+- **Outcome:** nothing to repair. On a throwaway shop whose Medusa and PostgreSQL both believed it was 1 January 2027, 10:00, eleven whole checks passed: basket, checkout, delivery days and settings, delivery area, rider, Paystack, its messages, Mobile Money, staff, the Bridge and the whole journey. Not run that way: taxes, plans, offers, several sellers and sign-in.
+**Do:** before a new year, and before the first day of any new rule, run the checks with that day's date. When one fails, ask first whether each program saw the same date. `faketime` does it for most programs; our Redis would not start with it and kept the real time.
+
+### LL-106
+**The same commit passed once and failed once: look at what the test only hopes for.** *Anyone.* The stop test, 31 Dec. *Reported* by the storage work.
+- **What happened:** a change passed all checks as a pull request, and the same files failed after the merge. The test sent ten orders, waited a tenth of a second and stopped the server. On a slow machine some requests had not been read yet, so they were dropped. None of those had begun an order. GitHub's log doesn't prove that this was the cause; making the wait shorter or the machine busier brought the same failure, with up to 8 of 10 dropped.
+- **Outcome:** the test now waits until the server says that it has each request, and 0 of 70 were lost ([PR 117](https://github.com/WB-DevWorld/CETECH_Medusa/pull/117), not merged).
+**Do:** don't just run it again. Make the rare moment common, and replace each "wait a moment" by a sign that the thing has happened.
+
+### LL-107
+**Before you pause, write down what still moves by itself.** *Anyone with automatic releases.* The owner's pause for the audit, 31 Dec.
+- **What happened:** a change had been merged and its check was red, so nothing was released. "Do nothing" was not enough to keep it so. Running that check again, or merging any page of text, would have released the change; so would an ordinary deployment for another reason.
+- **Outcome:** every thread was told the three things not to press, and why. The audit's own documents stay on a branch.
+**Do:** when `main` is ahead of what runs, say so in one place, with the version that runs, what would release the rest, and the way to deploy only the approved version in an emergency.
 
 ## Servers and running it
 
@@ -474,6 +494,12 @@ All of the author's tests passed for LL-068 and LL-069. A second thread, given t
 - **What happened:** the first product for a planned walk through an order reached staging as a draft, as designed. Then nobody was there to publish it: the team that sends products never changes the status afterwards, and neither shop's team knew of a person of theirs with a sign-in to Medusa Admin. The sending team noticed it less than five hours before the walk, and saw that the same question was open for production.
 - **Outcome:** published within half an hour of the question. Four teams then agreed on two stages: the first products arrive as drafts, are checked, and are published together on the owner's word; later ones are published at once, because a person has already approved them. The owner's yes was still open on 27 Dec.
 **Do:** for each state in which something waits (draft, paid, packed), write down who ends it and where that person sees it. Ask it when the connection is designed, not when the first item gets stuck.
+
+### LL-108
+**The answer may be there already. Look where it would have landed.** *Anyone, agents most of all.* The audit of 31 Dec.
+- **What happened:** the audit read sixteen repositories and listed two open questions for the ERPNext team. That team had answered both the evening before, in an issue of ours. The audit had read documents and code, and not the open issues.
+- **Outcome:** a second thread knew the answer and pointed to it, and one gap was rewritten and lowered.
+**Do:** before you ask or call something unknown, search the issue where that question was first raised, and read its newest comments. Write the answer on the page that asked.
 
 ### LL-086
 **A guide that stands at the bottom of the page guides nobody. Look at the rendered page.** *Anyone who adds to Medusa Admin.* Staff steps, 26 Dec.

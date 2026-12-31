@@ -75,6 +75,31 @@ test("staging branch: a release drops .github and names its commit; a rollback o
   assert.throws(() => run("restore", one), /not a staging release/)
 })
 
+test("staging branch: with an image, staging downloads it instead of building; a rollback names the old one", () => {
+  const script = resolve("ops/release-staging.sh")
+  const dir = mkdtempSync(join(tmpdir(), "release-image-"))
+  const work = join(dir, "work")
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: work, encoding: "utf8" }).trim()
+  execFileSync("git", ["init", "-q", "--bare", join(dir, "remote.git")])
+  execFileSync("git", ["init", "-q", "-b", "main", work])
+  git("config", "user.name", "t"); git("config", "user.email", "t@example.test"); git("remote", "add", "origin", join(dir, "remote.git"))
+  const file = "ops/compose.dokploy.yml"
+  const real = readFileSync(file, "utf8")
+  mkdirSync(join(work, "ops")); writeFileSync(join(work, file), real)
+  git("add", "."); git("commit", "-qm", "one")
+  const run = (image: string, ...args: string[]) => execFileSync(script, args, { cwd: work, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, IMAGE: image } }).trim()
+  const show = (commit: string) => execFileSync("git", ["show", `${commit}:${file}`], { cwd: work, encoding: "utf8" })
+  const image = (c: string) => `ghcr.io/example/shop@sha256:${c.repeat(64)}`
+  const first = run(image("a"), "publish", "HEAD")
+  assert.equal(show(first), real.replace(/    build:\n.*\n.*\n/, `    image: ${image("a")}\n`))
+  assert.doesNotMatch(show(first), /build:/)
+  const second = run(image("b"), "publish", "HEAD")
+  assert.match(show(second), /@sha256:b{64}\n/)
+  assert.equal(show(run("", "restore", first)), show(first))
+  assert.equal(show(run("", "publish", "HEAD")), real)
+  for (const bad of ["ghcr.io/example/shop:latest", "x@sha256:12", `${image("a")}\n    privileged: true`]) assert.throws(() => run(bad, "publish", "HEAD"), /not an image with a digest/)
+})
+
 const answer = (body: unknown, status = 200) => new Response(typeof body === "string" ? body : JSON.stringify(body), { status })
 const shop = (over: Record<string, unknown> = {}) => async (url: string, init?: { method?: string }) => {
   const path = new URL(url).pathname

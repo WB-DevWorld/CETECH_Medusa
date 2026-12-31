@@ -338,9 +338,9 @@ await call(`/admin/inventory-items/${inventoryItemId}/location-levels/${location
 const { products: [soldOut] } = await call(`/store/products?id=${product.id}&region_id=${region.id}&fields=id,+variants.inventory_quantity`, { store: true })
 check(soldOut?.variants[0].inventory_quantity === 0, "a sold-out product is still listed, with 0 left")
 const none = await refused(() => call("/store/carts", { method: "POST", store: true, body: { region_id: region.id, items: [{ variant_id: product.variants[0].id, quantity: 1 }] } }))
-check(none.status === 400 && none.data?.code === "insufficient_inventory" && /Choose a lower number/.test(none.data?.message), `and can't be put in a basket (${none.data?.message})`)
+check(none.status === 400 && none.data?.code === "insufficient_inventory" && /not enough stock.*Choose a lower number/.test(none.data?.message), `and can't be put in a basket (${none.data?.message})`)
 const gone2 = await refused(() => complete(slow))
-check(gone2.status === 400 && gone2.data?.code === "insufficient_inventory" && /gone out of stock.*don't pay again/.test(gone2.data?.message), `sold out while somebody was paying (${gone2.data?.message})`)
+check(gone2.status === 400 && gone2.data?.code === "insufficient_inventory" && /not enough stock left.*don't pay again/.test(gone2.data?.message), `sold out while somebody was paying (${gone2.data?.message})`)
 await call(`/admin/inventory-items/${inventoryItemId}/location-levels/${location.id}`, { method: "POST", token, body: { stocked_quantity: had } })
 
 await call(`/admin/orders/${order.id}/cancel`, { method: "POST", token }).catch(() => {})

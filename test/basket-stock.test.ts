@@ -34,6 +34,9 @@ test("Medusa's own words about stock are said for the shopper, without ids (CM-0
   assert.match(stockWords("Some variant does not have the required inventory", false) ?? "", /Choose a lower number/)
   assert.match(stockWords(ids, true) ?? "", /don't pay again/)
   assert.doesNotMatch(stockWords(ids, true)!, /iitem|sloc/)
+  // Matlao's shop recognises sold-out goods by these words (31 Dec 2026). Without them a customer who has paid
+  // is not told so. Don't change them before Matlao says that it reads the code.
+  for (const placing of [false, true]) assert.match(stockWords(ids, placing)!, /not enough stock/)
   assert.equal(stockWords("Not enough in stock for your basket: \"Hinge\".", false), null, "our own words stay")
   assert.equal(stockWords(undefined, false), null)
 })

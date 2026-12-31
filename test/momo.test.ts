@@ -157,4 +157,5 @@ test("momo: a shop can tell who cancelled (CM-073)", () => {
   assert.equal(by("rejected", "momo-expire"), "time", "read while the order is being cancelled")
   for (const status of ["awaiting_payment", "submitted", "confirmed"] as const) assert.equal(by(status, "user_1"), null, status)
   assert.equal(view(rec({ status: "rejected", decided_by: BY_SHOPPER }), null, ORDER).cancelled_by, "shopper")
+  assert.equal(view(rec({ status: "rejected", decided_by: BY_SHOPPER, reason: "The customer cancelled" }), null, ORDER).reason, null, "words for staff stay with staff")
 })

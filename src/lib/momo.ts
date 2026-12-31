@@ -232,7 +232,8 @@ export function view(record: MomoRecord, account: Account | null, order: Ordered
     cancelled_by: cancelledBy(record),
     extended: record.extended,
     transaction_id: record.status === "awaiting_payment" ? null : record.transaction_id ?? null,
-    reason: record.status === "rejected" ? record.reason ?? null : null,
+    // The words about a customer's own cancel are for staff.
+    reason: record.status === "rejected" && record.decided_by !== BY_SHOPPER ? record.reason ?? null : null,
     account: account ? { name: account.name, number: account.number, network: account.network } : null,
     check_hours: account?.hours ?? null,
     message: record.status === "rejected" && record.decided_by === BY_SHOPPER ? CANCELLED_AS_ASKED

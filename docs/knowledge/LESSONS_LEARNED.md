@@ -463,8 +463,8 @@ All of the author's tests passed for LL-068 and LL-069. A second thread, given t
 ### LL-102
 **Look for the words you did not write.** *Anyone who builds on somebody else's program.* The same test.
 - **What happened:** our own refusals had been written with care. Two that come from Medusa itself went to the shop as they were: "Some variant does not have the required inventory", and one with two ids. Our guide told shops not to show them, instead of our putting them right once.
-- **Outcome:** they are said in plain words in one place, with the same code. We searched one shop's code first and found that it looks for the word "stock" in the text, so both new sentences keep that word.
-**Do:** a refusal says why, and what to do next. Collect every refusal a customer can meet, also the borrowed ones. Let programs decide by a code, so that the words can improve.
+- **Outcome:** they are said in plain words in one place, with the same code. But both shops turned out to read words of the old text, and our first version would have broken one of them. We learned it only because we asked before the merge. A test now holds the words both rely on.
+**Do:** a refusal says why, and what to do next. Collect every refusal a customer can meet, also the borrowed ones. Give a code, and before you change a sentence ask everyone who receives it whether their program reads the words.
 
 ### LL-103
 **Watch somebody who has never seen it, and say nothing.** *Anyone.* The same test. *Reported*, and our own conclusion.

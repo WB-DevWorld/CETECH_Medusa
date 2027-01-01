@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 1 Jan 2027, 04:16 Ghana time (UTC).** Other teams' repositories last read, branches included: 1 Jan, 04:16.
+**Last updated: 1 Jan 2027, 04:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 1 Jan, 04:16.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 1 Jan, 04:30 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |
 | 1 Jan, 04:16 | Review: Tool Tracker finished its build on the shared staging server; 13.8 GiB are free (04:15, read by us and written on issue 367). Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 1 Jan, 04:00 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |
 | 1 Jan, 03:45 | Review: Tool Tracker takes its turn on the shared staging server now, about 03:50 to 04:20, instead of 10:15. Our releases stay on hold for the full audit; staging answers and runs d40421a. |

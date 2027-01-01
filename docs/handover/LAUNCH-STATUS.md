@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 1 Jan 2027, 09:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 1 Jan, 08:45.
+**Last updated: 1 Jan 2027, 09:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 1 Jan, 09:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 1 Jan, 09:15 | Review: the CETECH storefront runs its new version 1fc2660 on staging with our Medusa. AccessLobby installs nothing on the shared server this morning. Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 1 Jan, 09:00 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |
 | 1 Jan, 08:45 | Review: AccessLobby put off its production maintenance of today; nothing changes there before Tuesday 5 January. The shared staging server has 13.6 GiB free (08:30, DonLoft). Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 1 Jan, 08:30 | The CETECH storefront tested the speed of our staging with up to 10 buyers at once (done 08:31, its own report): no fault, no refused request, no order, three in four steps within 1.5 seconds. Our releases stay on hold for the full audit; staging answers and runs d40421a. |

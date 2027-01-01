@@ -156,9 +156,9 @@ flowchart TD
 |---|---|---|---|
 | H1 Pick, pack | Storekeeper | Only paid orders. Part of an order may go first | Walked |
 | H2 Sent | Storekeeper submits the Delivery Note | The shop learns it through the Bridge | Walked. Never on Medusa's staging |
-| H3 Rider, cash at the door | Rider | Money handed in is counted | Built, off, needs the version after 0.37 |
+| H3 Rider, cash at the door | Rider | Money handed in is counted | Built, off |
 | H4 Failed delivery | Dispatcher | A new try is a new trip | Walked on 27 Dec |
-| H5 Return, exchange, warranty | Sales, storekeeper | Each shop's own rule: Matlao's policy, the new shop's 14 days (CM-042) | **In ERPNext: built, released 31 Dec, not on production.** In the shops: the customer writes or calls; no form |
+| H5 Return, exchange, warranty | Sales, storekeeper | Each shop's own rule: Matlao's policy, the new shop's 14 days (CM-042) | **In ERPNext: on production since 31 Dec, no real return yet.** In the shops: the customer writes or calls; no form |
 | H6 Refund | A person at the shop's payment system | Mobile Money: send the money first, then record it | By hand, by the [staff guide](../handover/STAFF-GUIDE-ORDERS.md). Never done with real money |
 | H7 Tell the customer | The shop | Every step has a message | Matlao: notices and email. New shop: built, off. WooCommerce: its own emails |
 

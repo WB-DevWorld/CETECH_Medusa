@@ -7,7 +7,7 @@ The working page of the living record ([CM-075](docs/handover/DECISION-REGISTER.
 | | |
 |---|---|
 | Last full audit | 31 Dec 2026 |
-| Last comparison | 31 Dec 2026 |
+| Last comparison | 1 Jan 2027, 05:30 |
 | Next | Each morning, by a scheduled task ([how](DOCUMENTATION_MAINTENANCE.md#the-daily-comparison)) |
 
 ## Phases of the audit of 31 December
@@ -22,7 +22,7 @@ The working page of the living record ([CM-075](docs/handover/DECISION-REGISTER.
 | 6 Code against intention | Each requirement has a status and evidence | Done for Medusa's code; for other teams by reading: [REQUIREMENTS_AND_GAPS.md](docs/ecosystem/REQUIREMENTS_AND_GAPS.md) |
 | 7 Integrations | Each connection has sender, receiver, failure, state | Done by reading; none was exercised |
 | 8, 9 Knowledge base, continuity | Way in, order of sources, upkeep | Written. **Reaches other sessions through GitHub only when it is on `main`** |
-| 10 Gaps | Priority, evidence, recommendation | 20 gaps |
+| 10 Gaps | Priority, evidence, recommendation | 23 gaps |
 | 11, 12 Status, report | This page; a report for the owner | Done |
 
 ## What was read
@@ -32,16 +32,16 @@ The daily comparison looks at these commits. A newer one means: read what change
 | Repository | Commit read | Date | How deep |
 |---|---|---|---|
 | CETECH_Medusa | `78196ec` | 31 Dec | Code structure, configuration, guards, all documents of the index at least in part; tests and types run |
-| CETECH-ERPNext | `1c4f722` | 31 Dec | Architecture, connections, decisions 1 to 15 and 25 to 28, state pages, risks, known issues, companies |
-| cetech_pim | `cd87f9d` | 31 Dec | Decisions, list of services, changelog; code by search |
-| cetech_commerce_bridge | `e199521` | 31 Dec | Data flows, shop contract, timed jobs, changelog; Medusa part by search |
-| ContentDomains | `b9cadf8` | 31 Dec | Index, commerce pages, returns, plan payments; code by search |
-| Complicated-Storefront | `10a1da8` | 31 Dec | Architecture, stores and sellers, readiness; code by search |
+| CETECH-ERPNext | `29546a4` | 31 Dec | Architecture, connections, decisions 1 to 15 and 25 to 28, state pages, risks, known issues, companies; 1 Jan: its new `docs/business/` and ADR-0045 |
+| cetech_pim | `511e42d` | 31 Dec | Decisions, list of services, changelog; code by search |
+| cetech_commerce_bridge | `48bdbaf` | 31 Dec | Data flows, shop contract, timed jobs, changelog; Medusa part by search |
+| ContentDomains | `e061338` | 31 Dec | Index, commerce pages, returns, plan payments; code by search |
+| Complicated-Storefront | `1c6cc98` | 31 Dec | Architecture, stores and sellers, readiness; code by search |
 | cetech-woocommerce-delivery-engine | `d928687` | 24 Dec | Register of decisions, state page. **Code not read** |
 | AccessLobby | `bb92267` | 29 Dec | Index and overview. **Code not read** |
 | DataPlane | `bf30f8a` | 29 Dec | README and folders |
-| DonLoft | `67a380d` | 31 Dec | README |
-| Tool-Tracker | `d8d6e73` | 29 Dec | README |
+| DonLoft | `6493d22` | 31 Dec | README |
+| Tool-Tracker | `74aad69` | 1 Jan | README |
 | POII | `0c41042` | 26 Dec | README |
 | Monitoring-Stack | `5b125fa` | 28 Dec | README |
 | cetech-open-places | `d5bec41` | 25 Dec | README |
@@ -74,7 +74,7 @@ Also read: the owner's requirement documents of 19 and 26 December in full, othe
 
 ## Questions nobody could answer from the records
 
-1. Is Robo Jewelry now one of the seven companies, or was it dropped? (GAP-05)
+1. Is Robo Jewelry now one of the seven companies, or was it dropped? No page of the ERPNext team names it either (1 Jan). (GAP-05)
 2. Legal form, tax number and VAT registration of each company? (GAP-04)
 3. In whose name is the Paystack account, and may it collect for several sellers? (GAP-10)
 4. Does the Complicated Storefront project replace CM-009? (GAP-13)
@@ -96,3 +96,4 @@ Also read: the owner's requirement documents of 19 and 26 December in full, othe
 |---|---|
 | 31 Dec 2026 | First full audit. Corrected here: register rows, state of the servers, returns, price rule, screenshots, risks. Written: `CLAUDE.md`, this page and `docs/ecosystem/` |
 | 31 Dec 2026, later | Questions 7 and 8 were already answered on issue 95 on 30 Dec and had been missed; GAP-16 rewritten and lowered. **Read the open issues too, not only documents** |
+| 1 Jan 2027 | Seven repositories moved. **New decisions:** prices only from ERPNext (EC-24), one optional place ID (EC-25, CM-076), the new shop asks for the place first (EC-26). **New gaps:** the seller's code isn't shown (GAP-21), discounts (GAP-22), a place ID that stays behind (GAP-23). **Changed:** ERPNext's production runs PIM 0.44.0 and Bridge 0.39.0 since 31 Dec, 20:01, returns included. The ERPNext, Matlao, DonLoft and Tool Tracker teams now keep such a record too: the ERPNext team's [wanted and real](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/business/WANTED_AND_REAL.md) is the better source for its systems, so compare with it instead of copying. Medusa unchanged. Not read: code changes line by line, and the two issues at AccessLobby |

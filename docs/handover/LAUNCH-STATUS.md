@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 1 Jan 2027, 08:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 1 Jan, 07:45.
+**Last updated: 1 Jan 2027, 08:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 1 Jan, 08:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 1 Jan, 08:15 | Review: the CETECH storefront puts its new version on staging (started 08:01, done expected about 08:30). It may test our staging today with up to 10 practice buyers, as agreed. Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 1 Jan, 08:00 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |
 | 1 Jan, 07:45 | Review: nothing new that concerns Medusa. The CETECH storefront has its turn on the shared staging server at 08:00. Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 1 Jan, 07:30 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |

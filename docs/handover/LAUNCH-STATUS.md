@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 1 Jan 2027, 10:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 1 Jan, 10:45.
+**Last updated: 1 Jan 2027, 11:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 1 Jan, 10:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 1 Jan, 11:00 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |
 | 1 Jan, 10:45 | Review: the next version of the live ERPNext may move from today 16:00 to Saturday 10:00, if its staging cannot be updated by about 11:30. Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 1 Jan, 10:30 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. ERPNext cannot start its staging update yet and gave its turn back. |
 | 1 Jan, 10:15 | Review: Matlao gave its 10:15 turn on the shared staging server back; its version waits for the yes of the owner. ERPNext may go now. Our releases stay on hold for the full audit; staging answers and runs d40421a. |

@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 1 Jan 2027, 00:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 1 Jan, 00:15.
+**Last updated: 1 Jan 2027, 00:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 1 Jan, 00:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 1 Jan, 00:30 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |
 | 1 Jan, 00:15 | Review: nothing new from the other teams. Our releases stay on hold for the full audit; staging answers after the nightly clean-up and runs d40421a. |
 | 1 Jan, 00:00 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. Today, Friday 1 January, is a day without deliveries in Medusa. |
 | 31 Dec, 23:45 | Review: nothing new from the other teams. ERPNext updates staging after the clean-up, about 00:35. Our releases stay on hold for the full audit; staging answers and runs d40421a. |

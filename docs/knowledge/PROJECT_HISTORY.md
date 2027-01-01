@@ -226,3 +226,10 @@ This repository is the selling engine behind the Matlao shop. Products, prices, 
 - **Built, not merged.** Cancelling an unpaid Mobile Money order ([PR 116](https://github.com/WB-DevWorld/CETECH_Medusa/pull/116)), images built at GitHub ([PR 117](https://github.com/WB-DevWorld/CETECH_Medusa/pull/117)) and two Medusas on each production server ([PR 118](https://github.com/WB-DevWorld/CETECH_Medusa/pull/118)).
 - **Decisions.** The owner paused building, merging and releasing on 31 December until the audit is read. Watching, backups and health checks go on.
 - **Better next time.** [LL-107](LESSONS_LEARNED.md#ll-107) and [LL-108](LESSONS_LEARNED.md#ll-108).
+
+## 25. One place ID for all shops, and a question about four countries (31 Dec and 1 Jan)
+
+- **Decision.** The owner said yes on 31 December to one shared place ID beside each delivery address, built after the pause. Words come first, an address without an ID stays valid, and the ID decides no price. The [final text](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8266034892) was agreed by the teams in one evening. *Reported* by the Delivery Engine: the list is published since 1 January.
+- **Waits here.** Two repairs, not started: an ID that stays behind when staff correct an address ([LL-110](LESSONS_LEARNED.md#ll-110)), and our own address step for dollar baskets, which must take the field. Until both are live, no shop sends IDs to the live system.
+- **Asked, not decided.** On 1 January the owner asked all teams what opening in Ghana, Nigeria, Kenya and South Africa on one day would mean. It is an assessment; nothing is built from it.
+- **Also.** The CETECH shop's team measured buying on staging with up to ten practice buyers at once, without a fault (*Reported*).

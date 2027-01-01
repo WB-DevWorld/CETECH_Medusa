@@ -130,6 +130,9 @@ Tried on local copies of Medusa 2.24.3. Each of these would have been a wrong as
 | The lines of a basket | Come without a promised order. In 18 of 30 baskets of five products they did not come in the order they were added. Sort by `created_at`, then by id. Seen first by the [CETECH shop's team](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#a-basket-that-shuffled-its-lines), 29 Dec |
 | A database connection that is cut while somebody saves | That one request answers 500, and Medusa stays up. We cut 130 connections in 20 seconds; afterwards it answered as before without a restart. 29 Dec |
 | A save that the database refuses | The shopper gets "An unknown error occurred" and nothing else. Medusa's log, and PostgreSQL's, get the whole statement with name, address, phone and email. Tried on 31 Dec with an invented person, for a basket and a customer. So a log is customer data: search it for names before anybody copies a piece of it out |
+| The same, with PostgreSQL's short log form | `log_error_verbosity=terse` takes the line with the whole row away, and name, address, phone and email stay, because Medusa writes the values into the command itself and that is logged too. With `log_min_error_statement=panic` beside it, on a small table, only the error and the name of the rule were left. Medusa's own log keeps the values either way. Tried on 1 Jan 2027, PostgreSQL 16, after the [CETECH shop's team](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8289384496) had shown the first setting. What the second one costs: a failed command is no longer there to look at |
+| Two addresses on one order | The payer's and the receiver's names, addresses and phones stay apart, for staff and for the Bridge. Tried on 1 Jan 2027. Our own "find your order" knows only the receiver's phone: the payer's gets "not found" |
+| An address corrected in Admin | Keeps its metadata. An ID that names the old area stays beside the new words ([LL-110](#ll-110)). 31 Dec |
 | "Are you sure?" in Admin, with Enter held down | Medusa's own question puts "Cancel" first, and nothing was deleted, held up to 3 seconds. A page of your own that uses the browser's `confirm()` is answered with yes by the held key: use Medusa's `usePrompt`. Tried on 31 Dec with a real key in Chromium; the fault was seen first by the [CETECH shop's team](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#a-held-key-that-said-yes) |
 | The amounts of an order's lines | Come only when the order's `total` is asked for too: `fields=id,*items` gives lines without a total. 28 Dec |
 | Services | One sent with the default shipping profile is refused at checkout |
@@ -258,6 +261,24 @@ Three approved branches changed the same files, and each merge made the next app
 - **What happened:** a change had been merged and its check was red, so nothing was released. "Do nothing" was not enough to keep it so. Running that check again, or merging any page of text, would have released the change; so would an ordinary deployment for another reason.
 - **Outcome:** every thread was told the three things not to press, and why. The audit's own documents stay on a branch.
 **Do:** when `main` is ahead of what runs, say so in one place, with the version that runs, what would release the rest, and the way to deploy only the approved version in an emergency.
+
+### LL-109
+**A test of "both at the same moment" must know when the other side really acts.** *Anyone who takes payments.* 1 Jan 2027, after [ERPNext's L-118](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/knowledge/LESSONS_LEARNED.md): a payment message and the customer's return came together there, and the stock was taken twice.
+- **What happened:** we had a check for it, with the shopper and Paystack's message sent together, and it was green. But Medusa keeps a payment message for about 5 seconds before it acts on it, and our check looked after 1.5. It ended before the second side had begun, and it counted orders and not the stock.
+- **Outcome:** tried again on a throwaway shop, with the shopper coming back 0 to 6 seconds after the message, most of them around the fifth second. Fourteen baskets gave fourteen orders, each with one payment and one piece promised. The same message three times, without the shopper, gave one order too. One Medusa process, a pretend Paystack. The check in the repository is not changed yet.
+**Do:** find out how long each side waits before it acts, and spread the tries around that moment. Look at everything that could happen twice: the order, the payment, the stock.
+
+### LL-110
+**When you put an ID beside words, try every way the words can change.** *Anyone with addresses, or any value kept in two forms.* The shared place ID, 31 Dec.
+- **What happened:** the teams agreed that an address may carry the ID of its area. Sending it worked at the first try. Then we corrected the area as staff would, in Medusa Admin: the words changed and the old ID stayed, so the two named different places. When a shop sent the address again without the ID, the ID was gone, as it should be.
+- **Outcome:** found before any shop sent an ID. No shop sends one to the live system until the repair is there; it is not started.
+**Do:** list who can change the words (customer, staff, another system, an import), try each, and decide for each whether the ID is replaced or removed. An ID that contradicts the words is worse than none.
+
+### LL-111
+**A package that you patch no longer gets its updates by itself.** *Anyone with Dependabot and pnpm patches.* Found on 1 Jan 2027, when [Matlao's team](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8289587614) advised everybody to look at what each automation last did.
+- **What happened:** we patch two of Medusa's packages, each patch tied to one exact version. On 30 December Dependabot tried to bring Medusa 2.25.4. It stopped at the main package, because the patch for 2.24.3 would have had nothing to apply to, and its run ended red. Yet it opened [a pull request](https://github.com/WB-DevWorld/CETECH_Medusa/pull/108) that moves four of Medusa's packages and leaves the main one behind. Nothing in that pull request says so.
+- **Outcome:** nothing was merged, and its checks are red. Nothing was missed either: the security repair in 2.25.4 is one of our two patches since December. Nobody had looked at the red run for two days.
+**Do:** beside each patch, write who updates that package now. Read the log of the update run, not only its pull request, and never merge half a family of packages that belong at one version.
 
 ## Servers and running it
 

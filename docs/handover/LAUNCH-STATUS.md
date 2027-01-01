@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 1 Jan 2027, 20:00 Ghana time (UTC).** Other teams' repositories last read, branches included: 1 Jan, 19:46.
+**Last updated: 1 Jan 2027, 20:15 Ghana time (UTC).** Other teams' repositories last read, branches included: 1 Jan, 20:15.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 1 Jan, 20:15 | Review: the assessment of the four countries is being written up by Matlao; nothing new asked of Medusa. Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 1 Jan, 20:00 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |
 | 1 Jan, 19:46 | Review: the owner asked all projects at 19:39 for one joint assessment of opening in Ghana, Nigeria, Kenya and South Africa. Matlao writes the joint report; the Medusa part is delivered: the free app needs nothing from Medusa, sales outside Ghana are not built. Assessment only. Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 1 Jan, 19:30 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. ERPNext and Matlao wait for more free space on the shared staging server; the nightly clean-up is at 23:50. |

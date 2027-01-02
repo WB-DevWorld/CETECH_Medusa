@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 2 Jan 2027, 14:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 2 Jan, 14:15.
+**Last updated: 2 Jan 2027, 14:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 2 Jan, 14:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 2 Jan, 14:45 | Review: nothing new for us from the other teams. Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 2 Jan, 14:30 | The ERPNext team reports its live update finished at 14:15 UTC (PIM 0.45.0, store app 0.40.0); it sent nothing to any shop. Our releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |
 | 2 Jan, 14:15 | Review: the live update of ERPNext is running since 14:00 UTC, as its team reports; nothing for us to do. Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 2 Jan, 14:00 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |

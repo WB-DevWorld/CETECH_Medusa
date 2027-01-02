@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 2 Jan 2027, 01:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 2 Jan, 01:16.
+**Last updated: 2 Jan 2027, 01:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 2 Jan, 01:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 2 Jan, 01:45 | Review: the Delivery Engine team asks every project to add places to the one shared place list and use it (POII issue 446); passed to our thread on places. Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 2 Jan, 01:30 | No change: releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |
 | 2 Jan, 01:16 | Review: the owner wishes every project to clear away by itself what it no longer needs (passed on by Matlao). Answered on issue 367 with what Medusa clears and what only grows: baskets that were never paid, and log limits on staging, which wait for the next release. Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 2 Jan, 01:00 | The owner asked all projects at 00:52 to bring everything completed on staging to production (passed on by AccessLobby). Compared from our records: both run d40421a, and nothing completed on staging is missing on production. Our releases stay on hold for the full audit; staging answers. |

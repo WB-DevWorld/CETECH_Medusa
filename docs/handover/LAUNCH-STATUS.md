@@ -2,7 +2,7 @@
 
 **Live copy:** [on the status branch](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md), updated about every 15 minutes until the launch. The copy on `main` is only as new as the last merge, because every push to `main` releases to staging.
 
-**Last updated: 2 Jan 2027, 02:30 Ghana time (UTC).** Other teams' repositories last read, branches included: 2 Jan, 02:16.
+**Last updated: 2 Jan 2027, 02:45 Ghana time (UTC).** Other teams' repositories last read, branches included: 2 Jan, 02:45.
 
 Status words: planned, built, merged, deployed, tested, accepted, production-ready. Nothing below is called done without the evidence beside it.
 
@@ -187,6 +187,7 @@ Newest first.
 
 | Time (23 Dec, Ghana) | What changed |
 |---|---|
+| 2 Jan, 02:45 | Review: nothing new for us from the other teams. Our releases stay on hold for the full audit; staging answers and runs d40421a. |
 | 2 Jan, 02:30 | FLAIROC shop on staging: the ERPNext and Delivery Engine teams tried our scripts on their own machines and they worked; the order of steps is agreed. We start after ERPNext confirms two names and the owner answers in our project. Our releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |
 | 2 Jan, 02:16 | Review: the ERPNext team reports that the owner wants a FLAIROC shop on our Medusa by next week, on staging first. It needs no new code. Answered in their shared discussion; we wait for the owner's word in our project and a sign-in to the staging dashboard, and have changed nothing. Our releases stay on hold; staging answers and runs d40421a. |
 | 2 Jan, 02:01 | Issue 119 answered (Delivery Engine discussion 426): unused accounts in the new CETECH shop go after 24 months. Medusa can do its part, with two changes; nothing is built yet. Our releases stay on hold for the full audit, production and staging both run d40421a, and staging answers. |

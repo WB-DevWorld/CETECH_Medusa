@@ -43,7 +43,7 @@ For Medusa itself, also:
 
 The types for Node follow the Node version on the servers, so [PR 30](https://github.com/WB-DevWorld/CETECH_Medusa/pull/30) (Node 26) waits.
 
-**A patch to Medusa.** [patches/](../../patches/) limits how long a list in a web address may be, as Medusa itself does from 2.25.4. Remove the file and its entry in [pnpm-workspace.yaml](../../pnpm-workspace.yaml) with the update to 2.25.4 or newer. pnpm stops the installation if the patch no longer fits.
+**A patch to Medusa.** [patches/](../../patches/) limits how long a list in a web address may be, as Medusa itself does from 2.25.4. Remove the file and its entry in [pnpm-workspace.yaml](../../pnpm-workspace.yaml) with the update to 2.25.4 or newer. pnpm stops the installation if the patch no longer fits. While a package is patched, Dependabot can't update it, and its pull request then moves only Medusa's other packages ([LL-111](../knowledge/LESSONS_LEARNED.md#ll-111)): update all of them together by hand, and try the patches on the new version.
 
 **A patch to Medusa's basket steps** (`@medusajs/core-flows`): an item keeps VAT, NHIL and GETFund when its basket changes ([LL-090](../knowledge/LESSONS_LEARNED.md#ll-090)). Medusa 2.25.6 still has the fault, so make the patch again with each update until `test/basket-tax-lines.test.ts` passes without it.
 

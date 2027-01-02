@@ -1,6 +1,6 @@
 # Next actions
 
-One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 1 Jan 2027. Everything else is in the [index](../../PROJECT_KNOWLEDGE_INDEX.md).
+One current page: what is live, what is off, what comes next. Replace lines when they change; do not append a log (decisions go in DECISION-REGISTER.md, older notes are in HISTORY.md). Last changed 2 Jan 2027. Everything else is in the [index](../../PROJECT_KNOWLEDGE_INDEX.md).
 
 **Building, merges and releases are paused** since 31 Dec, 15:53, until the owner has read the audit ([what comes next](../../PROJECT_AUDIT_STATUS.md#next-exact-steps)). `main` (`78196ec`) is one commit ahead of the servers: **don't press Deploy on production**, only Rebuild.
 
@@ -40,12 +40,13 @@ One current page: what is live, what is off, what comes next. Replace lines when
 ## Next, in order
 
 1. **The opening, date not set** (LAUNCH-26-DECEMBER.md, which keeps its first name; live state in LAUNCH-STATUS.md; the owner's list in LAUNCH-OWNER-TODO.md).
-2. **On Saturday 2 January 2027: take the sentence "No deliveries on Friday 1 January." out of the delivery words** (CM-047). In `src/scripts/ghana.ts` move the description to `earlier`, release, then run `delivery-words.ts`. Until then don't set 1 January to "yes" in the holiday list, because the words say "no" for every company.
+2. **Due since 2 January 2027, waits for the pause to end (GAP-18): take the sentence "No deliveries on Friday 1 January." out of the delivery words** (CM-047). In `src/scripts/ghana.ts` move the description to `earlier`, release, then run `delivery-words.ts`. Until then don't set 1 January to "yes" in the holiday list, because the words say "no" for every company.
 3. **After the opening: prove that a failed staging release goes back** (CONTINUOUS-DELIVERY.md). A change with failed checks can't merge since 24 Dec: GitHub marks it as blocked.
 4. Matlao's wallet top-ups (CM-069) and the kind of delivery on each order (CM-070) are live since 30 Dec. When the pause ends: pull requests 113, 114, 116, 117 and 118, one at a time. Also the two small changes for place IDs (CM-076), not started. Then [PR 106](https://github.com/WB-DevWorld/CETECH_Medusa/pull/106) once the ERPNext team has confirmed its names, [PR 30](https://github.com/WB-DevWorld/CETECH_Medusa/pull/30), and the [backlog](../project/BACKLOG.md).
 
 ## Waiting for the owner
 
+- Whether FLAIROC's second shop is set up on our staging, also during the pause (EC-30, GAP-24).
 - Everything in LAUNCH-OWNER-TODO.md.
 - Returns of faulty or wrong goods in CETECH's own shop (CM-042).
 - Whether the Complicated Storefront project replaces CM-009 (this team builds the CETECH storefront).
